@@ -17,13 +17,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm run test:tooling
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - run: npm run zip
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check formatting, types, lint, unit tests and build
+        run: pnpm run check
+      - name: Verify the static analysis guards
+        run: pnpm run test:tooling
+      - name: Install Chromium and system dependencies
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test the extension against fictional pages
+        run: pnpm run test:e2e
+      - name: Package and inspect the production extension
+        run: pnpm run zip

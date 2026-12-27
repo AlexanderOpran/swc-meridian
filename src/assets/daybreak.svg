@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1356 98" fill="none">
+  <defs>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f8fbf6"/>
+      <stop offset="1" stop-color="#c5e5e1"/>
+    </linearGradient>
+    <radialGradient id="day" cx=".59" cy=".85" r=".86">
+      <stop stop-color="#70b5b1"/>
+      <stop offset=".64" stop-color="#70b5b1"/>
+      <stop offset=".87" stop-color="#8fcebd"/>
+      <stop offset="1" stop-color="#c4e6d7"/>
+    </radialGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#287d77" stop-opacity=".24"/>
+      <stop offset=".48" stop-color="#226c71"/>
+      <stop offset=".68" stop-color="#4faaa7"/>
+      <stop offset="1" stop-color="#539e97" stop-opacity=".15"/>
+    </linearGradient>
+    <radialGradient id="dawn">
+      <stop stop-color="#fff"/>
+      <stop offset=".35" stop-color="#ffffee" stop-opacity=".97"/>
+      <stop offset="1" stop-color="#ffffef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#mist)" d="M0 0h1356v98H0z"/>
+  <g stroke="url(#edge)" stroke-width=".8" opacity=".66">
+    <path d="M250 108Q598 0 1071 13M381-14Q600 69 1021 77"/>
+    <path stroke-dasharray="1 9" stroke-width="1.5" d="M502 99Q698-3 1004 9"/>
+  </g>
+  <g transform="translate(658 326) rotate(6)">
+    <circle r="276" fill="url(#day)" stroke="url(#edge)" stroke-width="1.8"/>
+    <circle r="282" stroke="white" stroke-width="1.6"/>
+    <circle r="288" stroke="url(#edge)" stroke-width=".85"/>
+    <circle r="298" stroke="url(#edge)" stroke-width="3" stroke-dasharray=".8 10"/>
+    <path stroke="#4f9d9a" stroke-width=".9" d="M-83-297l8 28M52-308l-6 28"/>
+  </g>
+  <path stroke="url(#edge)" stroke-width="1.1" d="M345 126Q740 46 987-42M373 129Q750 47 1031-53"/>
+  <circle cx="542" cy="33" r="3" stroke="#408985"/>
+  <circle cx="765" cy="44" r="4" fill="#418784"/>
+  <circle cx="765" cy="44" r="7" stroke="#479893" stroke-width=".7"/>
+  <g transform="translate(689 51) rotate(6)">
+    <circle r="34" fill="url(#dawn)"/>
+    <ellipse rx="87" ry="3" fill="url(#dawn)"/>
+    <ellipse rx="2.5" ry="22" fill="url(#dawn)"/>
+    <circle r="3" fill="#fff"/>
+  </g>
+</svg>

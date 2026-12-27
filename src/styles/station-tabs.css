@@ -1,0 +1,71 @@
+.station-tabs {
+  gap: 3px;
+}
+
+.station-tab {
+  anchor-scope: --group;
+}
+
+.station-tab > button {
+  anchor-name: --group;
+  gap: 6px;
+}
+
+.station-tab:has(:popover-open) > button {
+  color: var(--m-nav-current);
+  background: var(--m-nav-button);
+}
+
+.station-tab > button :where(svg:last-child),
+.world-location .where :where(svg:last-child) {
+  color: var(--m-nav-sub);
+}
+
+.station-routes {
+  position: fixed;
+  inset: auto;
+  position-anchor: --group;
+  top: anchor(bottom, 60px);
+  left: clamp(12px, anchor(left, 12px), 100vw - 245px);
+  width: min(226px, 100vw - 24px);
+  max-height: calc(100dvh - 86px);
+  margin: 6px 0 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--m-text);
+  background: var(--m-panel);
+  border: none;
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: 0 14px 40px -10px rgb(1 7 11 / 56%);
+}
+
+.station-routes a {
+  justify-content: flex-start;
+  padding: 8px 10px;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--m-soft);
+}
+
+.station-routes a .station:not(.solid) {
+  color: color-mix(in srgb, var(--signal) 76%, var(--m-text));
+}
+
+.station-routes a:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--m-accent);
+  background: var(--m-selected);
+  outline-color: var(--m-accent);
+}
+
+.station-routes a svg + svg {
+  margin-left: auto;
+}
+
+:host([data-meridian-theme='daywatch']) .station-routes a .station:not(.solid) {
+  color: color-mix(in srgb, var(--signal) 42%, var(--m-text));
+}
+
+.station-routes a[aria-current] svg:last-child {
+  color: var(--m-accent);
+}

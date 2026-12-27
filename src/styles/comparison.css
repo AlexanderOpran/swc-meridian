@@ -1,0 +1,171 @@
+/* Keep the accessible table. Give the player one aligned column per piece of gear. */
+.comparing .inspector-bar {
+  display: flex;
+  padding: 8px clamp(10px, 2cqi, 30px);
+  gap: 8px 18px;
+  background: var(--m-panel);
+  border-bottom: 1px solid var(--m-rule);
+}
+
+.comparing .inspector-bar h1 {
+  font-size: clamp(16px, 1.65cqi, 20px);
+  font-weight: 565;
+  letter-spacing: -0.02em;
+}
+
+.comparing .comparison-note {
+  color: var(--m-warn);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.comparing .return-to-list {
+  color: var(--m-accent);
+}
+
+.item-compare {
+  display: block;
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  text-align: left;
+  border-spacing: 0;
+  padding: 0 10px;
+}
+
+/* Column headings stay available to screen readers. Each visual stack labels its values. */
+.item-compare thead {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: max-content;
+  max-width: 100%;
+  height: 1px;
+  white-space: normal;
+}
+
+.item-compare tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(50%, 262px), 1fr));
+  justify-content: center;
+}
+
+.item-compare tr {
+  min-width: 0;
+  grid-row: span 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  position: relative;
+  padding: 10px clamp(10px, 2.2cqi, 32px) 18px;
+  background: radial-gradient(
+    ellipse at 24% 0,
+    color-mix(in srgb, var(--m-accent) 8%, transparent),
+    transparent 58%
+  );
+}
+
+.item-compare tr.attention {
+  background: radial-gradient(
+    ellipse at 24% 0,
+    color-mix(in srgb, var(--m-warn) 8%, transparent),
+    transparent 58%
+  );
+}
+
+.item-compare tbody :is(td, th) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: block;
+  text-align: start;
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 470;
+  line-height: 1.45;
+}
+
+.item-compare td {
+  border-top: 1px solid var(--m-rule);
+  white-space: pre-line;
+}
+
+.item-reference {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(17px, 1.65cqi, 21px);
+  font-weight: 585;
+  line-height: 1.26;
+  letter-spacing: -0.022em;
+}
+
+.item-compare small {
+  display: block;
+  font-weight: 440;
+  font-size: 14px;
+  margin-top: 4px;
+  letter-spacing: 0;
+  color: var(--m-soft);
+}
+
+.item-reference canvas {
+  width: 78px;
+  height: 78px;
+  flex: none;
+  border-radius: 12px;
+  object-fit: contain;
+  background: color-mix(in srgb, var(--m-accent) 9%, transparent);
+}
+
+.comparison-field {
+  display: flex;
+  align-items: center;
+  color: var(--m-dim);
+  font-size: 13px;
+  font-weight: 510;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.comparison-field svg {
+  color: var(--m-accent);
+}
+
+.comparing .inspection-actions {
+  padding-block: 9px;
+}
+
+@container (width < 790px) {
+  .item-reference {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .item-reference canvas {
+    width: 56px;
+    height: 56px;
+  }
+
+  .item-compare tbody :is(td, th) {
+    font-size: 14px;
+  }
+
+  .item-compare {
+    padding: 0;
+  }
+
+  .comparing .inspector-bar {
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .comparing .inspector-bar h1 {
+    font-size: 15px;
+  }
+}
+
+@container (width < 310px) {
+  .item-compare tbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

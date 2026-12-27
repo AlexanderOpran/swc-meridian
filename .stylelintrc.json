@@ -3,9 +3,14 @@
   "overrides": [
     { "files": ["**/*.vue"], "customSyntax": "postcss-html" },
     {
-      "files": ["src/styles/items.css", "src/styles/shell.css"],
+      "files": [
+        "src/styles/items.css",
+        "src/styles/shell.css",
+        "src/styles/item-tools.css",
+        "src/styles/world.css"
+      ],
       "rules": {
-        "selector-class-pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|inventory_(?:select|header|action_pane|options|view_options|action_details|entity_row|image|location)|inventoryStatusIcons|blockImage|textInlineEdit|swc_header|header_topmenu|header_alertcontainer|header_alertbarcounter|header_alertbarlogout|header_spacer_minwidth|inventoryIcon)$"
+        "selector-class-pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|inventory_(?:select|header|middle|action_pane|options|view_options|action_details|entity_row|image|location)|inventoryStatusIcons|blockImage|textInlineEdit|swc_header|header_topmenu|header_alertcontainer|header_alertbarcounter|header_alertbarlogout|header_spacer_minwidth|inventoryIcon)$"
       }
     }
   ],

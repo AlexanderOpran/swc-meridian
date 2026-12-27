@@ -421,3 +421,16 @@ dialog::backdrop {
     flex-grow: 1;
   }
 }
+
+html[data-meridian-theme='eclipse'] .journal-head {
+  background:
+    linear-gradient(90deg, var(--m-nav), transparent 58%, var(--m-nav) 96%),
+    var(--m-nav) url('../../assets/eclipse.svg?inline') calc(50% - 58px) 57% / auto 240% no-repeat;
+}
+
+@media (width <= 760px) {
+  html[data-meridian-theme='eclipse'] .journal-head {
+    background-position: center, center;
+    background-size: auto, 0;
+  }
+}

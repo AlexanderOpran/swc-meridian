@@ -4,8 +4,8 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-const usage = `npm run live:attach -- [--extension=chrome|chromium|msedge] [--profile-dir-name="Profile 2"]
-npm run live:detach`
+const usage = `pnpm run live:attach [--extension=chrome|chromium|msedge] [--profile-dir-name="Profile 2"]
+pnpm run live:detach`
 
 export function liveArgs([action, ...args]: string[]): string[] {
   if (action === 'detach' && !args.length) return ['-s=swc', 'detach']
@@ -72,7 +72,7 @@ async function run(argv: string[]): Promise<number> {
     ? (await import('@playwright/test')).chromium.executablePath()
     : undefined
   if (chromiumPath && !existsSync(chromiumPath)) {
-    console.error('Install the local test browser with npx playwright install chromium.')
+    console.error('Install the local test browser with pnpm exec playwright install chromium.')
     return 1
   }
   const root = realpathSync(resolve(import.meta.dirname, '..'))

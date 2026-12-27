@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import { defaults } from '../src/settings/model'
 import { items, type Item } from './item-data'
 import EquipmentFixture from './EquipmentFixture.vue'
 import PreviewLinks from './PreviewLinks.vue'
@@ -69,7 +70,7 @@ const hiddenSelection = computed(
 const related = data.value.filter((item) => [item.id, item.type, item.location].includes(screen))
 
 function fixtureLink(path: string) {
-  return !native && previewTheme === 'daywatch' ? previewLink(path) : path
+  return !native && previewTheme !== defaults.theme ? previewLink(path) : path
 }
 
 function inventoryLink(name: string) {
@@ -305,7 +306,7 @@ function update() {
                       />
                     </td>
                     <td class="inventory_image">
-                      <a :href="'?view=' + item.id"
+                      <a :href="fixtureLink('?view=' + item.id)"
                         ><img
                           class="blockImage"
                           :src="item.art"
@@ -315,7 +316,9 @@ function update() {
                       /></a>
                     </td>
                     <td>
-                      <a :href="'?view=' + encodeURIComponent(item.type)">{{ item.type }}</a><br />
+                      <a :href="fixtureLink('?view=' + encodeURIComponent(item.type))">{{
+                        item.type
+                      }}</a><br />
                       <strong><span class="textInlineEdit">{{ item.name }}</span></strong>
                       <template v-if="showGroups"
                         ><br /><span class="textInlineEdit">{{ item.group }}</span></template
@@ -347,7 +350,7 @@ function update() {
                     </td>
                     <td class="inventory_location">
                       <em>{{ item.room }}</em><br />
-                      <a :href="'?view=' + encodeURIComponent(item.location)">{{
+                      <a :href="fixtureLink('?view=' + encodeURIComponent(item.location))">{{
                         item.location
                       }}</a>
                     </td>
@@ -372,7 +375,7 @@ function update() {
                       </template>
                     </td>
                     <td class="inventoryStatusIcons">
-                      <a :href="'?view=' + item.id"
+                      <a :href="fixtureLink('?view=' + item.id)"
                         ><img
                           src="./assets/items/info.svg"
                           width="18"

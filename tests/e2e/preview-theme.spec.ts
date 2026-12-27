@@ -54,14 +54,14 @@ test('Daywatch stays selected through the activity directory and inventory rail'
   page,
 }) => {
   await page.goto('/items.html?theme=daywatch')
-  const quick = page.getByRole('navigation', { name: 'Quick access' })
+  const dock = page.locator('.swc-content-rightmenu')
   async function visit(name: string) {
     await button(page, 'Navigate').click()
     const directory = page.getByRole('navigation', { name: 'Game destinations' })
     await directory.getByRole('link', { name, exact: true }).click()
-    await expect(quick.getByRole('link', { name, exact: true })).toHaveAttribute(
-      'aria-current',
-      'page',
+    await expect(dock.getByRole('link', { name, exact: true })).toHaveAttribute(
+      'data-meridian-current',
+      '',
     )
     await expect(page.locator('meridian-bridge')).toHaveAttribute('data-meridian-theme', 'daywatch')
     expect(new URL(page.url()).searchParams.get('theme')).toBe('daywatch')

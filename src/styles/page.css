@@ -10,3 +10,21 @@ body {
 html[data-meridian-theme='daywatch'] .brand img {
   filter: brightness(0.52) saturate(1.4);
 }
+
+.theme-swatch {
+  height: 14px;
+  border: 1px solid var(--m-control);
+  border-radius: 3px;
+  background: linear-gradient(
+    115deg,
+    var(--m-ink) 35%,
+    var(--m-raised) 35% 65%,
+    var(--m-accent) 65%
+  );
+}
+
+@media (forced-colors: active) {
+  .theme-swatch {
+    visibility: hidden;
+  }
+}

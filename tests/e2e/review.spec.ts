@@ -5,7 +5,6 @@ import { chromium, expect, test } from '@playwright/test'
 import { requestReview } from '../../scripts/review-browser'
 
 const folder = resolve('.output/chrome-mv3-review-fixture')
-const origin = 'http://127.0.0.1:4173'
 
 function compile() {
   execFileSync(process.execPath, ['scripts/review.ts', '--fixture', '--once'], {
@@ -14,7 +13,11 @@ function compile() {
   return readFileSync(join(folder, 'revision.txt'), 'utf8').trim()
 }
 
-test('updates the approved review UI in place and leaves the native form intact', async () => {
+test('updates the approved review UI in place and leaves the native form intact', async ({
+  baseURL,
+}) => {
+  if (!baseURL || new URL(baseURL).hostname !== '127.0.0.1') throw new Error('Loopback only')
+  const origin = baseURL
   test.setTimeout(60_000)
   const first = compile()
   const browser = await chromium.launchPersistentContext('', {
@@ -43,7 +46,8 @@ test('updates the approved review UI in place and leaves the native form intact'
     await navigation.press('Enter')
     await page.getByRole('searchbox', { name: 'Find a destination' }).blur()
     await expect(update('changed')).resolves.toBe('busy')
-    await navigation.press('Enter')
+    await page.keyboard.press('Escape')
+    await expect(navigation).toBeFocused()
     const search = page.getByRole('searchbox')
     await search.fill('Beacon')
     await expect(update('changed')).resolves.toBe('busy')
@@ -85,7 +89,7 @@ test('updates the approved review UI in place and leaves the native form intact'
       el.setAttribute('href', route)
       history.replaceState(null, '', route)
     })
-    await expect(page.locator('.game-bar a[aria-current="page"]')).toHaveText('Equipment')
+    await expect(page.locator('.menu a[data-meridian-current]')).toHaveText('Equipment')
     await expect(update(second, origin, true)).resolves.toBe('equipment')
     const equipmentForm = page.getByRole('searchbox', { name: 'Filter nearby equipment' })
     await equipmentForm.fill('survey')

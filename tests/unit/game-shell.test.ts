@@ -180,7 +180,8 @@ describe('separate shell and activity evidence', () => {
 
   it('updates replaced anchors by identity and releases all marks and observers', async () => {
     const changes = new Changes()
-    const shell = enhanceFrame(frame(), changes, 'verified', false)
+    const bridge = changes.own(document.createElement('meridian-bridge'))
+    const shell = enhanceFrame(frame(), changes, 'verified', false, bridge)
     const links = shell.links.value
     const before = find('.menu a')
     before.replaceWith(before.cloneNode(true))

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 252" fill="none">
+  <defs>
+    <radialGradient id="corona">
+      <stop offset=".37" stop-color="#dfdaff" stop-opacity=".96"/>
+      <stop offset=".4" stop-color="#9f93ff" stop-opacity=".79"/>
+      <stop offset=".445" stop-color="#8f7af8" stop-opacity=".45"/>
+      <stop offset=".53" stop-color="#7960d6" stop-opacity=".24"/>
+      <stop offset=".76" stop-color="#5a55bd" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#4f5097" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="night" cx=".28" cy=".2" r=".88">
+      <stop stop-color="#0e0e13"/>
+      <stop offset=".61" stop-color="#12121c"/>
+      <stop offset=".93" stop-color="#1b1933"/>
+      <stop offset="1" stop-color="#40386c"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" x2="1" y1=".2" y2=".84">
+      <stop offset=".13" stop-color="#423758" stop-opacity="0"/>
+      <stop offset=".48" stop-color="#8f87ec" stop-opacity=".65"/>
+      <stop offset=".8" stop-color="#b1aeff"/>
+      <stop offset=".97" stop-color="#fff"/>
+    </linearGradient>
+    <radialGradient id="star">
+      <stop stop-color="#fff"/>
+      <stop offset=".1" stop-color="#e0e7ff" stop-opacity=".88"/>
+      <stop offset=".43" stop-color="#89a2ff" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#688dff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g fill="#e1ddff">
+    <circle cx="27" cy="169" r="1"/><circle cx="54" cy="144" r="1.5"/>
+    <circle cx="120" cy="26" r="1"/><circle cx="149" cy="183" r="1.2"/>
+    <circle cx="192" cy="130" r=".9"/><circle cx="236" cy="108" r="1.3"/>
+    <circle cx="257" cy="42" r="1.5"/><circle cx="296" cy="226" r=".85"/>
+    <circle cx="384" cy="238" r="1.2"/><circle cx="441" cy="187" r=".95"/>
+    <circle cx="436" cy="91" r="1.4"/><circle cx="456" cy="120" r="1"/>
+  </g>
+  <circle cx="351" cy="103" r="210" fill="url(#corona)"/>
+  <g stroke="#c1b6ff" stroke-opacity=".22">
+    <circle cx="351" cy="103" r="103"/>
+    <circle cx="351" cy="103" r="108" stroke-width="2" stroke-dasharray="1 9.6"/>
+    <path d="M140 230 472 33M185 232 450 95M247 103h-20m124-104v24"/>
+  </g>
+  <circle cx="351" cy="103" r="83" fill="url(#night)" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M352 186a83 83 0 0 0 82-80" stroke="url(#edge)" stroke-width="2.6"/>
+  <g transform="translate(397 172)">
+    <circle r="49" fill="url(#star)"/>
+    <ellipse rx="101" ry="3" fill="url(#star)" transform="rotate(-16)"/>
+    <ellipse rx="19" ry="1.5" fill="url(#star)" transform="rotate(74)"/>
+    <circle r="3" fill="#faf7ff"/>
+  </g>
+  <path d="M168 199C257 221 409 154 490 82M104 202C223 232 404 193 488 118" stroke="#cbc4ff" stroke-opacity=".39"/>
+  <circle cx="275" cy="196.5" r="3" fill="#c6bdff"/>
+</svg>

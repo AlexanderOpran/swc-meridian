@@ -1,32 +1,14 @@
-<script lang="ts">
-import sprites from './assets/fleet.png'
-
-// Decode the local sprite sheet once, even when every row mounts in the same tick.
-let fleetAtlas: Promise<HTMLImageElement> | undefined
-
-async function decodeAtlas() {
-  const image = new Image()
-  image.src = sprites
-  await image.decode()
-  return image
-}
-</script>
-
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { useTemplateRef, watchPostEffect } from 'vue'
+import { paintPlaceholder } from './placeholder'
 
 const props = defineProps<{ index: number }>()
-const canvas = ref<HTMLCanvasElement>()
+const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 
-onMounted(async () => {
-  const atlas = await (fleetAtlas ??= decodeAtlas())
-  const x = props.index % 2 === 0 ? 0 : 630
-  const y = Math.floor(props.index / 2) * 400
+watchPostEffect(() => {
   const surface = canvas.value
   if (!surface) return
-  const context = surface.getContext('2d')
-  if (!context) return
-  context.drawImage(atlas, x, y, 630, 400, 0, 0, 630, 400)
+  paintPlaceholder(surface, props.index)
   surface.setAttribute('data-art-ready', 'true')
   surface.dispatchEvent(new Event('load'))
 })

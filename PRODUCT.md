@@ -36,7 +36,11 @@ Players use a desktop browser, compact windows, touch or a keyboard. At narrow w
 
 ## Brand Commitments
 
-Meridian should feel like a precise instrument on a working starship. Give the player a sense of handling real equipment. Recognizable artwork and the original bearing mark carry the game's identity. A selection should feel tactile, an inspection should bring the object into focus, and a successful local save should feel certain. Keep the name and emblem replaceable. The player chose Sounding as the default dark theme and Daywatch as the optional light theme.
+Meridian should feel like a precise instrument on a working starship. Give the player a sense of handling real equipment. Recognizable artwork and the original bearing mark carry the game's identity. A selection should feel tactile, an inspection should bring the object into focus, and a successful local save should feel certain. Keep the name and emblem replaceable.
+
+The player chose Sounding for long dark sessions and Daywatch for a light workspace. Sounding is the default. The third theme, Eclipse, uses a graphite field, colored station symbols and an orbital horizon. Its wide view puts places next to each other. Sounding and Daywatch lay out a shelf for each location. Keep item and ship artwork from SWC in play. Use plain placeholders in the fictional preview.
+
+Keep details beside the object being examined. Let the player hover for a quick look, pin a reading, step through warnings or compare visible choices. Zoom and small screens need the same actions within reach. Search should orient the player across both activities and the gear on the current page.
 
 ## Evidence on Hand
 

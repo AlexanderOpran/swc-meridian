@@ -2,12 +2,14 @@
 
 **My Owned Items** and **Equipment** were reviewed in one player-approved tab. Both exposed the same banner, alert strip, activity column and navigation rail. The bridge recognized 20 destinations in that session. The set can differ for other players. The [game guide](https://guide.swcombine.com/wiki/The_Interface) supplies familiar names and the [rules](https://www.swcombine.com/rules/) explain consequences. Other screens still need verification. A task may span several pages without a direct link between them.
 
-| Observed screen | Shortcuts when available             | What Meridian changes                                                                 |
-| --------------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
-| My Owned Items  | Ships, Vehicles, Items, Droids       | Bridge, rail, manifest and inspector                                                  |
-| Equipment       | Room Travel, Equipment, Party, Items | Bridge and rail. The game's own equipment table, form, list and artwork stay in place |
+| Observed screen | Shortcuts when available             | What Meridian changes                                                            |
+| --------------- | ------------------------------------ | -------------------------------------------------------------------------------- |
+| My Owned Items  | Ships, Vehicles, Items, Droids       | Navigation, location shelves, List, inspection, warning review and comparison    |
+| Equipment       | Room Travel, Equipment, Party, Items | Navigation. The game's own equipment table, form, list and artwork stay in place |
 
-Navigate groups secondary links by Control, Personal inventory, Manage and Community. Searching “position” also finds Control. The current destination stays in the quick links even when it would normally be in the directory. A missing or ambiguous link drops out.
+On a wide display, Sounding and Daywatch group links into horizontal activity menus. Eclipse keeps a column of destinations, including Room Travel, Equipment and Character when available. The personal inventory menu opens its related categories. Compact layouts draw from the shortcuts above. Menu opens the original game navigation.
+
+Navigate groups secondary links by Control, Personal inventory, Manage and Community. Searching “position” also finds Control. Missing or ambiguous links drop out. On My Owned Items, Navigate also searches the visible gear on this page. A gear result takes the player to its Inspect control and keeps the current checks and highlight query intact.
 
 ## What stays in reach
 

@@ -1,0 +1,184 @@
+.jump-place {
+  anchor-name: --locations;
+  font-size: 14px;
+  min-height: 40px;
+  padding-inline: 12px;
+  gap: 9px;
+}
+
+.jump-place svg {
+  color: var(--m-dim);
+}
+
+.jump-place:has(+ .place-index:popover-open) {
+  border-color: var(--m-accent);
+  color: var(--m-accent);
+}
+
+.place-index {
+  --w: min(332px, 100vw - 24px);
+
+  position: fixed;
+  inset: auto;
+  position-anchor: --locations;
+  left: clamp(12px, anchor(center, 50vw) - var(--w) / 2, 100vw - var(--w) - 12px);
+  top: clamp(12px, anchor(bottom, 20dvh) + 8px, 100dvh - 322px);
+  width: var(--w);
+  max-height: min(440px, 100dvh - 24px, max(310px, 100dvh - anchor(bottom, 20dvh) - 20px));
+  padding: 0 8px 8px;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--m-text);
+  background: var(--m-panel);
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 14px 40px -9px rgb(1 7 11 / 53%);
+  scrollbar-width: thin;
+}
+
+.place-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 8px 12px;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--m-panel);
+  border-bottom: 1px solid var(--m-rule);
+}
+
+.place-title h2 {
+  font-size: 16px;
+  color: var(--m-soft);
+}
+
+.place-index ul {
+  padding: 6px 0 0;
+  margin: 0;
+  list-style: none;
+}
+
+.place-index li button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  min-height: 48px;
+  gap: 10px;
+  text-align: left;
+  padding: 9px 10px;
+  position: relative;
+  scroll-margin-block: 62px 10px;
+  overflow-wrap: anywhere;
+}
+
+.place-index li button:is(:hover, :focus-visible) {
+  background: var(--m-selected);
+  outline-offset: -2px;
+}
+
+.place-index li button > svg:first-child {
+  color: var(--m-accent);
+}
+
+.location-emblem path:last-child {
+  opacity: 0.57;
+}
+
+:host([data-meridian-theme='eclipse']) .location-emblem[data-face='1'] {
+  color: #d6b7ef;
+}
+
+:host([data-meridian-theme='eclipse']) .location-emblem[data-face='2'] {
+  color: #9cbaf1;
+}
+
+:host([data-meridian-theme='eclipse']) .location-emblem[data-face='3'] {
+  color: #9ec9d9;
+}
+
+@media (forced-colors: none) {
+  :host(:not([data-meridian-theme='eclipse'])) .location-emblem {
+    background: var(--m-planet, var(--m-strand)) center / contain no-repeat;
+  }
+
+  :host(:not([data-meridian-theme='eclipse'])) .location-emblem path {
+    display: none;
+  }
+
+  :host([data-meridian-theme='daywatch']) .location-emblem {
+    filter: brightness(0.73) saturate(1.13);
+  }
+
+  .location-emblem[data-orbit='1'] {
+    --m-planet: var(--m-arc);
+  }
+
+  .location-emblem[data-orbit='2'] {
+    --m-planet: var(--m-crossing);
+  }
+
+  .location-emblem[data-orbit='3'] {
+    --m-planet: var(--m-equator);
+  }
+}
+
+/* The line joins the place marks in the order they appear on this page. */
+.place-index li:not(:last-child) button::after,
+.place-index li:not(:first-child) button::before {
+  content: '';
+  position: absolute;
+  height: calc(50% - 12px);
+  width: 1px;
+  left: 19px;
+  bottom: 0;
+  background-color: var(--m-edge);
+}
+
+.place-index li:not(:first-child) button::before {
+  top: 0;
+  bottom: auto;
+}
+
+.place-index small {
+  color: var(--m-warn);
+  font-size: 13px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.place-index .place-count,
+.place-index li button > svg:last-child {
+  color: var(--m-dim);
+  font-size: 14px;
+  font-weight: 430;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .place-index:popover-open {
+    animation: unfold-reading 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: center top;
+  }
+
+  .place-index li button > svg:first-child {
+    transition: transform 370ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .place-index li button:is(:hover, :focus-visible) > svg:first-child {
+    transform: rotate(18deg);
+  }
+}
+
+@media (width <= 600px) {
+  .place-index {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
+}

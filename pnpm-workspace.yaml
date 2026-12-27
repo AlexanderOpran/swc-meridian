@@ -1,0 +1,6 @@
+enableGlobalVirtualStore: false
+
+overrides:
+  editorconfig>minimatch: 11.0.27
+  htmlparser2>domutils: 4.1.2
+  js-beautify>glob: 15.0.15

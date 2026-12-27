@@ -14,7 +14,7 @@ const required = [
   'log.html',
   'background.js',
   content,
-  'IBM-Plex-Sans-LICENSE.txt',
+  'Inter-LICENSE.txt',
   'icon/16.png',
   'icon/32.png',
   'icon/48.png',
@@ -89,7 +89,19 @@ for (const name of files) {
       !/fixture|Back to ships|meridian-(?:ship-scope|filters|inspector)|Northline 4/i.test(text),
       'Keep the unverified ship study and sample data out of play',
     )
-    assert(text.includes('data:image/webp'), 'Expected the bundled shipyard artwork')
+    // The horizons must travel with the extension. Never ship preview item pictures.
+    const vectors = Array.from(
+      text.matchAll(/data:image\/svg\+xml,([^"]*?%3c\/svg%3e)/gi),
+      ([data]) => decodeURIComponent(data),
+    )
+    for (const id of ['flash', 'glint', 'dawn']) {
+      assert(
+        vectors.some((image) => image.includes(`id='${id}'`)),
+        'Missing bundled horizon: ' + id,
+      )
+    }
+    assert(!/data:image\/(?:webp|jpe?g|png)/i.test(text), 'Unreviewed raster in content script')
+    assert(text.includes('data:font/woff2'), 'Expected the bundled interface typeface')
   }
 }
 console.log(

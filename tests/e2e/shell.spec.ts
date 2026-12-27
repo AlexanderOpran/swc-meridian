@@ -20,6 +20,7 @@ for (const theme of ['Sounding', 'Daywatch']) {
       await page.bringToFront()
     }
     await page.goto(items)
+    await button(page, 'Game menu').press('Enter')
     const rail = page.locator('#inventorypersonal')
     const current = rail.locator('a[data-meridian-current]')
     await expect(current).toHaveText('Items')
@@ -67,13 +68,13 @@ for (const viewport of viewports) {
     const { directory, field } = await openDirectory(page)
     const current = directory.getByRole('link', { name: 'Items', exact: true })
     await expect(current).toHaveAttribute('aria-current', 'page')
-    await expect(current).toHaveCSS('font-family', /Meridian Plex/)
-    await expect(page.locator('.game-bar')).toHaveCSS('font-family', /Meridian Plex/)
+    await expect(current).toHaveCSS('font-family', /Meridian Inter/)
+    await expect(page.locator('.game-bar')).toHaveCSS('font-family', /Meridian Inter/)
     await expect(page.locator('#inventorypersonal [data-meridian-current]')).toHaveText('Items')
     await expect(directory.getByRole('heading', { name: 'Control', exact: true })).toBeVisible()
     await expect(directory.getByRole('heading', { name: 'Personal inventory' })).toBeVisible()
     await capture(page, 'directory-' + viewport.width)
-    if (viewport.width !== 1920) await audit(page, 'meridian-deck', 'meridian-bridge')
+    if (viewport.width !== 1920) await audit(page, 'meridian-bridge')
     await field.fill('control')
     await expect(directory.getByRole('link')).toHaveCount(3)
     await field.fill('Ships')
@@ -109,15 +110,12 @@ test('the active destination follows ordinary links across activity boundaries',
   await field.press('ArrowDown')
   await expect(link).toBeFocused()
   await link.press('Enter')
-  const quick = page.getByRole('navigation', { name: 'Quick access' })
-  await expect(quick.getByRole('link', { name: 'Equipment' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
+  const dock = page.locator('.swc-content-rightmenu')
+  await expect(dock.locator('.menu [data-meridian-current]')).toHaveText('Equipment')
   await expect(
     page.locator('[data-meridian-items], [data-meridian-item-list], meridian-item-detail'),
   ).toHaveCount(0)
-  await expect(page.locator('.menu [data-meridian-current]')).toHaveText('Equipment')
+  await expect(button(page, 'Game menu')).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('#inventorypersonal [data-meridian-current]')).toHaveCount(0)
   await expect(button(page, 'Captain’s Log')).toBeVisible()
   await capture(page, 'equipment-shell')
@@ -131,6 +129,7 @@ test('the active destination follows ordinary links across activity boundaries',
   await extension.zoom200(page)
   await expect(nativeFilter).toHaveValue('survey')
   await audit(page, 'meridian-bridge')
+  const quick = page.getByRole('navigation', { name: 'Quick access' })
   await quick.getByRole('link', { name: 'Party' }).press('Enter')
   await expect(quick.getByRole('link', { name: 'Party' })).toHaveAttribute('aria-current', 'page')
   await openDirectory(page)
@@ -209,7 +208,9 @@ test('preserves changing announcements and the original banner through disable',
   await expect(scenery).toBeHidden()
 })
 
-test('compact keyboard order follows the two visible rows', async ({ page }) => {
+test('compact keyboard order follows alerts, navigation and inventory actions', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(items)
   const bridge = page.locator('meridian-bridge')
@@ -217,9 +218,15 @@ test('compact keyboard order follows the two visible rows', async ({ page }) => 
   const last = page.locator('.header_alertcontainer > a').last()
   await last.focus()
   await page.keyboard.press('Tab')
+  await expect(bridge.getByRole('button', { name: 'Navigate' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(bridge.getByRole('button', { name: 'Game menu' })).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(bridge.getByRole('button', { name: 'Captain’s Log' })).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(bridge.getByRole('link', { name: 'Ships', exact: true })).toBeFocused()
+  await expect(page.getByRole('button', { name: /4 with warnings/ })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('searchbox', { name: 'Find an item' })).toBeFocused()
 })
 
 test('the compass responds immediately, can be interrupted and honors reduced motion', async ({
@@ -227,7 +234,7 @@ test('the compass responds immediately, can be interrupted and honors reduced mo
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(items)
-  const compass = button(page, 'Navigate')
+  const compass = page.locator('meridian-bridge .navigate')
   const horizon = page.locator('meridian-bridge .horizon')
   const initial = await compass.boundingBox()
   await compass.press('Enter')
@@ -266,7 +273,7 @@ test('directory and rail share symbols with the original links and respect extra
 }) => {
   await page.goto(items)
   const rail = page.locator('.swc-content-rightmenu')
-  const control = rail.getByRole('link', { name: 'Equipment', exact: true })
+  const control = rail.locator('.menu a[href="?view=Equipment"]')
   const custom = control.locator('[data-meridian-insignia]')
   await expect(custom).toHaveCount(1)
   await expect(rail.locator('#inventorypersonal [data-meridian-insignia]')).toHaveCount(9)

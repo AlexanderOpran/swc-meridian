@@ -35,7 +35,7 @@ async function compile() {
     if (!refreshReview(revision) && once) process.exitCode = 1
   } else if (!fixture)
     console.log(
-      'Use npm run live:refresh on the shared Items or Equipment tab to apply this build.',
+      'Use pnpm run live:refresh on the shared Items or Equipment tab to apply this build.',
     )
 }
 

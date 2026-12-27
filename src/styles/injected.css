@@ -1,6 +1,9 @@
 @import url('./base.css');
+@import url('./place-index.css');
 @import url('./item-deck.css');
+@import url('./comparison.css');
 @import url('./motion.css');
+@import url('./floating.css');
 
 .deck-tools,
 .inventory-tools,
@@ -95,13 +98,6 @@
   color: var(--m-soft);
 }
 
-.inspector {
-  border: 1px solid var(--m-edge);
-  border-radius: 10px;
-  overflow: clip;
-  background: var(--m-panel);
-}
-
 .inspector-bar {
   justify-content: space-between;
   font-size: 15px;
@@ -141,20 +137,6 @@
   filter: drop-shadow(0 13px 10px rgb(1 5 10 / 48%));
 }
 
-.particulars {
-  padding: 20px 22px 22px;
-  overflow-wrap: anywhere;
-}
-
-.particulars :is(h1, h2) {
-  font-size: 24px;
-}
-
-.particulars p {
-  color: var(--m-dim);
-  margin-top: 4px;
-}
-
 .ship-status {
   color: var(--m-soft);
   gap: 8px;
@@ -162,38 +144,8 @@
   font-size: 14px;
 }
 
-.status-point {
-  width: 7px;
-  height: 7px;
-  background: var(--m-accent);
-  border-radius: 50%;
-}
-
 .warning {
   color: var(--m-warn);
-}
-
-.particulars dl {
-  margin: 16px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--m-edge);
-  display: grid;
-  gap: 10px;
-}
-
-.particulars dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.particulars dt {
-  color: var(--m-dim);
-}
-
-.particulars dd {
-  text-align: right;
-  font-weight: 500;
 }
 
 .log-action {
@@ -313,4 +265,21 @@
   .filters {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+:host([data-meridian-theme='eclipse']) .artwork {
+  background:
+    radial-gradient(ellipse at 50% 140%, #3b315a, transparent 72%),
+    var(--m-deep) url('../assets/orbit.svg?inline') center / cover no-repeat;
+}
+
+:host([data-meridian-theme='eclipse']) .log-action {
+  background: var(--m-selected);
+  border-color: var(--m-nav-line);
+  color: var(--m-nav-current);
+}
+
+:host([data-meridian-theme='eclipse']) .log-action:enabled:hover {
+  border-color: var(--m-accent);
+  color: var(--m-hover);
 }

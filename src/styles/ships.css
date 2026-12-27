@@ -142,10 +142,6 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
   border: 0;
 }
 
-[data-meridian-inventory][data-meridian-detail] {
-  grid-template-columns: max-content minmax(0, 1fr) clamp(340px, 27vw, 432px);
-}
-
 [data-meridian-inventory] [data-meridian-title] {
   font: 550 30px/1.2 var(--m-font);
   color: var(--m-text);
@@ -165,21 +161,9 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
   margin: 0;
 }
 
-[data-meridian-inventory][data-meridian-detail] [data-meridian-form] {
-  grid-column: 1 / 3;
-  margin-right: 8px;
-}
-
 [data-meridian-inventory] meridian-inspector {
-  grid-column: 3;
-  align-self: start;
-  position: sticky;
-  top: 16px;
-  min-width: 0;
-}
-
-[data-meridian-inventory]:not([data-meridian-detail]) meridian-inspector {
-  display: none;
+  position: absolute;
+  inset: 0 auto auto 0;
 }
 
 [data-meridian-form] > fieldset {
@@ -198,6 +182,10 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
   color: var(--m-soft);
   min-width: 0;
   max-width: 100%;
+}
+
+[data-meridian-form] > fieldset legend {
+  padding: 0;
 }
 
 [data-meridian-form] > fieldset :is(input, button) {
@@ -344,6 +332,15 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
   object-fit: contain;
 }
 
+[data-meridian-ships] [data-meridian-cell='ship'] > :is(img, canvas) {
+  border-radius: var(--m-radius);
+  cursor: pointer;
+}
+
+[data-meridian-ships] [data-meridian-cell='ship'] > :is(img, canvas):hover {
+  background: var(--m-raised);
+}
+
 [data-meridian-ships] td[data-meridian-cell='ship'] :is(strong, a, b) {
   display: block;
   color: var(--m-text);
@@ -413,9 +410,20 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
   padding: 0;
 }
 
-[data-meridian-ships] td[data-meridian-owned] button:is(:hover, [aria-current]) {
+[data-meridian-ships] td[data-meridian-owned] button:is(:hover, :focus-visible, [aria-current]) {
   color: var(--m-accent);
   background: color-mix(in srgb, var(--m-accent) 10%, transparent);
+}
+
+@media (pointer: coarse) {
+  [data-meridian-ships] [data-meridian-owned]:is(td, th) {
+    width: 52px;
+  }
+
+  [data-meridian-ships] td[data-meridian-owned] button {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -481,22 +489,14 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
     gap: 6px;
   }
 
-  [data-meridian-inventory],
-  [data-meridian-inventory][data-meridian-detail] {
+  [data-meridian-inventory] {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     padding-top: 22px;
   }
 
-  [data-meridian-inventory] meridian-filters,
-  [data-meridian-inventory] meridian-inspector {
+  [data-meridian-inventory] meridian-filters {
     grid-column: 1;
-    position: static;
-  }
-
-  [data-meridian-inventory][data-meridian-detail]
-    :is([data-meridian-title], meridian-filters, [data-meridian-form]) {
-    display: none;
   }
 }
 
@@ -577,7 +577,7 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
 
   [data-meridian-ships] tr {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto 40px;
+    grid-template-columns: 40px minmax(0, 1fr) auto 44px;
     align-items: center;
     gap: 7px 4px;
     border-bottom: 1px solid var(--m-rule);
@@ -621,7 +621,7 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
   }
 
   [data-meridian-ships] tr td[data-meridian-owned] button {
-    width: 40px;
+    width: 44px;
     height: 44px;
   }
 

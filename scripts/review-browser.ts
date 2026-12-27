@@ -87,10 +87,12 @@ export async function requestReview(revision: string, origin: string, inspectOnl
     if (root.dataset.meridianBuild !== revision) return 'stale'
     if (equipment) {
       const bridges = document.querySelectorAll(
-        '[data-meridian-shell] > .swc_header > meridian-bridge',
+        '[data-meridian-shell] > :is(.swc_header, .swc-content-rightmenu) > meridian-bridge',
       )
       const bar = bridges[0]?.shadowRoot?.querySelector('.game-bar')
-      const active = bar?.querySelectorAll<HTMLAnchorElement>('a[aria-current="page"]')
+      const active = document.querySelectorAll<HTMLAnchorElement>(
+        '[data-meridian-shell] > .swc-content-rightmenu .menu a[data-meridian-current]',
+      )
       if (
         bridges.length !== 1 ||
         !bar ||

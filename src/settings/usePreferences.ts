@@ -14,6 +14,8 @@ export function usePreferences(store: PreferencesStore) {
   let revision = 0
   let unsubscribe: (() => void) | undefined
   let stopped = false
+  let writing = false
+  let refreshAfterWrite = false
 
   async function load() {
     const current = ++revision
@@ -34,10 +36,16 @@ export function usePreferences(store: PreferencesStore) {
     if (stopped) return
     try {
       unsubscribe ??= store.watch(() => {
-        if (!stopped)
-          load().catch(() => {
-            issue.value = 'Can’t refresh settings.'
-          })
+        if (stopped) return
+        // Chromium may deliver our own storage event before set() resolves.
+        // Keep the chosen radio checked until the authoritative refresh lands.
+        if (writing) {
+          refreshAfterWrite = true
+          return
+        }
+        load().catch(() => {
+          issue.value = 'Can’t refresh settings.'
+        })
       })
       load().catch(() => {
         issue.value = 'Can’t load settings.'
@@ -51,6 +59,8 @@ export function usePreferences(store: PreferencesStore) {
   async function save<K extends Preference>(key: K, value: Preferences[K]) {
     if (pending.value || stopped) return
     pending.value = true
+    writing = true
+    let failed = false
     const current = ++revision
     try {
       const next = await store.set(key, value)
@@ -59,9 +69,14 @@ export function usePreferences(store: PreferencesStore) {
         issue.value = ''
       }
     } catch {
-      if (current === revision) issue.value = 'Change wasn’t saved. Try again.'
+      failed = true
     } finally {
-      if (current === revision) pending.value = false
+      writing = false
+      if (refreshAfterWrite && !stopped) {
+        refreshAfterWrite = false
+        await load()
+      } else if (current === revision) pending.value = false
+      if (failed && !stopped) issue.value = 'Change wasn’t saved. Try again.'
     }
   }
 

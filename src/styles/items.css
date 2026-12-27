@@ -39,32 +39,9 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
   background: var(--m-ink);
 }
 
+/* Only a requested reading enters the browser top layer. The table keeps its width. */
 meridian-item-detail[data-meridian-owned] {
-  display: none;
-}
-
-[data-meridian-shell] .swc-content-left:has(> [data-meridian-pinned]) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(300px, 23vw, 388px);
-  column-gap: 16px;
-  align-items: start;
-  align-content: start;
-}
-
-[data-meridian-shell]
-  .swc-content-left:has(> [data-meridian-pinned])
-  > :not([data-meridian-items], [data-meridian-pinned]) {
-  grid-column: 1 / -1;
-}
-
-[data-meridian-shell] meridian-item-detail[data-meridian-pinned] {
-  position: sticky;
-  top: 12px;
-  display: block;
-  max-height: calc(100dvh - 24px);
-  overflow: auto;
-  margin-right: 12px;
-  scrollbar-color: var(--m-control) var(--m-deep);
+  display: contents;
 }
 
 [data-meridian-items] {
@@ -490,7 +467,7 @@ meridian-item-detail[data-meridian-owned] {
     display: block;
   }
 
-  [data-meridian-item-list] tbody:first-child {
+  [data-meridian-item-list] tbody:first-of-type {
     position: absolute;
     overflow: hidden;
     width: 1px;
@@ -598,5 +575,38 @@ meridian-item-detail[data-meridian-owned] {
 
   [data-meridian-item-list] .inventory_image .blockImage {
     height: auto;
+  }
+}
+
+@container (width < 600px) {
+  [data-meridian-items] .inventory_header,
+  [data-meridian-items] .inventory_select {
+    gap: 4px 8px;
+    font-size: 13px;
+    padding: 5px 12px;
+    reading-flow: flex-visual;
+  }
+
+  [data-meridian-items] .inventory_middle {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+
+  [data-meridian-items] .inventory_middle a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+  }
+
+  [data-meridian-items] .inventory_select :is(button, select),
+  [data-meridian-items] .inventory_header :is(button, select) {
+    font-size: 14px;
+    padding: 5px 8px;
+    min-height: 38px;
+  }
+
+  [data-meridian-items] .inventory_select > span {
+    margin-inline-start: auto;
   }
 }

@@ -1,0 +1,324 @@
+@import url('./eclipse-bays.css');
+
+/* Each verified tbody still contains the original row, editor and form controls.
+   A caption shares the outer grid and inserts one stop per visible place. */
+[data-meridian-items] [data-meridian-item-list] > caption[data-meridian-owned] {
+  display: none;
+}
+
+[data-meridian-items] [data-meridian-item-list][data-meridian-bays] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 322px), 1fr));
+  padding: 0 clamp(12px, 1.65cqi, 32px) 28px;
+  box-sizing: border-box;
+
+  /* Do not anchor the viewport to the first DOM row when a different
+     shelf moved. Native editors below the inventory remain valid anchors. */
+  overflow-anchor: none;
+  background: var(--m-ink);
+  reading-flow: grid-rows;
+}
+
+/* A native filter may hide its row only. Leave its body measurable to the
+   adapter so showing it again works, without taking up a visible grid cell. */
+[data-meridian-bays][data-meridian-item-list] > tbody:not([data-meridian-bay]) {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+}
+
+[data-meridian-items] [data-meridian-item-list][data-meridian-bays] > caption[data-meridian-owned] {
+  display: contents;
+}
+
+[data-meridian-bays] [data-meridian-bay] {
+  order: attr(data-meridian-bay type(<integer>), 0);
+  min-width: 0;
+}
+
+[data-meridian-bays] h2[data-meridian-bay] {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 20px 0 11px;
+  overflow-wrap: anywhere;
+  color: var(--m-text);
+  font: 570 18px/1.3 var(--m-font);
+  letter-spacing: -0.02em;
+  text-align: left;
+  border-bottom: 1px solid var(--m-edge);
+  scroll-margin-top: 6px;
+}
+
+[data-meridian-bays] h2[data-meridian-bay] > svg {
+  color: var(--m-accent);
+  flex: none;
+}
+
+[data-meridian-bays] h2[data-meridian-bay] small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-dim);
+  font: 460 14px/1.4 var(--m-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+
+[data-meridian-bays] h2[data-meridian-bay] small:last-child:has(svg) {
+  color: var(--m-warn);
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] {
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--m-rule);
+  border-inline-end: 1px solid var(--m-rule);
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr:where(:not([hidden], .hidden)) {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  height: 100%;
+  grid-template-columns: 76px minmax(0, 1fr) 32px 32px 32px;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px 8px;
+  padding: 13px 15px 10px 12px;
+  border: 0;
+  align-items: start;
+  color: var(--m-text);
+  reading-flow: grid-rows;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(n) {
+  box-sizing: border-box;
+  border: 0;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font: 420 14px/1.4 var(--m-font);
+  color: var(--m-soft);
+  white-space: normal;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:first-child {
+  grid-area: 1 / 5;
+  justify-self: end;
+  margin: -4px -3px 0 0;
+  position: static;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(2) {
+  grid-area: 1 / 1 / 3;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  padding-right: 5px;
+  text-align: center;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(2) > a {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 8px;
+  background: var(--m-panel);
+  border: 1px solid var(--m-rule);
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(2) img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+[data-meridian-bays]
+  > tbody[data-meridian-bay]
+  > tr
+  > td:nth-child(2)
+  > button[data-meridian-owned] {
+  flex-flow: row nowrap;
+  width: auto;
+  padding: 4px;
+  min-height: 32px;
+  margin: 0;
+  gap: 4px;
+  color: var(--m-accent);
+  font: 490 13px/1.25 var(--m-font);
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(2) > button svg {
+  display: inline-block;
+  flex: none;
+  width: 15px;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(3) {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 2 / 2 / 5;
+  align-items: flex-start;
+  gap: 1px;
+  font-size: 13px;
+  color: var(--m-dim);
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(3) > strong {
+  order: -1;
+  max-width: 100%;
+  color: var(--m-text);
+  letter-spacing: -0.018em;
+  font: 585 17px/1.3 var(--m-font);
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(3) > a,
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(4) > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  max-width: 100%;
+  color: var(--m-accent);
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  font: 460 14px/1.3 var(--m-font);
+}
+
+[data-meridian-bays]
+  > tbody[data-meridian-bay]
+  > tr
+  > td:nth-child(3)
+  > a:where(:hover, :focus-visible),
+[data-meridian-bays]
+  > tbody[data-meridian-bay]
+  > tr
+  > td:nth-child(4)
+  > a:where(:hover, :focus-visible) {
+  text-decoration-color: currentcolor;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(4) {
+  grid-area: 2 / 2 / 3 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  font-size: 13px;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(4) > em {
+  color: var(--m-soft);
+  font-style: normal;
+  font-size: 14px;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(4)::before,
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(5)::before {
+  content: none;
+}
+
+/* The adapter reads the separate label and type nodes directly. */
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(3) > br {
+  display: none;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(4) > br {
+  display: block;
+  line-height: 0;
+  height: 0;
+  width: 0;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(5) {
+  grid-area: 3 / 1 / 4 / 3;
+  align-self: center;
+  font-size: 13px;
+  color: var(--m-dim);
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(5) > span:where(:first-child) {
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+[data-meridian-bays]
+  > tbody[data-meridian-bay]
+  > tr
+  > td:nth-child(5)
+  :is(.warning, [role='alert']) {
+  color: var(--m-warn);
+  font-weight: 560;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(6) {
+  grid-area: 3 / 3;
+  align-self: center;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(6) > a {
+  min-height: 32px;
+  min-width: 32px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--m-radius);
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(7) {
+  grid-area: 3 / 4 / 4 / -1;
+  align-self: center;
+  text-align: right;
+}
+
+[data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(7) > button {
+  padding: 6px;
+  width: 100%;
+  font-size: 14px;
+  border-color: transparent;
+  background: transparent;
+}
+
+[data-meridian-bays]
+  > tbody[data-meridian-bay]
+  > tr
+  > td:nth-child(7)
+  > button:enabled:is(:hover, :focus-visible) {
+  background: var(--m-selected);
+  border-color: var(--m-control);
+}
+
+@media (pointer: coarse), (width <= 600px) {
+  [data-meridian-bays]
+    > tbody[data-meridian-bay]
+    > tr
+    > td:nth-child(2)
+    > button[data-meridian-owned],
+  [data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(7) > button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-meridian-bays] > tbody[data-meridian-bay] > tr > td:nth-child(2) > a {
+    transition:
+      border-color var(--m-ease),
+      transform var(--m-ease);
+  }
+
+  [data-meridian-bays]
+    > tbody[data-meridian-bay]
+    > tr:is(:hover, :focus-within)
+    > td:nth-child(2)
+    > a {
+    border-color: var(--m-control);
+    transform: translateY(-1px);
+  }
+}

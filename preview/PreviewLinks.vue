@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { themes } from '../src/settings/model'
 import { previewLink, previewTheme } from './theme'
 
 const props = defineProps<{ inventory: 'items' | 'ships'; native: boolean }>()
@@ -6,14 +7,17 @@ const items = props.inventory === 'items'
 const original = items ? './native-items.html' : './native.html'
 const preview = items ? './items.html' : './ships.html'
 const sameScreen = location.search + location.hash
-const alternate = previewTheme === 'daywatch' ? 'sounding' : 'daywatch'
-const switchLink = previewLink(location.href, alternate)
+const alternatives = themes
+  .filter((theme) => theme.value !== previewTheme)
+  .map(({ value, label }) => ({ label, href: previewLink(location.href, value) }))
 </script>
 
 <template>
   <a v-if="native" :href="previewLink(preview + sameScreen)">Preview</a>
   <template v-else>
-    <a :href="switchLink">Switch to {{ alternate === 'daywatch' ? 'Daywatch' : 'Sounding' }}</a>
+    <a v-for="alternative in alternatives" :key="alternative.label" :href="alternative.href">
+      Switch to {{ alternative.label }}
+    </a>
     <a :href="previewLink('./gallery.html')">Component gallery</a>
     <a v-if="items" :href="previewLink('./ships.html')">Ship inventory</a>
     <a v-else :href="previewLink('./items.html')">Item inventory</a>

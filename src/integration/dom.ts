@@ -119,19 +119,22 @@ export function rememberPosition(opener: HTMLElement | null): ReturnPoint {
   }
 }
 
-/** Restore the exact scroll position. If expanding a table shortened the page
- * past that position, anchor the original row where the player last saw it. */
+/** Keep the old scroll position unless the page shrank or the viewport changed. */
 export function restorePosition(saved: ReturnPoint, target: HTMLElement | null) {
   target?.focus({ preventScroll: true })
   const page = document.scrollingElement ?? document.documentElement
   const limit = page.scrollHeight - page.clientHeight
   const reflow = saved.top > limit || saved.viewport !== window.innerWidth
-  const top =
-    reflow && target && target === saved.opener && saved.offset !== undefined
-      ? target.getBoundingClientRect().top +
-        window.scrollY -
-        Math.max(0, Math.min(saved.offset, window.innerHeight - target.offsetHeight))
-      : saved.top
+  let top = saved.top
+  if (reflow && target && target === saved.opener && saved.offset !== undefined) {
+    const rect = target.getBoundingClientRect()
+    if (rect.height > 0) {
+      // Leave room for the focus outline and fractional scrolling at browser zoom.
+      const gap = 6
+      const offset = Math.max(gap, Math.min(saved.offset, window.innerHeight - rect.height - gap))
+      top = rect.top + window.scrollY - offset
+    }
+  }
   window.scrollTo({ top, left: saved.left, behavior: 'instant' })
 }
 

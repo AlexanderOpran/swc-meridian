@@ -97,7 +97,7 @@ test('a compact draft remains reachable by keyboard and closing requires confirm
   await log.keyboard.press('Escape')
   await expect(body).toHaveValue('Still editing')
   await button(log, 'Close log').press('Enter')
-  await Promise.all([log.waitForEvent('close'), button(log, 'Discard changes').press('Space')])
+  await closeLog(log, 'Discard changes')
 })
 
 test('find, edit and export saved notes, confirm before discarding or deleting', async ({

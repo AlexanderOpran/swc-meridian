@@ -88,6 +88,40 @@ describe('inventory controls', () => {
 })
 
 describe('toolbar popup', () => {
+  it('keeps the chosen theme checked when its storage notification arrives before the write resolves', async () => {
+    const store = demoSettings()
+    let notify: (() => void) | undefined
+    vi.spyOn(store, 'watch').mockImplementation((listener) => {
+      notify = listener
+      return () => {
+        notify = undefined
+      }
+    })
+    const panel = mount(SettingsPanel, {
+      attachTo: document.body,
+      props: { store, openLog: () => Promise.resolve() },
+    })
+    await flushPromises()
+    const day = panel.get<HTMLInputElement>('input[aria-label="Daywatch"]').element
+    type Saved = Awaited<ReturnType<typeof store.get>>
+    let finishRefresh: ((value: Saved) => void) | undefined
+    const refresh = new Promise<Saved>((resolve) => {
+      finishRefresh = resolve
+    })
+    vi.spyOn(store, 'get').mockReturnValueOnce(refresh)
+    day.click()
+    notify?.()
+    await flushPromises()
+    expect(day.checked).toBe(true)
+    expect(day.matches(':disabled')).toBe(true)
+    finishRefresh?.({ ...(await store.get()), tools: false })
+    await flushPromises()
+    expect(day.checked).toBe(true)
+    expect(day.matches(':disabled')).toBe(false)
+    expect(panel.get('[aria-label="Personal tools"]').attributes('aria-checked')).toBe('false')
+    panel.unmount()
+  })
+
   it('restores keyboard focus lost during a write without stealing it from another control', async () => {
     const panel = mount(SettingsPanel, {
       attachTo: document.body,

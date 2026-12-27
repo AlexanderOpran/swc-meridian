@@ -160,6 +160,7 @@ function readItem(row: HTMLTableRowElement, cached?: ItemRow): ItemRow | null {
 export function readItemTable(
   table: HTMLTableElement,
   cache?: ReadonlyMap<HTMLTableRowElement, ItemRow>,
+  caption: HTMLTableCaptionElement | null = null,
 ): ItemTable | null {
   const first = table.tBodies[0]
   const form = table.parentElement
@@ -171,14 +172,23 @@ export function readItemTable(
     table.tFoot ||
     !first ||
     excluded(first) ||
-    first !== table.firstElementChild ||
+    table.caption !== caption ||
+    table.children.length !== table.tBodies.length + (caption ? 1 : 0) ||
+    (caption && table.firstElementChild !== caption) ||
+    first !== (caption ? caption.nextElementSibling : table.firstElementChild) ||
     table.querySelector('table')
   )
     return null
   const header = single(first.rows)
   if (
+    first.children.length !== 1 ||
     !header?.matches('tr.header') ||
     excluded(header) ||
+    // The grouped layout clips this heading row. Never bury native actions or filters.
+    header.matches('[tabindex], [contenteditable], [onclick]') ||
+    header.querySelector(
+      'a, input, button, select, textarea, [tabindex], [contenteditable], [onclick], [role="button"], [role="link"]',
+    ) ||
     !regularCells(header) ||
     Array.from(header.cells).some(
       (cell, index) => lines(cell).join(' ').toLowerCase() !== headings[index],
@@ -193,7 +203,7 @@ export function readItemTable(
   for (const body of table.tBodies) {
     if (body === first) continue
     const row = single(body.rows)
-    if (!row) return null
+    if (!row || body.children.length !== 1) return null
     // Measure visibility once. A filter may leave checked controls in this
     // form. Count those controls without reading the hidden object's details.
     if (excluded(body) || excluded(row)) {

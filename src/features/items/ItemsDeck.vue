@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue'
 import type { ItemsController } from '../../integration/items'
-import BearingSight from '../../ui/BearingSight.vue'
+import ItemReading from './ItemReading.vue'
+import PlaceIndex from './PlaceIndex.vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import ItemPortrait from './ItemPortrait.vue'
 import ItemStatusLines from './ItemStatusLines.vue'
 import type { Item } from './model'
+import { locations, needsAttention } from './locations'
 
 const props = defineProps<{
   controller: ItemsController
@@ -17,16 +19,18 @@ defineEmits<{ log: [event: MouseEvent] }>()
 const deck = ref<HTMLElement>()
 const finder = ref<HTMLInputElement>()
 const view = computed(() => props.controller.state.value)
-const active = computed(() => view.value.active)
+const grouped = computed(() => props.controller.grouped.value)
+const places = computed(() => locations(view.value.items))
+const warnings = computed(() => view.value.items.filter(needsAttention))
+
+function reviewWarnings(event: MouseEvent) {
+  const first = warnings.value[0]
+  if (!first || !(event.currentTarget instanceof HTMLElement)) return
+  props.controller.inspect({ kind: 'item', key: first.key, warnings: true }, event.currentTarget)
+}
+
 const searching = computed(() => !!view.value.query.trim())
 const checkedMatches = computed(() => view.value.matches.filter((item) => item.selected).length)
-const currentIndex = computed(() =>
-  view.value.matches.findIndex((item) => item.key === active.value?.key),
-)
-const paging = computed(() => currentIndex.value >= 0 && view.value.matches.length > 1)
-const pinned = computed(() => props.controller.pinned.value)
-const inspecting = computed(() => !!active.value || view.value.comparing)
-
 function find(event: Event) {
   if (event.target instanceof HTMLInputElement) props.controller.search(event.target.value)
 }
@@ -44,9 +48,8 @@ function compare(event: MouseEvent) {
 function escape(event: KeyboardEvent) {
   if (event.defaultPrevented || event.key !== 'Escape') return
   if (event.target === finder.value && searching.value) return
-  if (inspecting.value) {
-    props.controller.close()
-  } else return
+  if (!view.value.comparing) return
+  props.controller.close()
   event.preventDefault()
   event.stopPropagation()
 }
@@ -55,53 +58,97 @@ function escape(event: KeyboardEvent) {
 watchEffect((cleanup) => {
   const element = deck.value
   element?.addEventListener('keydown', escape)
-  const side = props.controller.detail
-  side.addEventListener('keydown', escape)
   cleanup(() => {
     element?.removeEventListener('keydown', escape)
-    side.removeEventListener('keydown', escape)
   })
 })
 </script>
 
 <template>
   <div ref="deck" class="items-deck">
-    <div v-show="!inspecting || pinned" class="item-query">
-      <h1>Items</h1>
-      <div v-if="view.items.length || view.hiddenChecks" class="counts" role="status">
-        <span>{{ view.items.length }} shown</span>
-        <span v-if="view.selected.length" :key="view.selected.length"
-          >{{ view.selected.length }} selected here</span
-        >
-        <span v-if="view.hiddenChecks" class="hidden-checks"
-          >{{ view.hiddenChecks }} checked in hidden rows</span
-        >
-      </div>
-      <div v-if="view.items.length" class="filters">
-        <label class="text-field">
-          <UiIcon name="search" />
-          <input
-            ref="finder"
-            type="search"
-            aria-label="Find an item"
-            placeholder="Find an item"
-            :value="view.query"
-            @input="find"
-            @keydown.enter.prevent.stop="open(view.matches[0], finder)"
-          />
-        </label>
-        <button
-          v-if="view.selected.length > 1"
-          type="button"
-          class="secondary compare"
-          :aria-label="'Compare ' + view.selected.length + ' selected here'"
-          @click="compare"
-        >
-          <UiIcon name="compare" /> <span
-            >Compare {{ view.selected.length
-            }}<span class="compare-scope"> selected here</span></span
+    <div v-show="!view.comparing" class="item-query">
+      <span
+        v-if="view.selected.length"
+        :key="view.selected.length"
+        aria-hidden="true"
+        class="transit"
+      ></span>
+      <div class="items-summary">
+        <h1>Items</h1>
+        <div v-if="view.items.length || view.hiddenChecks" class="counts" role="status">
+          <span>{{ view.items.length }} shown</span>
+          <span v-if="view.selected.length" :key="view.selected.length"
+            >{{ view.selected.length }} selected here</span
           >
+          <span v-if="view.hiddenChecks" class="hidden-checks"
+            >{{ view.hiddenChecks }} checked in hidden rows</span
+          >
+        </div>
+        <button
+          v-if="warnings.length"
+          type="button"
+          class="review-warnings"
+          aria-haspopup="dialog"
+          title="Review items with warnings"
+          @click="reviewWarnings"
+        >
+          <UiIcon name="warning" :size="17" /> {{ warnings.length }} with warnings
+          <UiIcon name="right" :size="14" />
         </button>
+      </div>
+      <div v-if="view.items.length" class="item-commands">
+        <div class="filters">
+          <label class="text-field">
+            <UiIcon name="search" />
+            <input
+              ref="finder"
+              type="search"
+              aria-label="Find an item"
+              placeholder="Find an item"
+              :value="view.query"
+              @input="find"
+              @keydown.enter.prevent.stop="open(view.matches[0], finder)"
+            />
+          </label>
+          <button
+            v-if="view.selected.length > 1"
+            type="button"
+            class="secondary compare"
+            :aria-label="'Compare ' + view.selected.length + ' selected here'"
+            @click="compare"
+          >
+            <UiIcon name="compare" /> <span
+              >Compare {{ view.selected.length
+              }}<span class="compare-scope"> selected here</span></span
+            >
+          </button>
+        </div>
+        <div v-if="controller.canGroup" class="shelf-tools">
+          <PlaceIndex
+            v-if="grouped && places.length > 1"
+            :places="places"
+            :face="controller.placeFace"
+            @jump="controller.jump"
+          />
+          <div class="shelf-switch" role="group" aria-label="Item layout">
+            <button
+              type="button"
+              :aria-pressed="grouped"
+              title="Group equipment by location"
+              @click="controller.layout(true)"
+            >
+              <UiIcon name="inventory" :size="18" /> By location
+            </button>
+            <button
+              type="button"
+              :aria-pressed="!grouped"
+              title="Show the game’s inventory order"
+              @click="controller.layout(false)"
+            >
+              <UiIcon name="manifest" :size="18" /> List
+            </button>
+          </div>
+        </div>
       </div>
       <p v-if="searching && view.items.length" class="item-hint" role="status">
         <span>
@@ -127,113 +174,82 @@ watchEffect((cleanup) => {
       </p>
     </div>
 
-    <Teleport v-if="inspecting" :to="controller.detail" :disabled="!pinned">
-      <section
-        class="item-inspection"
-        :class="{ pinned }"
-        :aria-label="view.comparing ? 'Compare selected items' : 'Item details'"
-      >
-        <div class="inspector-bar">
-          <button class="quiet return-to-list" type="button" @click="controller.close">
-            <UiIcon name="back" /> Back to items
-          </button>
-          <div v-if="paging" class="step-controls">
-            <button
-              type="button"
-              class="icon-button"
-              aria-label="Previous item"
-              :disabled="currentIndex === 0"
-              @click="open(view.matches[currentIndex - 1])"
-            >
-              <UiIcon name="left" />
-            </button>
-            <span>{{ currentIndex + 1 }} of {{ view.matches.length }}</span>
-            <button
-              type="button"
-              class="icon-button"
-              aria-label="Next item"
-              :disabled="currentIndex === view.matches.length - 1"
-              @click="open(view.matches[currentIndex + 1])"
-            >
-              <UiIcon name="right" />
-            </button>
-          </div>
-        </div>
-        <div v-if="active" class="item-detail">
-          <div v-if="active.artwork" :key="active.key" class="artwork">
-            <BearingSight />
-            <ItemPortrait :item="active" :paint="controller.paint" />
-          </div>
-          <div class="item-identity" aria-live="polite">
-            <h2 v-if="pinned">{{ active.name }}</h2>
-            <h1 v-else>{{ active.name }}</h1>
-            <p>{{ active.type }}</p>
-            <span
-              v-if="active.selected || view.selected.length"
-              class="ship-status"
-              :class="{ unmarked: !active.selected }"
-            >
-              <UiIcon v-if="active.selected" name="check" />
-              {{ active.selected ? 'Selected on this page' : 'Not selected for actions' }}
-            </span>
-          </div>
-          <dl v-if="active.location.length || active.status.length">
-            <div v-if="active.location.length">
-              <dt>Location</dt>
-              <dd>{{ active.location.join('\n') }}</dd>
-            </div>
-            <div v-if="active.status.length">
-              <dt>Status</dt>
-              <dd><ItemStatusLines :lines="active.status" /></dd>
-            </div>
-          </dl>
-        </div>
-
-        <table v-else class="item-compare">
-          <caption>
-            <h1>{{ view.selected.length }} selected on this page</h1>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Item</th>
-              <th scope="col">Location</th>
-              <th scope="col">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in view.selected" :key="item.key">
-              <th scope="row">
-                <div class="item-reference">
-                  <ItemPortrait
-                    v-if="item.artwork"
-                    :item="item"
-                    :paint="controller.paint"
-                    thumbnail
-                  />
-                  <span>{{ item.name }}<small>{{ item.type }}</small></span>
-                </div>
-              </th>
-              <td>{{ item.location.join('\n') }}</td>
-              <td><ItemStatusLines :lines="item.status" /></td>
-            </tr>
-          </tbody>
-        </table>
-        <div v-if="tools || !pinned" class="inspection-actions">
-          <button v-if="!pinned" type="button" class="quiet" @click="controller.close">
-            Close details
-          </button>
-          <button
-            v-if="tools"
-            type="button"
-            class="secondary"
-            :class="{ 'log-action': pinned }"
-            :aria-busy="opening"
-            @click="$emit('log', $event)"
-          >
-            <UiIcon name="log" /> Open Captain’s Log <UiIcon name="external" :size="16" />
-          </button>
-        </div>
-      </section>
+    <Teleport :to="controller.detail">
+      <ItemReading
+        :controller="controller"
+        :tools="tools"
+        :opening="opening"
+        @log="$emit('log', $event)"
+      />
     </Teleport>
+    <section
+      v-if="view.comparing"
+      class="item-inspection comparing"
+      aria-label="Compare selected items"
+    >
+      <div class="inspector-bar">
+        <button class="quiet return-to-list" type="button" @click="controller.close()">
+          <UiIcon name="back" /> Back to items
+        </button>
+        <h1 id="comparison-heading">Comparing {{ view.selected.length }} visible items</h1>
+        <span v-if="view.hiddenChecks" class="comparison-note" role="status">
+          <UiIcon name="warning" :size="16" /> {{ view.hiddenChecks }} more checked in hidden rows
+        </span>
+      </div>
+      <table class="item-compare" aria-labelledby="comparison-heading">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">Location</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="item in view.selected"
+            :key="item.key"
+            :class="{ attention: needsAttention(item) }"
+          >
+            <th scope="row">
+              <div class="item-reference">
+                <ItemPortrait
+                  v-if="item.artwork"
+                  :item="item"
+                  :paint="controller.paint"
+                  thumbnail
+                />
+                <span>{{ item.name }}<small>{{ item.type }}</small></span>
+              </div>
+            </th>
+            <td>
+              <span class="comparison-field" aria-hidden="true">
+                <UiIcon name="places" :size="17" /> Location
+              </span>
+              <span>{{ item.location.join('\n') || 'No location shown' }}</span>
+            </td>
+            <td>
+              <span class="comparison-field" aria-hidden="true">
+                <UiIcon name="bearing" :size="17" /> Status
+              </span>
+              <ItemStatusLines v-if="item.status.length" :lines="item.status" />
+              <span v-else>No status shown</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="inspection-actions">
+        <button type="button" class="quiet" @click="controller.close()">Close details</button>
+        <button
+          v-if="tools"
+          type="button"
+          class="secondary"
+          :aria-busy="opening"
+          @click="$emit('log', $event)"
+        >
+          <UiIcon name="log" /> Open Captain’s Log <UiIcon name="external" :size="16" />
+        </button>
+      </div>
+    </section>
   </div>
 </template>

@@ -96,6 +96,7 @@ describe('messages between the game and extension', () => {
       'blob:https://www.swcombine.com/example',
       'https://unrelated@www.swcombine.com/',
       'http://127.0.0.1:4173/',
+      'http://127.0.0.1:4174/',
     ]) {
       expect(acceptsOrigin(url)).toBe(false)
     }

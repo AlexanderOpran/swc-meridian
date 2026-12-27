@@ -6,6 +6,7 @@ import { includeStudies } from '../build-mode'
 import Study from './FleetPanels.vue'
 import ItemsDeck from '../features/items/ItemsDeck.vue'
 import GameHeader from '../features/shell/GameHeader.vue'
+import StationSpine from '../features/shell/StationSpine.vue'
 import type { ShellController } from './shell'
 import type { ItemsController } from './items'
 import type { InventoryController } from './inventory'
@@ -42,9 +43,25 @@ async function launch(event: MouseEvent) {
   <Teleport v-if="shell && panels.bridge" :to="panels.bridge">
     <GameHeader
       :links="shell.links.value"
+      :items="items && !items.state.value.comparing ? items.state.value.items : []"
+      :mode="shell.dock.mode.value"
+      :menu-first="shell.dock.near.value"
       :tools="tools"
       :opening="opening"
       :failed="failed"
+      :eclipse="!!panels.spine"
+      @menu="shell.dock.toggleMenu"
+      @log="launch"
+      @locate="items?.locate($event)"
+    />
+  </Teleport>
+  <Teleport v-if="panels.spine && shell?.dock.mode.value === 'spine'" :to="panels.spine">
+    <StationSpine
+      :links="shell.links.value"
+      :tools="tools"
+      :opening="opening"
+      :menu-first="shell.dock.near.value"
+      @menu="shell.dock.toggleMenu"
       @log="launch"
     />
   </Teleport>

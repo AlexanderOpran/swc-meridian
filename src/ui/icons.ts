@@ -1,6 +1,12 @@
 // Original 24-unit symbols. Share the same paths with inline decorations on verified links.
 export const icons = {
+  dock: 'M6 4h13l2 2v12l-2 2H5l-2-2V7l3-3Z M9 4v16 M16 9l-3 3 3 3',
+  unfold: 'M6 4h13l2 2v12l-2 2H5l-2-2V7l3-3Z M9 4v16 M14 9l3 3-3 3',
+  stations: 'M3 5h4l2 2h12M3 12h8m4 0h6M3 19h4l2-2h12',
   bearing: 'M15 2v3M2 15h3M8 20a8 8 0 1 0-4-10 M5 19l4-9 10-5-5 10z',
+  manifest: 'M4 5h2m4 0h10M4 12h2m4 0h10M4 19h2m4 0h10',
+  places:
+    'M2 14c2-7 11-11 20-7M3 16c7-4 14-4 18 2M8 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 15a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   overview: 'M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z',
   inventory: 'm12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5v4',
   travel: 'M3 18c-2-2 2-7 8-10s10-4 11-2-2 6-7 9-9 5-12 3z M6 12a6 6 0 1 1 12 0 6 6 0 0 1-12 0',
@@ -25,6 +31,7 @@ export const icons = {
   download: 'M12 3v12m5-5-5 5-5-5M4 16v4h16v-4',
   private: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
   compare: 'M4 4h6v16H4z M14 4h6v16h-6z',
+  pin: 'm14 2 8 8m-2-2-6 7v4l-9-9h4l7-6M9 15l-6 6',
   edit: 'm4 16 13-13 4 4-13 13-5 1z M14 6l4 4',
   check: 'm5 12 4 4L19 6',
   tag: 'M3 4h8l10 10-7 7L3 10z M7 8h.1',

@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser'
 import { fixtureBuild } from '../build-mode'
+import { fixtureOrigin } from '../fixture-origin'
 import { inactive, readPreferences, type Preferences } from './model'
 
 export const signalKey = 'session:interfaceChanged'
@@ -22,7 +23,7 @@ export function acceptsOrigin(url: string | undefined): boolean {
     const { origin, protocol, username, password } = new URL(url)
     if (username || password) return false
     return fixtureBuild
-      ? protocol === 'http:' && origin === 'http://127.0.0.1:4173'
+      ? protocol === 'http:' && origin === fixtureOrigin
       : protocol === 'https:' && origin === 'https://www.swcombine.com'
   } catch {
     return false

@@ -45,21 +45,28 @@ for (const viewport of viewports) {
     await expect(detail).toHaveAttribute('data-meridian-theme', 'sounding')
     await resetPosition(page)
     await capture(page, `sounding-${viewport.width}`)
-    await popup.getByRole('radio', { name: 'Daywatch' }).click()
-    await expect(deck).toHaveAttribute('data-meridian-theme', 'daywatch')
-    await expect(detail).toHaveAttribute('data-meridian-theme', 'daywatch')
-    await resetPosition(page)
-    await capture(page, `daywatch-${viewport.width}`)
-    if (viewport.width === 1366) {
-      await button(page, 'Inspect Deepwell').press('Enter')
-      await expect(detail.getByText('Replace filter')).toBeVisible()
-      await audit(page, 'meridian-deck', 'meridian-item-detail')
-      await capture(page, 'daywatch-warning')
+    async function captureTheme(name: 'Daywatch' | 'Eclipse') {
+      const theme = name.toLowerCase()
+      await popup.getByRole('radio', { name, exact: true }).click()
+      await expect(deck).toHaveAttribute('data-meridian-theme', theme)
+      await expect(detail).toHaveAttribute('data-meridian-theme', theme)
+      await resetPosition(page)
+      await capture(page, `${theme}-${viewport.width}`)
+      if (viewport.width === 1366) {
+        await button(page, 'Inspect Deepwell').press('Enter')
+        await expect(detail.getByText('Replace filter')).toBeVisible()
+        await audit(page, 'meridian-deck', 'meridian-item-detail')
+        await capture(page, `${theme}-warning`)
+        await button(page, 'Back to items').press('Enter')
+      }
+      if (viewport.width === compact.width) {
+        await button(page, 'Compare 2 selected here').press('Enter')
+        await audit(page, 'meridian-deck')
+        await capture(page, `${theme}-compare`)
+        await button(page, 'Back to items').press('Enter')
+      }
     }
-    if (viewport.width === compact.width) {
-      await button(page, 'Compare 2 selected here').press('Enter')
-      await audit(page, 'meridian-deck')
-      await capture(page, 'daywatch-compare')
-    }
+    await captureTheme('Daywatch')
+    await captureTheme('Eclipse')
   })
 }

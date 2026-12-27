@@ -7,6 +7,7 @@ export function selectionScope(
   form: HTMLFormElement,
   changes: Changes,
   onNoticeChange: () => void,
+  compare: (opener: HTMLButtonElement) => void,
 ) {
   const panel = form.querySelector(':scope > .inventory_action_pane')
   const notices = selectionNotices(form)
@@ -14,13 +15,25 @@ export function selectionScope(
   const summary = changes.own(document.createElement('div'))
   changes.mark(summary, 'item-scope')
   const count = document.createElement('span')
+  const inspectSet = document.createElement('button')
+  inspectSet.type = 'button'
+  inspectSet.hidden = true
+  inspectSet.append(symbol('compare', 16), 'Compare')
+  inspectSet.addEventListener(
+    'click',
+    (event) => {
+      event.stopPropagation()
+      compare(inspectSet)
+    },
+    { signal },
+  )
   const message = document.createElement('span')
   const returnToNotice = document.createElement('button')
   summary.hidden = true
   returnToNotice.type = 'button'
   returnToNotice.textContent = 'Review game notice'
   message.append(symbol('warning', 17), document.createTextNode(''))
-  summary.append(count, message, returnToNotice)
+  summary.append(count, message, returnToNotice, inspectSet)
   panel?.prepend(summary)
 
   let selected = 0
@@ -76,6 +89,8 @@ export function selectionScope(
     if (checked === selected && concealed === hidden && count.textContent) return
     selected = checked
     hidden = concealed
+    inspectSet.hidden = checked < 2
+    inspectSet.setAttribute('aria-label', 'Compare ' + checked + ' visible items')
     count.textContent = hidden
       ? `${selected} selected here · ${hidden} more checked in hidden rows`
       : `${selected} selected on this page`

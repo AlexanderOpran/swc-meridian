@@ -1,0 +1,135 @@
+import { expect } from '@playwright/test'
+import { audit, button, select, test } from './fixture'
+
+for (const theme of ['Sounding', 'Daywatch', 'Eclipse']) {
+  test(
+    theme + ' follows the rendered gear and preserves editor, check and focus',
+    async ({ page, extension }) => {
+      const popup = await extension.open('popup')
+      await popup.getByRole('radio', { name: theme, exact: true }).click()
+      await page.bringToFront()
+      await page.goto('/native-items.html')
+      const north = button(page, 'Inspect Northline 4')
+      const checked = select(page, 'Blue forge')
+      const name = page.getByRole('textbox', { name: 'Group name' })
+      await expect(north).toHaveAttribute('aria-keyshortcuts', /ArrowDown/)
+      await checked.check()
+      await name.fill('Unsubmitted tools')
+      await name.press('Alt+k')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await name.press('ArrowLeft')
+      await expect(name).toBeFocused()
+      await page.evaluate(async () => {
+        await document.fonts.ready
+      })
+      await north.press('ArrowRight')
+      const second = theme === 'Eclipse' ? 'Deepwell' : 'Hearthlight'
+      await expect(button(page, 'Inspect ' + second)).toBeFocused()
+      await expect(page.getByRole('tooltip').getByRole('heading')).toHaveText(second)
+      await page.keyboard.press('ArrowDown')
+      await expect(button(page, 'Inspect Winter light')).toBeFocused()
+      await page.keyboard.press('ArrowUp')
+      await page.keyboard.press('ArrowLeft')
+      await expect(north).toBeFocused()
+      await page.keyboard.press('Shift+ArrowDown')
+      await expect(north).toBeFocused()
+      await page.keyboard.press('Enter')
+      const pinned = page.getByRole('dialog', { name: 'Item details' })
+      await expect(pinned.getByRole('heading')).toHaveText('Northline 4')
+      await page.keyboard.press('ArrowRight')
+      await expect(pinned.getByRole('heading')).toHaveText('Hearthlight')
+      await page.keyboard.press('ArrowLeft')
+      await expect(pinned.getByRole('heading')).toHaveText('Northline 4')
+      await page.keyboard.press('Escape')
+      await expect(north).toBeFocused()
+      await expect(page.getByRole('tooltip')).toHaveCount(0)
+      await button(page, 'List').click()
+      await north.press('ArrowDown')
+      await expect(button(page, 'Inspect Deepwell')).toBeFocused()
+      await page.keyboard.press('ArrowRight')
+      await expect(button(page, 'Inspect Deepwell')).toBeFocused()
+      await expect(checked).toBeChecked()
+      await expect(select(page, 'Northline 4')).not.toBeChecked()
+      await expect(select(page, 'Deepwell')).not.toBeChecked()
+      await expect(name).toHaveValue('Unsubmitted tools')
+      await expect(page.getByRole('status', { name: 'Inventory feedback' })).toBeEmpty()
+    },
+  )
+}
+
+test('Alt+K finds current gear without navigating or clearing the separate highlight', async ({
+  page,
+}) => {
+  await page.goto('/native-items.html')
+  const inventory = page.getByRole('searchbox', { name: 'Find an item' })
+  await inventory.fill('survey')
+  const check = select(page, 'Northline 4')
+  await check.check()
+  const url = page.url()
+  await button(page, 'Game menu').focus()
+  await page.keyboard.press('Alt+k')
+  const field = page.getByRole('searchbox', { name: 'Find a destination or item' })
+  await expect(field).toBeFocused()
+  await field.fill('dock 3 Ember')
+  const result = page.getByRole('button', { name: /Deepwell .*Locate/ })
+  await expect(result).toHaveCount(1)
+  await field.press('Enter')
+  await expect(result).toBeFocused()
+  await result.press('Enter')
+  const trigger = button(page, 'Inspect Deepwell')
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toBeInViewport()
+  await expect(page.getByRole('tooltip')).toContainText('Replace filter')
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await expect(inventory).toHaveValue('survey')
+  await expect(check).toBeChecked()
+  await expect(select(page, 'Deepwell')).not.toBeChecked()
+  await expect(page).toHaveURL(url)
+})
+
+test('activity menus keep the current station and return to the opener', async ({ page }) => {
+  await page.goto('/native-items.html')
+  const tabs = page.getByRole('navigation', { name: 'Game activities' })
+  const opener = tabs.getByRole('button', { name: 'Inventory' })
+  await opener.press('ArrowDown')
+  const ships = tabs.getByRole('link', { name: 'Ships', exact: true })
+  await expect(ships).toBeFocused()
+  await expect(tabs.getByRole('link', { name: 'Items', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await page.keyboard.press('End')
+  await expect(tabs.getByRole('link', { name: 'Raw Materials' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(ships).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(opener).toBeFocused()
+  await expect(ships).toBeHidden()
+  await opener.click()
+  await expect(ships).toBeInViewport({ ratio: 1 })
+  await audit(page, 'meridian-bridge')
+  await page.getByRole('searchbox', { name: 'Find an item' }).click()
+  await expect(ships).toBeHidden()
+})
+
+test('a selection plays one bounded transit, with no animation under reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/native-items.html')
+  const sky = page.locator('meridian-deck .transit')
+  await expect(button(page, 'Inspect Northline 4')).toBeVisible()
+  await expect(sky).toHaveCount(0)
+  await select(page, 'Northline 4').check()
+  await expect(sky).toHaveCSS('animation-name', 'cross-horizon')
+  await expect(sky).toHaveCSS('animation-iteration-count', '1')
+  await expect(sky).toHaveCSS('pointer-events', 'none')
+  await sky.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((anim) => anim.finished))
+  })
+  await expect(sky).toHaveCSS('opacity', '0')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await select(page, 'Deepwell').check()
+  await expect(sky).toHaveCSS('animation-name', 'none')
+})

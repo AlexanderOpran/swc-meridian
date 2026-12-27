@@ -3,6 +3,7 @@ import { reviewing } from '../build-mode'
 import type { GameFrame } from '../adapters/game-shell'
 import { readItemTable, type ItemInventory, type ItemRow, type ItemTable } from '../adapters/items'
 import { projectItems, type Item, type ItemView, type Inspection } from '../features/items/model'
+import { bearings, neighbor } from '../features/items/wayfinding'
 import {
   Changes,
   discardCopies,
@@ -13,15 +14,28 @@ import {
   type Surface,
 } from './dom'
 import { paintArt } from './paint'
+import { previewIntent } from './floating'
+import { createBays } from './bays'
 import { selectionScope } from './item-scope'
+
+type Preview = { key: number; anchor: HTMLElement }
 
 export interface ItemsController {
   state: ShallowRef<ItemView>
+  grouped: ShallowRef<boolean>
+  canGroup: boolean
+  placeFace: (label: string) => number
+  layout: (byPlace: boolean) => void
+  jump: (label: string) => void
+  locate: (key: number) => void
+  reference: (trigger: HTMLElement) => HTMLElement
   detail: HTMLElement
-  pinned: ShallowRef<boolean>
+  anchor: ShallowRef<HTMLElement | null>
+  preview: ShallowRef<Preview | null>
+  endPreview: () => void
   search: (query: string) => void
   inspect: (inspection: Inspection, opener?: HTMLElement) => void
-  close: () => void
+  close: (restoreFocus?: boolean) => void
   paint: (canvas: HTMLCanvasElement, key: number, thumbnail?: boolean) => () => void
   dispose: () => void
 }
@@ -33,7 +47,12 @@ interface Entry {
   dispose: () => void
 }
 
-function decorate(source: ItemRow, key: number, inspect: ItemsController['inspect']): Entry {
+function decorate(
+  source: ItemRow,
+  key: number,
+  inspect: ItemsController['inspect'],
+  intent: (key: number, anchor: HTMLElement) => () => void,
+): Entry {
   const { row, check, name } = source
   const changes = new Changes()
   changes.mark(check, 'check')
@@ -43,6 +62,8 @@ function decorate(source: ItemRow, key: number, inspect: ItemsController['inspec
   label.textContent = 'Inspect'
   button.append(symbol('search', 17), label)
   button.setAttribute('aria-label', `Inspect ${name}`)
+  button.setAttribute('aria-haspopup', 'dialog')
+  button.setAttribute('aria-keyshortcuts', bearings.join(' '))
   button.addEventListener(
     'click',
     (event) => {
@@ -60,11 +81,18 @@ function decorate(source: ItemRow, key: number, inspect: ItemsController['inspec
     changes.supply(check, 'aria-label', `Select ${name}`)
   }
   row.cells[1]?.append(button)
+  const triggers: HTMLElement[] = [button]
+  if (source.art && !source.art.closest('[title]')) triggers.push(source.art)
+  const identity = row.cells[2]?.querySelector<HTMLElement>(':scope > strong')
+  if (identity && !identity.matches('[title], :has(input, textarea, select, [contenteditable])'))
+    triggers.push(identity)
+  const removeIntent = triggers.map((node) => intent(key, node))
   return {
     key,
     source,
     button,
     dispose() {
+      removeIntent.forEach((remove) => remove())
       row.removeAttribute('data-meridian-match')
       row.removeAttribute('data-meridian-inspecting')
       changes.close()
@@ -89,18 +117,70 @@ export function enhanceItems(
   const changes = new Changes()
   const { signal } = changes.abort
   const state = shallowRef(projectItems([], '', null))
-  const column = frame?.column ?? null
-  const pinned = shallowRef(false)
-  let wide = !!column && column.clientWidth >= 1160
-  const showScope = selectionScope(form, changes, scheduleSelection)
+  const preview = shallowRef<Preview | null>(null)
+  const anchor = shallowRef<HTMLElement | null>(null)
+  let returning = false
+  const showScope = selectionScope(form, changes, scheduleSelection, (opener) =>
+    inspect({ kind: 'comparison' }, opener),
+  )
   let entries: Entry[] = []
   const byKey = new Map<number, Entry>()
+  const bays = createBays(table, changes)
+  let byLocation: Entry[] = []
   let concealed: HTMLInputElement[] = []
   const hiddenCount = () => concealed.reduce((count, check) => count + Number(check.checked), 0)
   let query = ''
   let inspection: Inspection | null = null
   let previous: ReturnPoint | undefined
-  let beforeComparison: { item: Inspection; origin: ReturnPoint | undefined } | undefined
+
+  table.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        !(event.target instanceof HTMLButtonElement)
+      )
+        return
+      const direction = bearings.find((key) => key === event.key)
+      if (!direction || !entries.some(({ button }) => button === event.target)) return
+      event.preventDefault()
+      event.stopPropagation()
+      // Sample layout only when the player moves. No resize cache or pointer polling.
+      const visible = entries.map(({ button, source }) => ({
+        button,
+        box: source.row.getBoundingClientRect(),
+      }))
+      const origin = visible.find(({ button }) => button === event.target)
+      if (!origin) return
+      const next = neighbor(origin, visible, direction)
+      if (!next) return
+      if (next.box.top < 12 || next.box.bottom > innerHeight - 12) {
+        next.button.closest('tr')?.scrollIntoView({ block: 'center', behavior: 'instant' })
+      }
+      next.button.focus()
+    },
+    { signal },
+  )
+
+  function intent(key: number, trigger: HTMLElement) {
+    return previewIntent(
+      trigger,
+      () => {
+        if (returning || inspection || !byKey.has(key)) return
+        preview.value = { key, anchor: trigger }
+      },
+      () => {
+        if (preview.value?.anchor !== trigger) return
+        if (!detail.container.querySelector('[role="tooltip"]:hover')) preview.value = null
+      },
+    )
+  }
+
   changes.mark(root, 'items')
   changes.mark(table, 'item-list')
   changes.mark(form, 'item-form')
@@ -143,10 +223,16 @@ export function enhanceItems(
     if (!saved) return
     queueMicrotask(() => {
       if (signal.aborted) return
-      const target = saved.opener?.isConnected
-        ? saved.opener
-        : surface.container.querySelector('input')
-      restorePosition(saved, target)
+      const target =
+        saved.opener?.isConnected && !saved.opener.closest('[hidden]')
+          ? saved.opener
+          : surface.container.querySelector('input')
+      returning = true
+      try {
+        restorePosition(saved, target)
+      } finally {
+        returning = false
+      }
     })
   }
 
@@ -158,8 +244,9 @@ export function enhanceItems(
   }
 
   function update() {
-    const view = projectItems(entries.map(toItem), query, inspection, hiddenCount())
-    // Check focus before hiding a pinned panel. A native editor may already be active.
+    const ordered = bays.grouped.value ? byLocation : entries
+    const view = projectItems(ordered.map(toItem), query, inspection, hiddenCount())
+    // A native editor may own the focus when an update removes the inspected row.
     const dismissed = inspection && !view.comparing && !view.active
     const returnFocus = dismissed && focusedInspection()
     const matches = new Set(view.matches.map((item) => item.key))
@@ -167,11 +254,16 @@ export function enhanceItems(
     for (const { key, source, button } of entries) {
       source.row.toggleAttribute('data-meridian-match', searching && matches.has(key))
       source.row.toggleAttribute('data-meridian-inspecting', view.active?.key === key)
-      if (view.active?.key === key) button.setAttribute('aria-current', 'true')
-      else button.removeAttribute('aria-current')
+      const expanded = view.active?.key === key
+      if (button.ariaExpanded !== String(expanded)) button.ariaExpanded = String(expanded)
+      if (expanded && button.ariaCurrent !== 'true') button.ariaCurrent = 'true'
+      else if (!expanded && button.hasAttribute('aria-current'))
+        button.removeAttribute('aria-current')
     }
-    pinned.value = wide && !!view.active
-    detail.host.toggleAttribute('data-meridian-pinned', pinned.value)
+    const hint = preview.value
+    if (hint && (!hint.anchor.isConnected || !byKey.has(hint.key))) preview.value = null
+    if (!view.active) anchor.value = null
+    else if (!anchor.value?.isConnected) anchor.value = byKey.get(view.active.key)?.button ?? null
     if (reviewing)
       table.toggleAttribute(
         'data-meridian-browsing',
@@ -181,34 +273,34 @@ export function enhanceItems(
     showScope(view.selected.length, view.hiddenChecks)
     if (dismissed) {
       inspection = null
-      beforeComparison = undefined
       if (returnFocus) restore(previous)
       previous = undefined
     }
   }
 
   function inspect(next: Inspection, opener?: HTMLElement) {
+    preview.value = null
     const stepping = !!inspection && !opener
-    beforeComparison =
-      next.kind === 'comparison' && inspection?.kind === 'item'
-        ? { item: inspection, origin: previous }
-        : undefined
-    if (!stepping) previous = rememberPosition(opener ?? null)
+    if (!stepping) {
+      previous = rememberPosition(opener ?? null)
+      // Keep Previous and Next stationary while paging through the matches.
+      anchor.value =
+        next.kind === 'item'
+          ? next.warnings
+            ? (opener ?? null)
+            : (byKey.get(next.key)?.button ?? null)
+          : null
+    }
     inspection = next
     update()
     queueMicrotask(() => {
       if (signal.aborted || !inspection) return
-      const targetPanel = pinned.value ? detail : surface
-      const back = targetPanel.container.querySelector<HTMLButtonElement>('.return-to-list')
-      if (pinned.value && next.kind === 'item') {
-        const row = byKey.get(next.key)?.source.row
-        row?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-        detail.host.scrollTop = 0
-      }
+      const panel = next.kind === 'item' ? detail : surface
+      const back = panel.container.querySelector<HTMLButtonElement>('.return-to-list')
       if (stepping) {
-        const focused = targetPanel.host.shadowRoot?.activeElement
-        if (!focused?.matches('.step-controls button:enabled')) {
-          const target = targetPanel.container.querySelector<HTMLButtonElement>(
+        const focused = panel.host.shadowRoot?.activeElement
+        if (!focused?.matches('.item-inspection button:enabled')) {
+          const target = panel.container.querySelector<HTMLButtonElement>(
             '.step-controls button:enabled',
           )
           ;(target ?? back)?.focus({ preventScroll: true })
@@ -216,8 +308,11 @@ export function enhanceItems(
         return
       }
       back?.focus({ preventScroll: true })
-      if (back && !pinned.value)
-        surface.host.scrollIntoView({ block: 'start', behavior: 'instant' })
+      if (next.kind === 'comparison' && back) {
+        const { top } = surface.host.getBoundingClientRect()
+        if (top < 0 || top > 100)
+          surface.host.scrollIntoView({ block: 'start', behavior: 'instant' })
+      }
     })
   }
 
@@ -231,17 +326,32 @@ export function enhanceItems(
         current &&
         current.key === row.key &&
         current.button.parentElement === row.row.cells[1] &&
-        current.source.name === row.name
+        current.source.name === row.name &&
+        current.source.art === row.art
       ) {
         current.source = row
         return current
       }
       current?.dispose()
-      return decorate(row, row.key, inspect)
+      return decorate(row, row.key, inspect, intent)
     })
     for (const removed of remaining.values()) removed.dispose()
     byKey.clear()
-    for (const entry of entries) byKey.set(entry.key, entry)
+    for (const entry of entries) {
+      byKey.set(entry.key, entry)
+      const { source } = entry
+      const description = [
+        source.type,
+        ...source.location,
+        ...source.status.map((line) => (line.warning ? 'Warning. ' : '') + line.text),
+      ].join('. ')
+      if (entry.button.ariaDescription !== description) entry.button.ariaDescription = description
+    }
+    const keys = bays.organize(entries.map(toItem), (key) => byKey.get(key)?.source.row)
+    byLocation = keys.flatMap((key) => {
+      const entry = byKey.get(key)
+      return entry ? [entry] : []
+    })
     update()
   }
 
@@ -268,6 +378,10 @@ export function enhanceItems(
         'rowspan',
         'disabled',
         'aria-hidden',
+        'tabindex',
+        'contenteditable',
+        'onclick',
+        'href',
         'role',
         'style',
       ],
@@ -295,7 +409,7 @@ export function enhanceItems(
       }
       if (row) cache.delete(row)
     }
-    const next = readItemTable(table, cache)
+    const next = readItemTable(table, cache, bays.caption)
     if (!next || next.header !== header) {
       rescan()
       return
@@ -313,7 +427,7 @@ export function enhanceItems(
       if (signal.aborted) return
       if (
         hiddenCount() !== state.value.hiddenChecks ||
-        entries.some(
+        (bays.grouped.value ? byLocation : entries).some(
           (entry, index) => entry.source.check.checked !== state.value.items[index]?.selected,
         )
       )
@@ -324,60 +438,75 @@ export function enhanceItems(
     form.addEventListener(event, scheduleSelection, { signal })
   }
   reconcile(binding)
-  const first = entries[0]
-  if (wide && first) {
-    inspection = { kind: 'item', key: first.key }
-    update()
-  }
-  // Measure the inventory column, not the whole browser. A player's native
-  // navigation rail can claim different amounts of the available width.
-  const resize =
-    column && typeof ResizeObserver !== 'undefined'
-      ? new ResizeObserver(([entry]) => {
-          if (!entry || signal.aborted) return
-          const next = entry.contentRect.width >= 1160
-          if (wide === next) return
-          wide = next
-          const focused = focusedInspection()
-          if (!wide && !previous && !focused) inspection = null
-          update()
-          if (focused && state.value.active) {
-            queueMicrotask(() => {
-              if (signal.aborted) return
-              const panel = pinned.value ? detail : surface
-              if (focused.isConnected) focused.focus()
-              else panel.container.querySelector<HTMLButtonElement>('.return-to-list')?.focus()
-            })
-          }
-        })
-      : null
-  if (column) resize?.observe(column)
   observe()
 
   return {
     state,
+    grouped: bays.grouped,
+    canGroup: bays.supported,
+    placeFace: bays.face,
+    layout(byPlace) {
+      preview.value = null
+      bays.layout(byPlace)
+      update()
+    },
+    jump(label) {
+      const key = bays.jump(label)
+      if (key === undefined) return
+      // The headings live in one caption. Resume Tab order inside the chosen shelf.
+      returning = true
+      try {
+        byKey.get(key)?.button.focus({ preventScroll: true })
+      } finally {
+        returning = false
+      }
+    },
+    locate(key) {
+      const entry = byKey.get(key)
+      if (!entry || !entry.button.isConnected) return
+      // Only focus our inspection control. The original form, checks and search survive.
+      inspection = null
+      previous = undefined
+      preview.value = null
+      update()
+      entry.source.row.scrollIntoView({ block: 'center', behavior: 'instant' })
+      entry.button.focus({ preventScroll: true })
+      if (window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+        entry.source.row.animate([{ backgroundColor: 'var(--m-selected)' }, {}], {
+          duration: 840,
+          easing: 'cubic-bezier(.16, 1, .3, 1)',
+        })
+      }
+    },
+    reference(trigger) {
+      const row = trigger.closest('tr')
+      if (!row || row.closest('table') !== table) return trigger
+      return bays.grouped.value ? row : (row.cells[2] ?? trigger)
+    },
     detail: detail.container,
-    pinned,
+    anchor,
+    preview,
+    endPreview() {
+      preview.value = null
+    },
     inspect,
     search(value) {
       query = value
       update()
     },
-    close() {
+    close(restoreFocus = true) {
       const current = entries.find((entry) => entry.key === state.value.active?.key)
       const saved = previous ?? rememberPosition(current?.button ?? null)
-      inspection = wide ? (beforeComparison?.item ?? null) : null
-      previous = inspection ? beforeComparison?.origin : undefined
-      beforeComparison = undefined
+      inspection = null
+      previous = undefined
       update()
-      restore(saved)
+      if (restoreFocus) restore(saved)
     },
     paint(canvas, key, thumbnail) {
       return paintArt(byKey.get(key)?.source.art, canvas, thumbnail)
     },
     dispose() {
       observer.disconnect()
-      resize?.disconnect()
       if (reviewing) table.removeAttribute('data-meridian-browsing')
       for (const entry of entries) entry.dispose()
       changes.close()

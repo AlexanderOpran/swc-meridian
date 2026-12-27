@@ -106,7 +106,8 @@ defineEmits<{ toggle: [] }>()
 
 @media (forced-colors: active) {
   .switch-track::after {
-    background: ButtonText;
+    /* A filled border stays visible when both backgrounds become ButtonFace. */
+    border: 8px solid ButtonText;
   }
 }
 </style>

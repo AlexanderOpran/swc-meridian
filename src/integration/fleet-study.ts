@@ -5,6 +5,7 @@ import { createSurface, symbol, type Changes } from './dom'
 import { enhanceInventory } from './inventory'
 import type { Panels } from './page'
 import ships from '../styles/ships.css?inline'
+import fleetDetail from '../styles/fleet-detail.css?inline'
 
 /** Fixture-only integration. Neither this table shape nor its navigation is verified in play. */
 export function readFleetStudy(doc: Document) {
@@ -41,20 +42,14 @@ export function readFleetStudy(doc: Document) {
       }
       if (binding) {
         const filters = createSurface('meridian-filters', shadowCss)
-        const detail = createSurface('meridian-inspector', shadowCss)
+        const detail = createSurface('meridian-inspector', shadowCss + fleetDetail)
         changes.mark(filters.host, 'theme', theme)
         changes.mark(detail.host, 'theme', theme)
         binding.heading.after(changes.own(filters.host))
         binding.form.after(changes.own(detail.host))
         panels.filters = filters.container
         panels.detail = detail.container
-        return enhanceInventory(binding, rebuild, () => {
-          queueMicrotask(() =>
-            detail.container
-              .querySelector<HTMLButtonElement>('.return-to-list')
-              ?.focus({ preventScroll: true }),
-          )
-        })
+        return enhanceInventory(binding, rebuild, detail.container)
       }
       return undefined
     },

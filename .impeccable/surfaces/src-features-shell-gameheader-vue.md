@@ -2,30 +2,23 @@
 version: 1
 slug: "src-features-shell-gameheader-vue"
 primary_target: "src/features/shell/GameHeader.vue"
-related_targets: ["src/adapters/game-shell.ts","src/styles/shell.css","src/styles/game-header.css","src/integration/shell.ts","src/features/shell/StationMark.vue"]
+related_targets: ["src/adapters/game-shell.ts","src/styles/shell.css","src/styles/game-header.css","src/integration/shell.ts","src/features/shell/StationMark.vue","src/features/shell/eclipse-glyphs.ts"]
 ---
 
-# Shared navigation
+# Meridian navigation
 
-Mode: Operate. The player moves between nearby equipment, party controls and owned assets. The game decides what is available here.
+Operate. Find gear, reach a nearby activity and return to it with a keyboard or mouse. Directly inspect the original destinations. See docs/game-ui-brief.md for the player’s scenario.
 
 ## Direction contract
 
-**THESIS** A working ship’s directory. Keep the current activity in view and distinguish nearby equipment from the full inventory.
+**THESIS** A folded star chart keeps the current activity in view. Navigation recedes once the player has arrived.
 
-**OWN-WORLD** Retain Sounding and Daywatch, the game’s banner, alert strip and native artwork. Sea glass marks a single active bearing on the quick links.
+**OWN-WORLD** An ink field, a fine silver rim, grounded crescent and bespoke solid station silhouettes. Violet marks the current station. Sea-glass and ivory watches favor a low horizon.
 
-**STORY** Recognize the current destination, unfold Navigate, find a route by task or label, follow the original destination. Escape returns to the opener without changing the game.
+**STORY** Read the game clock and the active station. Search current gear and destinations with Alt+K. Inspect a piece or open the original route. Escape returns to the invoker.
 
-**FIRST VIEWPORT** The native alert and account strip stays above a full-width 96px bridge with a visible ship and planetary sunrise. Beside the Meridian mark sit four activity shortcuts, Navigate and Captain’s Log. Compact screens give destinations a second row. Fold only verified, empty decorative layers. Leave every meaningful game control intact.
+**FIRST VIEWPORT** Eclipse sets an 80px station spine beside a quiet world bar. Sounding and Daywatch bring the most useful stations into a horizontal bar. Original menus unfold on demand. A short arc travels across the header on engagement.
 
-**FORM** Extend the drydock identification sheet, grounded direction 3, seed:766fe513e17568f4. The compass turns as the directory opens. A fixed place for the active screen connects inventory, control and reference.
+**FORM** Folded astronomical charts, grounded direction 4, seed:fdd8944d7107306f. Observatory, direction 1 from this roll, sets the horizontal sibling treatment.
 
 **FINISH** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
-
-## Motion and polish
-
-- **Focal moment** When Navigate opens, the compass sweeps from the ship heading to an open arc and a short sweep of starlight crosses the orbital horizon. The directory is usable on the first frame.
-- **Continuity** Every room, ship, item and crew shortcut keeps its own silhouette in the directory. Active bearing, hover and keyboard focus are separate states. The destination text never moves.
-- **Feedback** Ink plates brighten under the cursor. The bearing locks to the active station. Close and Escape restore focus to the compass. Search understands both Control and Position.
-- **Budget** No ambient loops, live canvas, simulated telemetry or waiting for the animation. One 540ms sequence on disclosure, 160ms details. The still state at reduced motion is complete.

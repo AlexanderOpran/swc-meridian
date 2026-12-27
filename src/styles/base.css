@@ -121,6 +121,11 @@ svg {
   vertical-align: middle;
 }
 
+html[data-meridian-theme='eclipse'] .brand img,
+:host([data-meridian-theme='eclipse']) .brand img {
+  filter: hue-rotate(95deg) saturate(1.25);
+}
+
 .primary {
   background: var(--m-accent);
   color: var(--m-accent-ink);

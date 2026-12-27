@@ -2,7 +2,9 @@
 export const deny = [
   '.env',
   '.env.*',
-  '*.{crt,pem}',
+  '*.{crt,pem,key,har}',
+  '**/meridian-log-*.json',
+  '**/playwright/.auth/**',
   '**/.git/**',
   '**/SWC_CODEX_BRIEF.md',
   '**/.claude/**',

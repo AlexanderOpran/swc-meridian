@@ -3,7 +3,12 @@ import { button, compact, select, test } from './fixture'
 
 async function inspectDeepwell(page: Page) {
   await page.goto('/native-items.html')
-  await button(page, 'Inspect Deepwell').click()
+  const opener = button(page, 'Inspect Deepwell')
+  await opener.click()
+  await expect(opener).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByRole('dialog', { name: 'Item details' }).getByRole('heading')).toHaveText(
+    'Deepwell',
+  )
   await expect(button(page, 'Back to items')).toBeFocused()
 }
 
@@ -11,6 +16,7 @@ async function hideDeepwell(page: Page) {
   await select(page, 'Deepwell').evaluate((check) =>
     check.closest('tr')?.setAttribute('hidden', ''),
   )
+  await expect(page.locator('meridian-item-detail [popover]')).toHaveCount(0)
   await expect(button(page, 'Back to items')).toHaveCount(0)
 }
 
@@ -19,6 +25,9 @@ test('a disappearing item leaves an in-progress native edit focused', async ({ p
   const group = page.getByRole('textbox', { name: 'Group name' })
   await group.fill('Survey')
   await group.press('End')
+  await group.press('Escape')
+  await expect(group).toBeFocused()
+  await expect(page.getByRole('dialog', { name: 'Item details' })).toBeVisible()
   await hideDeepwell(page)
   await expect(group).toBeFocused()
   await expect(group).toBeInViewport()

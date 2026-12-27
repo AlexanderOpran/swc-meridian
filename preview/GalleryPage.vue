@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import InventoryTools from '../src/features/inventory/InventoryTools.vue'
 import { project, allShips, type Filters } from '../src/features/inventory/model'
 import PreferenceSwitch from '../src/features/settings/PreferenceSwitch.vue'
-import type { Theme } from '../src/settings/model'
+import { themes, type Theme } from '../src/settings/model'
 import { useDocumentTheme } from '../src/settings/useDocumentTheme'
 import UiIcon from '../src/ui/UiIcon.vue'
 import BrandMark from '../src/ui/BrandMark.vue'
@@ -46,10 +46,15 @@ const empty = project([], allShips, null, false)
       <BrandMark />
       <label class="theme">
         Theme
-        <select v-model="theme">
-          <option value="sounding">Sounding</option>
-          <option value="daywatch">Daywatch</option>
-        </select>
+        <span class="filter-field">
+          <span class="theme-swatch" aria-hidden="true"></span>
+          <select v-model="theme">
+            <option v-for="option in themes" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+          <UiIcon name="down" :size="16" />
+        </span>
       </label>
       <nav aria-label="Local previews">
         <a :href="previewLink('./ships.html', theme)">Ship inventory</a>
@@ -164,7 +169,17 @@ header {
   color: var(--m-dim);
 }
 
-.theme select,
+.theme-swatch {
+  position: absolute;
+  left: 10px;
+  width: 30px;
+  pointer-events: none;
+}
+
+.theme select {
+  padding-left: 50px;
+}
+
 .sample input {
   min-height: 40px;
   background: var(--m-field);
@@ -291,7 +306,7 @@ p {
     min-height: 44px;
   }
 
-  .theme select,
+  .theme .filter-field,
   .sample input {
     min-height: 44px;
   }
@@ -308,6 +323,16 @@ p {
 
   .dense label span:last-child {
     font-size: 14px;
+  }
+}
+
+@media (width < 354px) {
+  .theme-swatch {
+    display: none;
+  }
+
+  .theme select {
+    padding-left: 10px;
   }
 }
 </style>

@@ -161,6 +161,9 @@ test('Daywatch persists across new tabs and propagates to native, shadow and edi
   await capture(log, 'log-daywatch-1366')
   await audit(popup, 'button[aria-label="Meridian enabled"]')
   await audit(log, 'textarea')
+  await button(page, 'Inspect Aster Vale').press('Enter')
+  await expect(page.getByRole('complementary', { name: 'Ship details' })).toBeVisible()
+  await capture(page, 'ship-details-daywatch-1366')
   await audit(page, 'meridian-deck', 'meridian-filters', 'meridian-inspector')
 
   await popup.reload()

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { brand } from '../../brand'
-import type { PreferencesStore, Theme } from '../../settings/model'
+import { themes, type PreferencesStore, type Theme } from '../../settings/model'
 import { useDocumentTheme } from '../../settings/useDocumentTheme'
 import { usePreferences } from '../../settings/usePreferences'
 import BrandMark from '../../ui/BrandMark.vue'
@@ -13,10 +13,6 @@ const { view, pending, issue, toggle, setTheme, retry } = usePreferences(props.s
 const opening = ref(false)
 const failed = ref(false)
 const themeGroup = useId()
-const themes = [
-  { value: 'sounding', label: 'Sounding', tone: 'Dark' },
-  { value: 'daywatch', label: 'Daywatch', tone: 'Light' },
-] as const
 const selection = ref<Theme>()
 const panel = useTemplateRef<HTMLElement>('panel')
 let priorFocus: Element | null = null
@@ -106,9 +102,17 @@ async function launch() {
             :checked="(selection ?? view.theme) === option.value"
             @change="chooseTheme(option.value)"
           />
-          <span>
+          <span
+            class="theme-swatch"
+            v-bind="{ 'data-palette': option.value }"
+            aria-hidden="true"
+          ></span>
+          <span class="theme-name">
             {{ option.label }}
-            <span :id="themeGroup + option.value + '-tone'" class="tone">{{ option.tone }}</span>
+            <span class="tone">{{ option.tone }}</span>
+          </span>
+          <span :id="themeGroup + option.value + '-tone'" hidden>
+            {{ option.tone }} with {{ option.accent }} accents
           </span>
         </label>
       </div>
@@ -131,15 +135,17 @@ async function launch() {
 
 <style scoped>
 .settings {
+  --inset: 22px;
+
   width: 360px;
   max-width: 100vw;
-  padding: 0 22px 22px;
+  padding: 0 var(--inset) 16px;
   background: var(--m-ink);
 }
 
 h1 {
-  margin: 0 -22px;
-  padding: 16px 22px;
+  margin: 0 calc(-1 * var(--inset));
+  padding: 16px var(--inset);
   display: flex;
   background: var(--m-panel);
   border-bottom: 1px solid var(--m-rule);
@@ -165,15 +171,16 @@ legend {
 
 .theme-options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .theme-options label {
-  display: flex;
+  display: grid;
+  grid-template-columns: 16px 1fr;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 6px 8px;
+  padding: 8px 10px;
   border: 1px solid var(--m-control);
   border-radius: var(--m-radius);
   background: var(--m-field);
@@ -187,6 +194,10 @@ legend {
   width: 16px;
   height: 16px;
   cursor: inherit;
+}
+
+.theme-name {
+  grid-column: 1 / -1;
 }
 
 .tone {
@@ -207,14 +218,54 @@ legend {
   background: var(--m-selected);
 }
 
+.theme-options label:has(input:focus-visible) {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 2px;
+}
+
+.theme-options input:focus-visible {
+  outline: none;
+}
+
 .theme:enabled label:hover {
   border-color: var(--m-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme:enabled label:active {
+    transform: translateY(1px);
+  }
+}
+
+@media (width < 352px) {
+  .settings {
+    --inset: 12px;
+  }
+
+  .theme-options label {
+    padding-inline: 8px;
+  }
+}
+
+@media (width < 320px) {
+  .theme-options {
+    grid-template-columns: 1fr;
+  }
+
+  .theme-options label {
+    grid-template-columns: 16px 1fr minmax(28px, 54px);
+    padding-block: 6px;
+  }
+
+  .theme-name {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 .open {
   width: 100%;
   color: var(--m-accent);
-  margin-top: 4px;
   background: var(--m-raised);
   justify-content: flex-start;
 }

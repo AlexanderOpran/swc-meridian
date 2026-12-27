@@ -56,10 +56,7 @@ export function project(
     compare: selected > 0 && filters.compare,
   }
   const visible = filterShips(ships, effective)
-  const active =
-    visible.find((item) => item.key === key) ??
-    (key !== null && !compact ? visible[0] : null) ??
-    null
+  const active = visible.find((item) => item.key === key) ?? null
   return {
     ships,
     visible,

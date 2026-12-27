@@ -106,9 +106,24 @@ export async function expectAlignedColumns(rows: Locator) {
   for (const row of edges) expect(row).toEqual(edges[0])
 }
 
-export async function closeLog(log: Page) {
-  // Space activates on key-up, so the view stays open for the entire keystroke.
-  await Promise.all([log.waitForEvent('close'), button(log, 'Close log').press('Space')])
+export async function closeLog(log: Page, action: 'Close log' | 'Discard changes' = 'Close log') {
+  const control = button(log, action)
+  await control.focus()
+  await expect(control).toBeFocused()
+  await log.keyboard.down('Space')
+  // The tab can close before Chromium acknowledges key-up. Require the actual
+  // close event in either order and fail if the whole browser context went away.
+  await Promise.all([
+    log.waitForEvent('close'),
+    log.keyboard.up('Space').catch((error: unknown) => {
+      if (
+        !(error instanceof Error) ||
+        !error.message.includes('Target page, context or browser has been closed')
+      )
+        throw error
+    }),
+  ])
+  expect(log.context().isClosed()).toBe(false)
 }
 
 export async function inventory(page: Page) {
@@ -137,7 +152,7 @@ export async function capture(page: Page, name: string) {
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready
     return [...document.fonts].some(
-      (font) => font.family.includes('Meridian Plex') && font.status === 'loaded',
+      (font) => font.family.includes('Meridian Inter') && font.status === 'loaded',
     )
   })
   expect(loaded).toBe(true)

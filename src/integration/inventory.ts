@@ -1,6 +1,13 @@
 import { shallowRef, type ShallowRef } from 'vue'
 import { readRows, type Inventory, type ShipRow } from '../adapters/ship-inventory'
-import { allShips, project, type Filters, type ShipView } from '../features/inventory/model'
+import {
+  allShips,
+  project,
+  type Filters,
+  type Ship,
+  type ShipView,
+} from '../features/inventory/model'
+import { previewIntent } from './floating'
 import { paintArt } from './paint'
 import {
   Changes,
@@ -18,18 +25,16 @@ interface Decoration {
 }
 
 export interface InventoryController {
-  state: ShallowRef<ShipView>
+  state: ShallowRef<ShipView & { anchor: HTMLElement | null; preview: Ship | null }>
   filter: (filters: Filters) => void
   step: (delta: number) => void
-  dismiss: () => void
+  dismiss: (restore?: boolean) => void
+  leavePreview: (anchor: HTMLElement) => void
   paint: (canvas: HTMLCanvasElement, key: string) => () => void
   dispose: () => void
 }
 
-function decorate(
-  record: ShipRow,
-  inspect: (key: string, keyboard: boolean, opener: HTMLButtonElement) => void,
-): Decoration {
+function decorate(record: ShipRow): Decoration {
   const changes = new Changes()
   const { row, cells, ship } = record
   changes.mark(record.check, 'check')
@@ -47,15 +52,21 @@ function decorate(
   const button = document.createElement('button')
   button.type = 'button'
   button.setAttribute('aria-label', `Inspect ${ship.name}`)
-  button.append(symbol('right', 19))
-  button.addEventListener(
-    'click',
-    (event) => {
-      event.stopPropagation()
-      inspect(ship.key, event.detail === 0, button)
-    },
-    { signal: changes.abort.signal },
+  // The tooltip is in a separate shadow tree, so an ID reference cannot describe this control.
+  button.setAttribute(
+    'aria-description',
+    [
+      ship.model,
+      ship.status,
+      ship.system,
+      ship.position,
+      ship.cargo && `Cargo ${ship.cargo}`,
+      ship.hull && `Hull ${ship.hull}`,
+    ]
+      .filter(Boolean)
+      .join('. '),
   )
+  button.append(symbol('right', 19))
   action.append(button)
   row.append(action)
   return { record, button, changes }
@@ -96,15 +107,16 @@ function clear(decoration: Decoration): void {
 export function enhanceInventory(
   inventory: Inventory,
   rescan: () => void,
-  focusDetail: () => void,
+  detail: HTMLElement,
 ): InventoryController {
   const { main, heading, form, table, header, columns } = inventory
   const changes = new Changes()
   const signal = changes.abort.signal
-  const narrow = matchMedia('(max-width: 1099px)')
+  const narrow = matchMedia('(width <= 600px)')
   let filter = allShips
-  let key = narrow.matches ? null : (inventory.rows[0]?.ship.key ?? null)
-  let origin: { position: ReturnPoint; key: string } | undefined
+  let key: string | null = null
+  let origin: { position: ReturnPoint; key: string; thumbnail: boolean } | undefined
+  let restoring = false
   let rows = inventory.rows
   const decorations = new Map<HTMLTableRowElement, Decoration>()
   const snapshot = () =>
@@ -114,7 +126,11 @@ export function enhanceInventory(
       key,
       narrow.matches,
     )
-  const state = shallowRef(snapshot())
+  const state: InventoryController['state'] = shallowRef({
+    ...snapshot(),
+    anchor: null,
+    preview: null,
+  })
   changes.mark(main, 'inventory')
   changes.mark(heading, 'title')
   changes.mark(form, 'form')
@@ -139,8 +155,21 @@ export function enhanceInventory(
   function update(): void {
     const view = snapshot()
     filter = view.filters
-    key = view.active?.key ?? null
     const visible = new Set(view.visible.map((ship) => ship.key))
+    // Keep the steps in one place, even when the inspected vessel changes.
+    // A native re-render can replace the opener while preserving its identity.
+    let anchor: HTMLElement | null = null
+    let preview: Ship | null = null
+    if (origin && view.active && visible.has(origin.key)) {
+      const opener = findDecoration(origin.key)
+      anchor = (origin.thumbnail ? opener?.record.art : null) ?? opener?.button ?? null
+    } else if (state.value.preview && state.value.anchor?.isConnected && !narrow.matches) {
+      preview = view.visible.find((ship) => ship.key === state.value.preview?.key) ?? null
+      if (preview) anchor = state.value.anchor
+    }
+    if (!anchor) view.active = null
+    key = view.active?.key ?? null
+    if (!key) origin = undefined
     let selectable = 0
     let hidden = 0
     for (const { record, button } of decorations.values()) {
@@ -152,6 +181,7 @@ export function enhanceInventory(
       }
       record.row.toggleAttribute('data-meridian-filtered', filtered)
       record.row.toggleAttribute('data-meridian-inspecting', current)
+      button.setAttribute('aria-expanded', String(origin?.key === record.ship.key))
       if (current) button.setAttribute('aria-current', 'true')
       else button.removeAttribute('aria-current')
     }
@@ -166,29 +196,67 @@ export function enhanceInventory(
         ? `${view.selected} ${view.selected === 1 ? 'ship' : 'ships'} selected, including ${view.concealedSelections} hidden.`
         : '',
     )
-    main.toggleAttribute('data-meridian-detail', !!view.active)
-    state.value = view
+    state.value = { ...view, anchor, preview }
   }
 
-  function inspect(id: string, keyboard: boolean, opener: HTMLButtonElement) {
-    origin = { position: rememberPosition(opener), key: id }
-    key = id
-    update()
-    if (narrow.matches) window.scrollTo({ top: 0, behavior: 'instant' })
-    if (narrow.matches || keyboard) focusDetail()
+  function findDecoration(id: string) {
+    const row = rows.find((item) => item.ship.key === id)
+    return row && decorations.get(row.row)
   }
 
-  function dismiss() {
-    const previous = origin ?? { key, position: rememberPosition(null) }
+  function leavePreview(anchor: HTMLElement) {
+    if (state.value.anchor !== anchor || !state.value.preview) return
+    if (anchor.matches(':hover, :focus-visible') || detail.querySelector('[role="tooltip"]:hover'))
+      return
+    dismiss(false)
+  }
+
+  function bindTrigger(decoration: Decoration, trigger: HTMLElement) {
+    const { button, changes } = decoration
+    const { signal } = changes.abort
+    const release = previewIntent(
+      trigger,
+      () => {
+        if (restoring || origin || decoration.record.row.hasAttribute('data-meridian-filtered'))
+          return
+        state.value = { ...state.value, anchor: trigger, preview: decoration.record.ship }
+      },
+      () => leavePreview(trigger),
+    )
+    signal.addEventListener('abort', release, { once: true })
+    trigger.addEventListener(
+      'click',
+      (event) => {
+        if (event.defaultPrevented) return
+        if (trigger === button) event.stopPropagation()
+        if (origin && state.value.anchor === trigger) {
+          dismiss()
+          return
+        }
+        key = decoration.record.ship.key
+        origin = { position: rememberPosition(button), key, thumbnail: trigger !== button }
+        update()
+      },
+      { signal },
+    )
+  }
+
+  function dismiss(restore = true) {
+    if (!origin) {
+      state.value = { ...state.value, anchor: null, preview: null }
+      return
+    }
+    const previous = origin
     origin = undefined
     key = null
     update()
-    const target = Array.from(decorations.values()).find(
-      (item) => item.record.ship.key === previous.key,
-    )
-    const button =
-      target && !target.record.row.hasAttribute('data-meridian-filtered') ? target.button : null
-    restorePosition(previous.position, button)
+    if (!restore) return
+    restoring = true
+    try {
+      restorePosition(previous.position, findDecoration(previous.key)?.button ?? null)
+    } finally {
+      restoring = false
+    }
   }
 
   function reconcile(next: ShipRow[]) {
@@ -202,7 +270,12 @@ export function enhanceInventory(
     for (const item of next) {
       const old = decorations.get(item.row)
       if (old) old.record = item
-      else decorations.set(item.row, decorate(item, inspect))
+      else {
+        const decoration = decorate(item)
+        decorations.set(item.row, decoration)
+        bindTrigger(decoration, decoration.button)
+        if (item.art?.parentElement === item.cells.ship) bindTrigger(decoration, item.art)
+      }
     }
     rows = next
     update()
@@ -295,21 +368,11 @@ export function enhanceInventory(
   observe()
   form.addEventListener('change', () => queueMicrotask(syncSelection), { signal })
   form.addEventListener('reset', () => queueMicrotask(syncSelection), { signal })
-  narrow.addEventListener(
-    'change',
-    () => {
-      origin = undefined
-      key = narrow.matches ? null : (state.value.visible[0]?.key ?? null)
-      update()
-    },
-    { signal },
-  )
+  narrow.addEventListener('change', update, { signal })
   return {
     state,
     filter(next) {
-      origin = undefined
       filter = next
-      if (!narrow.matches && !state.value.visible.length) key = rows[0]?.ship.key ?? null
       update()
     },
     step(delta) {
@@ -318,12 +381,9 @@ export function enhanceInventory(
       if (!next) return
       key = next.key
       update()
-      if (!narrow.matches) {
-        const match = rows.find((row) => row.ship.key === key)
-        match?.row.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-      }
     },
     dismiss,
+    leavePreview,
     paint(canvas, id) {
       return paintArt(rows.find((item) => item.ship.key === id)?.art ?? null, canvas)
     },
@@ -331,7 +391,6 @@ export function enhanceInventory(
       observer.disconnect()
       for (const decoration of decorations.values()) clear(decoration)
       decorations.clear()
-      main.removeAttribute('data-meridian-detail')
       changes.close()
     },
   }

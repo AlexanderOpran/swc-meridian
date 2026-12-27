@@ -11,7 +11,7 @@ const results = {
     'My Owned Items is running the current build. Visible rows fit and native actions follow the list.',
   equipment:
     'The current build marks Equipment in the shared navigation and leaves the activity native.',
-  stale: 'The tab uses an earlier build. Use npm run live:refresh when ready.',
+  stale: 'The tab uses an earlier build. Use pnpm run live:refresh when ready.',
   inactive: 'The build is present but the redesigned screen is inactive or incomplete.',
   overlap: 'Check the document width and the position of any original action panel.',
   clipped: 'A visible control or inventory cell may be clipped.',

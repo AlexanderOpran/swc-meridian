@@ -1,6 +1,5 @@
 import { defineConfig } from '@playwright/test'
-
-const baseURL = 'http://127.0.0.1:4173'
+import { fixtureOrigin as baseURL } from './src/fixture-origin'
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -9,8 +8,8 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL, viewport: { width: 1366, height: 768 } },
   webServer: {
-    command: 'npm run preview',
+    command: `pnpm run preview --mode fixture --port ${new URL(baseURL).port}`,
     url: `${baseURL}/native.html`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 })

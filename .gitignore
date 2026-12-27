@@ -1,4 +1,5 @@
 node_modules/
+.pnpm-store/
 .wxt/
 .output/
 dist/
@@ -14,6 +15,11 @@ web-ext.config.ts
 .playwright-cli/
 .private/
 .playwright/
+playwright/.auth/
+meridian-log-*.json
+*.har
+*.pem
+*.key
 playwright-report/
 test-results/
 blob-report/
@@ -28,6 +34,8 @@ SWC_CODEX_BRIEF.md
 .impeccable/mocks/
 .browser-data/
 *.trace
+*.tmp
+*.bak
 .impeccable/config.local.json
 .impeccable/live/*
 !.impeccable/live/config.json

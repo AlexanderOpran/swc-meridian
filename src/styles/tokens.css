@@ -1,4 +1,5 @@
 :host,
+html[data-meridian-ui] .settings .theme-swatch[data-palette='sounding'],
 html[data-meridian-ui] {
   --m-scheme: dark;
   --m-ink: #0b151e;
@@ -33,12 +34,13 @@ html[data-meridian-ui] {
   --m-check-ink: #102b26;
   --m-check-shade: inset 0 2px 4px rgb(8 22 26 / 33%);
   --m-check-on: inset 0 1px 0 rgb(228 255 245 / 45%), inset 0 -2px 0 rgb(50 117 96 / 25%);
-  --m-font: 'Meridian Plex', 'Segoe UI', sans-serif;
+  --m-font: 'Meridian Inter', 'Segoe UI', sans-serif;
   --m-radius: 6px;
-  --m-ease: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  --m-ease: 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :host([data-meridian-theme='daywatch']),
+html[data-meridian-ui] .settings .theme-swatch[data-palette='daywatch'],
 html[data-meridian-ui][data-meridian-theme='daywatch'] {
   --m-scheme: light;
   --m-ink: #f8f9f6;
@@ -74,4 +76,48 @@ html[data-meridian-ui][data-meridian-theme='daywatch'] {
   --m-check-shade: inset 0 1px 3px rgb(56 89 82 / 10%);
   --m-check-on: none;
   --m-radius: 5px;
+}
+
+:host([data-meridian-theme='eclipse']),
+html[data-meridian-ui] .settings .theme-swatch[data-palette='eclipse'],
+html[data-meridian-ui][data-meridian-theme='eclipse'] {
+  --m-scheme: dark;
+  --m-ink: #0f1011;
+  --m-deep: #08090a;
+  --m-panel: #161718;
+  --m-field: #141516;
+  --m-raised: #232326;
+  --m-rule: #252629;
+  --m-edge: #34343a;
+  --m-control: #74757e;
+  --m-text: #f7f8f8;
+  --m-soft: #d0d6e0;
+  --m-dim: #a1a5ae;
+  --m-accent: #a9aeff;
+  --m-hover: #d7d9ff;
+  --m-accent-ink: #131426;
+  --m-selected: #282840;
+  --m-checked: #202039;
+  --m-warn: #ffc184;
+  --m-warning-bg: #312421;
+  --m-danger: #ff9a99;
+  --m-danger-ink: #31151d;
+  --m-danger-hover: #ffd1d1;
+  --m-nav: #08090a;
+  --m-nav-copy: #c3c6cd;
+  --m-nav-current: #c4c6ff;
+  --m-nav-sub: #969aa3;
+  --m-nav-button: #242439;
+  --m-nav-line: #434454;
+  --m-check-line: #85869a;
+  --m-check-fill: #a9aeff;
+  --m-check-ink: #191531;
+  --m-check-shade: inset 0 2px 3px rgb(1 1 4 / 34%);
+  --m-check-on: inset 0 1px 0 #eae6ff, inset 0 -2px 0 #9689e0;
+  --m-radius: 7px;
+  --m-brand: #5e6ad2;
+  --m-indigo: #828fff;
+  --m-blue: #4ea7fc;
+  --m-teal: #00b8cc;
+  --m-green: #68cc58;
 }

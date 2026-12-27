@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watchEffect } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import BearingSight from '../../ui/BearingSight.vue'
+import ShipParticulars from './ShipParticulars.vue'
 import type { Ship } from './model'
 
 const props = defineProps<{
@@ -19,14 +20,6 @@ const artwork = ref<HTMLCanvasElement>()
 const previous = ref<HTMLButtonElement>()
 const next = ref<HTMLButtonElement>()
 const index = computed(() => props.ships.findIndex((item) => item.key === props.ship.key))
-const facts = computed(() =>
-  [
-    { label: 'System', value: props.ship.system },
-    { label: 'Position', value: props.ship.position },
-    { label: 'Cargo', value: props.ship.cargo },
-    { label: 'Hull', value: props.ship.hull },
-  ].filter((item) => item.value),
-)
 
 async function step(delta: number) {
   const trigger = delta < 0 ? previous.value : next.value
@@ -49,12 +42,12 @@ watchEffect(
 </script>
 
 <template>
-  <aside class="inspector" aria-label="Ship details">
+  <aside aria-label="Ship details">
     <div class="inspector-bar">
       <button v-if="compact" type="button" class="quiet return-to-list" @click="$emit('close')">
         <UiIcon name="back" /> Back to ships
       </button>
-      <span v-else>Ship details</span>
+      <span v-else>Ship {{ index + 1 }} of {{ ships.length }}</span>
       <div class="step-controls">
         <button
           ref="previous"
@@ -91,28 +84,7 @@ watchEffect(
       <BearingSight />
       <canvas ref="artwork" role="img" :aria-label="ship.name"></canvas>
     </div>
-    <div class="particulars">
-      <div aria-live="polite">
-        <h1 v-if="compact">{{ ship.name }}</h1>
-        <h2 v-else>{{ ship.name }}</h2>
-        <p v-if="ship.model">{{ ship.model }}</p>
-        <span v-if="ship.status" class="ship-status" :class="{ warning: ship.warning }">
-          <UiIcon v-if="ship.warning" name="warning" />
-          <UiIcon v-else-if="ship.status === 'In transit'" name="transit" />
-          <span v-else class="status-point"></span>
-          {{ ship.status }}
-        </span>
-        <span v-if="compact" class="ship-status">
-          <UiIcon v-if="ship.selected" name="check" />
-          {{ ship.selected ? 'Selected for actions' : 'Not selected for actions' }}
-        </span>
-      </div>
-      <dl>
-        <div v-for="item in facts" :key="item.label">
-          <dt>{{ item.label }}</dt>
-          <dd>{{ item.value }}</dd>
-        </div>
-      </dl>
+    <ShipParticulars :ship="ship">
       <button
         v-if="tools"
         type="button"
@@ -120,11 +92,12 @@ watchEffect(
         :aria-busy="opening"
         @click="$emit('log', $event)"
       >
-        <UiIcon name="log" />Open Captain’s Log<UiIcon name="external" :size="16" />
+        <UiIcon name="log" />{{ opening ? 'Opening…' : 'Open Captain’s Log' }}
+        <UiIcon name="external" :size="16" />
       </button>
       <p v-if="failed" class="error" role="alert">
         Couldn’t open the log. Try the toolbar instead.
       </p>
-    </div>
+    </ShipParticulars>
   </aside>
 </template>

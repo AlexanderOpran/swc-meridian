@@ -1,5 +1,6 @@
 import { includeStudies } from '../build-mode'
 import type { Destination, Group } from '../features/shell/directory'
+import { isTheme } from '../settings/model'
 import { safeDestination } from './navigation'
 
 export interface GameFrame {
@@ -15,6 +16,19 @@ export type PageScope = 'verified' | 'fixtures'
 function unique(root: ParentNode, selector: string) {
   const matches = root.querySelectorAll<HTMLElement>(selector)
   return matches.length === 1 ? matches[0] : undefined
+}
+
+/** Only simple text gets a decorative signal. Native badges and counts keep their space. */
+export function alertSignals(container: Element) {
+  return Array.from(container.querySelectorAll<HTMLAnchorElement>(':scope > a[href]')).flatMap(
+    (element) => {
+      if (element.children.length) return []
+      const label = element.textContent.trim()
+      return label === 'Messages' || label === 'Events' || label === 'Reports'
+        ? [{ element, name: label.toLowerCase() }]
+        : []
+    },
+  )
 }
 
 /** The frame is independent of the screen adapter. Never bind a nested copy. */
@@ -128,6 +142,36 @@ const categories = [
 
 type NativeDestination = { element: HTMLAnchorElement; link: Destination }
 
+/** Multi-column stations only fit the unadorned travel and management links.
+ * A heading may be a disclosure. Never replace or suppress its behavior. */
+export function stationGroups(rail: HTMLElement) {
+  const sections = rail.querySelectorAll<HTMLElement>(
+    ':scope > .menucontentarea > .rightmenuheader',
+  )
+  const result = []
+  for (const section of sections) {
+    const heading = section.querySelector(':scope > .header:first-child')
+    const title = heading?.textContent?.trim()
+    if (title !== 'Manage' && title !== 'Control') continue
+    const entries = Array.from(section.children).slice(1)
+    if (entries.length < 2 || entries.length > 3) continue
+    if (
+      !entries.every(
+        (entry) =>
+          entry.matches('ul.menu') &&
+          entry.querySelector(
+            ':scope > li:only-child > a:only-child[data-meridian-route="' +
+              title +
+              '"] > svg[data-meridian-insignia]',
+          ),
+      )
+    )
+      continue
+    result.push({ section, columns: entries.length })
+  }
+  return result
+}
+
 function visible(el: HTMLElement): boolean {
   if (
     el.closest(
@@ -166,8 +210,7 @@ function labelled(links: HTMLAnchorElement[], label: string) {
 function fixtureRoute(search: string) {
   const params = new URLSearchParams(search)
   const themes = params.getAll('theme')
-  if (themes.length === 1 && (themes[0] === 'sounding' || themes[0] === 'daywatch'))
-    params.delete('theme')
+  if (themes.length === 1 && isTheme(themes[0])) params.delete('theme')
   return params.toString()
 }
 

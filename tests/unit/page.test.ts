@@ -155,20 +155,28 @@ describe('reversible page integration', () => {
     vi.spyOn(window, 'scrollX', 'get').mockReturnValue(12)
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     connect(defaults, true)
+    const detail = panel('inspector')
+    // jsdom includes the UA rule that hides popovers but lacks showPopover().
+    // Simulate only its visibility here. Chromium exercises the actual top layer.
+    if (!('showPopover' in HTMLElement.prototype)) {
+      const style = document.createElement('style')
+      style.textContent = '[popover] { display: block }'
+      detail.append(style)
+    }
     const trigger = find('[aria-label="Inspect Delta"]')
     trigger.click()
     await flushPromises()
-    const detail = panel('inspector')
     expect(detail.activeElement?.textContent).toContain('Back to ships')
     find('[aria-label="Next ship"]', detail).click()
     await flushPromises()
     expect(find('[aria-label="Inspect Windward"]').getAttribute('aria-current')).toBe('true')
-    expect(find('h1', detail).textContent).toBe('Windward')
+    expect(find('h2', detail).textContent).toBe('Windward')
+    expect(find('main > h1').textContent).toBe('Ship inventory')
     find('input[name=group]').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
     )
     await flushPromises()
-    expect(detail.querySelector('h1')).not.toBeNull()
+    expect(detail.querySelector('h2')).not.toBeNull()
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await flushPromises()
     expect(document.activeElement).toBe(trigger)
@@ -178,6 +186,10 @@ describe('reversible page integration', () => {
   it('handles partial changes without replacing unaffected rows and backs off on ambiguity', async () => {
     document.body.innerHTML = inventory
     connect()
+    expect(panel('inspector').querySelector('aside')).toBeNull()
+    find('[aria-label="Inspect Delta"]').click()
+    await flushPromises()
+    expect(find('aside', panel('inspector')).textContent).toContain('Docked')
     const retained = find('[aria-label="Inspect Windward"]')
     const body = find('tbody')
     const status = find('td[data-meridian-cell=status]')

@@ -13,12 +13,14 @@ import { needsRebuild } from './structure'
 import nativeCss from '../styles/native.css?inline'
 import shadowCss from '../styles/injected.css?inline'
 import bridgeCss from '../styles/bridge.css?inline'
+import spineCss from '../styles/spine.css?inline'
 import font from '../styles/font.css?inline'
 
 export { shadowCss }
 
 export interface Panels {
   bridge: HTMLElement | null
+  spine: HTMLElement | null
   brand: HTMLElement | null
   filters: HTMLElement | null
   detail: HTMLElement | null
@@ -90,16 +92,28 @@ export function connectPage(
       addStyle(font)
       changes.mark(surface.host, 'owned')
       changes.mark(surface.host, 'theme', settings.theme)
-      const panels: Panels = { bridge: null, brand: null, filters: null, detail: null }
+      const panels: Panels = { bridge: null, spine: null, brand: null, filters: null, detail: null }
       if (settings.redesign) {
         changes.mark(document.documentElement, 'ui')
         changes.mark(document.documentElement, 'theme', settings.theme)
         addStyle(nativeCss)
         if (frame) {
-          shell = enhanceFrame(frame, changes, scope, !!personal)
           const bridge = createSurface('meridian-bridge', bridgeCss)
           changes.mark(bridge.host, 'theme', settings.theme)
-          frame.header.append(changes.own(bridge.host))
+          const spine =
+            settings.theme === 'eclipse' ? createSurface('meridian-stations', spineCss) : null
+          if (spine) {
+            changes.mark(spine.host, 'theme', settings.theme)
+            panels.spine = spine.container
+          }
+          shell = enhanceFrame(
+            frame,
+            changes,
+            scope,
+            !!personal,
+            changes.own(bridge.host),
+            spine ? changes.own(spine.host) : undefined,
+          )
           panels.bridge = bridge.container
         }
         if (personal) {

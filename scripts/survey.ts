@@ -66,7 +66,7 @@ function inspect(screen: (typeof screens)[number]): Survey | null {
 export function runSurvey(args: string[]): number {
   const screen = screens.find((entry) => entry === args[0])
   if (args.length !== 1 || !screen) {
-    console.error(`Usage: npm run live:map -- <${screens.join('|')}>`)
+    console.error(`Usage: pnpm run live:map <${screens.join('|')}>`)
     return 2
   }
   try {

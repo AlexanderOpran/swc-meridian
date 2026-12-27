@@ -37,6 +37,18 @@ test('warns again at native actions and separates matches from checked items', a
   await capture(page, 'hidden-selection-actions')
   const group = actions.getByRole('textbox', { name: 'Group name' })
   await group.fill('All three')
+  const review = scope.getByRole('button', { name: 'Compare 2 visible items' })
+  await review.focus()
+  const position = await page.evaluate(() => window.scrollY)
+  await review.press('Enter')
+  const items = deck.getByRole('table', { name: 'Comparing 2 visible items' })
+  await expect(items.getByRole('rowheader')).toHaveCount(2)
+  await expect(items.getByText('Deepwell')).toHaveCount(0)
+  await expect(items.getByRole('columnheader', { name: 'Location' })).toHaveCount(1)
+  await button(page, 'Back to items').press('Enter')
+  await expect(review).toBeFocused()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position)
+  await expect(group).toHaveValue('All three')
   await expect(search).toHaveValue('Northline')
   await expect(scope).toBeInViewport()
   await button(page, 'Assign group to selection').click()
@@ -47,7 +59,8 @@ test('warns again at native actions and separates matches from checked items', a
     .getByRole('combobox')
     .selectOption({ label: 'All items' })
   await button(page, 'Done').click()
-  await expect(scope).toHaveText('3 selected on this page', { useInnerText: true })
+  await expect(scope.getByText('3 selected on this page', { exact: true })).toBeVisible()
+  await expect(scope.getByRole('button', { name: 'Compare 3 visible items' })).toBeVisible()
   await expect(button(page, 'Review game notice')).toBeHidden()
   await expect(button(page, 'Compare 3 selected here')).toHaveCount(1)
 })
@@ -97,6 +110,7 @@ for (const target of ['row', 'group']) {
 test('does not disturb a focused search when the native menu count or destination changes', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1050, height: 768 })
   const deck = await open(page)
   const search = deck.getByRole('searchbox')
   await search.fill('Northline')
@@ -161,13 +175,13 @@ test('a checkbox reassigned to another form leaves the original selection intact
   await expect(deck.getByText('1 selected here', { exact: true })).toBeVisible()
 })
 
-test('wide inspector shows the live warning separately from selection and comparison', async ({
+test('item popup keeps warnings separate from selection and closes for comparison', async ({
   page,
 }) => {
   const deck = await open(page)
-  const panel = page.locator('meridian-item-detail')
+  const panel = page.locator('meridian-item-detail').getByRole('dialog', { name: 'Item details' })
   const opener = button(page, 'Inspect Deepwell')
-  await expect(panel).toBeVisible()
+  await expect(panel).toHaveCount(0)
   const skip = button(page, 'Skip to items')
   await page.keyboard.press('Tab')
   await expect(skip).toBeFocused()
@@ -175,57 +189,73 @@ test('wide inspector shows the live warning separately from selection and compar
   await expect(select(page, 'Northline 4')).toBeFocused()
   await select(page, 'Northline 4').check()
   await select(page, 'Hearthlight').check()
+  const list = page.locator('[data-meridian-item-list]')
+  const width = await list.evaluate((node) => node.getBoundingClientRect().width)
   await opener.press('Enter')
   await expect(panel.getByRole('heading', { name: 'Deepwell' })).toBeVisible()
   await expect(panel.getByText('Not selected for actions')).toBeVisible()
   await expect(panel.getByText('Replace filter').locator('svg')).toHaveCount(1)
   await expect(button(page, 'Back to items')).toBeFocused()
   await expect(select(page, 'Deepwell')).not.toBeChecked()
-  const bounds = await page.evaluate(() => {
-    const list = document.querySelector('[data-meridian-item-list]')
-    const inspector = document.querySelector('meridian-item-detail')
-    if (!inspector || !list) throw new Error('Missing item layout')
-    const controls = list.querySelectorAll('button[data-meridian-owned] span')
-    return {
-      separate: list.getBoundingClientRect().right <= inspector.getBoundingClientRect().left,
-      labels: [...controls].every(
+  await expect(panel).toBeInViewport({ ratio: 1 })
+  await expect(panel).toHaveAttribute('data-placement', 'right')
+  const edge = await opener.evaluate((node) => node.getBoundingClientRect().right)
+  expect(await panel.evaluate((node) => node.getBoundingClientRect().left)).toBeGreaterThan(edge)
+  expect(await list.evaluate((node) => node.getBoundingClientRect().width)).toBe(width)
+  const labels = list.locator('button[data-meridian-owned] span')
+  await expect(labels).toHaveCount(15)
+  expect(
+    await labels.evaluateAll((nodes) =>
+      nodes.every(
         (node) =>
           node.getBoundingClientRect().height <= parseFloat(getComputedStyle(node).lineHeight) + 1,
       ),
-    }
-  })
-  expect(bounds).toEqual({ separate: true, labels: true })
+    ),
+  ).toBe(true)
   await capture(page, 'wide-item-warning')
   await audit(page, 'meridian-deck', 'meridian-item-detail')
   const compare = button(page, 'Compare 2 selected here')
   await compare.press('Enter')
+  await expect(panel).toHaveCount(0)
+  await expect(opener).toHaveAttribute('aria-expanded', 'false')
+  await expect(deck.getByRole('region', { name: 'Compare selected items' })).toBeVisible()
   await expect(deck.getByRole('rowheader')).toHaveCount(2)
   await expect(deck.getByText('Deepwell')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(compare).toBeFocused()
-  await expect(panel.getByRole('heading', { name: 'Deepwell' })).toBeVisible()
+  await expect(panel).toHaveCount(0)
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
   await expect(select(page, 'Northline 4')).toBeChecked()
+  await expect(select(page, 'Hearthlight')).toBeChecked()
+  await expect(select(page, 'Deepwell')).not.toBeChecked()
 })
 
 test('moving an inspection between layouts preserves its object, control and return row', async ({
   page,
 }) => {
-  const deck = await open(page)
+  await open(page)
+  const detail = page.locator('meridian-item-detail').getByRole('dialog', { name: 'Item details' })
   const opener = button(page, 'Inspect Coastal survey')
   const next = button(page, 'Next item')
   await opener.focus()
   await opener.press('Enter')
   await next.focus()
+  const original = await detail.elementHandle()
   await page.setViewportSize(compact)
-  await expect(deck.getByRole('heading', { name: 'Coastal survey' })).toBeVisible()
+  await expect(detail).toHaveAttribute('data-sheet', '')
+  await expect(detail.getByRole('heading', { name: 'Coastal survey' })).toBeVisible()
   await expect(next).toBeFocused()
   await page.setViewportSize({ width: 1366, height: 768 })
-  await expect(page.locator('meridian-item-detail').getByRole('heading')).toHaveText(
-    'Coastal survey',
-  )
+  // On the rightmost shelf the reading should flip to the free edge.
+  await expect(detail).toHaveAttribute('data-placement', 'left')
+  await expect(detail).toBeInViewport({ ratio: 1 })
+  await expect(detail.getByRole('heading')).toHaveText('Coastal survey')
+  await expect(detail).toBeInViewport({ ratio: 1 })
   await expect(next).toBeFocused()
   await page.setViewportSize(compact)
-  await expect(deck.getByRole('heading', { name: 'Coastal survey' })).toBeVisible()
+  await expect(detail).toHaveAttribute('data-sheet', '')
+  await expect(detail.getByRole('heading', { name: 'Coastal survey' })).toBeVisible()
+  expect(await detail.evaluate((node, old) => node === old, original)).toBe(true)
   await next.press('Escape')
   await expect(opener).toBeFocused()
   await expect(opener).toBeInViewport({ ratio: 1 })

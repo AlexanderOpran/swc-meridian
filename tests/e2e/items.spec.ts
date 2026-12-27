@@ -13,6 +13,10 @@ import {
 
 const path = '/native-items.html'
 
+function itemDetails(page: Page) {
+  return page.locator('meridian-item-detail').getByRole('dialog', { name: 'Item details' })
+}
+
 async function openItems(page: Page) {
   await page.goto(path)
   const deck = page.locator('meridian-deck')
@@ -47,11 +51,18 @@ for (const viewport of viewports) {
     await expect(compare).toBeVisible()
     await page.evaluate(() => window.scrollTo(0, 0))
     await capture(page, `items-${viewport.width}`)
-    if (viewport.width > compact.width)
+    if (viewport.width > compact.width) {
+      await button(page, 'List').click()
       await expectAlignedColumns(page.locator('tr.inventory_entity_row'))
+      await capture(page, `list-${viewport.width}`)
+      await button(page, 'By location').click()
+      await expect(button(page, 'By location')).toHaveAttribute('aria-pressed', 'true')
+      await expect(select(page, 'Deepwell')).toBeChecked()
+    }
     if (viewport.width === 1366) await audit(page, 'meridian-deck')
 
     await compare.press('Enter')
+    await expect(itemDetails(page)).toHaveCount(0)
     await expect(button(page, 'Back to items')).toBeFocused()
     await expect(deck.getByRole('rowheader', { name: /Northline 4/ })).toBeVisible()
     await expect(deck.getByRole('rowheader', { name: /Deepwell/ })).toBeVisible()
@@ -78,6 +89,7 @@ for (const viewport of viewports) {
 test('inventory shortcuts preserve the local destinations and leave other categories native', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1050, height: 768 })
   await openItems(page)
   const deck = page.locator('meridian-bridge')
   const native = page.locator('#inventorypersonal')
@@ -124,6 +136,7 @@ test('item search highlights without narrowing native actions, including at 200%
   extension,
 }) => {
   const deck = await openItems(page)
+  await button(page, 'List').click()
   await extension.zoom200(page)
   const search = deck.getByRole('searchbox', { name: 'Find an item' })
   const hits = page.locator('tr[data-meridian-match]')
@@ -132,17 +145,20 @@ test('item search highlights without narrowing native actions, including at 200%
   await expect(hits.first()).toContainText('Deepwell')
   await expect(page.locator('tr.inventory_entity_row:visible')).toHaveCount(15)
   await search.press('Enter')
-  await expect(deck.getByText('Deepwell', { exact: true })).toBeVisible()
-  await expect(deck.getByText('Replace filter')).toBeVisible()
-  await expect(deck.getByText('Dock 3')).toBeVisible()
+  const detail = itemDetails(page)
+  await expect(detail).toBeInViewport({ ratio: 1 })
+  await expect(detail.getByRole('heading', { name: 'Deepwell' })).toBeVisible()
+  await expect(detail.getByText('Replace filter')).toBeVisible()
+  await expect(detail.getByText('Dock 3')).toBeVisible()
   await expect(button(page, 'Previous item')).toBeDisabled()
   await button(page, 'Next item').press('Enter')
-  await expect(deck.getByRole('heading', { name: 'Gannet' })).toBeVisible()
+  await expect(detail.getByRole('heading', { name: 'Gannet' })).toBeVisible()
   await expect(button(page, 'Next item')).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(deck.getByRole('heading', { name: 'Sounding bell' })).toBeVisible()
+  await expect(detail.getByRole('heading', { name: 'Sounding bell' })).toBeVisible()
   await expect(button(page, 'Previous item')).toBeFocused()
   await page.keyboard.press('Escape')
+  await expect(detail).toHaveCount(0)
   await expect(search).toBeFocused()
   await search.fill('No matches')
   await expect(hits).toHaveCount(0)
@@ -158,7 +174,8 @@ test('inspecting a deep item and using the log preserves focus, selection and sc
   extension,
 }) => {
   await page.setViewportSize(compact)
-  const deck = await openItems(page)
+  await openItems(page)
+  const detail = itemDetails(page)
   const selection = select(page, 'Coastal survey')
   await selection.check()
   const opener = button(page, 'Inspect Coastal survey')
@@ -169,8 +186,9 @@ test('inspecting a deep item and using the log preserves focus, selection and sc
   expect(top).toBeGreaterThan(0)
   await page.keyboard.press('Enter')
   await expect(button(page, 'Back to items')).toBeFocused()
-  await expect(deck.getByText('Coastal survey', { exact: true })).toBeVisible()
-  await expect(deck.getByText('Low charge')).toBeVisible()
+  await expect(detail).toHaveAttribute('data-sheet', '')
+  await expect(detail.getByRole('heading', { name: 'Coastal survey' })).toBeVisible()
+  await expect(detail.getByText('Low charge')).toBeVisible()
   await capture(page, 'inspect-item-390')
   const launch = button(page, 'Open Captain’s Log')
   await launch.focus()
@@ -193,6 +211,7 @@ test('inspecting a deep item and using the log preserves focus, selection and sc
   await expect(launch).toBeFocused()
   await expect.poll(scroll).toBe(inspectionTop)
   await page.keyboard.press('Escape')
+  await expect(detail).toHaveCount(0)
   await expect(opener).toBeFocused()
   await expect.poll(scroll).toBe(top)
   await expect(selection).toBeChecked()
@@ -248,14 +267,17 @@ test('native updates and filters refresh item details without duplicating contro
   page,
 }) => {
   await openItems(page)
-  const deck = page.getByRole('region', { name: 'Item details' })
+  const detail = itemDetails(page)
   const untouched = button(page, 'Inspect Deepwell')
   const before = await untouched.elementHandle()
   await button(page, 'Inspect Northline 4').click()
-  await expect(deck.getByText('Ready')).toBeVisible()
-  await button(page, 'Simulate update').click()
-  await expect(deck.getByText('Low charge')).toBeVisible()
+  await expect(detail.getByText('Ready')).toBeVisible()
+  // Model an arriving native update without a pointer press outside the popup.
+  await button(page, 'Simulate update').dispatchEvent('click')
+  await expect(detail.getByText('Low charge')).toBeVisible()
+  await expect(button(page, 'Back to items')).toBeFocused()
   expect(await untouched.evaluate((node, old) => node === old, before)).toBe(true)
+  await capture(page, 'items-updated')
   await button(page, 'Back to items').click()
   await button(page, 'Filter').first().click()
   const filter = page.getByRole('form', { name: 'Filter items' })
@@ -271,6 +293,7 @@ test('empty and malformed item inventories keep native content usable', async ({
   await expect(page.getByText('No items to display.')).toBeVisible()
   await expect(button(page, 'Captain’s Log')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Inspect / })).toHaveCount(0)
+  await capture(page, 'items-empty')
   await page.goto(`${path}?case=missing`)
   await expect(page.locator('input.id-selector')).toHaveCount(15)
   await button(page, 'Rename Northline 4').click()

@@ -1,0 +1,668 @@
+.game-header {
+  background: var(--m-nav);
+  color: var(--m-nav-copy);
+  container-type: inline-size;
+}
+
+.game-bar {
+  --edge: clamp(16px, 2cqi, 32px);
+  --flight-path: min(100%, 1400px);
+
+  display: flex;
+  padding-inline: var(--edge);
+  min-height: 96px;
+  align-items: center;
+  gap: 12px clamp(22px, 3.2cqi, 60px);
+  position: relative;
+  isolation: isolate;
+  border-block: 1px solid var(--m-nav-line);
+  background-color: var(--m-nav);
+}
+
+/* Bound the panorama's physical scale so the ship stays inside the horizon
+   at ultrawide aspect ratios. The edge mask keeps text over solid ink. */
+.game-bar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  right: max(0px, (100% - var(--flight-path)) * 0.28);
+  width: var(--flight-path);
+  background: url('../assets/shipyard.webp?inline') 50% 52.5% / 100% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #0002 50%, #000 64% 86%, transparent);
+}
+
+.wordmark {
+  flex: none;
+  display: grid;
+  align-content: center;
+  gap: 0;
+}
+
+.game-bar .brand {
+  color: #f4f2e9;
+  gap: 10px;
+  font-size: 24px;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  font-weight: 560;
+}
+
+.game-bar .brand img {
+  width: 40px;
+  height: 40px;
+  transform: translateY(7px);
+}
+
+.game-name {
+  font-size: 13px;
+  color: var(--m-nav-copy);
+  margin: -4px 0 0 50px;
+}
+
+.game-bar nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: clamp(4px, 0.8cqi, 14px);
+}
+
+/* Anchor the fade to the end of the actual labels. Room Travel and
+   Raw Materials can reach much further into the light than Items. */
+@container (width >= 850px) {
+  .game-bar nav {
+    padding-right: 7cqi;
+    margin-right: -7cqi;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--m-nav) 82%, transparent) 62% calc(100% - 7cqi),
+      transparent
+    );
+  }
+}
+
+@container (850px <= width < 1300px) {
+  .game-bar {
+    overflow: clip;
+  }
+
+  .game-bar::before {
+    right: clamp(-4%, (100% - 1300px) * 0.21, 0px);
+  }
+}
+
+.game-bar a,
+.navigate {
+  min-width: 76px;
+  min-height: 70px;
+  padding: 10px 8px;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--m-nav-copy);
+  font-size: 15px;
+  font-weight: 500;
+  gap: 6px;
+  text-decoration: none;
+  line-height: 1.3;
+  text-align: center;
+  border-radius: 0;
+}
+
+.game-bar :is(a, button):is(:hover, :focus-visible) {
+  color: #fff;
+}
+
+.game-bar nav :is(a, button):is(:hover, :focus-visible) {
+  background: linear-gradient(transparent, rgb(131 205 197 / 9%));
+}
+
+.game-bar nav :is([aria-current], [aria-expanded='true']) {
+  color: var(--m-nav-current);
+  background: linear-gradient(transparent 8%, rgb(101 219 193 / 13%));
+}
+
+.game-bar a::before,
+.game-bar a::after,
+.navigate::before {
+  position: absolute;
+  bottom: 0;
+  content: '';
+}
+
+.game-bar a::before,
+.navigate::before {
+  inset-inline: 8%;
+  height: 2px;
+  background: currentcolor;
+  transform: scaleX(0);
+}
+
+.game-bar
+  nav
+  :is(a, button):is([aria-current], [aria-expanded='true'], :hover, :focus-visible)::before {
+  transform: scaleX(1);
+}
+
+.game-bar a[aria-current]::after {
+  left: calc(50% - 5px);
+  border: 5px solid transparent;
+  border-bottom-color: currentcolor;
+}
+
+.game-bar :focus-visible {
+  outline-color: var(--m-nav-current);
+  outline-offset: -3px;
+}
+
+.flight-log {
+  min-width: 156px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 8px 12px;
+  background-color: var(--m-nav);
+  color: var(--m-nav-copy);
+  border: 1px solid var(--m-nav-line);
+  white-space: nowrap;
+}
+
+.flight-log:is(:hover, :focus-visible, [aria-busy='true']) {
+  border-color: var(--m-nav-current);
+  background: var(--m-nav-button);
+}
+
+.flight-log .station {
+  color: var(--m-nav-current);
+}
+
+.game-header p.error,
+.directory {
+  padding: 16px clamp(14px, 2cqi, 32px);
+  background: var(--m-panel);
+  border-bottom: 1px solid var(--m-edge);
+}
+
+.directory {
+  color: var(--m-soft);
+}
+
+.directory-search,
+.directory-hint,
+.directory-hint span,
+.directory a {
+  display: flex;
+  align-items: center;
+}
+
+.directory-search {
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+}
+
+.directory .text-field {
+  flex: 0 1 310px;
+  max-width: 100%;
+}
+
+.directory-hint {
+  gap: 16px;
+  font-size: 14px;
+  color: var(--m-dim);
+}
+
+.directory-hint span {
+  gap: 6px;
+}
+
+.directory-hint kbd {
+  font: inherit;
+  color: var(--m-soft);
+  border: 1px solid var(--m-edge);
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: var(--m-field);
+}
+
+.directory-close {
+  margin-left: auto;
+  order: 2;
+}
+
+.directory-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  gap: 14px clamp(18px, 3cqi, 48px);
+  margin-bottom: 2px;
+  padding-top: 16px;
+  border-top: 1px solid var(--m-rule);
+}
+
+.directory-groups > div {
+  max-width: 310px;
+}
+
+.directory-groups > :has(.long-list) {
+  grid-column: span 2;
+  max-width: 668px;
+}
+
+.directory h2 {
+  font-size: 16px;
+  color: var(--m-text);
+  margin-bottom: 7px;
+  letter-spacing: 0;
+}
+
+.directory ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.directory .long-list {
+  columns: 2;
+  column-gap: 22px;
+}
+
+.directory li {
+  break-inside: avoid;
+}
+
+.directory a {
+  min-height: 40px;
+  padding: 6px;
+  margin-inline: -6px;
+  border-radius: var(--m-radius);
+  color: var(--m-soft);
+  font-weight: 450;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.directory a[aria-current] {
+  color: var(--m-accent);
+  background: var(--m-selected);
+  font-weight: 600;
+}
+
+.directory a:is(:hover, :focus-visible) {
+  background: var(--m-raised);
+  color: var(--m-accent);
+}
+
+.directory a svg:last-child {
+  margin-left: auto;
+}
+
+.directory .route-arrow {
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+.directory a:is(:hover, :focus-visible) .route-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.directory-empty {
+  padding: 10px 0;
+}
+
+.directory-empty .quiet {
+  color: var(--m-accent);
+}
+
+.navigate .facet {
+  transform-origin: center;
+}
+
+.navigate[aria-expanded='true'] .facet {
+  transform: rotate(45deg);
+}
+
+.navigate[aria-expanded='true'] span svg {
+  transform: rotate(180deg);
+}
+
+.horizon {
+  position: absolute;
+  z-index: -1;
+  inset: 0 13% 0 auto;
+  width: 34%;
+  max-width: 470px;
+  height: 100%;
+  color: #dcfff6;
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-bar nav :is(a, button)::before,
+  .game-bar .station,
+  .navigate .facet,
+  .navigate span svg,
+  .directory .route-arrow {
+    transition:
+      transform var(--m-ease),
+      opacity var(--m-ease);
+  }
+
+  .game-bar :where(nav a:is(:hover, :focus-visible)) .station {
+    transform: translateY(-2px);
+  }
+
+  .game-header a:is(:hover, :focus-visible) .seam {
+    animation: light-seam 220ms ease-out;
+  }
+
+  .navigate .facet {
+    transition-duration: 280ms;
+  }
+
+  .flight-log:is(:hover, :focus-visible) .station {
+    transform: rotate(-7deg);
+  }
+
+  .horizon {
+    animation: mark-horizon 540ms ease-out both;
+  }
+
+  .horizon .sweep {
+    stroke-dasharray: 0.26 1;
+    animation: trace-bearing 480ms cubic-bezier(0.13, 0.5, 0.28, 1) both;
+  }
+
+  .horizon .stars {
+    animation: clear-sight 540ms ease-out both;
+  }
+}
+
+@keyframes light-seam {
+  from {
+    stroke-dasharray: 0 1;
+  }
+
+  to {
+    stroke-dasharray: 1 1;
+  }
+}
+
+@keyframes mark-horizon {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  26% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes trace-bearing {
+  from {
+    stroke-dashoffset: 0.26;
+  }
+
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes clear-sight {
+  from {
+    transform: translate(-12px, 7px);
+  }
+
+  to {
+    transform: translate(12px, -6px);
+  }
+}
+
+@media (pointer: coarse) {
+  .directory a {
+    min-height: 44px;
+  }
+
+  .directory-hint span:has(kbd) {
+    display: none;
+  }
+}
+
+@container (width < 1150px) {
+  .game-bar {
+    gap: 18px;
+
+    --edge: 16px;
+  }
+
+  .game-bar nav {
+    gap: 2px;
+  }
+
+  .game-bar a,
+  .navigate {
+    padding-inline: 6px;
+    min-width: 67px;
+    font-size: 14px;
+  }
+
+  .game-bar::before {
+    mask-image: linear-gradient(90deg, transparent 12%, #0002 58%, #000 66% 84%, transparent);
+  }
+}
+
+@container (width < 970px) {
+  .game-bar .brand {
+    font-size: 22px;
+  }
+
+  .flight-log {
+    width: 86px;
+    min-width: 86px;
+  }
+
+  .flight-log[aria-busy='true'] {
+    padding-inline: 3px;
+    font-size: 14px;
+  }
+
+  .captain,
+  .flight-log[aria-busy='true'] .station {
+    display: none;
+  }
+
+  .directory-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .directory-groups > :has(.long-list) {
+    grid-column: auto;
+    grid-row: span 3;
+  }
+
+  .directory .long-list {
+    columns: 1;
+  }
+}
+
+@container (width < 850px) {
+  .game-bar {
+    --edge: 14px;
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    reading-flow: grid-rows;
+  }
+
+  .game-bar::before {
+    --flight-path: clamp(520px, 100%, 790px);
+
+    height: 72px;
+    right: 0;
+    background-position: 50% 55%;
+    mask-image: linear-gradient(90deg, transparent 14%, #000 55% 93%, transparent);
+  }
+
+  .wordmark {
+    min-height: 72px;
+  }
+
+  .game-bar nav {
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: space-evenly;
+    border-top: 1px solid var(--m-rule);
+  }
+
+  .game-bar a,
+  .navigate {
+    flex: 1;
+    padding: 7px 3px 8px;
+    min-height: 62px;
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .game-bar nav .station {
+    width: 23px;
+    height: 23px;
+  }
+
+  .flight-log {
+    grid-area: 1 / 2;
+  }
+
+  .horizon {
+    height: 72px;
+  }
+
+  .directory-search {
+    gap: 12px;
+  }
+
+  .directory .text-field {
+    flex: 1;
+  }
+
+  .directory-hint {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+@container (width < 550px) {
+  .game-bar {
+    --edge: 10px;
+  }
+
+  .game-bar::before {
+    right: 0;
+    mask-image: linear-gradient(90deg, transparent 39%, #0002 52%, #000 64% 90%, transparent);
+  }
+
+  .game-bar .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+
+  .game-bar .brand img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .game-name {
+    font-size: 12px;
+    margin: -2px 0 0 38px;
+  }
+
+  .game-bar nav {
+    margin-inline: -6px;
+    gap: 0;
+  }
+
+  .navigate span svg {
+    display: none;
+  }
+
+  .flight-log {
+    padding-inline: 8px;
+  }
+
+  .directory-groups > :only-child {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  .directory a {
+    min-height: 44px;
+    gap: 7px;
+    font-size: 14px;
+  }
+
+  .directory h2 {
+    font-size: 15px;
+  }
+
+  .directory .route-arrow {
+    display: none;
+  }
+}
+
+@container (width < 410px) {
+  .wordmark {
+    position: relative;
+    isolation: isolate;
+    width: max-content;
+  }
+
+  .wordmark::before {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    inset: 0 -40px 0 -10px;
+    background: linear-gradient(
+      90deg,
+      var(--m-nav),
+      color-mix(in srgb, var(--m-nav) 82%, transparent) calc(100% - 40px),
+      transparent
+    );
+  }
+
+  .game-bar nav a,
+  .navigate {
+    font-size: 13px;
+    padding-inline: 1px;
+    overflow-wrap: anywhere;
+  }
+
+  .directory-hint span:last-child {
+    display: none;
+  }
+}
+
+@container (width < 370px) {
+  .game-bar {
+    overflow: clip;
+  }
+
+  .game-bar::before {
+    right: -4%;
+  }
+
+  .directory a {
+    gap: 4px;
+  }
+
+  .game-bar nav a:nth-child(4):not([aria-current]),
+  .game-bar nav:has(a:nth-child(4)[aria-current]) a:nth-child(2) {
+    display: none;
+  }
+}

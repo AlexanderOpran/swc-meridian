@@ -1,0 +1,10 @@
+{
+  "outputDir": "../.private/live/automatic",
+  "console": { "level": "error" },
+  "codegen": "none",
+  "webmcp": false,
+  "saveSession": false,
+  "resumeSession": false,
+  "closeTabsOnDisconnect": false,
+  "timeouts": { "idle": 900000 }
+}

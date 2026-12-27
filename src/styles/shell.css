@@ -1,0 +1,359 @@
+/* The game owns the layout and every link. These rules apply only inside a verified frame. */
+[data-meridian-shell] > .swc-content-left > meridian-deck,
+[data-meridian-shell] > .swc_header > meridian-bridge {
+  display: block;
+  min-width: 0;
+  scroll-margin-top: 8px;
+}
+
+[data-meridian-shell]
+  > .swc_header
+  > [data-meridian-scenery]:has(~ meridian-bridge[data-meridian-owned]) {
+  display: none;
+}
+
+[data-meridian-shell]:has([data-meridian-items]) {
+  gap: 1px;
+  background-color: var(--m-rule);
+}
+
+[data-meridian-shell] .header_topmenu,
+[data-meridian-shell] .header_alertcontainer,
+[data-meridian-shell] .header_alertbarcounter,
+[data-meridian-shell] .header_alertbarlogout {
+  background-color: var(--m-nav);
+  border-color: var(--m-rule);
+  color: var(--m-nav-copy);
+  font-family: var(--m-font);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-meridian-shell] .header_topmenu > :where(ul) > :where(li) > a,
+[data-meridian-shell] .header_alertcontainer > a {
+  display: inline-flex;
+  align-items: center;
+  font: 450 13px/1.35 var(--m-font);
+  color: var(--m-nav-copy);
+  text-decoration: none;
+  min-height: 24px;
+}
+
+[data-meridian-shell] .header_topmenu > :where(ul) > :where(li) > a:where(:hover, :focus-visible),
+[data-meridian-shell] .header_alertcontainer > a:where(:hover, :focus-visible) {
+  color: var(--m-nav-current);
+  text-decoration: underline;
+}
+
+[data-meridian-shell] .swc-content-rightmenu,
+[data-meridian-shell] .swc-content-rightmenu .menuswapper,
+[data-meridian-shell] .swc-content-rightmenu #inventorypersonal,
+[data-meridian-shell] :where(#inventorypersonal) .inventory-item {
+  background-color: var(--m-nav);
+  color: var(--m-nav-copy);
+  border-color: var(--m-nav-button);
+}
+
+[data-meridian-shell] > .swc-content-rightmenu {
+  align-self: stretch;
+}
+
+[data-meridian-shell] .swc-content-rightmenu .rightmenuheader {
+  background-color: var(--m-nav-button);
+  color: var(--m-nav-copy);
+  font-family: var(--m-font);
+}
+
+/* Preserve the game's positioned section labels and disclosure controls. */
+[data-meridian-shell] .rightmenuheader > .header:has(> .menuheaderoffset) {
+  background-color: var(--m-nav-button);
+  background-image: none;
+}
+
+[data-meridian-shell] .rightmenuheader > .header > .menuheaderoffset:not(:has(*)) {
+  color: var(--m-nav-copy);
+  font: 600 14px/18px var(--m-font);
+}
+
+[data-meridian-shell] :where(.swc-content-rightmenu) .menuswapper a,
+[data-meridian-shell] :where(#inventorypersonal) .inventory-data-area a,
+[data-meridian-shell] :where(#inventorypersonal) .inventoryIcon {
+  color: var(--m-nav-copy);
+  font-family: var(--m-font);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-meridian-shell] .menuswapper :where(li) a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 24px;
+}
+
+[data-meridian-shell]
+  .swc-content-rightmenu
+  #inventorypersonal
+  .inventory-item:has([data-meridian-route]) {
+  box-sizing: border-box;
+  min-height: 50px;
+  height: auto;
+  align-items: center;
+  padding: 1px 5px;
+  gap: 4px;
+  background-color: var(--m-nav);
+}
+
+[data-meridian-shell]
+  #inventorypersonal
+  .inventory-item:has([data-meridian-route])
+  .inventory-data-area {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  text-align: left;
+}
+
+[data-meridian-shell] #inventorypersonal .inventory-data-area:has([data-meridian-route]) > div {
+  height: auto;
+  min-height: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+[data-meridian-shell] #inventorypersonal .inventory-data-area:has([data-meridian-route]) > div > a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  height: auto;
+  max-width: 100%;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 2px 3px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+[data-meridian-shell] #inventorypersonal .inventory-data-area > div > a[data-meridian-route] {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* The ordinary label and count have identical decorative backgrounds.
+   Extra markup, a class or inline style may signal a native variant. */
+[data-meridian-shell]
+  #inventorypersonal
+  .inventory-data-area:has([data-meridian-route])
+  > div:where(:not([class], [style], [title]))
+  > :where(a:only-child:not([class], [style], [title], [role], :has(*))),
+[data-meridian-shell]
+  #inventorypersonal
+  .inventory-data-area:has([data-meridian-route])
+  > div:where(:not([class], [style], [title])) {
+  background-image: none;
+}
+
+[data-meridian-shell] #inventorypersonal a.inventoryIcon:has(> [data-meridian-insignia]) {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 36px;
+  background-image: none;
+}
+
+[data-meridian-shell] [data-meridian-insignia] {
+  width: 23px;
+  height: 23px;
+  stroke: currentcolor;
+  stroke-width: 1.55;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+  pointer-events: none;
+}
+
+[data-meridian-shell] [data-meridian-insignia] path:first-child {
+  fill: currentcolor;
+  fill-opacity: 0.08;
+}
+
+[data-meridian-shell] [data-meridian-insignia] path:nth-child(2) {
+  stroke-width: 1.35;
+}
+
+[data-meridian-shell] [data-meridian-insignia] path:last-child {
+  stroke: none;
+  fill: currentcolor;
+  fill-rule: evenodd;
+}
+
+/* Original anchor, display order and hit target stay intact. */
+[data-meridian-shell] .rightmenuheader > ul.menu > li > :where(a):has(> [data-meridian-insignia]) {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 7px 10px 7px 12px;
+}
+
+[data-meridian-shell] .menu [data-meridian-insignia] {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-meridian-shell]
+    :where(a, .inventory-item):is(:hover, :focus-within)
+    [data-meridian-insignia]
+    path:nth-child(2) {
+    animation: meridian-seam 220ms ease-out;
+  }
+}
+
+@keyframes meridian-seam {
+  from {
+    stroke-dasharray: 0 1;
+  }
+
+  to {
+    stroke-dasharray: 1 1;
+  }
+}
+
+[data-meridian-shell]
+  .swc-content-rightmenu
+  #inventorypersonal
+  .inventory-item:has([data-meridian-route]):is(:hover, :focus-within) {
+  background-color: color-mix(in srgb, var(--m-nav-button) 55%, var(--m-nav));
+}
+
+[data-meridian-shell]
+  .swc-content-rightmenu
+  #inventorypersonal
+  .inventory-item:has([data-meridian-route][data-meridian-current]) {
+  background-color: var(--m-nav-button);
+}
+
+[data-meridian-shell]
+  #inventorypersonal
+  .inventory-item:has([data-meridian-current])
+  :is(.inventoryIcon, [data-meridian-route]) {
+  color: var(--m-nav-current);
+}
+
+[data-meridian-shell] #inventorypersonal .inventory-data-area > div > a:is(:hover, :focus-visible) {
+  color: var(--m-nav-current);
+}
+
+[data-meridian-shell] #inventorypersonal .inventory-data-area > div > a[data-meridian-current] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-meridian-shell]
+  :where(.swc-content-rightmenu, .header_topmenu, .header_alertcontainer)
+  :where(a:focus-visible) {
+  outline: 2px solid var(--m-nav-current);
+  outline-offset: -2px;
+}
+
+[data-meridian-shell] .header_topmenu :where(a[data-meridian-current]) {
+  font-weight: 600;
+  color: var(--m-nav-current);
+  text-decoration: underline;
+}
+
+[data-meridian-shell] .rightmenuheader > ul.menu > li:has(> a:only-child[data-meridian-route]) {
+  background: var(--m-nav);
+  border-color: var(--m-nav-button);
+  height: auto;
+}
+
+[data-meridian-shell] .rightmenuheader > ul.menu > li > :where(a:only-child[data-meridian-route]) {
+  box-sizing: border-box;
+  font: 450 14px/1.35 var(--m-font);
+  min-height: 34px;
+  height: auto;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 7px 8px;
+  color: var(--m-nav-copy);
+  text-decoration: none;
+}
+
+[data-meridian-shell]
+  .rightmenuheader
+  > ul.menu
+  > li
+  > :where(a:only-child[data-meridian-current]) {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-meridian-shell]
+  .rightmenuheader
+  > ul.menu
+  > li
+  > :where(a:only-child[data-meridian-route]:is(:hover, :focus-visible, [data-meridian-current])) {
+  color: var(--m-nav-current);
+  background-color: var(--m-nav-button);
+}
+
+@media (pointer: coarse) {
+  [data-meridian-shell]
+    #inventorypersonal
+    .inventory-data-area:has([data-meridian-route])
+    > div
+    > a {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+@media (width <= 920px) {
+  [data-meridian-shell] .header_topmenu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 15px;
+    height: auto;
+    min-height: 28px;
+    overflow: visible;
+  }
+
+  [data-meridian-shell] .header_topmenu > ul {
+    display: contents;
+  }
+
+  [data-meridian-shell] .header_topmenu > ul > li {
+    padding: 0;
+    float: none;
+    height: auto;
+    min-height: 26px;
+    list-style: none;
+  }
+}
+
+@media (width <= 800px) {
+  [data-meridian-shell] > .swc-content-left {
+    min-width: 0;
+  }
+
+  [data-meridian-shell].swc-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-meridian-shell] > .header_spacer_minwidth,
+  [data-meridian-shell] > .swc-content-rightmenu {
+    min-width: 0;
+    max-width: 100%;
+    grid-column: 1;
+    overflow-x: auto;
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error",
+    "perf": "error"
+  },
+  "rules": {
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "ignoreVoid": false
+      }
+    ],
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "import/no-cycle": "error",
+    "no-unreachable": "error",
+    "no-unreachable-loop": "error",
+    "no-throw-literal": "error",
+    "no-async-promise-executor": "error",
+    "no-debugger": "error",
+    "no-alert": "error",
+    "no-new-wrappers": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "eqeqeq": "error"
+  },
+  "ignorePatterns": [
+    "**/*.vue",
+    "node_modules/**",
+    ".wxt/**",
+    ".output/**",
+    ".agents/**",
+    ".codex/**",
+    ".claude/**",
+    ".impeccable/**",
+    ".playwright*/**",
+    ".private/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
+    ".artifacts/**"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "printWidth": 100,
+  "ignorePatterns": [
+    ".agents/**",
+    ".claude/**",
+    ".codex/**",
+    ".impeccable/**",
+    ".wxt/**",
+    ".output/**",
+    ".private/**",
+    ".artifacts/**",
+    ".playwright*/**",
+    "coverage/**",
+    "node_modules/**",
+    "playwright-report/**",
+    "test-results/**",
+    "package-lock.json",
+    "SWC_CODEX_BRIEF.md"
+  ]
+}

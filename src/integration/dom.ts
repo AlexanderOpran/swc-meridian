@@ -1,0 +1,146 @@
+import { icons, type IconName } from '../ui/icons'
+
+const svgNamespace = 'http://www.w3.org/2000/svg'
+
+// cloneNode(true) carries decoration but drops listeners. Identity tells a
+// sorted/moved native row from a new copy that needs a fresh attachment.
+const originals = new WeakSet<Element>()
+const annotations = ['aria-label', 'role'] as const
+const marks = new Set(['owned', 'inspecting', 'filtered', 'match', 'browsing', 'detail'])
+let markedSelector = ''
+
+function discardCopy(element: Element) {
+  if (originals.has(element)) return
+  if (element.hasAttribute('data-meridian-owned')) {
+    element.remove()
+    return
+  }
+  for (const name of annotations) {
+    const supplied = element.getAttribute('data-meridian-added-' + name)
+    if (supplied !== null && supplied === element.getAttribute(name)) element.removeAttribute(name)
+  }
+  for (const name of marks) element.removeAttribute('data-meridian-' + name)
+}
+
+export function discardCopies(records: MutationRecord[]) {
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (!(node instanceof Element) || originals.has(node)) continue
+      markedSelector ||= Array.from(marks, (name) => '[data-meridian-' + name + ']').join(',')
+      if (node.matches(markedSelector)) discardCopy(node)
+      node.querySelectorAll(markedSelector).forEach(discardCopy)
+    }
+  }
+}
+
+export function symbol(name: IconName, size = 18): SVGSVGElement {
+  const svg = document.createElementNS(svgNamespace, 'svg')
+  const path = document.createElementNS(svgNamespace, 'path')
+  path.setAttribute('d', icons[name])
+  svg.append(path)
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '1.75')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('width', String(size))
+  svg.setAttribute('height', String(size))
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('data-meridian-owned', '')
+  originals.add(svg)
+  return svg
+}
+
+/** Undo just this enhancement. Native nodes, values, attributes and handlers stay put. */
+export class Changes {
+  private readonly rollback: (() => void)[] = []
+  readonly abort = new AbortController()
+
+  mark(element: Element, attribute: string, value = '') {
+    originals.add(element)
+    if (!marks.has(attribute)) {
+      marks.add(attribute)
+      markedSelector = ''
+    }
+    this.attribute(element, `data-meridian-${attribute}`, value)
+  }
+
+  supply(element: Element, name: (typeof annotations)[number], value: string) {
+    if (element.hasAttribute(name)) return
+    this.mark(element, 'added-' + name, value)
+    this.attribute(element, name, value)
+  }
+
+  attribute(element: Element, name: string, value: string) {
+    const previous = element.getAttribute(name)
+    element.setAttribute(name, value)
+    this.rollback.push(() => {
+      if (element.getAttribute(name) !== value) return
+      if (previous === null) element.removeAttribute(name)
+      else element.setAttribute(name, previous)
+    })
+  }
+
+  own<T extends Element>(element: T): T {
+    originals.add(element)
+    element.setAttribute('data-meridian-owned', '')
+    this.rollback.push(() => element.remove())
+    return element
+  }
+
+  close() {
+    this.abort.abort()
+    for (const restore of this.rollback.reverse()) restore()
+    this.rollback.length = 0
+  }
+}
+
+export interface Surface {
+  host: HTMLElement
+  container: HTMLElement
+}
+
+export interface ReturnPoint {
+  opener: HTMLElement | null
+  top: number
+  left: number
+  offset: number | undefined
+  viewport: number
+}
+
+export function rememberPosition(opener: HTMLElement | null): ReturnPoint {
+  return {
+    opener,
+    top: window.scrollY,
+    left: window.scrollX,
+    offset: opener?.getBoundingClientRect().top,
+    viewport: window.innerWidth,
+  }
+}
+
+/** Restore the exact scroll position. If expanding a table shortened the page
+ * past that position, anchor the original row where the player last saw it. */
+export function restorePosition(saved: ReturnPoint, target: HTMLElement | null) {
+  target?.focus({ preventScroll: true })
+  const page = document.scrollingElement ?? document.documentElement
+  const limit = page.scrollHeight - page.clientHeight
+  const reflow = saved.top > limit || saved.viewport !== window.innerWidth
+  const top =
+    reflow && target && target === saved.opener && saved.offset !== undefined
+      ? target.getBoundingClientRect().top +
+        window.scrollY -
+        Math.max(0, Math.min(saved.offset, window.innerHeight - target.offsetHeight))
+      : saved.top
+  window.scrollTo({ top, left: saved.left, behavior: 'instant' })
+}
+
+export function createSurface(tag: string, css: string): Surface {
+  const host = document.createElement(tag)
+  const root = host.attachShadow({ mode: 'open' })
+  const container = document.createElement('div')
+  const style = document.createElement('style')
+  style.textContent = css
+  root.append(style, container)
+  return { host, container }
+}

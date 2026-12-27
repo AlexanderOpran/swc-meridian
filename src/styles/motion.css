@@ -1,0 +1,130 @@
+/* One bounded acquisition sequence per inspected object. No timers or idle loop. */
+.sight,
+.sight svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  margin: auto;
+  color: var(--m-accent);
+}
+
+.sight .bearing {
+  z-index: -1;
+  height: 96%;
+  width: auto;
+  max-width: 100%;
+}
+
+.sight .scale {
+  opacity: 0.32;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sight-index {
+  opacity: 0.75;
+}
+
+.sight .starlight {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.sight .dust {
+  transform-origin: center;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sight .scale {
+    animation: acquire-bearing 530ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .sight .dust {
+    animation: starlight 560ms cubic-bezier(0.12, 0.58, 0.35, 1) both;
+  }
+
+  .sight .far {
+    animation-duration: 660ms;
+    animation-delay: 50ms;
+  }
+
+  .artwork canvas {
+    /* Retain the final transform so fractional canvas edges don't snap on cleanup. */
+    animation: sight-focus 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .step-controls svg {
+    transition: transform var(--m-ease);
+  }
+
+  .step-controls .icon-button:first-child:enabled:hover svg {
+    transform: translateX(-2px);
+  }
+
+  .step-controls .icon-button:nth-child(2):enabled:hover svg,
+  .step-controls .icon-button:nth-child(3):last-child:enabled:not(.close-detail):hover svg {
+    transform: translateX(2px);
+  }
+
+  .counts > span + span {
+    animation: register-count 160ms ease-out;
+  }
+}
+
+@keyframes acquire-bearing {
+  0% {
+    transform: rotate(-38deg) scale(1.08);
+    opacity: 0.12;
+  }
+
+  42% {
+    opacity: 0.76;
+  }
+
+  100% {
+    transform: rotate(0) scale(1);
+    opacity: 0.32;
+  }
+}
+
+@keyframes starlight {
+  0% {
+    transform: scale(0.62);
+    opacity: 0;
+  }
+
+  22% {
+    opacity: 0.95;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes sight-focus {
+  from {
+    transform: scale(0.9);
+    opacity: 0.65;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes register-count {
+  from {
+    transform: translateY(3px);
+    opacity: 0.65;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

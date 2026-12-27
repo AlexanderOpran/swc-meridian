@@ -1,0 +1,12 @@
+@import url('./font.css');
+@import url('./base.css');
+
+body {
+  font: inherit;
+  color: inherit;
+  background: var(--m-ink);
+}
+
+html[data-meridian-theme='daywatch'] .brand img {
+  filter: brightness(0.52) saturate(1.4);
+}

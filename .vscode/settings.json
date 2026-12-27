@@ -1,0 +1,5 @@
+{
+  "eslint.validate": ["vue"],
+  "stylelint.validate": ["css", "vue"],
+  "[typescript][javascript][vue][css]": { "editor.defaultFormatter": "oxc.oxc-vscode" }
+}

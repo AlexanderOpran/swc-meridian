@@ -1,0 +1,688 @@
+[data-meridian-form] > [data-meridian-ship-scope]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px/1.45 var(--m-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--m-warn);
+  background: var(--m-warning-bg);
+  border-block: 1px solid var(--m-edge);
+  padding: 10px 14px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-meridian-form] > [data-meridian-ship-scope] svg {
+  flex: none;
+}
+
+@media (width <= 760px) {
+  /* The compact grid exposes the row surface around its individual header cells. */
+  [data-meridian-theme='daywatch'] [data-meridian-ships] thead tr {
+    background: var(--m-deep);
+  }
+}
+
+/* The fictional manifest owns its own navigation and document layout. */
+html[data-meridian-ui]:has([data-meridian-inventory]) {
+  color-scheme: var(--m-scheme);
+  background: var(--m-ink);
+  scrollbar-color: var(--m-control) var(--m-deep);
+}
+
+html[data-meridian-ui]:has([data-meridian-inventory]) body {
+  margin: 0;
+  background: var(--m-ink);
+  color: var(--m-text);
+}
+
+[data-meridian-nav],
+[data-meridian-inventory] {
+  --m-gutter: max(32px, calc((100% - 1664px) / 2));
+
+  color: var(--m-text);
+  font: 400 15px/1.45 var(--m-font);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+:is([data-meridian-nav], [data-meridian-inventory]),
+:is([data-meridian-nav], [data-meridian-inventory]) * {
+  box-sizing: border-box;
+}
+
+:is([data-meridian-nav], [data-meridian-inventory]) :focus-visible {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 3px;
+}
+
+:is([data-meridian-nav], [data-meridian-inventory]) ::selection {
+  color: var(--m-accent-ink);
+  background: var(--m-accent);
+}
+
+[data-meridian-nav] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px clamp(20px, 2.4vw, 46px);
+  background: var(--m-nav);
+  min-height: 68px;
+  padding: 0 var(--m-gutter);
+  border: 0;
+  border-bottom: 1px solid var(--m-rule);
+}
+
+[data-meridian-nav] meridian-brand {
+  padding: 12px 0;
+  margin-right: clamp(8px, 1.8vw, 40px);
+}
+
+[data-meridian-nav] [data-meridian-destination] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--m-nav-copy);
+  padding: 8px 0;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  align-self: stretch;
+  min-height: 44px;
+}
+
+[data-meridian-nav] [aria-current='page'],
+[data-meridian-nav] [data-meridian-destination]:hover,
+[data-meridian-nav] [data-meridian-destination]:focus-visible {
+  color: var(--m-nav-current);
+  outline-color: var(--m-nav-current);
+}
+
+[data-meridian-nav] [aria-current='page']::before {
+  content: '';
+  position: absolute;
+  height: 2px;
+  inset: auto 0 0;
+  background: currentcolor;
+}
+
+[data-meridian-nav] [aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto 50% 0;
+  border: 5px solid transparent;
+  border-bottom-color: currentcolor;
+}
+
+[data-meridian-nav] > time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--m-nav-sub);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+[data-meridian-nav]:not(:has(time)) meridian-deck {
+  margin-left: auto;
+}
+
+[data-meridian-inventory] {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 18px;
+  background: var(--m-ink);
+  padding: 30px var(--m-gutter) 44px;
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  border: 0;
+}
+
+[data-meridian-inventory][data-meridian-detail] {
+  grid-template-columns: max-content minmax(0, 1fr) clamp(340px, 27vw, 432px);
+}
+
+[data-meridian-inventory] [data-meridian-title] {
+  font: 550 30px/1.2 var(--m-font);
+  color: var(--m-text);
+  letter-spacing: -0.025em;
+  margin: 0;
+  padding: 0;
+}
+
+[data-meridian-inventory] meridian-filters {
+  grid-column: 2 / -1;
+}
+
+[data-meridian-inventory] [data-meridian-form] {
+  grid-column: 1 / -1;
+  align-self: start;
+  min-width: 0;
+  margin: 0;
+}
+
+[data-meridian-inventory][data-meridian-detail] [data-meridian-form] {
+  grid-column: 1 / 3;
+  margin-right: 8px;
+}
+
+[data-meridian-inventory] meridian-inspector {
+  grid-column: 3;
+  align-self: start;
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+
+[data-meridian-inventory]:not([data-meridian-detail]) meridian-inspector {
+  display: none;
+}
+
+[data-meridian-form] > fieldset {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 0;
+  border: 0;
+  margin: 20px 0 0;
+  min-width: 0;
+}
+
+[data-meridian-form] > fieldset :is(label, legend, input, button) {
+  font: inherit;
+  color: var(--m-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+
+[data-meridian-form] > fieldset :is(input, button) {
+  background: var(--m-raised);
+  border: 1px solid var(--m-control);
+  border-radius: var(--m-radius);
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+[data-meridian-form] > fieldset input {
+  display: block;
+  margin-top: 4px;
+  background: var(--m-field);
+}
+
+[data-meridian-form] > fieldset button:enabled {
+  color: var(--m-accent);
+  cursor: pointer;
+}
+
+[data-meridian-form] > fieldset button:disabled {
+  opacity: 0.58;
+}
+
+[data-meridian-form] [data-meridian-ships] {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  table-layout: fixed;
+  border: 0;
+  text-align: left;
+  background: transparent;
+  color: var(--m-soft);
+  font: inherit;
+}
+
+[data-meridian-ships] tr {
+  background: transparent;
+  color: inherit;
+}
+
+[data-meridian-ships] tr[data-meridian-filtered] {
+  display: none;
+}
+
+[data-meridian-ships] :is(th, td) {
+  padding: 9px 10px;
+  height: 70px;
+  vertical-align: middle;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--m-rule);
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+[data-meridian-ships] th {
+  color: var(--m-dim);
+  font-weight: 500;
+  font-size: 14px;
+  background: var(--m-panel);
+  height: 44px;
+  text-align: left;
+  border-top: 1px solid var(--m-rule);
+}
+
+[data-meridian-ships] [data-meridian-cell='select'] {
+  width: 46px;
+  text-align: center;
+  padding: 0;
+}
+
+[data-meridian-ships] [data-meridian-cell='system'] {
+  width: 16%;
+}
+
+[data-meridian-ships] [data-meridian-cell='cargo'],
+[data-meridian-ships] [data-meridian-cell='hull'] {
+  text-align: right;
+  width: 11%;
+}
+
+[data-meridian-ships] [data-meridian-cell='hull'] {
+  width: 96px;
+  padding-right: 18px;
+}
+
+[data-meridian-ships] [data-meridian-cell='status'] {
+  width: 17%;
+  padding-left: 14px;
+}
+
+[data-meridian-ships] [data-meridian-owned]:is(td, th) {
+  width: 48px;
+  text-align: center;
+  padding: 0 6px 0 0;
+}
+
+[data-meridian-ships] th[data-meridian-owned] span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-meridian-ships] tbody tr:has(:where(input):checked) {
+  background: var(--m-checked);
+}
+
+[data-meridian-ships] tbody tr:hover {
+  background: var(--m-field);
+}
+
+[data-meridian-ships] tbody tr[data-meridian-inspecting] {
+  background: var(--m-selected);
+}
+
+[data-meridian-ships] td[data-meridian-cell='select'] {
+  position: relative;
+}
+
+[data-meridian-ships] [data-meridian-inspecting] [data-meridian-cell='select']::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 5px);
+  left: 0;
+  border: 5px solid transparent;
+  border-left-color: var(--m-accent);
+}
+
+[data-meridian-ships] [data-meridian-cell='ship'] {
+  --ship-art: 80px;
+  --ship-gap: 14px;
+}
+
+[data-meridian-ships] [data-meridian-cell='ship'] :is(img, canvas) {
+  float: left;
+  margin-right: var(--ship-gap);
+  width: var(--ship-art);
+  height: 50px;
+  object-fit: contain;
+}
+
+[data-meridian-ships] td[data-meridian-cell='ship'] :is(strong, a, b) {
+  display: block;
+  color: var(--m-text);
+  font-weight: 550;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+[data-meridian-ships] td[data-meridian-cell='system'] :is(strong, a, b) {
+  font-weight: 450;
+}
+
+[data-meridian-ships] [data-meridian-cell] small {
+  display: block;
+  color: var(--m-dim);
+  font-size: 14px;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+
+/* Keep wrapped names and class lines aligned past the bottom of the art. */
+[data-meridian-ships]
+  [data-meridian-cell='ship']:has(> :is(canvas, img))
+  > :is(strong, b, a, small) {
+  margin-inline-start: calc(var(--ship-art) + var(--ship-gap));
+}
+
+[data-meridian-ships] a {
+  text-underline-offset: 3px;
+}
+
+[data-meridian-ships] [data-meridian-inspecting] td[data-meridian-cell='ship'] :is(strong, a, b) {
+  color: var(--m-accent);
+}
+
+[data-meridian-ships] [data-meridian-cell='status'] svg {
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+
+[data-meridian-ships] [data-meridian-docked]::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--m-accent);
+  margin: 0 10px 2px 4px;
+  content: '';
+}
+
+[data-meridian-ships] td[data-meridian-warning],
+[data-meridian-ships] [data-meridian-warning] strong {
+  color: var(--m-warn);
+  font-weight: 500;
+}
+
+[data-meridian-ships] td[data-meridian-owned] button {
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--m-radius);
+  color: var(--m-dim);
+  cursor: pointer;
+  width: 36px;
+  height: 38px;
+  padding: 0;
+}
+
+[data-meridian-ships] td[data-meridian-owned] button:is(:hover, [aria-current]) {
+  color: var(--m-accent);
+  background: color-mix(in srgb, var(--m-accent) 10%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-meridian-ships] td[data-meridian-owned] button svg {
+    transition: transform var(--m-ease);
+  }
+
+  [data-meridian-ships] td[data-meridian-owned] button:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+[data-meridian-theme='daywatch'] [data-meridian-ships] th {
+  background: var(--m-deep);
+}
+
+[data-meridian-theme='daywatch']
+  [data-meridian-ships]
+  td[data-meridian-owned]
+  button[aria-current] {
+  background: var(--m-accent);
+  color: var(--m-accent-ink);
+}
+
+[data-meridian-theme='daywatch']
+  [data-meridian-ships]
+  tbody
+  tr:hover:not([data-meridian-inspecting]) {
+  background: var(--m-raised);
+}
+
+@media (width <= 1240px) {
+  [data-meridian-inventory],
+  [data-meridian-nav] {
+    --m-gutter: 22px;
+  }
+
+  [data-meridian-ships] [data-meridian-cell='ship'] {
+    --ship-art: 64px;
+    --ship-gap: 10px;
+  }
+
+  [data-meridian-ships] [data-meridian-cell='status'] {
+    padding-inline: 5px;
+  }
+}
+
+@media (width <= 1099px) {
+  [data-meridian-nav] {
+    gap: 6px 18px;
+    justify-content: space-between;
+  }
+
+  [data-meridian-nav] meridian-brand {
+    margin: 0;
+  }
+
+  [data-meridian-nav] > time {
+    margin-left: 0;
+  }
+
+  [data-meridian-nav] [data-meridian-destination] {
+    gap: 6px;
+  }
+
+  [data-meridian-inventory],
+  [data-meridian-inventory][data-meridian-detail] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 22px;
+  }
+
+  [data-meridian-inventory] meridian-filters,
+  [data-meridian-inventory] meridian-inspector {
+    grid-column: 1;
+    position: static;
+  }
+
+  [data-meridian-inventory][data-meridian-detail]
+    :is([data-meridian-title], meridian-filters, [data-meridian-form]) {
+    display: none;
+  }
+}
+
+@media (width <= 920px) {
+  [data-meridian-nav] [data-meridian-destination] {
+    flex: auto;
+    order: 1;
+    justify-content: center;
+  }
+
+  [data-meridian-nav]::after {
+    content: '';
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  [data-meridian-nav] > time {
+    margin-left: auto;
+  }
+
+  [data-meridian-nav] {
+    row-gap: 0;
+  }
+}
+
+@media (width <= 540px) {
+  [data-meridian-nav] meridian-brand {
+    order: -2;
+  }
+
+  [data-meridian-nav]:has(time) meridian-brand {
+    padding: 6px 0 24px;
+  }
+
+  [data-meridian-nav] > time {
+    flex-basis: 100%;
+    order: 0;
+    margin: -24px 0 2px 36px;
+    font-size: 13px;
+  }
+
+  [data-meridian-nav]::after {
+    display: none;
+  }
+
+  [data-meridian-nav] meridian-deck {
+    order: -1;
+    margin-left: auto;
+  }
+}
+
+@media (width <= 760px) {
+  [data-meridian-nav],
+  [data-meridian-inventory] {
+    --m-gutter: 16px;
+  }
+
+  [data-meridian-nav] {
+    gap: 2px 10px;
+    padding-top: 4px;
+  }
+
+  [data-meridian-nav] [data-meridian-destination] {
+    font-size: 14px;
+  }
+
+  [data-meridian-nav] [data-meridian-destination] svg {
+    display: none;
+  }
+
+  [data-meridian-inventory] [data-meridian-title] {
+    font-size: 26px;
+  }
+
+  [data-meridian-ships] :is(thead, tbody) {
+    display: block;
+  }
+
+  [data-meridian-ships] tr {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto 40px;
+    align-items: center;
+    gap: 7px 4px;
+    border-bottom: 1px solid var(--m-rule);
+    padding: 12px 0;
+    font-size: 14px;
+  }
+
+  [data-meridian-ships] thead tr {
+    background: var(--m-panel);
+    padding: 6px 0;
+  }
+
+  [data-meridian-ships] tr :is(td, th)[data-meridian-cell],
+  [data-meridian-ships] tr :is(td, th)[data-meridian-owned] {
+    border: 0;
+    width: auto;
+    height: auto;
+    padding: 0;
+    text-align: left;
+  }
+
+  [data-meridian-ships] tr :is(td, th)[data-meridian-cell='select'] {
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+  }
+
+  [data-meridian-ships] tr [data-meridian-cell='ship'] {
+    --ship-art: 60px;
+
+    grid-column: 2 / 4;
+  }
+
+  [data-meridian-ships] tr td[data-meridian-cell='ship'] :is(img, canvas) {
+    height: 44px;
+  }
+
+  [data-meridian-ships] tr [data-meridian-owned]:is(td, th) {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  [data-meridian-ships] tr td[data-meridian-owned] button {
+    width: 40px;
+    height: 44px;
+  }
+
+  [data-meridian-ships] tr td[data-meridian-cell='system'] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  [data-meridian-ships] tr td[data-meridian-cell='system'] small {
+    display: inline;
+    margin-left: 6px;
+  }
+
+  [data-meridian-ships] tr td[data-meridian-cell='cargo'] {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  [data-meridian-ships] tr td[data-meridian-cell='cargo']::before {
+    content: 'Cargo ';
+    color: var(--m-dim);
+  }
+
+  [data-meridian-ships] tr td[data-meridian-cell='hull'] {
+    grid-column: 3 / 5;
+    grid-row: 3;
+  }
+
+  [data-meridian-ships] tr td[data-meridian-cell='hull']::before {
+    content: 'Hull ';
+    color: var(--m-dim);
+  }
+
+  [data-meridian-ships] tr td[data-meridian-cell='status'] {
+    grid-column: 3 / 5;
+    grid-row: 2;
+    max-width: 136px;
+    padding-right: 6px;
+  }
+
+  [data-meridian-ships] thead th:not([data-meridian-cell='select'], [data-meridian-cell='ship']) {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+/* Preserve the first search result under the scope warning at high zoom. */
+@media (height <= 480px) and (width <= 920px) {
+  [data-meridian-nav] meridian-brand {
+    padding-block: 4px;
+  }
+
+  [data-meridian-inventory] {
+    padding-block-start: 10px;
+    row-gap: 8px;
+  }
+
+  [data-meridian-ships] thead tr {
+    padding-block: 2px;
+  }
+}

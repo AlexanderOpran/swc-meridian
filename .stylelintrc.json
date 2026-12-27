@@ -1,0 +1,29 @@
+{
+  "extends": ["stylelint-config-standard", "stylelint-config-standard-vue"],
+  "overrides": [
+    { "files": ["**/*.vue"], "customSyntax": "postcss-html" },
+    {
+      "files": ["src/styles/items.css", "src/styles/shell.css"],
+      "rules": {
+        "selector-class-pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|inventory_(?:select|header|action_pane|options|view_options|action_details|entity_row|image|location)|inventoryStatusIcons|blockImage|textInlineEdit|swc_header|header_topmenu|header_alertcontainer|header_alertbarcounter|header_alertbarlogout|header_spacer_minwidth|inventoryIcon)$"
+      }
+    }
+  ],
+  "reportNeedlessDisables": true,
+  "reportInvalidScopeDisables": true,
+  "reportDescriptionlessDisables": true,
+  "ignoreFiles": [
+    "node_modules/**",
+    ".agents/**",
+    ".claude/**",
+    ".codex/**",
+    ".impeccable/**",
+    ".private/**",
+    ".artifacts/**",
+    ".wxt/**",
+    ".output/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**"
+  ]
+}

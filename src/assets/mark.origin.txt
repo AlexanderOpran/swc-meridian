@@ -1,0 +1,1 @@
+Original Meridian bearing mark from src/assets/mark.svg. Rendered with resvg by scripts/icons.ts.

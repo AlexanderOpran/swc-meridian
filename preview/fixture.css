@@ -1,0 +1,83 @@
+html:not([data-meridian-ui]),
+html[data-meridian-ui]:not(:has([data-meridian-inventory])) {
+  color-scheme: light;
+  background: #e1e4e6;
+  color: #172436;
+  font:
+    14px/1.35 Arial,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+nav:not([data-meridian-nav]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  background: #353d49;
+  padding: 14px 18px;
+  color: white;
+}
+
+:where(nav:not([data-meridian-nav])) a {
+  color: #fff;
+}
+
+nav:not([data-meridian-nav]) time {
+  margin-left: auto;
+}
+
+main:not([data-meridian-inventory]) {
+  margin: 20px;
+}
+
+main:not([data-meridian-inventory]) form {
+  overflow-x: auto;
+}
+
+table:not([data-meridian-ships]) {
+  min-width: 760px;
+  color: #151f2c;
+  background-color: #b7c1ca;
+  border-spacing: 1px;
+  width: 100%;
+}
+
+table caption {
+  color: var(--m-dim, #35455a);
+  text-align: left;
+  padding: 0 0 8px;
+  font-size: 14px;
+}
+
+table:not([data-meridian-ships]) :is(th, td) {
+  padding: 5px 10px;
+  background-color: #f4f4f4;
+}
+
+table:not([data-meridian-ships]) th {
+  background: #525f70;
+  color: white;
+}
+
+table:not([data-meridian-ships]) tr:nth-child(even) td {
+  background-color: #e3e7ed;
+}
+
+table:not([data-meridian-ships]) canvas {
+  width: 62px;
+  height: 40px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+table:not([data-meridian-ships]) td strong:only-child {
+  color: #912d13;
+}
+
+.destination {
+  max-width: 65ch;
+}

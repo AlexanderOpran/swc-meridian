@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <radialGradient id="depth" cx=".49" cy=".4" r=".66">
+      <stop stop-color="#253c4a"/><stop offset="1" stop-color="#0a131e"/>
+    </radialGradient>
+    <pattern id="stars" width="211" height="167" patternUnits="userSpaceOnUse">
+      <path d="M22 18h1m17 86h1m30-30h1m54 2h1m34-60h1m-56 109h1m27-73h1m-64 75h1m110 8h1m-18-43h1m-28 55h1m-9-132h1M49 32h1m115 17h1m36 93h1" stroke="#a5cbda" stroke-opacity=".33"/>
+      <circle cx="92" cy="40" r=".8" fill="#d0edfa" fill-opacity=".72"/>
+      <circle cx="28" cy="134" r=".8" fill="#e1edee" fill-opacity=".62"/>
+    </pattern>
+  </defs>
+  <path fill="url(#depth)" d="M0 0h480v270H0z"/>
+  <path fill="url(#stars)" d="M0 0h480v270H0z"/>
+  <g stroke="#91cad5" stroke-width=".75">
+    <g stroke-opacity=".16">
+      <circle cx="240" cy="135" r="115"/>
+      <circle cx="240" cy="135" r="150" stroke-dasharray="2 7.425"/>
+      <path d="M0 135h125m230 0h125M240 0v21m0 228v21"/>
+    </g>
+    <path stroke-opacity=".45" d="M121 135h8m222 0h8M240 16v8m0 222v8M40 43h14M47 36v14m377 177h14m-7-7v14"/>
+  </g>
+</svg>

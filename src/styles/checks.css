@@ -1,0 +1,110 @@
+/* Keep the original form control, a 32px target and an optically smaller mark. */
+input[data-meridian-check][type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  vertical-align: middle;
+  border: 0;
+  border-radius: var(--m-radius);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--m-accent);
+}
+
+input[data-meridian-check][type='checkbox']::before,
+input[data-meridian-check][type='checkbox']::after {
+  content: '';
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  transition:
+    background-color var(--m-ease),
+    border-color var(--m-ease),
+    transform var(--m-ease);
+}
+
+input[data-meridian-check][type='checkbox']::before {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--m-check-line);
+  border-radius: calc(var(--m-radius) - 1px);
+  background: var(--m-field);
+  box-shadow: var(--m-check-shade);
+}
+
+input[data-meridian-check][type='checkbox']::after {
+  width: 11px;
+  height: 7px;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  border: solid var(--m-check-ink);
+  border-width: 0 0 2.5px 2.5px;
+}
+
+input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate)::before {
+  background: var(--m-check-fill);
+  border-color: var(--m-check-fill);
+  box-shadow: var(--m-check-on);
+}
+
+input[data-meridian-check][type='checkbox']:checked::after {
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+input[data-meridian-check][type='checkbox']:indeterminate::after {
+  width: 10px;
+  height: 2px;
+  transform: none;
+  border: 0;
+  background: var(--m-check-ink);
+}
+
+input[data-meridian-check][type='checkbox']:hover:where(:enabled)::before {
+  border-color: var(--m-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent) 15%, transparent);
+}
+
+input[data-meridian-check][type='checkbox']:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+input[data-meridian-check][type='checkbox']:disabled::before {
+  border-style: dashed;
+}
+
+@media (pointer: coarse), (width <= 760px) {
+  input[data-meridian-check][type='checkbox'] {
+    width: 40px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  input[data-meridian-check][type='checkbox']:enabled:active::before {
+    transform: scale(0.88);
+    transition-duration: 80ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[data-meridian-check][type='checkbox']::before,
+  input[data-meridian-check][type='checkbox']::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  input[data-meridian-check][type='checkbox'] {
+    appearance: auto;
+  }
+
+  input[data-meridian-check][type='checkbox']::before,
+  input[data-meridian-check][type='checkbox']::after {
+    content: none;
+  }
+}

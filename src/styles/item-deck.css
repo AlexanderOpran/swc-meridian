@@ -1,0 +1,392 @@
+.items-deck {
+  background: var(--m-ink);
+  color: var(--m-text);
+  container-type: inline-size;
+}
+
+.item-query,
+.item-hint,
+.inspection-actions {
+  display: flex;
+  align-items: center;
+}
+
+.item-query {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 10px 22px;
+}
+
+.item-query h1 {
+  font-size: 28px;
+}
+
+.item-query .counts .hidden-checks {
+  color: var(--m-warn);
+}
+
+.item-query .text-field {
+  width: clamp(190px, 23cqi, 300px);
+}
+
+.item-hint {
+  color: var(--m-soft);
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+}
+
+.item-hint .quiet {
+  color: var(--m-accent);
+}
+
+.item-inspection {
+  border-block: 1px solid var(--m-edge);
+  margin: 0 0 16px;
+}
+
+.item-inspection .inspector-bar {
+  padding-inline: 10px;
+}
+
+.item-inspection .step-controls {
+  font-size: 14px;
+  font-weight: 450;
+  gap: 6px;
+  color: var(--m-soft);
+}
+
+.item-detail {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  overflow-wrap: anywhere;
+  padding: 20px 22px;
+}
+
+.item-detail .artwork {
+  flex: 0 0 clamp(126px, 18cqi, 200px);
+  height: clamp(126px, 18cqi, 200px);
+  border: 1px solid var(--m-rule);
+  border-radius: var(--m-radius);
+}
+
+.item-detail .artwork canvas {
+  width: 82%;
+  height: 82%;
+}
+
+.item-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-identity :is(h1, h2) {
+  font-size: clamp(22px, 3cqi, 30px);
+  margin-bottom: 4px;
+}
+
+.item-identity p {
+  color: var(--m-soft);
+}
+
+.item-identity span {
+  color: var(--m-accent);
+}
+
+.item-identity .unmarked {
+  color: var(--m-dim);
+}
+
+.item-detail dl {
+  flex: 1.65;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 16px;
+}
+
+.item-detail dt {
+  color: var(--m-dim);
+  font-size: 14px;
+  padding-bottom: 6px;
+}
+
+.item-detail dd,
+.item-compare td {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+.status-line {
+  display: block;
+}
+
+.status-line.warning {
+  font-weight: 550;
+}
+
+.status-line svg {
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+
+.item-compare {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.item-compare caption {
+  padding: 18px 22px;
+  font-size: 20px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.item-compare caption h1 {
+  font: inherit;
+}
+
+.item-compare :is(th, td) {
+  padding: 13px 22px;
+  vertical-align: top;
+  border-top: 1px solid var(--m-rule);
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  color: var(--m-soft);
+}
+
+.item-compare th[scope='col'] {
+  background: var(--m-panel);
+  font-size: 14px;
+  color: var(--m-dim);
+}
+
+.item-compare th[scope='row'] {
+  font-size: 16px;
+  color: var(--m-text);
+  font-weight: 550;
+}
+
+.item-compare small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--m-dim);
+}
+
+.item-reference {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.item-compare .item-reference canvas {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  object-fit: contain;
+}
+
+@container (width < 700px) {
+  .item-reference {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .item-compare .item-reference canvas {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+.inspection-actions {
+  border-top: 1px solid var(--m-rule);
+  padding: 16px 22px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.item-inspection.pinned {
+  overflow: clip;
+  border: 1px solid var(--m-edge);
+  background: var(--m-panel);
+  border-radius: 10px;
+}
+
+.pinned .inspector-bar {
+  padding-inline: 6px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pinned .step-controls {
+  gap: 0;
+}
+
+.pinned .item-detail {
+  display: block;
+  padding: 0;
+}
+
+.pinned .item-detail .artwork {
+  height: clamp(174px, 23vh, 236px);
+  border-inline: 0;
+  border-radius: 0;
+}
+
+.pinned .item-identity {
+  padding: 16px 18px;
+}
+
+.pinned .item-identity h2 {
+  font-size: 24px;
+}
+
+.pinned .item-detail dl {
+  margin: 0 18px;
+  padding-block: 14px;
+  border-top: 1px solid var(--m-rule);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.pinned .item-detail dl > div {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.pinned .item-detail dt {
+  padding-bottom: 0;
+}
+
+.pinned .item-detail dd {
+  font-weight: 500;
+  text-align: right;
+  line-height: 1.45;
+}
+
+.pinned .inspection-actions {
+  padding: 4px 18px 18px;
+  border: 0;
+}
+
+.pinned .inspection-actions .log-action {
+  margin-top: 0;
+}
+
+@container (width < 840px) {
+  .item-query {
+    padding-inline: 14px;
+  }
+}
+
+@container (width < 720px) {
+  .item-query .text-field {
+    flex: 1;
+  }
+}
+
+@container (width < 590px) {
+  .item-query {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px 12px;
+  }
+
+  .item-query h1 {
+    font-size: 25px;
+  }
+
+  .item-query .counts {
+    position: static;
+    justify-content: flex-end;
+    gap: 5px;
+    font-size: 13px;
+  }
+
+  .item-query .counts > span + span {
+    padding-left: 6px;
+  }
+
+  .item-query .filters,
+  .item-query .item-hint {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .item-query .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 6px;
+  }
+
+  .item-query .filters .text-field {
+    width: 100%;
+  }
+
+  .item-query .filters .text-field:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .item-query .filters .compare {
+    grid-column: auto;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  .item-query .compare-scope {
+    display: none;
+  }
+
+  .item-detail {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 18px;
+    padding-inline: 12px;
+  }
+
+  .item-detail .artwork {
+    height: 94px;
+  }
+
+  .item-detail dl {
+    grid-column: 1 / -1;
+  }
+
+  .item-compare :is(th, td) {
+    padding: 12px 7px;
+    font-size: 14px;
+  }
+
+  .inspection-actions {
+    padding: 12px;
+  }
+
+  .item-inspection .inspector-bar {
+    padding: 6px;
+    flex-wrap: wrap;
+  }
+}
+
+@container (width < 720px) and (width >= 590px) {
+  .item-query .filters {
+    flex-basis: 50%;
+  }
+
+  .item-query .compare {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+
+  .item-query .text-field {
+    min-width: 154px;
+  }
+}

@@ -1,0 +1,1314 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T00:49:34Z",
+  "title": "Design System: Meridian",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Sounding Ink blue",
+        "canonical": "#0b151e",
+        "tonalRamp": [
+          "#080c0f",
+          "#1e252b",
+          "#3a444d",
+          "#56626d",
+          "#788591",
+          "#9ba6b1",
+          "#c3ccd4",
+          "#ebeff3"
+        ]
+      },
+      "deep": {
+        "role": "neutral",
+        "displayName": "Sounding Deep ink",
+        "canonical": "#08111a",
+        "tonalRamp": [
+          "#090b0f",
+          "#1f252b",
+          "#3a434d",
+          "#56626d",
+          "#798591",
+          "#9ba6b1",
+          "#c4cbd4",
+          "#ebeff3"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Sounding Panel blue",
+        "canonical": "#121f2b",
+        "tonalRamp": [
+          "#080c0f",
+          "#1d252d",
+          "#38444f",
+          "#536271",
+          "#758594",
+          "#98a6b4",
+          "#c2ccd6",
+          "#eaeff4"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Sounding Field blue",
+        "canonical": "#101e28",
+        "tonalRamp": [
+          "#080c0f",
+          "#1d252c",
+          "#37444e",
+          "#53636f",
+          "#758692",
+          "#98a7b2",
+          "#c1ccd5",
+          "#eaeff3"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Sounding Raised slate",
+        "canonical": "#172b37",
+        "tonalRamp": [
+          "#070c10",
+          "#1a262d",
+          "#344550",
+          "#4e6471",
+          "#708795",
+          "#94a8b5",
+          "#becdd7",
+          "#e9f0f4"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Sounding Slate seam",
+        "canonical": "#263c48",
+        "tonalRamp": [
+          "#060c10",
+          "#19262d",
+          "#334550",
+          "#4d6471",
+          "#6f8795",
+          "#93a8b5",
+          "#becdd6",
+          "#e9f0f4"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Sounding Slate edge",
+        "canonical": "#334e5d",
+        "tonalRamp": [
+          "#050c10",
+          "#17262f",
+          "#2f4652",
+          "#496574",
+          "#6b8898",
+          "#90a9b8",
+          "#bbced9",
+          "#e8f0f5"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Sounding Control outline",
+        "canonical": "#667f92",
+        "tonalRamp": [
+          "#060c11",
+          "#192630",
+          "#324553",
+          "#4c6476",
+          "#6e879a",
+          "#92a8b9",
+          "#bdcdda",
+          "#e8f0f5"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Sounding Warm white",
+        "canonical": "#f4f2e9",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252420",
+          "#44423c",
+          "#626159",
+          "#85837b",
+          "#a6a59d",
+          "#cccbc5",
+          "#efeeec"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Sounding Soft blue",
+        "canonical": "#c7d7e1",
+        "tonalRamp": [
+          "#080c0e",
+          "#1e252a",
+          "#39444b",
+          "#55636b",
+          "#77868f",
+          "#9aa7af",
+          "#c3ccd2",
+          "#ebeff2"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Sounding Muted blue",
+        "canonical": "#9eb4c2",
+        "tonalRamp": [
+          "#070c0f",
+          "#1b262c",
+          "#35454f",
+          "#506470",
+          "#728794",
+          "#95a8b4",
+          "#bfcdd6",
+          "#e9eff3"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Sounding Sea glass",
+        "canonical": "#86dfc7",
+        "tonalRamp": [
+          "#000f0a",
+          "#022b23",
+          "#014e40",
+          "#10705d",
+          "#3a9580",
+          "#6cb5a1",
+          "#a4d7c8",
+          "#def4ed"
+        ]
+      },
+      "hover": {
+        "role": "primary",
+        "displayName": "Sounding Pale sea glass",
+        "canonical": "#b7efdf",
+        "tonalRamp": [
+          "#020e0b",
+          "#0c2a23",
+          "#204b41",
+          "#376c5f",
+          "#5a8f81",
+          "#82b0a3",
+          "#b2d3c9",
+          "#e4f2ee"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Sounding Ink on sea glass",
+        "canonical": "#102b26",
+        "tonalRamp": [
+          "#060d0b",
+          "#182824",
+          "#314843",
+          "#4b6761",
+          "#6d8a84",
+          "#91aba5",
+          "#bdcfcb",
+          "#e8f1ef"
+        ]
+      },
+      "selected": {
+        "role": "primary",
+        "displayName": "Sounding Inspected row",
+        "canonical": "#16343b",
+        "tonalRamp": [
+          "#050d0f",
+          "#16272b",
+          "#2e474d",
+          "#47666e",
+          "#6a8991",
+          "#8eaab1",
+          "#bbcfd4",
+          "#e7f0f3"
+        ]
+      },
+      "checked": {
+        "role": "primary",
+        "displayName": "Sounding Checked row",
+        "canonical": "#11252c",
+        "tonalRamp": [
+          "#070c0e",
+          "#1a262a",
+          "#34464c",
+          "#4f646d",
+          "#718790",
+          "#94a8b0",
+          "#bfcdd3",
+          "#e9f0f2"
+        ]
+      },
+      "warn": {
+        "role": "secondary",
+        "displayName": "Sounding Amber",
+        "canonical": "#ffc17a",
+        "tonalRamp": [
+          "#140800",
+          "#351e01",
+          "#5e3900",
+          "#85540b",
+          "#af752b",
+          "#cc995f",
+          "#e9c39a",
+          "#fdebd9"
+        ]
+      },
+      "warning-bg": {
+        "role": "secondary",
+        "displayName": "Sounding Amber wash",
+        "canonical": "#30291f",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28231d",
+          "#484138",
+          "#675f54",
+          "#8a8276",
+          "#aba399",
+          "#cfcac2",
+          "#f1eeea"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Sounding Coral",
+        "canonical": "#ff9a94",
+        "tonalRamp": [
+          "#1a0304",
+          "#421011",
+          "#6f2726",
+          "#9a3f3d",
+          "#c2635f",
+          "#df8a85",
+          "#f8b8b3",
+          "#ffe9e7"
+        ]
+      },
+      "danger-ink": {
+        "role": "tertiary",
+        "displayName": "Sounding Dark ink on coral",
+        "canonical": "#381611",
+        "tonalRamp": [
+          "#130807",
+          "#331d1a",
+          "#593933",
+          "#7d554e",
+          "#a2776f",
+          "#c19a93",
+          "#e0c3be",
+          "#f8ebe9"
+        ]
+      },
+      "danger-hover": {
+        "role": "tertiary",
+        "displayName": "Sounding Pale coral",
+        "canonical": "#ffbeb9",
+        "tonalRamp": [
+          "#150706",
+          "#381a19",
+          "#603432",
+          "#864f4b",
+          "#ac716d",
+          "#ca9591",
+          "#e7bfbc",
+          "#fceae8"
+        ]
+      },
+      "nav": {
+        "role": "neutral",
+        "displayName": "Sounding Navigation ink",
+        "canonical": "#0b151e",
+        "tonalRamp": [
+          "#080c0f",
+          "#1e252b",
+          "#3a444d",
+          "#56626d",
+          "#788591",
+          "#9ba6b1",
+          "#c3ccd4",
+          "#ebeff3"
+        ]
+      },
+      "nav-copy": {
+        "role": "neutral",
+        "displayName": "Sounding Navigation text",
+        "canonical": "#c7d7e1",
+        "tonalRamp": [
+          "#080c0e",
+          "#1e252a",
+          "#39444b",
+          "#55636b",
+          "#77868f",
+          "#9aa7af",
+          "#c3ccd2",
+          "#ebeff2"
+        ]
+      },
+      "nav-current": {
+        "role": "primary",
+        "displayName": "Sounding Current destination",
+        "canonical": "#86dfc7",
+        "tonalRamp": [
+          "#000f0a",
+          "#022b23",
+          "#014e40",
+          "#10705d",
+          "#3a9580",
+          "#6cb5a1",
+          "#a4d7c8",
+          "#def4ed"
+        ]
+      },
+      "nav-sub": {
+        "role": "neutral",
+        "displayName": "Sounding Navigation detail",
+        "canonical": "#9eb4c2",
+        "tonalRamp": [
+          "#070c0f",
+          "#1b262c",
+          "#35454f",
+          "#506470",
+          "#728794",
+          "#95a8b4",
+          "#bfcdd6",
+          "#e9eff3"
+        ]
+      },
+      "nav-button": {
+        "role": "primary",
+        "displayName": "Sounding Navigation button",
+        "canonical": "#16343b",
+        "tonalRamp": [
+          "#050d0f",
+          "#16272b",
+          "#2e474d",
+          "#47666e",
+          "#6a8991",
+          "#8eaab1",
+          "#bbcfd4",
+          "#e7f0f3"
+        ]
+      },
+      "nav-line": {
+        "role": "neutral",
+        "displayName": "Sounding Navigation seam",
+        "canonical": "#417474",
+        "tonalRamp": [
+          "#020e0e",
+          "#0c2929",
+          "#204a4a",
+          "#376a6a",
+          "#5a8e8e",
+          "#82aeae",
+          "#b2d2d1",
+          "#e4f2f2"
+        ]
+      },
+      "check-line": {
+        "role": "neutral",
+        "displayName": "Sounding Checkbox outline",
+        "canonical": "#849dab",
+        "tonalRamp": [
+          "#060c10",
+          "#19262d",
+          "#334550",
+          "#4d6471",
+          "#6f8795",
+          "#93a8b5",
+          "#becdd6",
+          "#e9f0f4"
+        ]
+      },
+      "check-fill": {
+        "role": "primary",
+        "displayName": "Sounding Checkbox fill",
+        "canonical": "#86dfc7",
+        "tonalRamp": [
+          "#000f0a",
+          "#022b23",
+          "#014e40",
+          "#10705d",
+          "#3a9580",
+          "#6cb5a1",
+          "#a4d7c8",
+          "#def4ed"
+        ]
+      },
+      "check-ink": {
+        "role": "primary",
+        "displayName": "Sounding Check mark",
+        "canonical": "#102b26",
+        "tonalRamp": [
+          "#060d0b",
+          "#182824",
+          "#314843",
+          "#4b6761",
+          "#6d8a84",
+          "#91aba5",
+          "#bdcfcb",
+          "#e8f1ef"
+        ]
+      },
+      "daywatch-ink": {
+        "role": "neutral",
+        "displayName": "Daywatch Porcelain",
+        "canonical": "#f8f9f6",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#424341",
+          "#60615e",
+          "#838381",
+          "#a4a5a2",
+          "#cacbc9",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-deep": {
+        "role": "neutral",
+        "displayName": "Daywatch Mist",
+        "canonical": "#e9efec",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#222523",
+          "#3f4341",
+          "#5d625f",
+          "#7f8582",
+          "#a1a6a3",
+          "#c8cbca",
+          "#edefee"
+        ]
+      },
+      "daywatch-panel": {
+        "role": "neutral",
+        "displayName": "Daywatch White panel",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-field": {
+        "role": "neutral",
+        "displayName": "Daywatch White field",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-raised": {
+        "role": "neutral",
+        "displayName": "Daywatch Raised mist",
+        "canonical": "#e6efee",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#212525",
+          "#3e4443",
+          "#5b6261",
+          "#7d8584",
+          "#9fa6a5",
+          "#c6cccb",
+          "#edefef"
+        ]
+      },
+      "daywatch-rule": {
+        "role": "neutral",
+        "displayName": "Daywatch Pale seam",
+        "canonical": "#d8e0de",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#212524",
+          "#3e4442",
+          "#5b6260",
+          "#7e8583",
+          "#a0a6a5",
+          "#c7ccca",
+          "#edefee"
+        ]
+      },
+      "daywatch-edge": {
+        "role": "neutral",
+        "displayName": "Daywatch Mist edge",
+        "canonical": "#bdd0ce",
+        "tonalRamp": [
+          "#080c0c",
+          "#1d2625",
+          "#384644",
+          "#536463",
+          "#768786",
+          "#99a8a7",
+          "#c2cdcc",
+          "#eaf0ef"
+        ]
+      },
+      "daywatch-control": {
+        "role": "neutral",
+        "displayName": "Daywatch Control outline",
+        "canonical": "#758c8a",
+        "tonalRamp": [
+          "#070c0c",
+          "#1b2726",
+          "#354645",
+          "#506564",
+          "#728987",
+          "#95a9a8",
+          "#bfcecd",
+          "#e9f0ef"
+        ]
+      },
+      "daywatch-text": {
+        "role": "neutral",
+        "displayName": "Daywatch Deep teal text",
+        "canonical": "#152d32",
+        "tonalRamp": [
+          "#060c0e",
+          "#19272a",
+          "#32464b",
+          "#4c656b",
+          "#6e898e",
+          "#92a9af",
+          "#bdced2",
+          "#e8f0f2"
+        ]
+      },
+      "daywatch-soft": {
+        "role": "neutral",
+        "displayName": "Daywatch Soft teal",
+        "canonical": "#30484d",
+        "tonalRamp": [
+          "#060c0e",
+          "#192729",
+          "#32464a",
+          "#4c656b",
+          "#6f888e",
+          "#93a9ae",
+          "#bdced2",
+          "#e9f0f2"
+        ]
+      },
+      "daywatch-dim": {
+        "role": "neutral",
+        "displayName": "Daywatch Muted teal",
+        "canonical": "#536b70",
+        "tonalRamp": [
+          "#060c0e",
+          "#1a2729",
+          "#33464a",
+          "#4d656a",
+          "#6f888d",
+          "#93a9ae",
+          "#beced1",
+          "#e9f0f1"
+        ]
+      },
+      "daywatch-accent": {
+        "role": "primary",
+        "displayName": "Daywatch Deep teal",
+        "canonical": "#076a66",
+        "tonalRamp": [
+          "#000e0d",
+          "#022b29",
+          "#024d4a",
+          "#126f6b",
+          "#40938e",
+          "#70b3ae",
+          "#a7d5d2",
+          "#dff3f2"
+        ]
+      },
+      "daywatch-hover": {
+        "role": "primary",
+        "displayName": "Daywatch Dark teal",
+        "canonical": "#124845",
+        "tonalRamp": [
+          "#020e0d",
+          "#0c2928",
+          "#214a48",
+          "#386b67",
+          "#5b8e8a",
+          "#83afab",
+          "#b3d2cf",
+          "#e4f2f0"
+        ]
+      },
+      "daywatch-accent-ink": {
+        "role": "primary",
+        "displayName": "Daywatch White on teal",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-selected": {
+        "role": "primary",
+        "displayName": "Daywatch Inspected row",
+        "canonical": "#ddf0ed",
+        "tonalRamp": [
+          "#080c0c",
+          "#1d2625",
+          "#384644",
+          "#546462",
+          "#768785",
+          "#99a8a6",
+          "#c2cdcb",
+          "#ebf0ef"
+        ]
+      },
+      "daywatch-checked": {
+        "role": "primary",
+        "displayName": "Daywatch Checked row",
+        "canonical": "#eaf3f0",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#212524",
+          "#3e4442",
+          "#5b6260",
+          "#7d8583",
+          "#9fa6a4",
+          "#c7ccca",
+          "#edefee"
+        ]
+      },
+      "daywatch-warn": {
+        "role": "secondary",
+        "displayName": "Daywatch Burnt orange",
+        "canonical": "#a84111",
+        "tonalRamp": [
+          "#1a0400",
+          "#421200",
+          "#712704",
+          "#a13b06",
+          "#ca6035",
+          "#e68864",
+          "#feb89d",
+          "#fee9e2"
+        ]
+      },
+      "daywatch-warning-bg": {
+        "role": "secondary",
+        "displayName": "Daywatch Apricot wash",
+        "canonical": "#fff4e8",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28231e",
+          "#484139",
+          "#685f55",
+          "#8b8177",
+          "#aca399",
+          "#d0c9c2",
+          "#f1eeeb"
+        ]
+      },
+      "daywatch-danger": {
+        "role": "tertiary",
+        "displayName": "Daywatch Brick",
+        "canonical": "#ac3430",
+        "tonalRamp": [
+          "#1e0101",
+          "#490406",
+          "#7a1717",
+          "#a72f2c",
+          "#d1564e",
+          "#ed8177",
+          "#feb5ad",
+          "#fee9e6"
+        ]
+      },
+      "daywatch-danger-ink": {
+        "role": "tertiary",
+        "displayName": "Daywatch White on brick",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-danger-hover": {
+        "role": "tertiary",
+        "displayName": "Daywatch Deep brick",
+        "canonical": "#862622",
+        "tonalRamp": [
+          "#1b0302",
+          "#440e0c",
+          "#72241f",
+          "#9d3c35",
+          "#c66057",
+          "#e3887e",
+          "#fbb7af",
+          "#ffe9e6"
+        ]
+      },
+      "daywatch-nav": {
+        "role": "neutral",
+        "displayName": "Daywatch Navigation teal",
+        "canonical": "#133536",
+        "tonalRamp": [
+          "#050d0d",
+          "#152828",
+          "#2c4849",
+          "#456868",
+          "#688b8c",
+          "#8dabac",
+          "#b9d0d0",
+          "#e7f1f1"
+        ]
+      },
+      "daywatch-nav-copy": {
+        "role": "neutral",
+        "displayName": "Daywatch Navigation text",
+        "canonical": "#d6e5e3",
+        "tonalRamp": [
+          "#090c0c",
+          "#1f2625",
+          "#3a4544",
+          "#576462",
+          "#798685",
+          "#9ba8a6",
+          "#c4cdcb",
+          "#ebefef"
+        ]
+      },
+      "daywatch-nav-current": {
+        "role": "primary",
+        "displayName": "Daywatch Current destination",
+        "canonical": "#a7f2dc",
+        "tonalRamp": [
+          "#000f0a",
+          "#012b22",
+          "#094e40",
+          "#216f5d",
+          "#499380",
+          "#76b3a1",
+          "#aad5c8",
+          "#e1f4ed"
+        ]
+      },
+      "daywatch-nav-sub": {
+        "role": "neutral",
+        "displayName": "Daywatch Navigation detail",
+        "canonical": "#c3d4d2",
+        "tonalRamp": [
+          "#080c0c",
+          "#1e2625",
+          "#394544",
+          "#556462",
+          "#778785",
+          "#9aa8a6",
+          "#c3cdcc",
+          "#ebf0ef"
+        ]
+      },
+      "daywatch-nav-button": {
+        "role": "primary",
+        "displayName": "Daywatch Navigation button",
+        "canonical": "#224748",
+        "tonalRamp": [
+          "#040d0d",
+          "#132829",
+          "#2a4849",
+          "#436869",
+          "#658b8c",
+          "#8bacad",
+          "#b8d0d0",
+          "#e6f1f1"
+        ]
+      },
+      "daywatch-nav-line": {
+        "role": "neutral",
+        "displayName": "Daywatch Navigation seam",
+        "canonical": "#5e8682",
+        "tonalRamp": [
+          "#040d0c",
+          "#132827",
+          "#294946",
+          "#426965",
+          "#648c88",
+          "#8aada9",
+          "#b7d1ce",
+          "#e6f1f0"
+        ]
+      },
+      "daywatch-check-line": {
+        "role": "neutral",
+        "displayName": "Daywatch Checkbox outline",
+        "canonical": "#6d8784",
+        "tonalRamp": [
+          "#060d0c",
+          "#192726",
+          "#334745",
+          "#4d6663",
+          "#6f8986",
+          "#93aaa7",
+          "#becfcd",
+          "#e9f0ef"
+        ]
+      },
+      "daywatch-check-fill": {
+        "role": "primary",
+        "displayName": "Daywatch Checkbox fill",
+        "canonical": "#096b66",
+        "tonalRamp": [
+          "#000e0d",
+          "#022b28",
+          "#024d49",
+          "#126f6a",
+          "#40938d",
+          "#70b3ad",
+          "#a7d5d1",
+          "#dff4f1"
+        ]
+      },
+      "daywatch-check-ink": {
+        "role": "primary",
+        "displayName": "Daywatch Check mark",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "bridge-wordmark": {
+        "displayName": "Bridge wordmark",
+        "purpose": "Meridian above the game name in the shared header."
+      },
+      "quick-link": {
+        "displayName": "Quick link",
+        "purpose": "Labeled shortcuts and Navigate in the wide bridge."
+      },
+      "directory-heading": {
+        "displayName": "Directory heading",
+        "purpose": "Group names above each list of destinations."
+      },
+      "directory-link": {
+        "displayName": "Directory link",
+        "purpose": "Destination labels beside their silhouettes."
+      },
+      "ship-heading": {
+        "displayName": "Ship heading",
+        "purpose": "Wide ship inventory heading in the fictional preview."
+      },
+      "item-heading": {
+        "displayName": "Item heading",
+        "purpose": "Items heading above the native form."
+      },
+      "inspector-title": {
+        "displayName": "Inspector title",
+        "purpose": "Inspected ship or pinned item name."
+      },
+      "item-name": {
+        "displayName": "Item name",
+        "purpose": "Equipment identity in the native manifest."
+      },
+      "ship-name": {
+        "displayName": "Ship name",
+        "purpose": "Vessel identity above its class."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Extension controls, ordinary text and ship data."
+      },
+      "table-label": {
+        "displayName": "Table label",
+        "purpose": "Column headings on the manifests."
+      },
+      "item-data": {
+        "displayName": "Item data",
+        "purpose": "Dense equipment data."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Secondary controls and quiet actions."
+      },
+      "button-primary": {
+        "displayName": "Primary button",
+        "purpose": "Save and destructive confirmations."
+      },
+      "note": {
+        "displayName": "Note body",
+        "purpose": "Writing and reviewing private notes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sounding-object",
+        "value": "drop-shadow(0 13px 10px rgb(1 5 10 / 48%))",
+        "purpose": "Silhouette on the orbital field."
+      },
+      {
+        "name": "daywatch-object",
+        "value": "drop-shadow(0 10px 9px rgb(4 44 35 / 21%))",
+        "purpose": "Silhouette on pale concentric rings."
+      },
+      {
+        "name": "sounding-check-shade",
+        "value": "inset 0 2px 4px rgb(8 22 26 / 33%)",
+        "purpose": "Recess of an unchecked native checkbox."
+      },
+      {
+        "name": "sounding-check-on",
+        "value": "inset 0 1px 0 rgb(228 255 245 / 45%), inset 0 -2px 0 rgb(50 117 96 / 25%)",
+        "purpose": "Top and bottom edges on a checked or mixed checkbox."
+      },
+      {
+        "name": "daywatch-check-shade",
+        "value": "inset 0 1px 3px rgb(56 89 82 / 10%)",
+        "purpose": "Light theme checkbox recess. Checked and mixed faces sit flat."
+      },
+      {
+        "name": "check-hover",
+        "value": "0 0 0 3px color-mix(in srgb, var(--m-accent) 15%, transparent)",
+        "purpose": "Halo around an enabled checkbox on hover."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "160ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Control colors, checkbox feedback, stepping arrows, switch travel and bridge icons and underlines."
+      },
+      {
+        "name": "press-check",
+        "value": "80ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Compress the checkbox face to 88% on press."
+      },
+      {
+        "name": "register-count",
+        "value": "160ms ease-out",
+        "purpose": "Settle a new selection count from 3px lower."
+      },
+      {
+        "name": "signed",
+        "value": "240ms ease-out",
+        "purpose": "Draw the local log receipt check."
+      },
+      {
+        "name": "sight-focus",
+        "value": "300ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Settle inspected art from a scale of 0.9."
+      },
+      {
+        "name": "acquire-bearing",
+        "value": "530ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Turn the bearing by 38 degrees and settle at 32% opacity."
+      },
+      {
+        "name": "starlight",
+        "value": "560ms cubic-bezier(0.12, 0.58, 0.35, 1)",
+        "purpose": "Disperse the six near specks."
+      },
+      {
+        "name": "starlight-far",
+        "value": "660ms cubic-bezier(0.12, 0.58, 0.35, 1) 50ms",
+        "purpose": "Finish the five distant specks at 710ms."
+      },
+      {
+        "name": "compass",
+        "value": "280ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Turn the compass facet 45 degrees when Navigate opens."
+      },
+      {
+        "name": "trace-bearing",
+        "value": "480ms cubic-bezier(0.13, 0.5, 0.28, 1)",
+        "purpose": "Trace a short arc along the planetary horizon."
+      },
+      {
+        "name": "mark-horizon",
+        "value": "540ms ease-out",
+        "purpose": "Fade the horizon sweep and drifting stars back to the still panorama."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "Skip transitions, press transforms and animations when reduced motion is requested."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "bridge-panorama-shift-below",
+        "value": "1300px"
+      },
+      {
+        "name": "bridge-tight-below",
+        "value": "1150px"
+      },
+      {
+        "name": "bridge-short-log-and-two-groups-below",
+        "value": "970px"
+      },
+      {
+        "name": "bridge-two-rows-below",
+        "value": "850px"
+      },
+      {
+        "name": "bridge-small-mark-below",
+        "value": "550px"
+      },
+      {
+        "name": "bridge-small-labels-below",
+        "value": "410px"
+      },
+      {
+        "name": "bridge-three-links-below",
+        "value": "370px"
+      },
+      {
+        "name": "shell-menu-wrap-viewport-max",
+        "value": "920px"
+      },
+      {
+        "name": "items-column-pin-min",
+        "value": "1160px"
+      },
+      {
+        "name": "item-table-proportions-min",
+        "value": "1120px"
+      },
+      {
+        "name": "item-form-inline-min",
+        "value": "970px"
+      },
+      {
+        "name": "item-table-tight-below",
+        "value": "930px"
+      },
+      {
+        "name": "item-deck-compact-below",
+        "value": "840px"
+      },
+      {
+        "name": "item-table-reflow-below",
+        "value": "810px"
+      },
+      {
+        "name": "item-shell-viewport-max",
+        "value": "800px"
+      },
+      {
+        "name": "item-deck-wrap-below",
+        "value": "720px"
+      },
+      {
+        "name": "item-comparison-stack-art-below",
+        "value": "700px"
+      },
+      {
+        "name": "item-table-three-tracks-below",
+        "value": "600px"
+      },
+      {
+        "name": "item-deck-stack-search-below",
+        "value": "590px"
+      },
+      {
+        "name": "ships-smaller-gutters-max",
+        "value": "1240px"
+      },
+      {
+        "name": "ships-single-view-max",
+        "value": "1099px"
+      },
+      {
+        "name": "ships-wrap-navigation-max",
+        "value": "920px"
+      },
+      {
+        "name": "ships-reflow-max",
+        "value": "760px"
+      },
+      {
+        "name": "ship-filters-grid-max",
+        "value": "650px"
+      },
+      {
+        "name": "ship-time-wrap-max",
+        "value": "540px"
+      },
+      {
+        "name": "ship-filters-stack-below",
+        "value": "370px"
+      },
+      {
+        "name": "ship-short-viewport-height-max-at-920",
+        "value": "480px"
+      },
+      {
+        "name": "log-single-pane-max",
+        "value": "760px"
+      },
+      {
+        "name": "checkbox-touch-max",
+        "value": "760px"
+      },
+      {
+        "name": "extension-controls-touch-max",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Save note",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Confirm a local note save.",
+      "html": "<button class=\"ds-btn ds-primary\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"/></svg>Save note</button>",
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-primary {background:var(--m-accent, #86dfc7);color:var(--m-accent-ink, #102b26);font-weight:600}.ds-primary:enabled:hover {background:var(--m-hover, #b7efdf)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+    },
+    {
+      "name": "Export notes",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Use an outline for a secondary action in the log.",
+      "html": "<button class=\"ds-btn ds-secondary\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M12 3v12m5-5-5 5-5-5M4 16v4h16v-4\"/></svg>Export notes</button>",
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-secondary {background:var(--m-field, #101e28);color:var(--m-soft, #c7d7e1);border:1px solid var(--m-control, #667f92)}.ds-secondary:enabled:hover {border-color:var(--m-dim, #9eb4c2);color:var(--m-text, #f4f2e9)}.ds-secondary:disabled {color:var(--m-dim, #9eb4c2)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+    },
+    {
+      "name": "Back to items",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Return to the list from an inspection.",
+      "html": "<button class=\"ds-btn ds-back\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M21 12H3m7-7-7 7 7 7\"/></svg>Back to items</button>",
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-btn {padding:6px 8px}.ds-btn:enabled:hover {color:var(--m-accent, #86dfc7);background:var(--m-raised, #172b37)}.ds-btn:disabled {color:var(--m-dim, #9eb4c2)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+    },
+    {
+      "name": "Next ship",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Step to the next visible vessel.",
+      "html": "<button class=\"ds-btn ds-icon ds-step\" type=\"button\" aria-label=\"Next ship\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-btn {padding:6px 8px}.ds-btn:enabled:hover {color:var(--m-accent, #86dfc7);background:var(--m-raised, #172b37)}.ds-btn:disabled {color:var(--m-dim, #9eb4c2)}.ds-btn.ds-icon {flex:none;min-height:36px;width:36px;height:36px}@media (prefers-reduced-motion:no-preference) {.ds-step svg {transition:transform var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-step:enabled:hover svg {transform:translateX(2px)}.ds-step.ds-left:enabled:hover svg {transform:translateX(-2px)}}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+    },
+    {
+      "name": "Delete note",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Confirm deletion inside the log dialog.",
+      "html": "<button class=\"ds-btn ds-danger\" type=\"button\">Delete note</button>",
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-danger {font-weight:600;background:var(--m-danger, #ff9a94);color:var(--m-danger-ink, #381611)}.ds-danger:enabled:hover {background:var(--m-danger-hover, #ffbeb9)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+    },
+    {
+      "name": "Find an item",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "Highlight names in the current inventory.",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z M16 16l5 5\"/></svg><input type=\"search\" aria-label=\"Find an item\" placeholder=\"Find an item\"></label>",
+      "css": ".ds-search {box-sizing:border-box;display:inline-flex;position:relative;align-items:center;width:clamp(190px,23cqi,300px);max-width:100%;height:40px;color:var(--m-soft, #c7d7e1);background:var(--m-field, #101e28);border:1px solid var(--m-control, #667f92);border-radius:var(--m-radius, 6px);font:400 15px/1.45 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif)} .ds-search svg {position:absolute;left:12px;color:var(--m-dim, #9eb4c2);pointer-events:none} .ds-search input {width:100%;height:100%;box-sizing:border-box;min-width:0;padding:0 12px 0 38px;border:0;border-radius:inherit;color:var(--m-text, #f4f2e9);background:transparent;font:inherit;caret-color:var(--m-accent, #86dfc7);color-scheme:var(--m-scheme, dark)} .ds-search input::placeholder {color:var(--m-dim, #9eb4c2);opacity:1} .ds-search:is(:hover,:active) {border-color:var(--m-dim, #9eb4c2);color:var(--m-text, #f4f2e9)} .ds-search input:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} @media (pointer:coarse),(width <= 600px) {.ds-search {min-height:44px}.ds-search input {font-size:16px}}"
+    },
+    {
+      "name": "Bridge shortcuts",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Quick access on the Items screen. The bearing stays with the current destination.",
+      "html": "<div class=\"ds-bridge\"><div class=\"ds-bar\"><nav aria-label=\"Quick access\"><a href=\"#ds-ships\"><svg class=\"ds-station\" width=\"27\" height=\"27\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M2 14l5-4 5-7 2 6 6 1 2 4-2 2-7 1-3 3H5l2-4H3z\" stroke-width=\"1.55\" fill=\"currentColor\" fill-opacity=\"0.08\"/><path d=\"M7 10l5 2 2-3M7 16l5-4 7 1M9 16h4\" stroke-width=\"1.35\"/><path class=\"ds-facet\" d=\"M18 10h3l2 4h-3zM6 17l-3 3h2l2-3z\" fill=\"currentColor\" fill-rule=\"evenodd\" stroke=\"none\"/></svg>Ships</a><a href=\"#ds-vehicles\"><svg class=\"ds-station\" width=\"27\" height=\"27\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M2 15v-4l5-2 2-4h7l3 5 3 2v3l-3 2H5z M3 20h5m8 0h5\" stroke-width=\"1.55\" fill=\"currentColor\" fill-opacity=\"0.08\"/><path d=\"M7 9l12 1M2 12l5 2h10l4-2M6 17v2m12-2v2\" stroke-width=\"1.35\"/><path class=\"ds-facet\" d=\"M9 6h6l1 3H8zM3 11h3v2H3zm15 0h3v2h-3z\" fill=\"currentColor\" fill-rule=\"evenodd\" stroke=\"none\"/></svg>Vehicles</a><a href=\"#ds-items\" aria-current=\"page\"><svg class=\"ds-station\" width=\"27\" height=\"27\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M3 6l3-2h12l3 2v12l-3 2H6l-3-2zM3 10h6m6 0h6M9 8h6v5H9z\" stroke-width=\"1.55\" fill=\"currentColor\" fill-opacity=\"0.08\"/><path d=\"M7 4v4M17 4v4M7 12v5m10-5v5M3 16l4 4m14-4-4 4\" stroke-width=\"1.35\"/><path class=\"ds-facet\" d=\"M11 9h2v3h-2zM3 6h3v2H3zm15 0h3v2h-3z\" fill=\"currentColor\" fill-rule=\"evenodd\" stroke=\"none\"/></svg>Items</a><a href=\"#ds-droids\"><svg class=\"ds-station\" width=\"27\" height=\"27\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M5 10V7l3-4h8l3 4v3l-3 2H8z M7 12l-2 6 4 3h6l4-3-2-6 M4 13l-2 2v3m18-5 2 2v3\" stroke-width=\"1.55\" fill=\"currentColor\" fill-opacity=\"0.08\"/><path d=\"M5 7h3m8 0h3M10 15h4l-1 3h-2z\" stroke-width=\"1.35\"/><path class=\"ds-facet\" d=\"M14 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M3 3h2v4H3z\" fill=\"currentColor\" fill-rule=\"evenodd\" stroke=\"none\"/></svg>Droids</a><button type=\"button\" class=\"ds-navigate\" aria-expanded=\"false\"><svg class=\"ds-station\" width=\"27\" height=\"27\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M4 9a9 9 0 0 1 12-5m4 11a9 9 0 0 1-12 5M1.5 12H5m14 0h3.5M12 1.5V5m0 14v3.5\" stroke-width=\"1.55\" fill=\"currentColor\" fill-opacity=\"0.08\"/><path d=\"M4 5l1 1m14 12 1 1\" stroke-width=\"1.35\"/><path class=\"ds-facet\" d=\"M20 4l-6 10-10 6 6-10zM12 10l-2 2 2 2 2-2z\" fill=\"currentColor\" fill-rule=\"evenodd\" stroke=\"none\"/></svg><span>Navigate <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\" stroke-width=\"1.75\"><path d=\"m6 9 6 6 6-6\"/></svg></span></button></nav></div></div>",
+      "css": ".ds-bridge {container-type:inline-size;color:var(--m-nav-copy, #c7d7e1);background:var(--m-nav, #0b151e);font:400 15px/1.45 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums} .ds-bar {box-sizing:border-box;display:flex;align-items:stretch;min-height:96px;border-block:1px solid var(--m-nav-line, #417474)} :where(.ds-bar) button {border:0;background:transparent;cursor:pointer;font:inherit} .ds-bar :is(a,button) {box-sizing:border-box} .ds-bar svg {flex:none;vertical-align:middle} .ds-bar :focus-visible {outline:2px solid var(--m-nav-current, #86dfc7);outline-offset:-3px} .ds-bar nav :is(a,button):active {color:#fff} @media (prefers-reduced-motion:no-preference) {.ds-bar button:active {transform:translateY(1px)}} @container (width < 850px) {.ds-bar {min-height:0}.ds-bar nav {width:100%}} @container (width < 550px) {.ds-bar {padding-inline:10px}.ds-bar nav {width:calc(100% + 12px)}} .ds-bar nav {display:flex;align-items:stretch;align-self:stretch;gap:clamp(4px, 0.8cqi, 14px)} .ds-bar a,.ds-navigate {min-width:76px;min-height:70px;padding:10px 8px;position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;color:var(--m-nav-copy, #c7d7e1);font-size:15px;font-weight:500;gap:6px;text-decoration:none;line-height:1.3;text-align:center;border-radius:0} .ds-bar :is(a, button):is(:hover, :focus-visible) {color:#fff} .ds-bar nav :is(a, button):is(:hover, :focus-visible) {background:linear-gradient(transparent, rgb(131 205 197 / 9%))} .ds-bar nav :is([aria-current], [aria-expanded='true']) {color:var(--m-nav-current, #86dfc7);background:linear-gradient(transparent 8%, rgb(101 219 193 / 13%))} .ds-bar a::before,.ds-bar a::after,.ds-navigate::before {position:absolute;bottom:0;content:''} .ds-bar a::before,.ds-navigate::before {inset-inline:8%;height:2px;background:currentcolor;transform:scaleX(0)} .ds-bar nav :is(a, button):is([aria-current], [aria-expanded='true'], :hover, :focus-visible)::before {transform:scaleX(1)} .ds-bar a[aria-current]::after {left:calc(50% - 5px);border:5px solid transparent;border-bottom-color:currentcolor} .ds-navigate .ds-facet {transform-origin:center} .ds-navigate[aria-expanded='true'] .ds-facet {transform:rotate(45deg)} .ds-navigate[aria-expanded='true'] span svg {transform:rotate(180deg)} @media (prefers-reduced-motion: no-preference) {.ds-bar nav :is(a, button)::before,.ds-bar .ds-station,.ds-navigate .ds-facet,.ds-navigate span svg {transition:transform var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}} @media (prefers-reduced-motion: no-preference) {.ds-bar :where(nav a:is(:hover, :focus-visible)) .ds-station {transform:translateY(-2px)}} @media (prefers-reduced-motion: no-preference) {.ds-navigate .ds-facet {transition-duration:280ms}} @container (width < 1150px) {.ds-bar nav {gap:2px}} @container (width < 1150px) {.ds-bar a,.ds-navigate {padding-inline:6px;min-width:67px;font-size:14px}} @container (width < 850px) {.ds-bar nav {grid-area:2 / 1 / auto / -1;justify-content:space-evenly;border-top:1px solid var(--m-rule, #263c48)}} @container (width < 850px) {.ds-bar a,.ds-navigate {flex:1;padding:7px 3px 8px;min-height:62px;min-width:0;gap:5px}} @container (width < 850px) {.ds-bar nav .ds-station {width:23px;height:23px}} @container (width < 550px) {.ds-bar nav {margin-inline:-6px;gap:0}} @container (width < 550px) {.ds-navigate span svg {display:none}} @container (width < 410px) {.ds-bar nav a,.ds-navigate {font-size:13px;padding-inline:1px;overflow-wrap:anywhere}} @container (width < 370px) {.ds-bar nav a:nth-child(4):not([aria-current]),.ds-bar nav:has(a:nth-child(4)[aria-current]) a:nth-child(2) {display:none}}"
+    },
+    {
+      "name": "Select a row",
+      "kind": "input",
+      "refersTo": "checkbox",
+      "description": "A native checkbox owns selection independently of inspection.",
+      "html": "<input class=\"ds-check\" type=\"checkbox\" aria-label=\"Select Aster Vale\" checked>",
+      "css": ".ds-check {appearance:none;display:inline-grid;place-items:center;box-sizing:border-box;width:32px;height:32px;min-width:32px;vertical-align:middle;border:0;border-radius:var(--m-radius, 6px);margin:0;padding:0;background:transparent;cursor:pointer;accent-color:var(--m-accent, #86dfc7)} .ds-check:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-check::before,.ds-check::after {content:\"\";grid-area:1 / 1;box-sizing:border-box} .ds-check::before {width:20px;height:20px;border:1.5px solid var(--m-check-line, #849dab);border-radius:calc(var(--m-radius, 6px) - 1px);background:var(--m-field, #101e28);box-shadow:var(--m-check-shade, inset 0 2px 4px rgb(8 22 26 / 33%))} .ds-check::after {width:11px;height:7px;transform:translateY(-1px) rotate(-45deg) scale(0);border:solid var(--m-check-ink, #102b26);border-width:0 0 2.5px 2.5px} .ds-check:is(:checked,:indeterminate)::before {background:var(--m-check-fill, #86dfc7);border-color:var(--m-check-fill, #86dfc7);box-shadow:var(--m-check-on, inset 0 1px 0 rgb(228 255 245 / 45%), inset 0 -2px 0 rgb(50 117 96 / 25%))} .ds-check:checked::after {transform:translateY(-1px) rotate(-45deg)} .ds-check:indeterminate::after {width:10px;height:2px;transform:none;border:0;background:var(--m-check-ink, #102b26)} .ds-check:enabled:hover::before {border-color:var(--m-accent, #86dfc7);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-accent, #86dfc7) 15%,transparent)} .ds-check:disabled {opacity:.55;cursor:default}.ds-check:disabled::before {border-style:dashed} @media (pointer:coarse),(width <= 760px) {.ds-check {width:40px;height:44px}} @media (prefers-reduced-motion:no-preference) {.ds-check::before,.ds-check::after {transition:background-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),transform var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-check:enabled:active::before {transform:scale(.88);transition-duration:80ms}} @media (forced-colors:active) {.ds-check {appearance:auto}.ds-check::before,.ds-check::after {content:none}}"
+    },
+    {
+      "name": "Personal tools",
+      "kind": "custom",
+      "refersTo": "preference-switch",
+      "description": "Keep the setting and short explanation together opposite the track.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-toggle\" role=\"switch\" aria-label=\"Personal tools\" aria-checked=\"true\" aria-describedby=\"ds-hint\"><span><span class=\"ds-label\">Personal tools</span><span class=\"ds-hint\" id=\"ds-hint\">Private notes on this device.</span></span><span aria-hidden=\"true\" class=\"ds-track\"></span></button>",
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-toggle {width:100%;padding:18px 0;justify-content:space-between;text-align:left;border-radius:0;gap:16px;color:var(--m-text, #f4f2e9);background:var(--m-ink, #0b151e)} .ds-label,.ds-hint {display:block}.ds-label {font-size:16px;font-weight:550}.ds-toggle:enabled:hover .ds-label {color:var(--m-accent, #86dfc7)} .ds-hint {margin-top:5px;color:var(--m-dim, #9eb4c2);font:400 14px/1.4 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif)} .ds-track {box-sizing:border-box;flex:none;width:40px;padding:3px;border:1px solid var(--m-control, #667f92);background:var(--m-raised, #172b37);border-radius:18px} .ds-track::after {content:\"\";display:block;background:var(--m-soft, #c7d7e1);width:16px;height:16px;border-radius:50%} .ds-toggle[aria-checked=\"true\"] .ds-track {background:var(--m-accent, #86dfc7);border-color:var(--m-accent, #86dfc7)} .ds-toggle[aria-checked=\"true\"] .ds-track::after {transform:translateX(16px);background:var(--m-accent-ink, #102b26)} @media (prefers-reduced-motion:no-preference) {.ds-track::after {transition:transform var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}}@media (forced-colors:active) {.ds-track::after {background:ButtonText}}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+    },
+    {
+      "name": "Ship inspector",
+      "kind": "card",
+      "refersTo": "inspector",
+      "description": "The preview vessel’s particulars when the row has no available artwork.",
+      "html": "<aside class=\"ds-inspector\" aria-label=\"Ship details\"><div class=\"ds-bar\"><span>Ship details</span><div class=\"ds-steps\"><button class=\"ds-btn ds-icon ds-step ds-left\" type=\"button\" aria-label=\"Previous ship\" disabled><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m15 6-6 6 6 6\"/></svg></button><button class=\"ds-btn ds-icon ds-step\" type=\"button\" aria-label=\"Next ship\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"/></svg></button><button class=\"ds-btn ds-icon ds-close\" type=\"button\" aria-label=\"Close details\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M6 6l12 12m0-12L6 18\"/></svg></button></div></div><div class=\"ds-facts\"><h2>Aster Vale</h2><p>Sable-class corvette</p><span class=\"ds-status\"><span aria-hidden=\"true\"></span>Docked</span><dl><div><dt>System</dt><dd>Terephon</dd></div><div><dt>Position</dt><dd>8, 14</dd></div><div><dt>Cargo</dt><dd>368 t</dd></div><div><dt>Hull</dt><dd>98/100</dd></div></dl></div></aside>",
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-btn {padding:6px 8px}.ds-btn:enabled:hover {color:var(--m-accent, #86dfc7);background:var(--m-raised, #172b37)}.ds-btn:disabled {color:var(--m-dim, #9eb4c2)}.ds-btn.ds-icon {flex:none;min-height:36px;width:36px;height:36px}@media (prefers-reduced-motion:no-preference) {.ds-step svg {transition:transform var(--m-ease, 160ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-step:enabled:hover svg {transform:translateX(2px)}.ds-step.ds-left:enabled:hover svg {transform:translateX(-2px)}}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}.ds-inspector {box-sizing:border-box;max-width:432px;border:1px solid var(--m-edge, #334e5d);border-radius:10px;overflow:clip;background:var(--m-panel, #121f2b);color:var(--m-text, #f4f2e9);font:400 15px/1.45 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums} .ds-bar,.ds-steps,.ds-status {display:flex;align-items:center}.ds-bar {box-sizing:border-box;justify-content:space-between;min-height:54px;padding:6px 12px 6px 22px;font-weight:550} .ds-steps {gap:2px}.ds-close {margin-left:6px} .ds-facts {padding:20px 22px 22px;overflow-wrap:anywhere}.ds-facts h2 {margin:0;font:550 24px/1.2 var(--m-font, 'Meridian Plex', 'Segoe UI', sans-serif);letter-spacing:-.024em} .ds-facts p {margin:4px 0 0;color:var(--m-dim, #9eb4c2)}.ds-status {color:var(--m-soft, #c7d7e1);gap:8px;margin-top:12px;font-size:14px} .ds-status span {width:7px;height:7px;border-radius:50%;background:var(--m-accent, #86dfc7)} .ds-facts dl {display:grid;gap:10px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--m-edge, #334e5d)} .ds-facts dl div {display:flex;justify-content:space-between;gap:20px}.ds-facts dt {color:var(--m-dim, #9eb4c2)}.ds-facts dd {margin:0;text-align:right;font-weight:500}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A working starship manifest",
+    "overview": "The ship’s directory and the manifest share a bearing mark. Look along the bridge for the current destination, then down the left edge of the list for the object under inspection. Follow a row from its artwork through its name, location and warning. Fine horizontal rules and aligned figures keep the next row in view.\n\nSounding is the default dark watch. Daywatch brings the same controls into daylight. Both keep a dark bridge and side rail, with a ship above the sunlit horizon. A brief sweep of light crosses the horizon when the directory opens. The ship stays still.",
+    "keyCharacteristics": [
+      "Labeled shortcuts and a searchable directory above the working area.",
+      "Compact rows with room for names to wrap.",
+      "A bearing for inspection and a checkbox for action.",
+      "Recognizable artwork with a quiet, stationary frame once it settles.",
+      "Scope and warnings beside the controls they affect."
+    ],
+    "rules": [
+      {
+        "name": "The Bearing Rule",
+        "body": "The triangle points up to the current shortcut and right to the inspected row. The stronger `selected` tint follows inspection. A tick inside the native checkbox identifies a selection for action. The quieter `checked` tint supports the tick. Both states can occupy one row.",
+        "section": "colors"
+      },
+      {
+        "name": "The Label Placement Rule",
+        "body": "Use column headings above aligned data. When rows reflow, put Location and Status above their item values and Cargo and Hull just before their ship values. In a side inspector, align labels left and values right. In inline item details, put each label above its value.",
+        "section": "typography"
+      },
+      {
+        "name": "The Stillness Rule",
+        "body": "Run the horizon sweep once when Navigate opens and the sight once when inspected artwork appears or changes. Keep the text and controls available throughout. Finish in 710ms or less and leave the scene still.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the current destination and Navigate labeled at compact widths.",
+      "Do keep the 2px focus outline visible as layouts reflow.",
+      "Do show selection scope in words beside the affected action.",
+      "Do preserve the game’s artwork, original controls, notices and disabled states."
+    ],
+    "donts": [
+      "Don't replace an unfamiliar game icon or hide a banner that contains controls.",
+      "Don't change a checkbox when the player opens an inspector.",
+      "Don't replay the 11 specks on a count change or run an idle animation.",
+      "Don't infer a fleet total from one page or simulate a game confirmation."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "b791df246c31bc5e56ba0def55b9508982f690818fba466930e6cd0f9d5981de"
+  }
+}

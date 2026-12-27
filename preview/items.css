@@ -1,0 +1,274 @@
+/* Use a bundled face on every test host, including before Meridian is enabled. */
+@font-face {
+  font-family: 'Fixture Sans';
+  font-weight: 100 700;
+  src: url('@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2')
+    format('woff2');
+}
+
+html {
+  color-scheme: dark;
+  color: #ccc;
+  background: #001327;
+  font:
+    12px/1.45 'Fixture Sans',
+    sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+:where(#game) a {
+  color: #9edde9;
+  text-underline-offset: 2px;
+}
+
+:where(#game) a:hover {
+  color: white;
+}
+
+:where(#game) :focus-visible {
+  outline: 2px solid #fff4bf;
+  outline-offset: 2px;
+}
+
+:where(#game) :is(input, select, button) {
+  font: inherit;
+  max-width: 100%;
+}
+
+:where(#game) :is(button:enabled, select, input[type='checkbox']) {
+  cursor: pointer;
+}
+
+.swc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 5px;
+}
+
+:where(.swc-content) > [role='banner'] {
+  grid-column: 1 / -1;
+  background: #001e37;
+}
+
+:where([role='banner']) > div,
+.menuswapper,
+.inventory-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:where([role='banner']) > div {
+  padding: 0 16px;
+  min-height: 31px;
+  justify-content: space-between;
+}
+
+:where([role='banner']) ul,
+.menuswapper {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 8px 18px;
+}
+
+:where([role='banner']) > div:where(:nth-child(2)) {
+  justify-content: flex-start;
+  min-height: 96px;
+  background:
+    linear-gradient(to right, #0a131e, transparent 30%) right center / 480px 100% no-repeat,
+    #0a131e url('../src/assets/orbit.svg') right center / 480px auto no-repeat;
+  color: #bfdee9;
+}
+
+:where([role='banner']) h1 {
+  font-size: 23px;
+  font-weight: normal;
+  margin: 0;
+}
+
+:where([role='banner']) time {
+  margin-right: auto;
+}
+
+:where([role='banner']) > div:where(:nth-child(3)) {
+  justify-content: flex-end;
+}
+
+.swc-content-rightmenu {
+  background: #002444;
+  align-self: start;
+}
+
+.menuswapper,
+.rightmenuitem,
+.rightmenuheader {
+  text-align: center;
+  padding: 6px;
+  justify-content: center;
+}
+
+.rightmenuheader {
+  background: #095071;
+  font-weight: bold;
+  padding: 0;
+}
+
+.rightmenuheader > .header {
+  padding: 6px;
+}
+
+.menu {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-weight: normal;
+  background: #002444;
+}
+
+.menu a {
+  display: block;
+  padding: 3px;
+}
+
+.inventory-item {
+  padding: 4px 8px;
+  border-top: 1px solid #001327;
+  gap: 9px;
+}
+
+.inventory-item a {
+  text-decoration: none;
+}
+
+.inventory-item > a:where(:first-child) {
+  background: url('./assets/items/info.svg') no-repeat center / 20px;
+  width: 28px;
+  height: 28px;
+}
+
+.inventory-item a:where([aria-current], :hover) {
+  text-decoration: underline;
+  color: white;
+}
+
+.inventory-data-area :where(div + div) a {
+  color: #ccc;
+}
+
+:where(.inventory) form {
+  margin: 0;
+}
+
+:where(.inventory) :where(form > div, form > div > div),
+.rename {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+:where(.inventory) :where(form > div, form:not(#inventory-form, [hidden])) {
+  padding: 5px;
+  background: #002444;
+}
+
+:where(.inventory) :where([class~='inventory_header']) {
+  justify-content: space-between;
+  background: #001e37;
+}
+
+:where(.inventory) :where([class~='inventory_view_options']) {
+  order: 2;
+}
+
+:where(.inventory) :where([class~='inventory_middle']) {
+  gap: 12px;
+}
+
+:where(.inventory) .hidden {
+  display: none;
+}
+
+:where(.inventory) table {
+  width: 100%;
+  border-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+
+:where(.inventory) td {
+  background: #003750;
+  color: #ccc;
+  padding: 3px;
+  vertical-align: middle;
+}
+
+:where(.inventory tr.header) td {
+  background: #001e37;
+  font-weight: bold;
+  height: 23px;
+}
+
+:where(.inventory) td:where(:first-child, :nth-child(2), :nth-last-child(-n + 2)) {
+  width: 1%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+:where(.inventory) td:where(:nth-child(3)) {
+  width: 34%;
+}
+
+:where(.inventory) td:where(:nth-child(4)) {
+  width: 22%;
+}
+
+:where(.inventory) img {
+  display: block;
+  margin: auto;
+}
+
+:where(.inventory) .warning {
+  color: #ffcd73;
+}
+
+:where(.inventory) output {
+  overflow-wrap: anywhere;
+}
+
+.rename {
+  margin-top: 4px;
+}
+
+.destination {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 760px) {
+  .swc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where(.inventory) form {
+    overflow-x: auto;
+  }
+
+  :where(.inventory) table {
+    min-width: 650px;
+  }
+
+  :where([role='banner']) > div {
+    padding: 6px 12px;
+    flex-wrap: wrap;
+  }
+
+  :where([role='banner']) h1 {
+    font-size: 19px;
+  }
+}

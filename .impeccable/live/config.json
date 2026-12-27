@@ -1,0 +1,6 @@
+{
+  "files": ["preview/index.html", "preview/items.html", "preview/ships.html", "preview/log.html", "preview/gallery.html"],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}

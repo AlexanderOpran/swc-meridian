@@ -11,6 +11,7 @@
     "live:attach": "node scripts/live.ts attach",
     "live:inspect": "node scripts/refresh.ts --inspect",
     "live:map": "node scripts/survey.ts",
+    "live:outline": "node scripts/outline.ts",
     "live:refresh": "node scripts/refresh.ts",
     "live:detach": "node scripts/live.ts detach",
     "preview": "vite --config preview/vite.config.ts",

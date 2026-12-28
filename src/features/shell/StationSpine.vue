@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import crest from '../../assets/mark.svg?inline'
 import { brand } from '../../brand'
-import type { Destination } from './directory'
+import CrestMark from '../../ui/CrestMark.vue'
+import { railLinks, type Destination } from './directory'
 import StationMark from './StationMark.vue'
 
 const props = defineProps<{
@@ -12,22 +12,26 @@ const props = defineProps<{
   opening: boolean
 }>()
 defineEmits<{ menu: []; log: [event: MouseEvent] }>()
-const rows = computed(() => {
-  const personal = ['Items', 'Ships', 'Vehicles', 'Droids']
-  const active = props.links.find((link) => link.current)
-  if (active?.group === 'Personal inventory' && !personal.includes(active.label)) {
-    personal[3] = active.label
-  }
-  const shortcuts = [['Room Travel', 'Equipment'], personal, ['Character']]
-  return shortcuts.map((names) =>
-    names.flatMap((name) => props.links.filter((entry) => entry.label === name)),
-  )
-})
+const sets = computed(() => railLinks(props.links))
 </script>
 
 <template>
-  <nav class="stations" aria-label="Quick access">
-    <img class="crest" :src="crest" :alt="brand.name" width="36" height="36" />
+  <nav class="stations hull" aria-label="Quick access">
+    <span class="emblem" role="img" :aria-label="brand.name"><CrestMark :size="34" /></span>
+    <div class="destinations">
+      <div v-for="(set, index) in sets" :key="index" class="station-set">
+        <a
+          v-for="link in set"
+          :key="link.label"
+          :href="link.href"
+          :aria-current="link.current ? 'page' : undefined"
+        >
+          <StationMark :label="link.label" />
+          <span>{{ link.label }}</span>
+        </a>
+      </div>
+    </div>
+    <!-- The game's whole menu comes after the short list, and Meridian's own tool after that. -->
     <button
       type="button"
       class="game-menu"
@@ -35,21 +39,9 @@ const rows = computed(() => {
       :aria-expanded="menuFirst"
       @click="$emit('menu')"
     >
-      <StationMark solid label="Menu" />Menu
+      <StationMark label="Menu" />
+      <span>Menu</span>
     </button>
-    <div class="destinations">
-      <div v-for="(row, index) in rows" :key="index" class="station-set">
-        <a
-          v-for="link in row"
-          :key="link.label"
-          :href="link.href"
-          :aria-current="link.current ? 'page' : undefined"
-        >
-          <StationMark solid :label="link.label" :size="25" />
-          <span>{{ link.label }}</span>
-        </a>
-      </div>
-    </div>
     <button
       v-if="tools"
       type="button"
@@ -58,8 +50,8 @@ const rows = computed(() => {
       :aria-busy="opening"
       @click="$emit('log', $event)"
     >
-      <StationMark solid label="Log" :size="23" />
-      {{ opening ? 'Opening…' : 'Log' }}
+      <StationMark label="Log" />
+      <span>{{ opening ? 'Opening…' : 'Log' }}</span>
     </button>
   </nav>
 </template>

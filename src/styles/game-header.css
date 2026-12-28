@@ -1,283 +1,328 @@
 .game-header {
-  background: var(--m-nav);
-  color: var(--m-nav-copy);
+  background: var(--m-hull);
+  color: var(--m-hull-copy);
   container-type: inline-size;
-}
-
-.game-bar,
-.game-bar a,
-.game-bar button,
-.world-location,
-.station-tabs,
-.compact-quick {
-  display: flex;
-  align-items: center;
 }
 
 .game-bar {
   position: relative;
-  min-height: 61px;
-  padding-inline: clamp(12px, 2cqi, 30px) 10px;
-  gap: 6px;
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding-inline: 14px 8px;
+  gap: 4px;
   isolation: isolate;
 }
 
 .game-bar .brand {
-  font: 610 18px/1.2 var(--m-font);
-  color: #f7f8f8;
-  letter-spacing: -0.035em;
+  font: 600 18px/1.2 var(--m-font);
+  color: #f7f8f6;
+  letter-spacing: -0.022em;
   gap: 8px;
-  margin-right: 14px;
+  margin-right: 10px;
 }
 
-.game-bar .brand img {
-  width: 31px;
-  height: 31px;
+.game-bar .brand .crest {
+  width: 30px;
+  height: 30px;
 }
 
-.game-bar button,
-.game-bar a {
-  text-decoration: none;
-  border-radius: 7px;
-  color: var(--m-nav-copy);
-  font: 480 13px/1.35 var(--m-font);
-  letter-spacing: -0.014em;
-  gap: 7px;
-  padding: 6px 9px;
+/* A phone has room for one name. The crest stands for the brand and the text says where you are. */
+.game-bar .activity {
+  display: none;
+}
+
+.game-bar .crest-ring {
+  stroke: var(--m-hull-ring);
+}
+
+.game-bar :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--m-key-round);
+  color: var(--m-hull-copy);
+  font: 510 14px/1.35 var(--m-font);
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.game-bar .station:not(.solid) {
-  color: color-mix(in srgb, var(--signal) 62%, var(--m-nav-copy));
-}
-
 .game-bar :is(a, button):is(:hover, :focus-visible) {
-  background-color: color-mix(in srgb, var(--m-nav-copy) 9%, transparent);
-  color: white;
+  color: #fff;
+  background: var(--m-hull-lit);
 }
 
-.game-bar :focus-visible {
-  outline-color: var(--m-nav-current);
-  outline-offset: -2px;
+.game-bar :is(a[aria-current], button[aria-expanded='true']) {
+  color: var(--m-hull-on);
+  background: var(--m-hull-key);
 }
 
-.game-bar :is([aria-current], [aria-expanded='true'], button.active) {
-  color: var(--m-nav-current);
-  background: var(--m-nav-button);
+.game-bar :is(a, button):active {
+  box-shadow: var(--m-press);
+}
+
+.game-bar :is(a, button):focus-visible {
+  outline: 2px solid var(--m-hull-ring);
+  outline-offset: 1px;
+}
+
+.compact-quick {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* The way out is always in the middle of the bar, whatever the page has left beside it. */
+.game-bar .navigate {
+  margin-left: auto;
+  background: linear-gradient(
+    color-mix(in oklab, var(--m-hull-copy) 17%, var(--m-hull)),
+    color-mix(in oklab, var(--m-hull-copy) 11%, var(--m-hull))
+  );
+  box-shadow: var(--m-hull-rim);
+}
+
+.game-bar .navigate:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--m-hull-copy) 24%, var(--m-hull));
+}
+
+.game-bar .navigate[aria-expanded='true'] {
+  background: var(--m-hull-key);
+}
+
+/* What concerns the player stands at the right end. The way out keeps the middle between both. */
+.docked .game-bar {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  column-gap: 12px;
+}
+
+.docked .game-bar .navigate {
+  grid-column: 2;
+  width: clamp(180px, 25cqi, 360px);
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.status-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.docked .status-strip {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.status-strip time {
+  display: flex;
+  gap: 7px;
+  padding-inline: 8px;
+  font: 480 13px/1.35 var(--m-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--m-hull-dim);
+  white-space: nowrap;
+}
+
+.status-strip .hour {
+  color: var(--m-hull-copy);
+}
+
+.lamps {
+  display: flex;
+  align-items: center;
+}
+
+.station-tab {
+  anchor-scope: --activity;
+}
+
+.station-tab > button {
+  anchor-name: --activity;
+  font-size: 14px;
+}
+
+.station-tab:has(:popover-open) > button {
+  color: var(--m-hull-on);
+  background: var(--m-hull-key);
+}
+
+.station-tab > button svg:last-child {
+  opacity: 0.72;
+}
+
+.station-routes {
+  position: fixed;
+  inset: auto;
+  position-anchor: --activity;
+  top: anchor(bottom, 52px);
+  left: clamp(12px, anchor(left, 12px), 100vw - 245px);
+  width: min(232px, 100vw - 24px);
+  max-height: calc(100dvh - 76px);
+  margin: 6px 0 0;
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--m-hull-copy);
+  background: var(--m-hull);
+  border: 0;
+  border-radius: var(--m-round-part);
+  box-shadow:
+    inset 0 0 0 1px var(--m-hull-line),
+    var(--m-lift);
+}
+
+.station-routes a {
+  gap: 11px;
+  padding-block: 7px;
+  font-size: 14px;
+}
+
+.station-tab .station-routes svg + svg {
+  margin-left: auto;
+}
+
+/* A lamp is out until the game says that something is new. Then it burns and says what. */
+.game-header .lamps a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 32px;
+  min-height: 36px;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: var(--m-key-round);
+  color: var(--m-hull-copy);
+  font: 510 13px/1.35 var(--m-font);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lamps a:not(.lit, :hover, :focus-visible) .station {
+  filter: grayscale(1);
+  opacity: 0.62;
+}
+
+.game-header .lamps a.lit {
+  margin-inline: 2px;
+  padding-inline: 9px 11px;
+  color: var(--m-hull-on);
+  background: var(--m-hull-key);
+}
+
+.game-header .lamps a:is(:hover, :focus-visible) {
+  color: #fff;
+  background: var(--m-hull-lit);
+}
+
+.game-header .lamps a.lit:is(:hover, :focus-visible) {
+  color: var(--m-hull-on);
+  background: color-mix(in oklab, var(--m-hull-ring) 16%, var(--m-hull-key));
+}
+
+.game-header .lamps a:active {
+  box-shadow: var(--m-press);
+}
+
+.game-header .lamps a:focus-visible {
+  outline: 2px solid var(--m-hull-ring);
+  outline-offset: 1px;
+}
+
+/* On a narrow window only a lit lamp takes a line of its own. */
+.compact .status-strip {
+  padding: 0 8px 6px;
+}
+
+.player .station-routes {
+  left: auto;
+  right: 8px;
+}
+
+.station-routes .apart {
+  margin-top: 7px;
+}
+
+.station-routes .apart::before {
+  content: '';
+  position: absolute;
+  inset-inline: 6px;
+  margin-top: -46px;
+  border-top: 1px solid var(--m-hull-line);
+}
+
+@container (width < 1120px) {
+  .docked .status-strip .date,
+  .docked .player > button > span {
+    display: none;
+  }
+}
+
+@container (width < 1000px) {
+  .docked .status-strip time {
+    display: none;
+  }
+
+  .docked .lamps a:not(.lit):nth-child(n + 5) {
+    display: none;
+  }
 }
 
 .game-header kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font: 500 12px/1.45 var(--m-font);
-  color: inherit;
-  border-radius: 4px;
-  background-color: color-mix(in srgb, var(--m-nav-copy) 8%, transparent);
-  padding: 0 5px;
   min-height: 20px;
+  padding: 0 6px;
+  border-radius: var(--m-lens-round);
+  background: color-mix(in srgb, currentcolor 11%, transparent);
+  font: 510 12px/1.5 var(--m-font);
+  color: inherit;
+}
+
+.navigate kbd {
+  margin-left: auto;
 }
 
 .navigate kbd::before {
   content: 'Alt K';
 }
 
-.game-bar .navigate {
-  padding: 6px 8px 6px 10px;
-  min-height: 34px;
-  margin-left: auto;
-  background: color-mix(in srgb, var(--m-nav-copy) 8%, transparent);
-  color: var(--m-nav-copy);
-  font-size: 13px;
-  font-weight: 450;
-}
-
-.world-location {
-  gap: 10px;
-  margin-right: 18px;
-}
-
-.world-location > span:first-child {
-  font-weight: 600;
-  color: var(--m-text);
-  font-size: 17px;
-  letter-spacing: -0.035em;
-}
-
-.world-location .divider {
-  background-color: var(--m-edge);
-  width: 1px;
-  height: 17px;
-  transform: skew(-16deg);
-  margin-left: 6px;
-}
-
-.has-spine .game-bar {
-  min-height: 55px;
-  padding-inline: 25px 16px;
-  gap: 8px;
-}
-
-.has-spine .navigate {
-  width: clamp(194px, 27cqi, 350px);
-  margin-right: 8cqi;
-  justify-content: flex-start;
-}
-
-.game-bar .navigate:is(:hover, :focus-visible) {
-  color: white;
-  background: color-mix(in srgb, var(--m-nav-copy) 14%, transparent);
-}
-
-.game-bar .navigate kbd {
-  margin-left: auto;
-}
-
-.game-bar .orbit {
-  width: min(420px, 80%);
-  height: 56px;
-  position: absolute;
-  overflow: hidden;
-  right: 12%;
-  z-index: -1;
-  pointer-events: none;
-  color: var(--m-accent);
-}
-
-.game-bar .orbit svg {
-  position: absolute;
-  inset: -20px 0 auto;
-  width: 100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .station-routes:popover-open {
-    animation: directory-open 160ms cubic-bezier(0.16, 1, 0.3, 1);
-    transform-origin: left top;
-  }
-
-  .station-tab > button svg:last-child {
-    transition: transform var(--m-ease);
-  }
-
-  .station-tab:has(:popover-open) > button svg:last-child {
-    transform: rotate(180deg);
-  }
-}
-
 .game-header .error {
   padding: 10px 14px;
   font-size: 14px;
+  color: var(--m-danger);
   background: var(--m-panel);
 }
 
-.navigate .facet {
-  transform-origin: center;
-}
-
-.navigate[aria-expanded='true'] .facet {
-  transform: rotate(45deg);
-}
-
-.horizon {
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .game-bar .station,
-  .navigate .facet,
-  .directory .route-arrow {
-    transition:
-      transform var(--m-ease),
-      opacity var(--m-ease);
-  }
-
-  :where(.game-bar) a:is(:hover, :focus-visible) .station {
-    transform: translateY(-2px);
-  }
-
-  .game-header :is(a, button):is(:hover, :focus-visible) .seam {
-    animation: light-seam 220ms ease-out;
-  }
-
-  .navigate .facet {
-    transition-duration: 280ms;
-  }
-
-  .flight-log:is(:hover, :focus-visible) .station {
-    transform: rotate(-7deg);
-  }
-
-  .horizon {
-    animation: mark-horizon 540ms ease-out both;
-  }
-
-  .horizon .sweep {
-    stroke-dasharray: 0.26 1;
-    animation: trace-bearing 480ms cubic-bezier(0.13, 0.5, 0.28, 1) both;
-  }
-
-  .horizon .stars {
-    animation: clear-sight 540ms ease-out both;
-  }
-
+  .station-routes:popover-open,
   .directory[open] {
-    animation: directory-open 190ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: come-to-light 160ms var(--m-settle);
   }
 }
 
-@keyframes directory-open {
+/* A panel is solid from the first moment and uncovered from the side of its key. What it holds is
+ * already where it will be pressed. */
+@keyframes come-to-light {
   from {
-    transform: translateY(-7px) scale(0.985);
-    opacity: 0.68;
-  }
-}
-
-@keyframes light-seam {
-  from {
-    stroke-dasharray: 0 1;
+    clip-path: inset(0 0 64% 0);
   }
 
   to {
-    stroke-dasharray: 1 1;
-  }
-}
-
-@keyframes mark-horizon {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  26% {
-    opacity: 0.88;
-  }
-}
-
-@keyframes trace-bearing {
-  from {
-    stroke-dashoffset: 0.26;
-  }
-
-  to {
-    stroke-dashoffset: -1;
-  }
-}
-
-@keyframes clear-sight {
-  from {
-    transform: translate(-12px, 7px);
-  }
-
-  to {
-    transform: translate(12px, -6px);
+    clip-path: inset(-70px);
   }
 }
 
 @media (pointer: coarse) {
   .directory a,
-  .game-bar button {
+  .game-bar :is(a, button) {
     min-height: 44px;
   }
 
@@ -287,93 +332,82 @@
   }
 }
 
-@container (width < 1010px) {
-  .game-bar .captain,
-  .game-header:not(.has-spine) .station-tab > button svg:last-child {
-    display: none;
-  }
-}
-
 @container (width < 894px) {
-  .game-header:not(.has-spine) .navigate kbd {
+  .compact .navigate kbd,
+  .compact .captain {
     display: none;
   }
 
-  .game-bar > button,
-  .station-tab > button,
-  .compact-quick a {
-    padding-inline: 7px;
-    gap: 5px;
-  }
-
-  .station-tabs {
-    gap: 0;
-  }
-
-  .game-bar .brand {
-    margin-right: 4px;
+  .compact .game-bar :is(a, button) {
+    padding-inline: 8px;
+    gap: 6px;
   }
 }
 
-@container (width < 814px) {
-  .game-header:not(.has-spine) .game-bar {
-    gap: 1px;
-  }
-
-  .game-header:not(.has-spine) .compact-quick .station,
-  .game-header:not(.has-spine) .game-bar .station-tab > button .station {
+@container (width < 780px) {
+  .compact .compact-quick .station {
     display: none;
   }
 }
 
-@container (width < 765px) {
-  .game-header:not(.has-spine) .game-bar .brand {
-    font-size: 16px;
-    gap: 5px;
-  }
-
-  .has-spine .navigate {
-    margin-right: 0;
-  }
-}
-
-@container (width <= 710px) {
-  .game-header:not(.has-spine) .station-tabs {
-    display: none;
+/* The crest says enough where the shortcuts need the width. */
+@container (width <= 780px) {
+  .compact .brand:is(:has(.activity), :not(:only-child)) .wordmark {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
 
+/* Phones keep the crest and three labelled keys. The directory holds every activity. */
 @container (width <= 650px) {
   .game-bar {
     min-height: 54px;
-    padding-inline: 9px 5px;
+    padding-inline: 10px 4px;
+    gap: 2px;
   }
 
-  .compact-quick,
-  .game-bar .world-location .divider,
-  .game-bar .world-location .station-tabs,
-  .game-bar .navigate kbd {
+  .compact .compact-quick {
     display: none;
   }
 
-  .game-header:not(.has-spine) .game-bar > button {
-    flex-direction: column;
-    padding: 5px 8px;
-    gap: 2px;
-    font-size: 12px;
-    background: transparent;
+  .compact .brand {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: 4px;
   }
 
-  .game-header:not(.has-spine)
-    .game-bar
-    > button:is(:hover, :focus-visible, [aria-expanded='true']) {
-    background: var(--m-nav-button);
-    color: var(--m-nav-current);
+  .compact .activity {
+    display: block;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.15;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .compact .game-bar > button {
+    flex-direction: column;
+    min-width: 62px;
+    padding: 5px 4px;
+    gap: 3px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .compact .game-bar > button:not(:hover, :focus-visible, [aria-expanded='true']) {
+    background: transparent;
   }
 }
 
-@container (width < 365px) {
-  .game-header:not(.has-spine) .game-bar > button {
-    padding-inline: 6px;
+@container (width < 340px) {
+  .compact .activity {
+    font-size: 14px;
+  }
+
+  .compact .game-bar > button {
+    min-width: 54px;
   }
 }

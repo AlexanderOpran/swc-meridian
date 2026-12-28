@@ -9,12 +9,65 @@ const kinds = {
   beacon: { type: 'Survey beacon', slot: 'Utility' },
 }
 
+/** Where the gear is, in the lines that the game writes. All of it is fictional. */
+export interface Whereabouts {
+  /** A person who carries it. */
+  carrier?: true
+  /** A ship or a building that it is in. */
+  inside?: { words: string; type: string; id: string; name?: string }
+  sector: string
+  system: string
+  at: string
+  planet?: string
+  on?: string
+  ground?: string
+}
+
+export const places: Readonly<Record<string, Whereabouts>> = {
+  'Aster Vale': {
+    carrier: true,
+    inside: {
+      words: 'Passenger in',
+      type: 'Morrow-class Courier',
+      id: '88101',
+      name: 'Morrow Lantern',
+    },
+    sector: 'Tarn Reach',
+    system: 'Bellshore',
+    at: '-4, 118',
+    planet: 'Bellshore Prime',
+    on: '12, 7',
+    ground: '3, 9',
+  },
+  'Ember Quay': {
+    inside: { words: 'Stored in', type: 'Repair Yard', id: '55210' },
+    sector: 'Tarn Reach',
+    system: 'Emberlight',
+    at: '9, 102',
+  },
+  Farwater: {
+    sector: 'Low Meridian',
+    system: 'Farwater',
+    at: '-31, 64',
+    planet: 'Farwater',
+    on: '6, 6',
+  },
+  'Silver Thread': {
+    inside: { words: 'Stored in', type: 'Light Freighter', id: '88102' },
+    sector: 'Tarn Reach',
+    system: 'Bellshore',
+    at: '-4, 118',
+  },
+}
+
 export interface Item {
   id: string
   type: string
   art: string
   name: string
-  group: string
+  /** What the player wrote on it. The game shows “...” without one. */
+  info: string
+  quartermaster: string
   location: string
   room: string
   condition: string
@@ -53,13 +106,14 @@ export function items(): Item[] {
     ['carryCase', 'Field notes', 'Survey team', 'Ember Quay', 'Dock 2', 'Ready'],
     ['cell', 'Landing lights', 'Deck crew', 'Aster Vale', 'Cargo bay', 'Ready'],
   ]
-  return specimens.map(([kind, name, group, location, room, condition], index) => ({
+  return specimens.map(([kind, name, info, location, room, condition], index) => ({
     type: kinds[kind].type,
     art: illustration(kind),
     slot: kinds[kind].slot,
     id: String(70100 + index),
     name,
-    group,
+    info,
+    quartermaster: index % 5 === 3 ? 'Mira Fen' : '',
     location,
     room,
     condition,

@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test as base, type Locator, type Page } from '@playwright/test'
@@ -13,6 +13,8 @@ export const fixedDate = '2026-03-19'
 interface Extension {
   zoom200(page: Page): Promise<void>
   open(view: 'popup' | 'log'): Promise<Page>
+  /** Choose a theme in the settings and come back once it has been stored. */
+  theme(name: string, page: Page): Promise<Page>
   launchLog(trigger: Locator): Promise<Page>
 }
 
@@ -81,6 +83,17 @@ export const test = base.extend<{ extension: Extension; productionBuild: boolean
         await page.goto(url(view))
         return page
       },
+      async theme(name, page) {
+        const settings = await this.open('popup')
+        await settings.getByRole('radio', { name }).check()
+        // The page repaints only after the choice is stored. Closing it earlier could lose it.
+        await expect(settings.locator('html')).toHaveAttribute(
+          'data-meridian-theme',
+          name.toLowerCase(),
+        )
+        await page.bringToFront()
+        return settings
+      },
       async launchLog(trigger) {
         const [log] = await Promise.all([context.waitForEvent('page'), trigger.press('Space')])
         await expect(log).toHaveURL(url('log'))
@@ -96,6 +109,67 @@ export function button(page: Page, name: string) {
 
 export function select(page: Page, name: string) {
   return page.getByRole('checkbox', { name: `Select ${name}`, exact: true })
+}
+
+/** The count of checked gear in the dock, in its own words. */
+export function tally(page: Page, words: string) {
+  return page.getByRole('region', { name: 'Checked gear' }).getByText(words, { exact: true })
+}
+
+/** One item as the game lists it. */
+export function row(page: Page, name: string) {
+  return page.locator(`tr.inventory_entity_row[data-name="${name}"]`)
+}
+
+/** The game's own picture of an item, which is a link. */
+export function picture(page: Page, name: string) {
+  return row(page, name).locator('.inventory_image').getByRole('link')
+}
+
+/** The game's action for everything that is checked: write one line on each of them. */
+export async function infotext(page: Page) {
+  await page.locator('#eActionType').selectOption({ label: 'Set Infotext' })
+  return page.getByRole('textbox', { name: 'Infotext', exact: true })
+}
+
+/** The game's answer to an action. */
+export function receipt(page: Page) {
+  return page.getByRole('status', { name: 'Inventory feedback' })
+}
+
+/** Lay the game's own lines over a card and open the editor of its name. */
+export async function rename(page: Page, name: string) {
+  await button(page, `Edit ${name}`).click()
+  await row(page, name).getByRole('button', { name, exact: true }).click()
+  return page.getByRole('textbox', { name: 'Item name', exact: true })
+}
+
+/** Open the game's own filter panel. A small window keeps its key behind another one. */
+export async function openFilter(page: Page) {
+  const tools = button(page, 'Filter, sort and select')
+  if ((await tools.isVisible()) && (await tools.getAttribute('aria-expanded')) === 'false')
+    await tools.click()
+  await page.locator('meridian-tools').getByRole('button', { name: 'Filter', exact: true }).click()
+  const panel = page.locator('#divFilter')
+  await expect(panel).toBeVisible()
+  return panel
+}
+
+/** Choose what the filter should leave on the page. Nothing changes before its own button. */
+export async function chooseStatus(
+  panel: Locator,
+  status: 'All items' | 'Ready' | 'Needs attention',
+) {
+  const choice = panel.getByRole('combobox', { name: 'Status' })
+  if (!(await choice.isVisible())) await panel.getByText('Add Filter', { exact: true }).click()
+  await choice.selectOption({ label: status })
+}
+
+export async function filterBy(page: Page, status: 'All items' | 'Ready' | 'Needs attention') {
+  const panel = await openFilter(page)
+  await chooseStatus(panel, status)
+  await panel.getByRole('button', { name: 'Filter', exact: true }).click()
+  await expect(panel).toBeHidden()
 }
 
 export async function expectAlignedColumns(rows: Locator) {
@@ -132,6 +206,24 @@ export async function inventory(page: Page) {
   await expect(page.locator('tbody [data-art-ready="true"]')).toHaveCount(24)
 }
 
+/** A sticky dock covers the controls that lie under it right now. Judge those in the open. */
+async function tooSmall(page: Page, targets: string[][]): Promise<string[]> {
+  const [path, ...others] = targets
+  if (!path) return []
+  const place = path
+    .slice(1)
+    .reduce((host, part) => host.locator(part), page.locator(path[0] ?? ''))
+  await place.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
+  const { violations } = await new AxeBuilder({ page }).withRules(['target-size']).analyze()
+  const failing = violations.flatMap(({ nodes }) =>
+    nodes.map(({ target }) => target.flat().join(' ')),
+  )
+  const name = path.join(' ')
+  return [...(failing.includes(name) ? [name] : []), ...(await tooSmall(page, others))]
+}
+
 export async function audit(page: Page, ...surfaces: string[]) {
   // Axe's default rules omit the WCAG 2.2 minimum target size check.
   const { passes, violations } = await new AxeBuilder({ page })
@@ -140,10 +232,25 @@ export async function audit(page: Page, ...surfaces: string[]) {
   // Verify that axe actually traversed each shadow root or extension page.
   const targets = passes.flatMap((rule) => rule.nodes.flatMap((node) => node.target.flat()))
   for (const selector of surfaces) expect(targets).toContain(selector)
+  const small = violations.find(({ id }) => id === 'target-size')?.nodes ?? []
+  if (small.length) {
+    const top = await page.evaluate(() => window.scrollY)
+    expect(
+      await tooSmall(
+        page,
+        small.map(({ target }) => target.flat()),
+      ),
+    ).toEqual([])
+    await page.evaluate((y) => {
+      window.scrollTo({ top: y, behavior: 'instant' })
+    }, top)
+  }
   expect(
-    violations.flatMap(({ id, nodes }) =>
-      nodes.map(({ target, failureSummary }) => ({ id, target, failureSummary })),
-    ),
+    violations
+      .filter(({ id }) => id !== 'target-size')
+      .flatMap(({ id, nodes }) =>
+        nodes.map(({ target, failureSummary }) => ({ id, target, failureSummary })),
+      ),
   ).toEqual([])
 }
 
@@ -160,14 +267,21 @@ export async function capture(page: Page, name: string) {
     .locator('html, body, nav, main, fieldset, form, aside, tr, td, strong, h1, h2, button')
     .evaluateAll((nodes) =>
       nodes
-        .filter((node) => node.clientWidth > 0 && node.scrollWidth > node.clientWidth + 1)
+        // Words that only a screen reader gets are one pixel wide on purpose.
+        .filter((node) => node.clientWidth > 1 && node.scrollWidth > node.clientWidth + 1)
         .map((node) => node.outerHTML.slice(0, 120)),
     )
   expect(clipped).toEqual([])
   // Generated review images stay under test-results. Never update tracked baselines.
-  await page.screenshot({
-    path: test.info().outputPath(`${name}.png`),
-    animations: 'disabled',
-    caret: 'hide',
-  })
+  const path = test.info().outputPath(`${name}.png`)
+  // With browser zoom, page.screenshot() cuts a scrolled page at the wrong place and can come out
+  // empty. The browser's own picture of the window is right.
+  if (await page.evaluate(() => devicePixelRatio > 1 && scrollY > 0)) {
+    const session = await page.context().newCDPSession(page)
+    const { data } = await session.send('Page.captureScreenshot', { format: 'png' })
+    await writeFile(path, Buffer.from(data, 'base64'))
+    await session.detach()
+    return
+  }
+  await page.screenshot({ path, animations: 'disabled', caret: 'hide' })
 }

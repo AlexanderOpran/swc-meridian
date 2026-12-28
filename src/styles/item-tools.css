@@ -1,317 +1,181 @@
-/* One native command row. The original form, link targets and notice order stay intact. */
-[data-meridian-items] {
-  --m-tools-pad: clamp(14px, 2.45cqi, 32px);
-  --m-tools-base: color-mix(in srgb, var(--m-panel) 65%, var(--m-ink));
-}
-
-[data-meridian-item-form] > :is(.inventory_header, .inventory_select) {
-  padding: 6px var(--m-tools-pad);
-  background: var(--m-tools-base);
-  border-block: 1px solid var(--m-rule);
-  gap: 4px 8px;
-  min-height: 46px;
-  font: 470 13px/1.45 var(--m-font);
-  font-variant-numeric: tabular-nums;
-  color: var(--m-soft);
-  justify-content: flex-start;
-  align-items: center;
-  reading-flow: flex-visual;
-}
-
-[data-meridian-item-form]
-  .inventory_header
-  > :is(.inventory_options, .inventory_view_options, .inventory_middle) {
-  min-width: 0;
-  max-width: 100%;
-  order: 0;
-  gap: 4px;
+/* The game's own tools for a list of items, drawn as keys. They stand above the gear and scroll
+ * away with it: whose items, then what narrows, arranges and picks them, then the rare ones. */
+.item-tools {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-}
-
-[data-meridian-item-form] .inventory_header > .inventory_middle {
-  gap: 4px 14px;
-  margin-inline-start: auto;
-  color: var(--m-dim);
-}
-
-[data-meridian-item-form]
-  .inventory_header
-  .inventory_middle
-  a[href]:where(:not([hidden], .hidden, [aria-hidden='true'])) {
-  color: var(--m-soft);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 30px;
-  min-width: 24px;
-  text-decoration: none;
-  border-radius: 4px;
-}
-
-[data-meridian-item-form] .inventory_header .active a[href] {
+  gap: 6px 14px;
+  min-height: 34px;
+  padding: 4px var(--m-tools-pad, 20px) 10px;
   color: var(--m-text);
-  font-weight: 550;
+  font: 480 14px/1.4 var(--m-font);
 }
 
-[data-meridian-item-form] .inventory_header a[href][aria-current='page'] {
-  margin-inline-start: 2px;
-  background: var(--m-raised);
+.item-range,
+.item-pages {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 0 auto;
+  color: var(--m-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
-[data-meridian-item-form] .inventory_header .inventory_middle a[href]:is(:hover, :focus-visible) {
-  color: var(--m-hover);
-  text-decoration: underline;
+.item-pages > :is(a, span) {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--m-key-round);
+  color: var(--m-soft);
+  text-decoration: none;
 }
 
-[data-meridian-item-form]
-  .inventory_view_options
-  label:where(:has(input[data-meridian-check]:enabled)) {
+.item-pages > a {
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+}
+
+.item-pages > a:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
+}
+
+.item-pages > a:active {
+  box-shadow: var(--m-key-down);
+}
+
+.item-pages > span {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+}
+
+/* Whose items these are. One rail with a lit part, because one of them is always on. */
+.item-tools .whose {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--m-key-round);
+  background: var(--m-sunk);
+  box-shadow: var(--m-sunk-rim);
+}
+
+.item-tools .whose a {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: calc(var(--m-key-round) - 2px);
+  color: var(--m-soft);
+  font-weight: 520;
+  text-decoration: none;
+}
+
+.item-tools .whose a:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  color: var(--m-text);
+}
+
+.item-tools .whose a[aria-current='page'] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+}
+
+.item-tools .whose a:active {
+  box-shadow: var(--m-key-down);
+}
+
+.tool-keys {
+  display: flex;
+  gap: 6px;
+}
+
+.tool-keys .key {
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 11px 6px;
+  font-size: 13px;
+}
+
+.tool-keys .key svg {
+  color: var(--m-soft);
+}
+
+.tool-keys .key.bare {
+  width: 36px;
+  padding: 0;
+}
+
+.tool-menu {
+  display: grid;
+  anchor-scope: --tool;
+}
+
+.tool-menu > .key {
+  anchor-name: --tool;
+}
+
+.tool-menu > .key:has(+ .tool-list:popover-open) {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+}
+
+.tool-list {
+  position: fixed;
+  position-anchor: --tool;
+  inset: calc(anchor(bottom) + 6px) auto auto anchor(left);
+  position-try-fallbacks: flip-block, flip-inline;
+  min-width: 176px;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--m-round);
+  background: var(--m-panel);
+  color: var(--m-text);
+  box-shadow:
+    inset 0 0 0 1px var(--m-edge),
+    var(--m-lift);
+}
+
+.tool-list:popover-open {
+  display: grid;
+  gap: 2px;
+}
+
+.tool-list :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--m-key-round);
+  background: transparent;
+  color: var(--m-text);
+  font: 500 14px/1.4 var(--m-font);
+  text-align: start;
+  text-decoration: none;
   cursor: pointer;
 }
 
-[data-meridian-item-form] .inventory_view_options label:where(:hover) {
-  color: var(--m-text);
+.tool-list :is(a, button):is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
 }
 
-[data-meridian-item-form] .inventory_view_options input[data-meridian-check]::before {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-}
-
-[data-meridian-item-form]
-  .inventory_view_options
-  input[data-meridian-check]:not(:indeterminate)::after {
-  width: 9px;
-  height: 5px;
-  border-width: 0 0 2px 2px;
-}
-
-[data-meridian-item-form]
-  :is(.inventory_header, .inventory_select)
-  :is(button, select, input:where([type='button'])) {
-  color: var(--m-soft);
-  font: 500 13px/1.4 var(--m-font);
-  border-color: transparent;
-  background-color: transparent;
-  min-height: 32px;
-  padding: 4px 8px;
-}
-
-[data-meridian-item-form] .inventory_select select {
-  background-color: var(--m-raised);
-  color: var(--m-text);
-  border-color: var(--m-rule);
-  padding-inline: 8px;
-}
-
-[data-meridian-item-form] .inventory_select button {
-  color: var(--m-accent);
-  font-weight: 570;
-}
-
-[data-meridian-item-form] .inventory_select > span {
-  color: var(--m-dim);
-  font-weight: 440;
-  margin-inline-start: auto;
-}
-
-[data-meridian-item-form]
-  .inventory_options
-  button:is([aria-controls='sort'], [aria-controls='filter-form']):not(:has(*))::before {
-  content: '';
-  display: inline-block;
-  vertical-align: -3px;
-  width: 16px;
-  height: 16px;
-  margin-inline-end: 6px;
-  color: var(--m-dim);
-  background-color: currentcolor;
-  mask: var(--m-tool-symbol) center / contain no-repeat;
-}
-
-[data-meridian-item-form] .inventory_options button[aria-controls='sort'] {
-  --m-tool-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5h8M2 10h6M2 15h3M14 4v12m-4-4 4 4 4-4'/%3E%3C/svg%3E");
-}
-
-[data-meridian-item-form] .inventory_options button[aria-controls='filter-form'] {
-  --m-tool-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M2 5h16M5 10h10m-7 5h4'/%3E%3C/svg%3E");
-}
-
-[data-meridian-item-form]
-  :is(.inventory_header, .inventory_select)
-  :is(button, select, input:where([type='button'])):enabled:hover {
-  color: var(--m-text);
-  border-color: transparent;
-  background-color: var(--m-raised);
-}
-
-[data-meridian-item-form] .inventory_options button[aria-expanded='true'] {
-  background-color: var(--m-selected);
-  color: var(--m-accent);
-}
-
-[data-meridian-item-form]
-  .inventory_options
-  button:is(:hover, :focus-visible, [aria-expanded='true'])::before {
-  color: var(--m-accent);
-}
-
-/* Keep the three original links in one focus group. */
-@supports (reading-flow: flex-visual) {
-  @container (width >= 650px) {
-    [data-meridian-item-form] .inventory_header > .inventory_middle {
-      order: -1;
-      margin-inline: 0 10px;
-      padding-inline-end: 18px;
-      border-inline-end: 1px solid var(--m-rule);
-    }
-  }
-}
-
-@container (970px <= width < 1100px) {
-  [data-meridian-item-form]:has(> .inventory_header + .inventory_select) {
-    --m-tools-pad: 16px;
-
-    grid-template-columns: minmax(0, 1fr) fit-content(40%);
-  }
-
-  [data-meridian-item-form] .inventory_header > .inventory_middle {
-    gap: 4px 10px;
-    margin-inline-end: 6px;
-    padding-inline-end: 12px;
-  }
-}
-
-@container (width >= 970px) {
-  [data-meridian-item-form] > .inventory_header:first-of-type {
-    padding-inline-end: 12px;
-  }
-
-  [data-meridian-item-form]
-    > .inventory_header:nth-child(1 of .inventory_header)
-    + .inventory_select {
-    background: var(--m-tools-base);
-    padding-inline-start: 12px;
-    justify-content: flex-end;
-    border-left: none;
-  }
-}
-
-@container (width < 970px) {
-  [data-meridian-item-form] > .inventory_header + .inventory_select {
-    border-block-start: 0;
-  }
-}
-
-@container (width < 650px) {
-  [data-meridian-item-form] > .inventory_header {
-    justify-content: space-between;
-  }
-
-  [data-meridian-item-form] .inventory_header > .inventory_middle {
-    flex-basis: 100%;
-    justify-content: space-between;
-  }
-}
-
-[data-meridian-items] > :is(#sort, #filter-form),
-[data-meridian-item-form] > .inventory_action_pane {
-  padding: 12px var(--m-tools-pad);
-  color: var(--m-soft);
-  font: 460 14px/1.5 var(--m-font);
-  background-color: var(--m-tools-base);
-  gap: 10px 14px;
-}
-
-[data-meridian-item-form] .inventory_action_details {
-  gap: 8px 12px;
-  align-items: center;
-  min-width: 0;
-}
-
-[data-meridian-items]
-  > :is([id='sort'], [id='filter-form'])
-  label:where(:not([hidden], .hidden, [aria-hidden='true'])),
-[data-meridian-item-form]
-  .inventory_action_details
-  label:where(:not([hidden], .hidden, [aria-hidden='true'])) {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  max-width: 100%;
-}
-
-[data-meridian-items] > :is([id='sort'], [id='filter-form']) button[type='submit'] {
-  margin-inline-start: 10px;
-}
-
-[data-meridian-items] > :is([id='sort'], [id='filter-form']) button[type='submit']:enabled,
-[data-meridian-item-form] .inventory_action_details button[type='submit']:enabled {
-  background-color: var(--m-accent);
-  border-color: transparent;
-  color: var(--m-accent-ink);
-  font-weight: 570;
-}
-
-[data-meridian-items] > :is([id='sort'], [id='filter-form']) button[type='submit']:enabled:hover,
-[data-meridian-item-form] .inventory_action_details button[type='submit']:enabled:hover {
-  background-color: var(--m-hover);
-}
-
-[data-meridian-item-form] [data-meridian-item-scope]:not([hidden]) {
-  font-size: 15px;
-  font-weight: 550;
-  margin-block: 0 4px;
-  overflow-wrap: anywhere;
-}
-
-@media (pointer: coarse), (width <= 760px) {
-  [data-meridian-item-form] > :is(.inventory_header, .inventory_select) {
-    padding: 2px 12px;
-    row-gap: 0;
-  }
-
-  [data-meridian-item-form] .inventory_header .inventory_middle a[href] {
-    min-width: 36px;
-    min-height: 36px;
-  }
-
-  [data-meridian-item-form]
-    :is(.inventory_header, .inventory_select, .inventory_action_pane)
-    :is(button, select, input[type='text']),
-  [data-meridian-items] > :is(#sort, #filter-form) :is(button, select) {
+@media (pointer: coarse), (width <= 600px) {
+  .item-tools .whose a,
+  .tool-keys .key,
+  .tool-list :is(a, button),
+  .item-pages > :is(a, span) {
     min-height: 44px;
   }
-}
 
-@media (forced-colors: active) {
-  [data-meridian-item-form]
-    .inventory_options
-    button:is([aria-controls='sort'], [aria-controls='filter-form']):not(:has(*))::before {
-    forced-color-adjust: none;
-    background-color: buttontext;
-  }
-}
-
-@container (width < 380px) {
-  [data-meridian-item-form] > .inventory_select {
-    column-gap: 4px;
-  }
-
-  [data-meridian-item-form] .inventory_select :is(button, select) {
-    padding-inline: 5px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-meridian-item-form]
-    :is(.inventory_header, .inventory_select, .inventory_action_pane)
-    button {
-    transition:
-      color var(--m-ease),
-      background-color var(--m-ease);
+  .tool-keys .key.bare {
+    width: 44px;
   }
 }

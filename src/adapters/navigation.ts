@@ -22,6 +22,19 @@ export function safeDestination(link: HTMLAnchorElement): boolean {
   }
 }
 
+/**
+ * A link that only leads to its page. One that asks first or opens a window of its own keeps that
+ * on the original.
+ */
+export function plainLink(link: HTMLAnchorElement): boolean {
+  return (
+    link.hasAttribute('href') &&
+    safeDestination(link) &&
+    !link.onclick &&
+    !link.matches('[onclick], [target], [ping]')
+  )
+}
+
 export function detectNavigation(document: Document): Navigation | null {
   const candidates = document.querySelectorAll<HTMLElement>('nav[aria-label="Game" i]')
   const nav = candidates[0]

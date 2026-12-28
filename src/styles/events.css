@@ -1,0 +1,390 @@
+/* The log: a day beside its lines, the news in each of them first. */
+.log {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 12px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 13px 6px;
+  border-radius: var(--m-key-round);
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 510;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tab:is(:hover, :focus-visible),
+.tab.fresh {
+  color: var(--m-text);
+}
+
+.tab:active {
+  box-shadow: var(--m-key-down);
+}
+
+.tab b {
+  color: var(--m-accent);
+  font-weight: 660;
+}
+
+.board {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px 12px 20px;
+  border-block-end: 1px solid var(--m-rule);
+}
+
+.board-lead {
+  flex: 1;
+  min-width: 220px;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.board-lead b {
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.016em;
+}
+
+.choice {
+  display: flex;
+  gap: 4px;
+}
+
+.choice .key {
+  min-height: 36px;
+  padding: 5px 12px 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.board-head .filter-field {
+  width: 190px;
+  height: 36px;
+  min-height: 0;
+  font-size: 14px;
+}
+
+.filter-field.set {
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+}
+
+.lines {
+  display: grid;
+  grid-template-columns: 158px auto auto minmax(0, 1fr) auto max(20px, 100% - 1250px);
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.lines-day,
+.lines-day ol,
+.event {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.lines-day {
+  grid-column: 1 / -1;
+}
+
+.lines-day + .lines-day {
+  border-block-start: 1px solid var(--m-edge);
+}
+
+.lines .day {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding: 7px 8px 7px 20px;
+}
+
+.lines ol {
+  grid-column: 2 / -1;
+  padding: 0;
+  list-style: none;
+}
+
+.lines:focus-visible {
+  outline-offset: -3px;
+}
+
+.event {
+  position: relative;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  padding-block: 6px;
+}
+
+.event + .event {
+  border-block-start: 1px solid var(--m-rule);
+}
+
+.event > * {
+  grid-row: 1;
+}
+
+.event-time {
+  padding-inline-end: 18px;
+  color: var(--m-soft);
+  font-size: 14px;
+  text-align: end;
+}
+
+.event-kind {
+  padding-inline-end: 22px;
+  color: var(--m-dim);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.event-kind .art {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-inline-end: 7px;
+  vertical-align: -2px;
+}
+
+.event-words {
+  grid-column: 3;
+  color: var(--m-text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.event-words a {
+  font-weight: 540;
+}
+
+.event-words b {
+  font-weight: 600;
+}
+
+/* The same words in every line step back, and their amounts form a column. */
+.event-phrase {
+  grid-column: 4;
+  padding-inline-start: 24px;
+  color: var(--m-dim);
+  font-size: 13px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.event-phrase b {
+  color: var(--m-soft);
+  font-weight: 600;
+}
+
+.event:not(:has(.event-phrase)) .event-words {
+  grid-column: 3 / 5;
+}
+
+.event.fresh .event-time {
+  color: var(--m-accent);
+  font-weight: 600;
+}
+
+.event.fresh .event-words {
+  font-weight: 540;
+}
+
+.seen-line {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 20px 7px 0;
+  color: var(--m-accent);
+  font-size: 13px;
+  font-weight: 540;
+}
+
+.seen-line::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--m-accent) 46%, transparent);
+}
+
+.seen-line + .event {
+  border-block-start: 0;
+}
+
+.lines > .empty {
+  grid-column: 1 / -1;
+}
+
+.board-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 14px 12px 20px;
+  border-block-start: 1px solid var(--m-rule);
+}
+
+.board-foot .way {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.seek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.seek .text-field {
+  width: 62px;
+  height: 36px;
+  min-height: 0;
+}
+
+.seek .text-field input {
+  padding: 0 8px;
+  text-align: center;
+}
+
+.seek .key {
+  min-height: 36px;
+  padding: 5px 14px 6px;
+  font-size: 14px;
+}
+
+@container (width < 760px) {
+  .log {
+    display: block;
+  }
+
+  .board {
+    overflow: visible;
+  }
+
+  /* Every list stays in sight, because a count may be on any of them. */
+  .tabs {
+    margin-block-end: 10px;
+  }
+
+  .tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+
+  .board-head,
+  .board-foot {
+    padding-inline: 14px;
+  }
+
+  .board-lead {
+    flex-basis: 100%;
+  }
+
+  .choice,
+  .board-head .filter-field {
+    flex: 1 1 100%;
+    width: auto;
+    max-width: none;
+  }
+
+  .choice .key {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 6px;
+  }
+
+  .board-head .filter-field {
+    height: 44px;
+  }
+
+  .lines,
+  .lines-day,
+  .lines-day ol {
+    display: block;
+    overflow: visible;
+  }
+
+  .lines .day {
+    z-index: 1;
+    padding: 10px 14px 6px;
+    background: var(--m-panel);
+  }
+
+  .event {
+    grid-template-columns: 52px minmax(0, 1fr);
+    padding: 8px 14px;
+  }
+
+  .event-time {
+    padding: 0;
+    text-align: start;
+  }
+
+  .event-words,
+  .event:not(:has(.event-phrase)) .event-words {
+    grid-area: 1 / 2;
+  }
+
+  /* The phrase already names what kind of event it is. */
+  .event-phrase,
+  .event-kind {
+    grid-area: 2 / 2;
+    padding: 2px 0 0;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .event:has(.event-phrase) .event-kind {
+    display: none;
+  }
+
+  .seen-line {
+    padding: 8px 14px;
+  }
+
+  .seek {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  .seek .text-field,
+  .seek .key,
+  .board-foot .way {
+    height: auto;
+    min-height: 44px;
+  }
+
+  .seek .key {
+    margin-inline-start: auto;
+    min-width: 84px;
+  }
+}

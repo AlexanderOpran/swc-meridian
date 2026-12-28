@@ -125,9 +125,13 @@ export async function requestReview(revision: string, origin: string, inspectOnl
       document.querySelectorAll('meridian-deck').length !== 1
     )
       return 'inactive'
+    // With gear checked the pane stands in front of the list on purpose, at the window's edge.
+    const docked = actions.hasAttribute('data-meridian-docked')
     if (
       root.scrollWidth > root.clientWidth + 1 ||
-      actions.getBoundingClientRect().top + 1 < table.getBoundingClientRect().bottom
+      (docked
+        ? actions.getBoundingClientRect().top < 0
+        : actions.getBoundingClientRect().top + 1 < table.getBoundingClientRect().bottom)
     )
       return 'overlap'
     const columns = Array.from(head.cells, (cell) => cell.getBoundingClientRect().left)
@@ -136,7 +140,7 @@ export async function requestReview(revision: string, origin: string, inspectOnl
       if (!row.getClientRects().length) continue
       if (
         row.cells.length !== columns.length ||
-        row.querySelectorAll('button[data-meridian-owned]').length !== 1
+        row.querySelectorAll('.inventory_image button[data-meridian-owned]').length !== 1
       )
         return 'inactive'
       for (const cell of row.cells) {

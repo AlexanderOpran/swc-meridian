@@ -1,0 +1,437 @@
+/* The ground map with everybody on it: Ground Travel, the scanner, and a craft that is down there. */
+:is(.ground, .ground-field) {
+  --good: #69c9a0;
+  --iff-friend: #55cf86;
+  --iff-enemy: #f0716c;
+  --iff-neutral: #b594ee;
+  --tone-map: brightness(0.92) saturate(0.82) contrast(1.02);
+  --tint-map: linear-gradient(rgb(18 62 82 / 30%), rgb(8 34 52 / 36%));
+  --dusk: rgb(3 11 19 / 62%);
+  --lattice: rgb(190 226 240 / 9%);
+  --edge-line: rgb(170 236 220 / 72%);
+  --edge-under: rgb(2 12 18 / 62%);
+  --plate: #0b1b27;
+  --plate-rim: rgb(255 255 255 / 14%);
+  --tag: #0b1b27;
+  --tag-ink: var(--m-accent);
+  --shot-own: 122 236 205;
+  --shot-foe: 255 108 92;
+  --shot-other: 255 201 120;
+  --shot-fire: 255 158 74;
+  --shot-core: 255 252 240;
+  --shot-smoke: 6 12 18;
+  --shot-glow: 1;
+  --plate-round: 9px;
+}
+
+:host([data-meridian-theme='daywatch']) :is(.ground, .ground-field) {
+  --good: #1f7f79;
+  --iff-friend: #17894a;
+  --iff-enemy: #c9302b;
+  --iff-neutral: #7449c0;
+  --tone-map: brightness(1.28) saturate(0.62) contrast(0.82);
+  --tint-map: linear-gradient(rgb(236 246 242 / 44%), rgb(220 238 233 / 44%));
+  --dusk: rgb(38 66 68 / 40%);
+  --lattice: rgb(15 70 68 / 13%);
+  --edge-line: #0a6460;
+  --edge-under: rgb(255 255 255 / 82%);
+  --plate: #fff;
+  --plate-rim: rgb(15 60 58 / 22%);
+  --tag: #0a6460;
+  --tag-ink: #fff;
+  --shot-own: 0 122 114;
+  --shot-foe: 214 40 34;
+  --shot-other: 196 112 0;
+  --shot-fire: 236 104 16;
+  --shot-core: 255 250 236;
+  --shot-smoke: 58 66 66;
+  --shot-glow: 0;
+  --plate-round: 3px;
+}
+
+:host([data-meridian-theme='eclipse']) :is(.ground, .ground-field) {
+  --good: #8f94d8;
+  --tone-map: brightness(0.74) saturate(0.2) contrast(1.1);
+  --tint-map: linear-gradient(rgb(34 32 58 / 46%), rgb(16 16 26 / 52%));
+  --dusk: rgb(6 6 10 / 66%);
+  --lattice: rgb(210 210 250 / 9%);
+  --edge-line: rgb(186 188 255 / 78%);
+  --edge-under: rgb(4 4 10 / 62%);
+  --plate: #141519;
+  --plate-rim: rgb(220 220 255 / 16%);
+  --tag: #1c1d29;
+  --shot-own: 168 172 255;
+  --shot-foe: 255 104 104;
+  --shot-smoke: 4 4 8;
+  --plate-round: 0 8px;
+}
+
+.ground-field {
+  display: grid;
+  justify-items: center;
+}
+
+.ground-field dl,
+.ground-field dd {
+  margin: 0;
+}
+
+.map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px 6px 18px;
+}
+
+.map-head dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  font-size: 14px;
+}
+
+.map-head dl > div {
+  display: flex;
+  gap: 8px;
+}
+
+.map-head dt {
+  color: var(--m-dim);
+}
+
+.map-head dd {
+  font-weight: 580;
+}
+
+.map-head .good {
+  color: var(--good);
+}
+
+.map-head .poor {
+  color: var(--m-warn);
+}
+
+.hold {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--m-key-round);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.map-foot {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 18px;
+  color: var(--m-dim);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.map-foot b {
+  color: var(--m-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-foot span {
+  overflow: hidden;
+  color: var(--m-soft);
+  text-overflow: ellipsis;
+}
+
+.ground-map {
+  --room: 100dvh - 282px;
+
+  display: grid;
+  grid-template: 24px auto / 28px minmax(0, 1fr) 28px;
+  width: clamp(400px, calc((var(--room)) * var(--columns) / var(--rows) + 56px), 52cqi);
+}
+
+.scale {
+  display: grid;
+  color: var(--m-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale span {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.scale .on {
+  color: var(--m-text);
+  font-weight: 650;
+}
+
+.scale-x {
+  grid-area: 1 / 2;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+
+.scale-y {
+  grid-area: 2 / 1;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+
+.scale-y span {
+  overflow: hidden;
+  line-height: 1;
+}
+
+.field {
+  --unit: calc(100cqi / var(--columns));
+
+  grid-area: 2 / 2;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  aspect-ratio: var(--columns) / var(--rows);
+  border-radius: var(--m-key-round);
+  background: var(--m-well);
+}
+
+.field > * {
+  position: absolute;
+}
+
+:is(.veil, .lattice, .fight, .field-key) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.terrain {
+  inset: 0 auto auto 0;
+  filter: var(--tone-map);
+  transform-origin: 0 0;
+}
+
+.lattice {
+  background:
+    linear-gradient(var(--lattice) 1px, transparent 0) 0 -1px / 100% calc(100% / var(--rows)),
+    linear-gradient(90deg, var(--lattice) 1px, transparent 0) -1px 0 / calc(100% / var(--columns))
+      100%,
+    var(--tint-map);
+}
+
+.dusk {
+  fill: var(--dusk);
+}
+
+.veil :is(path, line, polyline) {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.edge-line {
+  stroke: var(--edge-line);
+  stroke-width: 1.5;
+}
+
+.edge-under {
+  stroke: var(--edge-under);
+  stroke-width: 4;
+}
+
+.course {
+  stroke: var(--m-accent);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The line of fire is a trace under the running fight and the whole story in a still one. */
+.fire-lines line {
+  stroke: rgb(var(--shot-foe) / 34%);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+}
+
+.fire-lines.still line {
+  stroke: rgb(var(--shot-foe));
+  stroke-width: 3;
+  stroke-dasharray: 9 6;
+}
+
+/* A burst at the shoulder of whoever stands there, so both stay readable. */
+.burst {
+  pointer-events: none;
+}
+
+.burst svg {
+  position: absolute;
+  top: calc(var(--unit) * -0.52);
+  left: calc(var(--unit) * 0.5);
+  width: max(18px, var(--unit) * 0.95);
+  overflow: visible;
+  fill: rgb(var(--shot-fire) / 78%);
+  stroke: rgb(var(--shot-core) / 80%);
+  stroke-width: 1;
+}
+
+/* Somebody or something. The rim has the side in color and in shape, as everywhere else. */
+
+/* The one cell keeps the size of the square, so a plate that is larger still stands in the middle. */
+.contact {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+
+.contact-plate {
+  --side: var(--m-control);
+
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: center / 20px 20px no-repeat var(--plate);
+  box-shadow:
+    inset 0 0 0 2px var(--side),
+    0 1px 5px rgb(0 0 0 / 48%);
+  corner-shape: round;
+}
+
+.contact .contact-plate {
+  width: max(22px, var(--unit) * 0.94);
+  height: max(22px, var(--unit) * 0.94);
+  background-size: 62%;
+}
+
+.contact.crowded .contact-plate {
+  width: max(18px, var(--unit) * 0.74);
+  height: max(18px, var(--unit) * 0.74);
+}
+
+:is(.contact.friend .contact-plate, .contact-plate.friend) {
+  --side: var(--iff-friend);
+}
+
+:is(.contact.enemy .contact-plate, .contact-plate.enemy) {
+  --side: var(--iff-enemy);
+
+  border-radius: 34%;
+  corner-shape: bevel;
+}
+
+:is(.contact.neutral .contact-plate, .contact-plate.neutral) {
+  --side: var(--iff-neutral);
+
+  border-radius: 3px;
+}
+
+.contact.lit {
+  z-index: 2;
+}
+
+/* The player's own square: four corners and the word. */
+:is(.you-here, .under-fire, .lit-here) {
+  pointer-events: none;
+}
+
+.you-here::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--unit) * -0.34);
+  background:
+    linear-gradient(var(--m-accent) 0 0) 0 0 / 9px 2px,
+    linear-gradient(var(--m-accent) 0 0) 0 0 / 2px 9px,
+    linear-gradient(var(--m-accent) 0 0) 100% 0 / 9px 2px,
+    linear-gradient(var(--m-accent) 0 0) 100% 0 / 2px 9px,
+    linear-gradient(var(--m-accent) 0 0) 0 100% / 9px 2px,
+    linear-gradient(var(--m-accent) 0 0) 0 100% / 2px 9px,
+    linear-gradient(var(--m-accent) 0 0) 100% 100% / 9px 2px,
+    linear-gradient(var(--m-accent) 0 0) 100% 100% / 2px 9px;
+  background-repeat: no-repeat;
+}
+
+.you-here b {
+  position: absolute;
+  bottom: calc(100% + var(--unit) * 0.34 + 3px);
+  left: 50%;
+  padding: 1px 7px 2px;
+  border-radius: 5px;
+  background: var(--tag);
+  color: var(--tag-ink);
+  font-size: 12px;
+  font-weight: 640;
+  line-height: 1.3;
+  translate: -50%;
+}
+
+.you-here.below b {
+  top: calc(100% + var(--unit) * 0.34 + 3px);
+  bottom: auto;
+}
+
+.you-here.first b {
+  left: 3px;
+  translate: none;
+}
+
+.you-here.last b {
+  right: 3px;
+  left: auto;
+  translate: none;
+}
+
+.you-here.beside b {
+  inset: auto auto auto calc(100% + var(--unit) * 0.34 + 5px);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.you-here.beside.last b {
+  right: calc(100% + var(--unit) * 0.34 + 5px);
+  left: auto;
+}
+
+.goal-here {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+
+.goal-here .pin {
+  overflow: visible;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 60%));
+}
+
+.lit-here {
+  box-shadow:
+    0 0 0 1.5px var(--m-text),
+    0 0 0 3px var(--edge-under);
+}
+
+.field-key {
+  z-index: 3;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.field-key:focus-visible {
+  outline: 2px solid var(--m-accent);
+  outline-offset: -3px;
+}

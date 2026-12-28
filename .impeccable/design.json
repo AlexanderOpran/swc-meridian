@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-27T03:03:13Z",
+  "generatedAt": "2026-12-27T22:47:43Z",
   "title": "Design System: Meridian",
   "extensions": {
     "colorMeta": {
       "ink": {
         "role": "neutral",
-        "displayName": "Sounding Ink blue",
+        "displayName": "Nightwatch Ink blue",
         "canonical": "#0b151e",
         "tonalRamp": [
           "#080c0f",
@@ -21,7 +21,7 @@
       },
       "deep": {
         "role": "neutral",
-        "displayName": "Sounding Deep ink",
+        "displayName": "Nightwatch Deep ink",
         "canonical": "#08111a",
         "tonalRamp": [
           "#090b0f",
@@ -36,7 +36,7 @@
       },
       "panel": {
         "role": "neutral",
-        "displayName": "Sounding Panel blue",
+        "displayName": "Nightwatch Panel blue",
         "canonical": "#121f2b",
         "tonalRamp": [
           "#080c0f",
@@ -51,7 +51,7 @@
       },
       "field": {
         "role": "neutral",
-        "displayName": "Sounding Field blue",
+        "displayName": "Nightwatch Field blue",
         "canonical": "#101e28",
         "tonalRamp": [
           "#080c0f",
@@ -66,7 +66,7 @@
       },
       "raised": {
         "role": "neutral",
-        "displayName": "Sounding Raised slate",
+        "displayName": "Nightwatch Raised slate",
         "canonical": "#172b37",
         "tonalRamp": [
           "#070c10",
@@ -81,7 +81,7 @@
       },
       "rule": {
         "role": "neutral",
-        "displayName": "Sounding Slate seam",
+        "displayName": "Nightwatch Slate seam",
         "canonical": "#263c48",
         "tonalRamp": [
           "#060c10",
@@ -96,7 +96,7 @@
       },
       "edge": {
         "role": "neutral",
-        "displayName": "Sounding Slate edge",
+        "displayName": "Nightwatch Slate edge",
         "canonical": "#334e5d",
         "tonalRamp": [
           "#050c10",
@@ -111,7 +111,7 @@
       },
       "control": {
         "role": "neutral",
-        "displayName": "Sounding Control outline",
+        "displayName": "Nightwatch Control outline",
         "canonical": "#667f92",
         "tonalRamp": [
           "#060c11",
@@ -126,7 +126,7 @@
       },
       "text": {
         "role": "neutral",
-        "displayName": "Sounding Warm white",
+        "displayName": "Nightwatch Warm white",
         "canonical": "#f4f2e9",
         "tonalRamp": [
           "#0c0b09",
@@ -141,7 +141,7 @@
       },
       "soft": {
         "role": "neutral",
-        "displayName": "Sounding Soft blue",
+        "displayName": "Nightwatch Soft blue",
         "canonical": "#c7d7e1",
         "tonalRamp": [
           "#080c0e",
@@ -156,7 +156,7 @@
       },
       "dim": {
         "role": "neutral",
-        "displayName": "Sounding Muted blue",
+        "displayName": "Nightwatch Muted blue",
         "canonical": "#9eb4c2",
         "tonalRamp": [
           "#070c0f",
@@ -171,7 +171,7 @@
       },
       "accent": {
         "role": "primary",
-        "displayName": "Sounding Sea glass",
+        "displayName": "Nightwatch Sea glass",
         "canonical": "#86dfc7",
         "tonalRamp": [
           "#000f0a",
@@ -186,7 +186,7 @@
       },
       "hover": {
         "role": "primary",
-        "displayName": "Sounding Pale sea glass",
+        "displayName": "Nightwatch Pale sea glass",
         "canonical": "#b7efdf",
         "tonalRamp": [
           "#020e0b",
@@ -201,7 +201,7 @@
       },
       "accent-ink": {
         "role": "primary",
-        "displayName": "Sounding Ink on sea glass",
+        "displayName": "Nightwatch Ink on sea glass",
         "canonical": "#102b26",
         "tonalRamp": [
           "#060d0b",
@@ -216,7 +216,7 @@
       },
       "selected": {
         "role": "primary",
-        "displayName": "Sounding Inspected row",
+        "displayName": "Nightwatch Inspected row",
         "canonical": "#16343b",
         "tonalRamp": [
           "#050d0f",
@@ -231,7 +231,7 @@
       },
       "checked": {
         "role": "primary",
-        "displayName": "Sounding Checked row",
+        "displayName": "Nightwatch Checked row",
         "canonical": "#11252c",
         "tonalRamp": [
           "#070c0e",
@@ -246,7 +246,7 @@
       },
       "warn": {
         "role": "secondary",
-        "displayName": "Sounding Amber",
+        "displayName": "Nightwatch Amber",
         "canonical": "#ffc17a",
         "tonalRamp": [
           "#140800",
@@ -261,7 +261,7 @@
       },
       "warning-bg": {
         "role": "secondary",
-        "displayName": "Sounding Amber wash",
+        "displayName": "Nightwatch Amber wash",
         "canonical": "#30291f",
         "tonalRamp": [
           "#0d0b08",
@@ -276,7 +276,7 @@
       },
       "danger": {
         "role": "tertiary",
-        "displayName": "Sounding Coral",
+        "displayName": "Nightwatch Coral",
         "canonical": "#ff9a94",
         "tonalRamp": [
           "#1a0304",
@@ -291,7 +291,7 @@
       },
       "danger-ink": {
         "role": "tertiary",
-        "displayName": "Sounding Dark ink on coral",
+        "displayName": "Nightwatch Dark ink on coral",
         "canonical": "#381611",
         "tonalRamp": [
           "#130807",
@@ -306,7 +306,7 @@
       },
       "danger-hover": {
         "role": "tertiary",
-        "displayName": "Sounding Pale coral",
+        "displayName": "Nightwatch Pale coral",
         "canonical": "#ffbeb9",
         "tonalRamp": [
           "#150706",
@@ -321,7 +321,7 @@
       },
       "nav": {
         "role": "neutral",
-        "displayName": "Sounding Navigation ink",
+        "displayName": "Nightwatch Navigation ink",
         "canonical": "#0b151e",
         "tonalRamp": [
           "#080c0f",
@@ -336,7 +336,7 @@
       },
       "nav-copy": {
         "role": "neutral",
-        "displayName": "Sounding Navigation text",
+        "displayName": "Nightwatch Navigation text",
         "canonical": "#c7d7e1",
         "tonalRamp": [
           "#080c0e",
@@ -351,7 +351,7 @@
       },
       "nav-current": {
         "role": "primary",
-        "displayName": "Sounding Current destination",
+        "displayName": "Nightwatch Current destination",
         "canonical": "#86dfc7",
         "tonalRamp": [
           "#000f0a",
@@ -366,7 +366,7 @@
       },
       "nav-sub": {
         "role": "neutral",
-        "displayName": "Sounding Navigation detail",
+        "displayName": "Nightwatch Navigation detail",
         "canonical": "#9eb4c2",
         "tonalRamp": [
           "#070c0f",
@@ -381,7 +381,7 @@
       },
       "nav-button": {
         "role": "primary",
-        "displayName": "Sounding Navigation button",
+        "displayName": "Nightwatch Navigation button",
         "canonical": "#16343b",
         "tonalRamp": [
           "#050d0f",
@@ -396,7 +396,7 @@
       },
       "nav-line": {
         "role": "neutral",
-        "displayName": "Sounding Navigation seam",
+        "displayName": "Nightwatch Navigation seam",
         "canonical": "#417474",
         "tonalRamp": [
           "#020e0e",
@@ -409,39 +409,9 @@
           "#e4f2f2"
         ]
       },
-      "check-line": {
-        "role": "neutral",
-        "displayName": "Sounding Checkbox outline",
-        "canonical": "#849dab",
-        "tonalRamp": [
-          "#060c10",
-          "#19262d",
-          "#334550",
-          "#4d6471",
-          "#6f8795",
-          "#93a8b5",
-          "#becdd6",
-          "#e9f0f4"
-        ]
-      },
-      "check-fill": {
-        "role": "primary",
-        "displayName": "Sounding Checkbox fill",
-        "canonical": "#86dfc7",
-        "tonalRamp": [
-          "#000f0a",
-          "#022b23",
-          "#014e40",
-          "#10705d",
-          "#3a9580",
-          "#6cb5a1",
-          "#a4d7c8",
-          "#def4ed"
-        ]
-      },
       "check-ink": {
         "role": "primary",
-        "displayName": "Sounding Check mark",
+        "displayName": "Nightwatch Check mark",
         "canonical": "#102b26",
         "tonalRamp": [
           "#060d0b",
@@ -452,6 +422,471 @@
           "#91aba5",
           "#bdcfcb",
           "#e8f1ef"
+        ]
+      },
+      "hull": {
+        "role": "neutral",
+        "displayName": "Nightwatch Hull",
+        "canonical": "#070e16",
+        "tonalRamp": [
+          "#080b0f",
+          "#1f252b",
+          "#3b434d",
+          "#58616c",
+          "#7a848f",
+          "#9ca6b1",
+          "#c4cbd4",
+          "#ebeff3"
+        ]
+      },
+      "hull-lit": {
+        "role": "neutral",
+        "displayName": "Nightwatch Lit hull",
+        "canonical": "#13242f",
+        "tonalRamp": [
+          "#060c10",
+          "#19262e",
+          "#344550",
+          "#506370",
+          "#738694",
+          "#94a8b5",
+          "#becdd7",
+          "#e8f0f5"
+        ]
+      },
+      "hull-key": {
+        "role": "neutral",
+        "displayName": "Nightwatch Station in use",
+        "canonical": "#17353c",
+        "tonalRamp": [
+          "#040d10",
+          "#13282d",
+          "#2b474e",
+          "#47666e",
+          "#6a8991",
+          "#8cabb3",
+          "#b8cfd5",
+          "#e5f1f4"
+        ]
+      },
+      "hull-line": {
+        "role": "neutral",
+        "displayName": "Nightwatch Hull seam",
+        "canonical": "#1c2e3a",
+        "tonalRamp": [
+          "#060c11",
+          "#19262f",
+          "#334551",
+          "#506371",
+          "#728695",
+          "#94a8b6",
+          "#becdd8",
+          "#e8f0f5"
+        ]
+      },
+      "hull-copy": {
+        "role": "neutral",
+        "displayName": "Nightwatch Hull type",
+        "canonical": "#c0d0d8",
+        "tonalRamp": [
+          "#070c0e",
+          "#1c262a",
+          "#38454b",
+          "#55636a",
+          "#77868d",
+          "#99a7af",
+          "#c1cdd2",
+          "#eaeff2"
+        ]
+      },
+      "hull-dim": {
+        "role": "neutral",
+        "displayName": "Nightwatch Quiet hull type",
+        "canonical": "#92a8b5",
+        "tonalRamp": [
+          "#060c10",
+          "#19262e",
+          "#334550",
+          "#4f6470",
+          "#718793",
+          "#93a8b5",
+          "#bdcdd7",
+          "#e8f0f5"
+        ]
+      },
+      "hull-on": {
+        "role": "neutral",
+        "displayName": "Nightwatch Lit station type",
+        "canonical": "#b9f5e3",
+        "tonalRamp": [
+          "#000f0a",
+          "#002c22",
+          "#144d40",
+          "#336d5e",
+          "#579080",
+          "#7bb2a2",
+          "#add5c8",
+          "#e0f4ed"
+        ]
+      },
+      "hull-ring": {
+        "role": "neutral",
+        "displayName": "Nightwatch Hull focus",
+        "canonical": "#86dfc7",
+        "tonalRamp": [
+          "#000f0a",
+          "#012b23",
+          "#074e40",
+          "#12705d",
+          "#3a9580",
+          "#64b7a1",
+          "#9ed9c8",
+          "#d9f6ed"
+        ]
+      },
+      "plate": {
+        "role": "neutral",
+        "displayName": "Nightwatch Plate",
+        "canonical": "#112130",
+        "tonalRamp": [
+          "#060c12",
+          "#192531",
+          "#344454",
+          "#506374",
+          "#738698",
+          "#94a7ba",
+          "#beccdb",
+          "#e8eff7"
+        ]
+      },
+      "plate-top": {
+        "role": "neutral",
+        "displayName": "Nightwatch Plate, upper edge",
+        "canonical": "#1b3141",
+        "tonalRamp": [
+          "#050c12",
+          "#162631",
+          "#304555",
+          "#4c6476",
+          "#6e879a",
+          "#90a8bb",
+          "#bbcddc",
+          "#e7f0f7"
+        ]
+      },
+      "plate-crest": {
+        "role": "neutral",
+        "displayName": "Nightwatch Plate, lit edge",
+        "canonical": "#234052",
+        "tonalRamp": [
+          "#040c13",
+          "#122733",
+          "#2b4657",
+          "#476578",
+          "#69889c",
+          "#8ba9be",
+          "#b7cede",
+          "#e5f0f8"
+        ]
+      },
+      "plate-lit": {
+        "role": "neutral",
+        "displayName": "Nightwatch Plate under the pointer",
+        "canonical": "#192f3e",
+        "tonalRamp": [
+          "#050c12",
+          "#162631",
+          "#304554",
+          "#4c6475",
+          "#6e8799",
+          "#90a8ba",
+          "#bbcddb",
+          "#e7f0f7"
+        ]
+      },
+      "plate-on": {
+        "role": "neutral",
+        "displayName": "Nightwatch Checked plate",
+        "canonical": "#12343a",
+        "tonalRamp": [
+          "#030d0f",
+          "#11282c",
+          "#29484e",
+          "#45676d",
+          "#678a91",
+          "#8aacb2",
+          "#b6d0d5",
+          "#e4f1f4"
+        ]
+      },
+      "plate-edge": {
+        "role": "neutral",
+        "displayName": "Nightwatch Plate edge",
+        "canonical": "#263d4d",
+        "tonalRamp": [
+          "#050c12",
+          "#162631",
+          "#2f4555",
+          "#4c6475",
+          "#6e8799",
+          "#90a8bb",
+          "#bbcedb",
+          "#e6f0f7"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Nightwatch Recess",
+        "canonical": "#08131d",
+        "tonalRamp": [
+          "#070c10",
+          "#1c252d",
+          "#38444f",
+          "#55626f",
+          "#778592",
+          "#99a6b4",
+          "#c1ccd6",
+          "#eaeff4"
+        ]
+      },
+      "well-lit": {
+        "role": "neutral",
+        "displayName": "Nightwatch Lit recess",
+        "canonical": "#10313a",
+        "tonalRamp": [
+          "#030d10",
+          "#11282e",
+          "#294850",
+          "#456670",
+          "#688a94",
+          "#8aabb5",
+          "#b7cfd7",
+          "#e4f1f5"
+        ]
+      },
+      "latch": {
+        "role": "neutral",
+        "displayName": "Nightwatch Latch",
+        "canonical": "#182c3a",
+        "tonalRamp": [
+          "#050c11",
+          "#182630",
+          "#314553",
+          "#4e6473",
+          "#708797",
+          "#92a8b9",
+          "#bccdda",
+          "#e7f0f6"
+        ]
+      },
+      "latch-lit": {
+        "role": "neutral",
+        "displayName": "Nightwatch Lit latch",
+        "canonical": "#1b3f48",
+        "tonalRamp": [
+          "#030d11",
+          "#0f282e",
+          "#274851",
+          "#436771",
+          "#658a94",
+          "#88acb6",
+          "#b5d0d8",
+          "#e4f1f5"
+        ]
+      },
+      "warn-line": {
+        "role": "secondary",
+        "displayName": "Nightwatch Warning edge",
+        "canonical": "#a27242",
+        "tonalRamp": [
+          "#150800",
+          "#371d00",
+          "#603702",
+          "#835524",
+          "#a87848",
+          "#ca9a6c",
+          "#e8c3a1",
+          "#feebda"
+        ]
+      },
+      "glow": {
+        "role": "neutral",
+        "displayName": "Nightwatch Pressed light",
+        "canonical": "#1f4c53",
+        "tonalRamp": [
+          "#010e10",
+          "#09292e",
+          "#1f4950",
+          "#3c6970",
+          "#5f8c93",
+          "#82adb5",
+          "#b1d1d7",
+          "#e2f2f5"
+        ]
+      },
+      "gauge": {
+        "role": "neutral",
+        "displayName": "Nightwatch Gauge",
+        "canonical": "#5fb7a4",
+        "tonalRamp": [
+          "#000f0b",
+          "#012b24",
+          "#084e42",
+          "#017160",
+          "#3a9583",
+          "#64b6a4",
+          "#9ed9ca",
+          "#d9f6ee"
+        ]
+      },
+      "gauge-track": {
+        "role": "neutral",
+        "displayName": "Nightwatch Gauge track",
+        "canonical": "#0b1a24",
+        "tonalRamp": [
+          "#070c10",
+          "#1a262d",
+          "#354550",
+          "#52636f",
+          "#748693",
+          "#96a7b4",
+          "#bfcdd6",
+          "#e9f0f5"
+        ]
+      },
+      "meter": {
+        "role": "neutral",
+        "displayName": "Nightwatch Native meter ground",
+        "canonical": "#192d3c",
+        "tonalRamp": [
+          "#050c12",
+          "#172631",
+          "#314554",
+          "#4e6374",
+          "#708698",
+          "#92a8ba",
+          "#bccddb",
+          "#e7f0f7"
+        ]
+      },
+      "needle": {
+        "role": "neutral",
+        "displayName": "Nightwatch Crest needle",
+        "canonical": "#f3f5e9",
+        "tonalRamp": [
+          "#0b0c08",
+          "#24251e",
+          "#42433a",
+          "#606257",
+          "#83847a",
+          "#a4a69b",
+          "#cacbc3",
+          "#eeefeb"
+        ]
+      },
+      "facet": {
+        "role": "neutral",
+        "displayName": "Nightwatch Crest facet",
+        "canonical": "#235555",
+        "tonalRamp": [
+          "#010e0e",
+          "#052a2a",
+          "#1b4b4b",
+          "#396a6a",
+          "#5c8e8d",
+          "#7fafaf",
+          "#afd3d2",
+          "#e1f3f2"
+        ]
+      },
+      "pin": {
+        "role": "neutral",
+        "displayName": "Nightwatch Crest pin",
+        "canonical": "#0b1720",
+        "tonalRamp": [
+          "#070c10",
+          "#1c252c",
+          "#37444e",
+          "#54626e",
+          "#778591",
+          "#98a7b3",
+          "#c1ccd5",
+          "#eaeff4"
+        ]
+      },
+      "find": {
+        "role": "secondary",
+        "displayName": "Nightwatch Search match",
+        "canonical": "#2f5f92",
+        "tonalRamp": [
+          "#000b1d",
+          "#022446",
+          "#164472",
+          "#336396",
+          "#5687bc",
+          "#79a9de",
+          "#aacef7",
+          "#e3f0fe"
+        ]
+      },
+      "find-ink": {
+        "role": "neutral",
+        "displayName": "Nightwatch Type on a match",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "sunk": {
+        "role": "neutral",
+        "displayName": "Nightwatch sunk",
+        "canonical": "#08131c",
+        "tonalRamp": [
+          "#070c10",
+          "#1c252c",
+          "#38444e",
+          "#55626e",
+          "#778591",
+          "#99a7b3",
+          "#c1ccd5",
+          "#eaeff4"
+        ]
+      },
+      "lens": {
+        "role": "neutral",
+        "displayName": "Nightwatch lens",
+        "canonical": "#091722",
+        "tonalRamp": [
+          "#070c10",
+          "#1b252e",
+          "#364450",
+          "#526370",
+          "#758694",
+          "#96a7b5",
+          "#c0ccd7",
+          "#e9eff5"
+        ]
+      },
+      "deck-ground": {
+        "role": "neutral",
+        "displayName": "Nightwatch deck ground",
+        "canonical": "#0d1b26",
+        "tonalRamp": [
+          "#070c10",
+          "#1b252e",
+          "#364450",
+          "#536370",
+          "#758694",
+          "#96a7b5",
+          "#c0ccd7",
+          "#e9eff5"
         ]
       },
       "daywatch-ink": {
@@ -859,36 +1294,6 @@
           "#e6f1f0"
         ]
       },
-      "daywatch-check-line": {
-        "role": "neutral",
-        "displayName": "Daywatch Checkbox outline",
-        "canonical": "#6d8784",
-        "tonalRamp": [
-          "#060d0c",
-          "#192726",
-          "#334745",
-          "#4d6663",
-          "#6f8986",
-          "#93aaa7",
-          "#becfcd",
-          "#e9f0ef"
-        ]
-      },
-      "daywatch-check-fill": {
-        "role": "primary",
-        "displayName": "Daywatch Checkbox fill",
-        "canonical": "#096b66",
-        "tonalRamp": [
-          "#000e0d",
-          "#022b28",
-          "#024d49",
-          "#126f6a",
-          "#40938d",
-          "#70b3ad",
-          "#a7d5d1",
-          "#dff4f1"
-        ]
-      },
       "daywatch-check-ink": {
         "role": "primary",
         "displayName": "Daywatch Check mark",
@@ -902,6 +1307,441 @@
           "#a4a4a4",
           "#cacaca",
           "#eeeeee"
+        ]
+      },
+      "daywatch-hull": {
+        "role": "neutral",
+        "displayName": "Daywatch Hull",
+        "canonical": "#0f3436",
+        "tonalRamp": [
+          "#030e0e",
+          "#0f292a",
+          "#27494b",
+          "#44686a",
+          "#668b8d",
+          "#88acae",
+          "#b6d1d2",
+          "#e4f2f2"
+        ]
+      },
+      "daywatch-hull-lit": {
+        "role": "neutral",
+        "displayName": "Daywatch Lit hull",
+        "canonical": "#1f4b4c",
+        "tonalRamp": [
+          "#020e0e",
+          "#0a292a",
+          "#214a4b",
+          "#3e696a",
+          "#608c8d",
+          "#83aeaf",
+          "#b2d2d2",
+          "#e2f2f2"
+        ]
+      },
+      "daywatch-hull-key": {
+        "role": "neutral",
+        "displayName": "Daywatch Station in use",
+        "canonical": "#f8f9f6",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242423",
+          "#424340",
+          "#60615e",
+          "#838381",
+          "#a4a5a2",
+          "#cacbc9",
+          "#eeeeed"
+        ]
+      },
+      "daywatch-hull-line": {
+        "role": "neutral",
+        "displayName": "Daywatch Hull seam",
+        "canonical": "#2a5354",
+        "tonalRamp": [
+          "#020e0e",
+          "#0c292a",
+          "#234a4b",
+          "#40696a",
+          "#628c8d",
+          "#85aeae",
+          "#b3d1d2",
+          "#e3f2f2"
+        ]
+      },
+      "daywatch-hull-copy": {
+        "role": "neutral",
+        "displayName": "Daywatch Hull type",
+        "canonical": "#d5e5e2",
+        "tonalRamp": [
+          "#080c0b",
+          "#1d2625",
+          "#394543",
+          "#566461",
+          "#788784",
+          "#9aa8a5",
+          "#c2cdcb",
+          "#eaf0ef"
+        ]
+      },
+      "daywatch-hull-dim": {
+        "role": "neutral",
+        "displayName": "Daywatch Quiet hull type",
+        "canonical": "#abc4c0",
+        "tonalRamp": [
+          "#060d0c",
+          "#182725",
+          "#334744",
+          "#4f6662",
+          "#718985",
+          "#93aaa7",
+          "#bdcfcc",
+          "#e8f1ef"
+        ]
+      },
+      "daywatch-hull-on": {
+        "role": "neutral",
+        "displayName": "Daywatch Lit station type",
+        "canonical": "#07514d",
+        "tonalRamp": [
+          "#000f0d",
+          "#022b28",
+          "#094d49",
+          "#2c6c68",
+          "#51908b",
+          "#76b2ac",
+          "#a9d5d0",
+          "#def4f1"
+        ]
+      },
+      "daywatch-hull-ring": {
+        "role": "neutral",
+        "displayName": "Daywatch Hull focus",
+        "canonical": "#a7f2dc",
+        "tonalRamp": [
+          "#000f0a",
+          "#032b22",
+          "#014e40",
+          "#216f5d",
+          "#499380",
+          "#6fb5a1",
+          "#a5d7c8",
+          "#dcf5ed"
+        ]
+      },
+      "daywatch-plate": {
+        "role": "neutral",
+        "displayName": "Daywatch Plate",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-plate-lit": {
+        "role": "neutral",
+        "displayName": "Daywatch Plate under the pointer",
+        "canonical": "#edf5f3",
+        "tonalRamp": [
+          "#090c0b",
+          "#212524",
+          "#3e4442",
+          "#5b6260",
+          "#7e8583",
+          "#9fa6a5",
+          "#c6ccca",
+          "#ecefee"
+        ]
+      },
+      "daywatch-plate-on": {
+        "role": "neutral",
+        "displayName": "Daywatch Checked plate",
+        "canonical": "#def0ec",
+        "tonalRamp": [
+          "#070c0b",
+          "#1c2624",
+          "#384643",
+          "#556461",
+          "#778784",
+          "#99a9a5",
+          "#c1cecb",
+          "#eaf0ef"
+        ]
+      },
+      "daywatch-plate-edge": {
+        "role": "neutral",
+        "displayName": "Daywatch Plate edge",
+        "canonical": "#ccd9d5",
+        "tonalRamp": [
+          "#080c0b",
+          "#1e2624",
+          "#3b4542",
+          "#586360",
+          "#7a8683",
+          "#9ca8a4",
+          "#c4cdca",
+          "#ebf0ee"
+        ]
+      },
+      "daywatch-well": {
+        "role": "neutral",
+        "displayName": "Daywatch Recess",
+        "canonical": "#e9f0ed",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#212523",
+          "#3e4442",
+          "#5c625f",
+          "#7f8582",
+          "#a0a6a4",
+          "#c7ccca",
+          "#edefee"
+        ]
+      },
+      "daywatch-well-lit": {
+        "role": "neutral",
+        "displayName": "Daywatch Lit recess",
+        "canonical": "#d5e9e5",
+        "tonalRamp": [
+          "#070d0b",
+          "#1b2725",
+          "#364643",
+          "#536561",
+          "#758884",
+          "#97a9a6",
+          "#c0cecb",
+          "#e9f0ef"
+        ]
+      },
+      "daywatch-latch": {
+        "role": "neutral",
+        "displayName": "Daywatch Latch",
+        "canonical": "#f4f8f6",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#222523",
+          "#404342",
+          "#5e6160",
+          "#818482",
+          "#a2a5a4",
+          "#c8cbca",
+          "#edefee"
+        ]
+      },
+      "daywatch-latch-lit": {
+        "role": "neutral",
+        "displayName": "Daywatch Lit latch",
+        "canonical": "#ddf0ec",
+        "tonalRamp": [
+          "#070c0b",
+          "#1c2724",
+          "#374643",
+          "#546461",
+          "#768784",
+          "#98a9a5",
+          "#c1cecb",
+          "#e9f0ef"
+        ]
+      },
+      "daywatch-warn-line": {
+        "role": "secondary",
+        "displayName": "Daywatch Warning edge",
+        "canonical": "#d78a4c",
+        "tonalRamp": [
+          "#160700",
+          "#391b02",
+          "#653401",
+          "#8f4d06",
+          "#b96e2e",
+          "#db9157",
+          "#f6bd93",
+          "#ffeadc"
+        ]
+      },
+      "daywatch-glow": {
+        "role": "neutral",
+        "displayName": "Daywatch Pressed light",
+        "canonical": "#b9e4dc",
+        "tonalRamp": [
+          "#020e0c",
+          "#0e2925",
+          "#254a44",
+          "#426963",
+          "#648d85",
+          "#87aea7",
+          "#b5d2cc",
+          "#e3f2ef"
+        ]
+      },
+      "daywatch-gauge": {
+        "role": "neutral",
+        "displayName": "Daywatch Gauge",
+        "canonical": "#1f7f79",
+        "tonalRamp": [
+          "#000f0d",
+          "#012b28",
+          "#074d49",
+          "#126f69",
+          "#39948d",
+          "#63b5af",
+          "#9ed8d2",
+          "#d9f5f2"
+        ]
+      },
+      "daywatch-gauge-track": {
+        "role": "neutral",
+        "displayName": "Daywatch Gauge track",
+        "canonical": "#dbe6e3",
+        "tonalRamp": [
+          "#090c0b",
+          "#1f2624",
+          "#3c4542",
+          "#596360",
+          "#7c8683",
+          "#9da7a4",
+          "#c5ccca",
+          "#ecefee"
+        ]
+      },
+      "daywatch-meter": {
+        "role": "neutral",
+        "displayName": "Daywatch Native meter ground",
+        "canonical": "#587078",
+        "tonalRamp": [
+          "#050d0f",
+          "#17272c",
+          "#31464d",
+          "#4d656d",
+          "#6f8890",
+          "#91a9b1",
+          "#bcced4",
+          "#e7f0f3"
+        ]
+      },
+      "daywatch-needle": {
+        "role": "neutral",
+        "displayName": "Daywatch Crest needle",
+        "canonical": "#12383b",
+        "tonalRamp": [
+          "#030e0f",
+          "#0f292b",
+          "#26494c",
+          "#43686b",
+          "#658b8e",
+          "#87adb0",
+          "#b5d1d3",
+          "#e4f2f3"
+        ]
+      },
+      "daywatch-facet": {
+        "role": "neutral",
+        "displayName": "Daywatch Crest facet",
+        "canonical": "#7fb3ac",
+        "tonalRamp": [
+          "#010e0d",
+          "#052a27",
+          "#1b4b46",
+          "#386b65",
+          "#5b8e88",
+          "#7fb0a9",
+          "#afd3ce",
+          "#e1f3f0"
+        ]
+      },
+      "daywatch-pin": {
+        "role": "neutral",
+        "displayName": "Daywatch Crest pin",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-find": {
+        "role": "secondary",
+        "displayName": "Daywatch Search match",
+        "canonical": "#bcd8fb",
+        "tonalRamp": [
+          "#040c16",
+          "#152538",
+          "#2e445f",
+          "#4a6281",
+          "#6c85a5",
+          "#8ea7c7",
+          "#b9cde5",
+          "#e6f0fc"
+        ]
+      },
+      "daywatch-find-ink": {
+        "role": "neutral",
+        "displayName": "Daywatch Type on a match",
+        "canonical": "#0d2b4c",
+        "tonalRamp": [
+          "#030c18",
+          "#10253d",
+          "#274465",
+          "#436388",
+          "#6586ad",
+          "#87a8ce",
+          "#b5cdeb",
+          "#e4f0fe"
+        ]
+      },
+      "daywatch-sunk": {
+        "role": "neutral",
+        "displayName": "Daywatch sunk",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-lens": {
+        "role": "neutral",
+        "displayName": "Daywatch lens",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "daywatch-deck-ground": {
+        "role": "neutral",
+        "displayName": "Daywatch deck ground",
+        "canonical": "#eef4f2",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#222524",
+          "#3f4442",
+          "#5d6260",
+          "#7f8583",
+          "#a1a6a4",
+          "#c7cbca",
+          "#edefee"
         ]
       },
       "eclipse-ink": {
@@ -1309,36 +2149,6 @@
           "#eeeef3"
         ]
       },
-      "eclipse-check-line": {
-        "role": "neutral",
-        "displayName": "Eclipse Checkbox outline",
-        "canonical": "#85869a",
-        "tonalRamp": [
-          "#0b0b0e",
-          "#23232c",
-          "#40414f",
-          "#5e5f71",
-          "#808195",
-          "#a2a3b5",
-          "#c8c9d6",
-          "#eeeef3"
-        ]
-      },
-      "eclipse-check-fill": {
-        "role": "primary",
-        "displayName": "Eclipse Checkbox fill",
-        "canonical": "#a9aeff",
-        "tonalRamp": [
-          "#090a16",
-          "#1f1f42",
-          "#3a3b72",
-          "#5557a0",
-          "#777ac7",
-          "#999de2",
-          "#c1c6f8",
-          "#ebedff"
-        ]
-      },
       "eclipse-check-ink": {
         "role": "primary",
         "displayName": "Eclipse Check mark",
@@ -1354,85 +2164,490 @@
           "#eeedf7"
         ]
       },
-      "eclipse-blue": {
-        "role": "secondary",
-        "displayName": "Eclipse Station blue",
-        "canonical": "#4ea7fc",
+      "eclipse-hull": {
+        "role": "neutral",
+        "displayName": "Eclipse Hull",
+        "canonical": "#08090a",
         "tonalRamp": [
-          "#020c18",
-          "#012545",
-          "#024478",
-          "#1063a7",
-          "#2a87d9",
-          "#60aaf2",
-          "#a3cffd",
+          "#0b0b0c",
+          "#232425",
+          "#414244",
+          "#5f6162",
+          "#828385",
+          "#a3a5a6",
+          "#c9cbcc",
+          "#eeeeef"
+        ]
+      },
+      "eclipse-hull-lit": {
+        "role": "neutral",
+        "displayName": "Eclipse Lit hull",
+        "canonical": "#18191c",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232426",
+          "#414246",
+          "#5f6064",
+          "#828387",
+          "#a3a4a8",
+          "#c9cacd",
+          "#eeeef0"
+        ]
+      },
+      "eclipse-hull-key": {
+        "role": "neutral",
+        "displayName": "Eclipse Station in use",
+        "canonical": "#26263b",
+        "tonalRamp": [
+          "#0a0a12",
+          "#222232",
+          "#404056",
+          "#5d5e76",
+          "#80819a",
+          "#a1a2bb",
+          "#c8c9dc",
+          "#ededf8"
+        ]
+      },
+      "eclipse-hull-line": {
+        "role": "neutral",
+        "displayName": "Eclipse Hull seam",
+        "canonical": "#1e1f23",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#232427",
+          "#414246",
+          "#5f6065",
+          "#828388",
+          "#a3a4a9",
+          "#c9cace",
+          "#eeeef0"
+        ]
+      },
+      "eclipse-hull-copy": {
+        "role": "neutral",
+        "displayName": "Eclipse Hull type",
+        "canonical": "#c3c6cd",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222428",
+          "#404248",
+          "#5e6066",
+          "#80838a",
+          "#a2a4ab",
+          "#c8cacf",
+          "#edeef1"
+        ]
+      },
+      "eclipse-hull-dim": {
+        "role": "neutral",
+        "displayName": "Eclipse Quiet hull type",
+        "canonical": "#8f949d",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#212429",
+          "#3e434a",
+          "#5c6169",
+          "#7e838c",
+          "#a0a5ad",
+          "#c7cbd1",
+          "#edeef2"
+        ]
+      },
+      "eclipse-hull-on": {
+        "role": "neutral",
+        "displayName": "Eclipse Lit station type",
+        "canonical": "#dcdcff",
+        "tonalRamp": [
+          "#0a0a14",
+          "#222135",
+          "#403f5a",
+          "#5d5d7b",
+          "#80809f",
+          "#a1a1c0",
+          "#c8c8e0",
+          "#ededfa"
+        ]
+      },
+      "eclipse-hull-ring": {
+        "role": "neutral",
+        "displayName": "Eclipse Hull focus",
+        "canonical": "#a9aeff",
+        "tonalRamp": [
+          "#080720",
+          "#1e1c4c",
+          "#39387a",
+          "#5557a0",
+          "#777ac7",
+          "#989ce8",
+          "#c0c5ff",
+          "#ebedfe"
+        ]
+      },
+      "eclipse-plate": {
+        "role": "neutral",
+        "displayName": "Eclipse Plate",
+        "canonical": "#151618",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232426",
+          "#414245",
+          "#5f6063",
+          "#828386",
+          "#a3a4a7",
+          "#c9cacc",
+          "#eeeeef"
+        ]
+      },
+      "eclipse-plate-lit": {
+        "role": "neutral",
+        "displayName": "Eclipse Plate under the pointer",
+        "canonical": "#1e1f23",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#232427",
+          "#414246",
+          "#5f6065",
+          "#828388",
+          "#a3a4a9",
+          "#c9cace",
+          "#eeeef0"
+        ]
+      },
+      "eclipse-plate-on": {
+        "role": "neutral",
+        "displayName": "Eclipse Checked plate",
+        "canonical": "#242439",
+        "tonalRamp": [
+          "#0a0a12",
+          "#222232",
+          "#3f4056",
+          "#5d5e76",
+          "#80819a",
+          "#a1a2bc",
+          "#c8c9dc",
+          "#ededf8"
+        ]
+      },
+      "eclipse-plate-edge": {
+        "role": "neutral",
+        "displayName": "Eclipse Plate edge",
+        "canonical": "#292a2f",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#232427",
+          "#414247",
+          "#5f6066",
+          "#818389",
+          "#a3a4aa",
+          "#c9cacf",
+          "#eeeef1"
+        ]
+      },
+      "eclipse-well": {
+        "role": "neutral",
+        "displayName": "Eclipse Recess",
+        "canonical": "#0a0b0c",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#414244",
+          "#5f6062",
+          "#828385",
+          "#a3a5a6",
+          "#c9cacc",
+          "#eeeeef"
+        ]
+      },
+      "eclipse-well-lit": {
+        "role": "neutral",
+        "displayName": "Eclipse Lit recess",
+        "canonical": "#1b1b2b",
+        "tonalRamp": [
+          "#0a0a11",
+          "#22232f",
+          "#404152",
+          "#5e5e72",
+          "#808196",
+          "#a2a3b7",
+          "#c8c9d9",
+          "#edeef6"
+        ]
+      },
+      "eclipse-latch": {
+        "role": "neutral",
+        "displayName": "Eclipse Latch",
+        "canonical": "#1e1f24",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#232428",
+          "#414247",
+          "#5f6066",
+          "#818389",
+          "#a3a4aa",
+          "#c9cacf",
+          "#eeeef1"
+        ]
+      },
+      "eclipse-latch-lit": {
+        "role": "neutral",
+        "displayName": "Eclipse Lit latch",
+        "canonical": "#2b2b45",
+        "tonalRamp": [
+          "#0a0a14",
+          "#222235",
+          "#3f3f59",
+          "#5c5d7b",
+          "#7f809f",
+          "#a0a2c0",
+          "#c7c8e0",
+          "#ededf9"
+        ]
+      },
+      "eclipse-warn-line": {
+        "role": "secondary",
+        "displayName": "Eclipse Warning edge",
+        "canonical": "#a0704d",
+        "tonalRamp": [
+          "#160700",
+          "#391b03",
+          "#603716",
+          "#825432",
+          "#a77754",
+          "#c99977",
+          "#e7c2a8",
+          "#feeadd"
+        ]
+      },
+      "eclipse-glow": {
+        "role": "neutral",
+        "displayName": "Eclipse Pressed light",
+        "canonical": "#383863",
+        "tonalRamp": [
+          "#090919",
+          "#20203e",
+          "#3d3d66",
+          "#5a5b89",
+          "#7c7eae",
+          "#9da0d0",
+          "#c5c7ec",
+          "#ebedff"
+        ]
+      },
+      "eclipse-gauge": {
+        "role": "neutral",
+        "displayName": "Eclipse Gauge",
+        "canonical": "#8f94d8",
+        "tonalRamp": [
+          "#08081d",
+          "#1e1e47",
+          "#3a3b73",
+          "#565998",
+          "#787cbe",
+          "#999edf",
+          "#c1c6f8",
+          "#ebedff"
+        ]
+      },
+      "eclipse-gauge-track": {
+        "role": "neutral",
+        "displayName": "Eclipse Gauge track",
+        "canonical": "#0a0b0c",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#414244",
+          "#5f6062",
+          "#828385",
+          "#a3a5a6",
+          "#c9cacc",
+          "#eeeeef"
+        ]
+      },
+      "eclipse-meter": {
+        "role": "neutral",
+        "displayName": "Eclipse Native meter ground",
+        "canonical": "#2b2d33",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222428",
+          "#404248",
+          "#5e6067",
+          "#80838a",
+          "#a2a4ab",
+          "#c8cad0",
+          "#edeef1"
+        ]
+      },
+      "eclipse-needle": {
+        "role": "neutral",
+        "displayName": "Eclipse Crest needle",
+        "canonical": "#f7f8f8",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#828383",
+          "#a4a5a5",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "eclipse-facet": {
+        "role": "neutral",
+        "displayName": "Eclipse Crest facet",
+        "canonical": "#41417c",
+        "tonalRamp": [
+          "#09081d",
+          "#1f1e46",
+          "#3b3b72",
+          "#575996",
+          "#797cbc",
+          "#9a9ede",
+          "#c2c6f7",
+          "#ebedfe"
+        ]
+      },
+      "eclipse-pin": {
+        "role": "neutral",
+        "displayName": "Eclipse Crest pin",
+        "canonical": "#08090a",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#414244",
+          "#5f6162",
+          "#828385",
+          "#a3a5a6",
+          "#c9cbcc",
+          "#eeeeef"
+        ]
+      },
+      "eclipse-find": {
+        "role": "secondary",
+        "displayName": "Eclipse Search match",
+        "canonical": "#24598f",
+        "tonalRamp": [
+          "#000b1d",
+          "#022546",
+          "#104475",
+          "#2e639a",
+          "#5187c0",
+          "#75a9e1",
+          "#a8cefa",
           "#e3f0fe"
         ]
       },
-      "eclipse-teal": {
-        "role": "secondary",
-        "displayName": "Eclipse Station teal",
-        "canonical": "#00b8cc",
+      "eclipse-find-ink": {
+        "role": "neutral",
+        "displayName": "Eclipse Type on a match",
+        "canonical": "#fff",
         "tonalRamp": [
-          "#000e11",
-          "#012a2f",
-          "#024c54",
-          "#126d78",
-          "#1c93a3",
-          "#3fb7c8",
-          "#8fd9e5",
-          "#d9f5f9"
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "eclipse-sunk": {
+        "role": "neutral",
+        "displayName": "Eclipse sunk",
+        "canonical": "#090a0b",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#414244",
+          "#5f6062",
+          "#828385",
+          "#a3a5a6",
+          "#c9cacc",
+          "#eeeeef"
+        ]
+      },
+      "eclipse-lens": {
+        "role": "neutral",
+        "displayName": "Eclipse lens",
+        "canonical": "#08080b",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242426",
+          "#424246",
+          "#606064",
+          "#838387",
+          "#a4a4a9",
+          "#cacacd",
+          "#eeeef0"
+        ]
+      },
+      "eclipse-deck-ground": {
+        "role": "neutral",
+        "displayName": "Eclipse deck ground",
+        "canonical": "#101115",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#232427",
+          "#414247",
+          "#5f6065",
+          "#818388",
+          "#a3a4aa",
+          "#c9cace",
+          "#eeeef0"
         ]
       }
     },
     "typographyMeta": {
-      "bridge-wordmark": {
-        "displayName": "Bridge wordmark",
-        "purpose": "Identify the active extension in the horizontal bar."
+      "deck-title": {
+        "displayName": "Deck title",
+        "purpose": "Name the work surface in its first row."
       },
-      "quick-link": {
-        "displayName": "Bridge links",
-        "purpose": "Label station groups and compact destinations."
+      "reading-title": {
+        "displayName": "Reading title",
+        "purpose": "Name the inspected item."
       },
-      "spine-link": {
-        "displayName": "Eclipse rail",
-        "purpose": "Keep a label below each station symbol."
+      "place-name": {
+        "displayName": "Place name",
+        "purpose": "Head a place on the plan."
       },
-      "directory-link": {
-        "displayName": "Directory links",
-        "purpose": "List routes under the game’s group names."
+      "place-name-daywatch": {
+        "displayName": "Place name, Daywatch",
+        "purpose": "Print the place on its sheet."
       },
-      "item-heading": {
-        "displayName": "Items heading",
-        "purpose": "Lead the horizon alongside counts and warnings."
-      },
-      "inspector-title": {
-        "displayName": "Item title",
-        "purpose": "Identify the pinned object beside its portrait."
-      },
-      "shelf-name": {
-        "displayName": "Shelf name",
-        "purpose": "Place the name first on a Sounding or Daywatch shelf."
-      },
-      "eclipse-name": {
-        "displayName": "Eclipse name",
-        "purpose": "Anchor the identity lines beside each thumbnail."
+      "place-name-eclipse": {
+        "displayName": "Place name, Eclipse",
+        "purpose": "Sit beside the badge of the place."
       },
       "item-name": {
-        "displayName": "List name",
-        "purpose": "Distinguish the name from type and assignment in List."
+        "displayName": "Item name",
+        "purpose": "Lead every item in both layouts."
       },
-      "ship-name": {
-        "displayName": "Ship name",
-        "purpose": "Keep the ship name above its class in the fictional preview."
+      "item-fact": {
+        "displayName": "Item fact",
+        "purpose": "Type, owner, place and status under a name."
       },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Set ordinary extension text and item facts."
+      "reading-fact": {
+        "displayName": "Reading fact",
+        "purpose": "A value under its label in a reading."
       },
-      "item-data": {
-        "displayName": "List data",
-        "purpose": "Align native item values and the desktop search input."
+      "tally": {
+        "displayName": "Tally",
+        "purpose": "Count what an action will affect."
+      },
+      "station-link": {
+        "displayName": "Station",
+        "purpose": "Label a mark in the rail."
+      },
+      "hull-link": {
+        "displayName": "Hull link",
+        "purpose": "Navigate, alerts and the current activity."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Compact controls in the deck and on an item."
       },
       "button": {
         "displayName": "Button",
@@ -1440,355 +2655,236 @@
       },
       "button-primary": {
         "displayName": "Primary button",
-        "purpose": "Confirm a save or deletion in the log."
+        "purpose": "Confirm a save or start a comparison."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ordinary extension text."
       },
       "note": {
         "displayName": "Note",
-        "purpose": "Give drafts extra line spacing for sustained reading."
+        "purpose": "Private notes in the log."
+      },
+      "body-large": {
+        "displayName": "Large name",
+        "purpose": "A name or a key that leads its row"
+      },
+      "group-title": {
+        "displayName": "Group title",
+        "purpose": "The heading of a group with figures beside it"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The state of a craft or a project on a narrow screen"
+      },
+      "answer": {
+        "displayName": "Answer",
+        "purpose": "The sentence or figure that answers the question of a screen"
+      },
+      "answer-wide": {
+        "displayName": "Answer, wide",
+        "purpose": "The same answer with more room"
+      },
+      "answer-largest": {
+        "displayName": "Answer, largest",
+        "purpose": "The same answer on a wide screen"
       }
     },
     "shadows": [
       {
-        "name": "sounding-object",
-        "value": "drop-shadow(0 13px 10px rgb(1 5 10 / 48%))",
-        "purpose": "Preserve the object silhouette on the Sounding and Eclipse orbital fields."
+        "name": "nightwatch-cast",
+        "value": "0 1px 2px rgb(0 5 10 / 55%), 0 12px 20px -12px rgb(0 5 10 / 90%)",
+        "purpose": "Seat a plate on the surface."
       },
       {
-        "name": "daywatch-object",
-        "value": "drop-shadow(0 10px 9px rgb(4 44 35 / 21%))",
-        "purpose": "Silhouette on pale concentric rings."
+        "name": "daywatch-cast",
+        "value": "0 1px 2px rgb(22 62 60 / 8%), 0 8px 14px -12px rgb(22 62 60 / 32%)",
+        "purpose": "Seat a plate on the surface."
       },
       {
-        "name": "sounding-check-shade",
-        "value": "inset 0 2px 4px rgb(8 22 26 / 33%)",
-        "purpose": "Recess of an unchecked native checkbox."
+        "name": "eclipse-cast",
+        "value": "0 1px 2px rgb(0 0 0 / 70%), 0 12px 20px -12px #000",
+        "purpose": "Seat a plate on the surface."
       },
       {
-        "name": "sounding-check-on",
-        "value": "inset 0 1px 0 rgb(228 255 245 / 45%), inset 0 -2px 0 rgb(50 117 96 / 25%)",
-        "purpose": "Top and bottom edges on a checked or mixed checkbox."
+        "name": "nightwatch-lift",
+        "value": "0 20px 44px -18px rgb(0 5 10 / 82%), 0 3px 10px -4px rgb(0 5 10 / 50%)",
+        "purpose": "Raise a reading, a menu or a sheet."
       },
       {
-        "name": "daywatch-check-shade",
-        "value": "inset 0 1px 3px rgb(56 89 82 / 10%)",
-        "purpose": "Light theme checkbox recess. Checked and mixed faces sit flat."
+        "name": "daywatch-lift",
+        "value": "0 22px 44px -20px rgb(18 54 53 / 46%), 0 3px 10px -4px rgb(18 54 53 / 20%)",
+        "purpose": "Raise a reading, a menu or a sheet."
       },
       {
-        "name": "eclipse-check-shade",
-        "value": "inset 0 2px 3px rgb(1 1 4 / 34%)",
-        "purpose": "Give an unchecked native checkbox a slight recess."
+        "name": "eclipse-lift",
+        "value": "0 22px 50px -18px rgb(0 0 0 / 88%), 0 3px 10px -4px rgb(0 0 0 / 60%)",
+        "purpose": "Raise a reading, a menu or a sheet."
       },
       {
-        "name": "eclipse-check-on",
-        "value": "inset 0 1px 0 #eae6ff, inset 0 -2px 0 #9689e0",
-        "purpose": "Define both edges of an active or mixed checkbox."
+        "name": "nightwatch-key-rim",
+        "value": "inset 0 1px 0 rgb(214 238 246 / 20%), inset 0 -2px 0 #0f212e, 0 1px 2px rgb(0 5 10 / 60%)",
+        "purpose": "Raise a key: light above, a lip below."
       },
       {
-        "name": "station-routes",
-        "value": "0 14px 40px -10px rgb(1 7 11 / 56%)",
-        "purpose": "Separate station menus from the game below."
+        "name": "daywatch-key-rim",
+        "value": "inset 0 -2px 0 #a9beb9, inset 0 0 0 1px #b7cac5, 0 1px 1px rgb(22 62 60 / 10%)",
+        "purpose": "Raise a key: light above, a lip below."
       },
       {
-        "name": "place-index",
-        "value": "0 14px 40px -9px rgb(1 7 11 / 53%)",
-        "purpose": "Lift the place list above its inventory."
+        "name": "eclipse-key-rim",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 17%), inset 0 -2px 0 #101116, 0 1px 2px #000",
+        "purpose": "Raise a key: light above, a lip below."
       },
       {
-        "name": "directory",
-        "value": "0 20px 70px -12px rgb(1 8 13 / 62%)",
-        "purpose": "Open the Sounding and Daywatch directory on a dim backdrop."
+        "name": "nightwatch-key-on-rim",
+        "value": "inset 0 2px 4px rgb(0 14 16 / 55%), inset 0 0 0 1px rgb(134 223 199 / 46%)",
+        "purpose": "Hold a key that is on."
       },
       {
-        "name": "eclipse-directory",
-        "value": "0 26px 90px -15px rgb(1 1 4 / 80%)",
-        "purpose": "Give the Eclipse directory depth against graphite."
+        "name": "daywatch-key-on-rim",
+        "value": "inset 0 2px 3px rgb(7 72 68 / 24%), inset 0 0 0 1px #5b9d96",
+        "purpose": "Hold a key that is on."
       },
       {
-        "name": "floating-detail",
-        "value": "inset 0 0 0 1px color-mix(in srgb, var(--m-control) 54%, transparent), 0 16px 54px -14px rgb(1 7 11 / 65%), 0 5px 14px -6px rgb(1 7 11 / 38%)",
-        "purpose": "Separate a preview or pinned reading from the equipment underneath."
+        "name": "eclipse-key-on-rim",
+        "value": "inset 0 2px 4px rgb(3 3 14 / 60%), inset 0 0 0 1px rgb(169 174 255 / 54%)",
+        "purpose": "Hold a key that is on."
       },
       {
-        "name": "daywatch-detail",
-        "value": "inset 0 0 0 1px color-mix(in srgb, var(--m-control) 42%, transparent), 0 16px 54px -14px rgb(4 44 35 / 23%), 0 5px 14px -6px rgb(4 44 35 / 12%)",
-        "purpose": "Use a lighter green shadow over porcelain."
+        "name": "nightwatch-key-down",
+        "value": "inset 0 2px 6px rgb(0 5 10 / 72%), inset 0 0 0 1px rgb(0 5 10 / 34%)",
+        "purpose": "Sink a pressed key without moving it."
+      },
+      {
+        "name": "daywatch-key-down",
+        "value": "inset 0 2px 4px rgb(16 56 55 / 30%), inset 0 0 0 1px #6f9a94",
+        "purpose": "Sink a pressed key without moving it."
+      },
+      {
+        "name": "eclipse-key-down",
+        "value": "inset 0 2px 6px rgb(0 0 2 / 80%), inset 0 0 0 1px rgb(0 0 2 / 40%)",
+        "purpose": "Sink a pressed key without moving it."
+      },
+      {
+        "name": "nightwatch-sunk-rim",
+        "value": "inset 0 2px 4px rgb(0 4 9 / 62%), inset 0 0 0 1px #2f4858",
+        "purpose": "Recess a field."
+      },
+      {
+        "name": "daywatch-sunk-rim",
+        "value": "inset 0 2px 3px rgb(22 62 60 / 13%), inset 0 0 0 1px #8ba19d",
+        "purpose": "Recess a field."
+      },
+      {
+        "name": "eclipse-sunk-rim",
+        "value": "inset 0 2px 4px rgb(0 0 0 / 70%), inset 0 0 0 1px #3b3c44",
+        "purpose": "Recess a field."
+      },
+      {
+        "name": "nightwatch-dock-cast",
+        "value": "0 -18px 34px -22px rgb(0 4 8 / 92%), 0 -1px 0 rgb(134 223 199 / 14%)",
+        "purpose": "Raise the dock from the lower edge."
+      },
+      {
+        "name": "daywatch-dock-cast",
+        "value": "0 -18px 34px -22px rgb(18 54 53 / 40%), 0 -1px 2px rgb(18 54 53 / 8%)",
+        "purpose": "Raise the dock from the lower edge."
+      },
+      {
+        "name": "eclipse-dock-cast",
+        "value": "0 -18px 34px -22px #000, 0 -1px 0 rgb(169 174 255 / 16%)",
+        "purpose": "Raise the dock from the lower edge."
       }
     ],
     "motion": [
       {
-        "name": "control",
-        "value": "150ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Change control colors, move the switch thumb and settle checkbox marks."
-      },
-      {
-        "name": "press-check",
-        "value": "80ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Compress the checkbox face to 88% on press."
-      },
-      {
-        "name": "register-count",
-        "value": "160ms ease-out",
-        "purpose": "Settle a new selection count from 3px lower."
-      },
-      {
-        "name": "station-open",
-        "value": "160ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Reveal routes beneath their group."
+        "name": "light-fades",
+        "value": "160ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        "purpose": "Fade the light on a control after the pointer leaves. It arrives in the same frame."
       },
       {
         "name": "unfold-reading",
-        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Open details beside an item or at the bottom of the screen."
+        "value": "150ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Uncover a reading from the side of its item."
       },
       {
-        "name": "directory-open",
-        "value": "190ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Bring the directory into view while focusing its search field."
+        "name": "raise-sheet",
+        "value": "240ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Bring a reading up from the lower edge on a phone."
       },
       {
-        "name": "station-lift",
+        "name": "lock-bearing",
+        "value": "260ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Close the four brackets on an item when it is pinned."
+      },
+      {
+        "name": "cross-plate",
+        "value": "340ms cubic-bezier(0.3, 0.6, 0.3, 1)",
+        "purpose": "Send one band of light through a card when it is chosen."
+      },
+      {
+        "name": "raise-dock",
         "value": "220ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Lift the focused or hovered rail symbol by 2px."
+        "purpose": "Uncover the dock with the first check."
       },
       {
-        "name": "light-seam",
+        "name": "seat-token",
         "value": "220ms ease-out",
-        "purpose": "Trace the seam of an outlined station."
+        "purpose": "Seat a newly checked item in the dock."
       },
       {
-        "name": "signed",
-        "value": "240ms ease-out",
-        "purpose": "Draw the local log receipt check."
+        "name": "light-difference",
+        "value": "520ms ease-out 170ms",
+        "purpose": "Light the rows of a comparison that differ, once."
       },
       {
-        "name": "compass",
-        "value": "280ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Turn the compass facet 45 degrees when Navigate opens."
-      },
-      {
-        "name": "place-hover",
-        "value": "370ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Turn a place mark by 18 degrees in the picker."
-      },
-      {
-        "name": "trace-bearing",
-        "value": "480ms cubic-bezier(0.13, 0.5, 0.28, 1)",
-        "purpose": "Trace the short arc behind Navigate when the directory opens."
-      },
-      {
-        "name": "mark-horizon",
-        "value": "540ms ease-out",
-        "purpose": "Fade the arc and stars out of the bridge."
-      },
-      {
-        "name": "cross-horizon",
-        "value": "640ms 60ms cubic-bezier(0.22, 0.65, 0.26, 1)",
-        "purpose": "Show a single glint on wide horizons when the visible selection count changes to a positive number."
-      },
-      {
-        "name": "sight-focus",
-        "value": "300ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Settle inspected art from a scale of 0.9."
-      },
-      {
-        "name": "acquire-bearing",
-        "value": "530ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Turn the bearing by 38 degrees and settle at 32% opacity."
-      },
-      {
-        "name": "starlight",
-        "value": "560ms cubic-bezier(0.12, 0.58, 0.35, 1)",
-        "purpose": "Disperse the six near specks."
-      },
-      {
-        "name": "starlight-far",
-        "value": "660ms cubic-bezier(0.12, 0.58, 0.35, 1) 50ms",
-        "purpose": "Finish the five distant specks at 710ms."
-      },
-      {
-        "name": "jump-place",
-        "value": "770ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Fade the highlight on a chosen place heading."
-      },
-      {
-        "name": "locate",
-        "value": "840ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Fade the located item’s highlight without changing its checkbox."
+        "name": "light-return",
+        "value": "200ms ease-out",
+        "purpose": "Mark the item that a return lands on."
       },
       {
         "name": "reduced-motion",
         "value": "none",
-        "purpose": "Skip transitions, press transforms and animations when reduced motion is requested."
+        "purpose": "Show the final marks and messages at once."
       }
     ],
     "breakpoints": [
       {
-        "name": "bridge-strip-viewport-min",
-        "value": "1170px"
-      },
-      {
-        "name": "eclipse-spine-viewport-min",
+        "name": "station-rail-viewport-min",
         "value": "980px"
       },
       {
-        "name": "menu-beside-game-viewport-min",
-        "value": "980px"
-      },
-      {
-        "name": "short-log-header-below",
-        "value": "1010px"
-      },
-      {
-        "name": "bridge-buttons-only-header-max",
-        "value": "650px"
-      },
-      {
-        "name": "directory-touch-viewport-below",
-        "value": "540px"
-      },
-      {
-        "name": "directory-single-column-viewport-below",
-        "value": "370px"
-      },
-      {
-        "name": "horizon-glint-deck-min",
-        "value": "1170px"
-      },
-      {
-        "name": "item-tools-wrap-deck-below",
-        "value": "1050px"
-      },
-      {
-        "name": "item-search-row-deck-below",
-        "value": "590px"
-      },
-      {
-        "name": "item-form-inline-min",
-        "value": "970px"
-      },
-      {
-        "name": "shelf-two-items-min",
-        "value": "570px"
-      },
-      {
-        "name": "shelf-three-items-min",
-        "value": "810px"
-      },
-      {
-        "name": "shelf-heading-left-min",
-        "value": "988px"
-      },
-      {
-        "name": "shelf-four-items-min",
-        "value": "1180px"
-      },
-      {
-        "name": "shelf-five-items-min",
-        "value": "1340px"
-      },
-      {
-        "name": "eclipse-two-places-min",
-        "value": "630px"
-      },
-      {
-        "name": "eclipse-three-places-min",
-        "value": "934px"
-      },
-      {
-        "name": "eclipse-four-places-min",
-        "value": "1238px"
-      },
-      {
-        "name": "eclipse-five-places-min",
-        "value": "1542px"
-      },
-      {
-        "name": "eclipse-six-places-min",
-        "value": "1846px"
-      },
-      {
-        "name": "eclipse-full-width-name-below",
-        "value": "304px"
-      },
-      {
-        "name": "item-list-tight-below",
-        "value": "930px"
-      },
-      {
-        "name": "item-list-reflow-below",
-        "value": "810px"
-      },
-      {
-        "name": "item-list-three-tracks-below",
+        "name": "sheet-reading-viewport-max",
         "value": "600px"
       },
       {
-        "name": "comparison-stack-art-deck-below",
-        "value": "790px"
-      },
-      {
-        "name": "comparison-single-column-deck-below",
-        "value": "310px"
-      },
-      {
-        "name": "detail-and-places-sheet-viewport-max",
-        "value": "600px"
-      },
-      {
-        "name": "detail-compact-height-below",
-        "value": "505px"
-      },
-      {
-        "name": "detail-scroll-height-below",
-        "value": "350px"
-      },
-      {
-        "name": "theme-options-stack-viewport-below",
-        "value": "320px"
-      },
-      {
-        "name": "ships-smaller-gutters-max",
-        "value": "1240px"
-      },
-      {
-        "name": "ships-single-view-max",
-        "value": "1099px"
-      },
-      {
-        "name": "ships-wrap-navigation-max",
-        "value": "920px"
-      },
-      {
-        "name": "ships-reflow-max",
+        "name": "touch-targets-viewport-max",
         "value": "760px"
       },
       {
-        "name": "ship-filters-grid-max",
-        "value": "650px"
+        "name": "short-window-viewport-height-below",
+        "value": "560px"
       },
       {
-        "name": "ship-time-wrap-max",
-        "value": "540px"
+        "name": "narrowest-card",
+        "value": "288px"
       },
       {
-        "name": "ship-filters-stack-below",
-        "value": "370px"
+        "name": "dock-one-line-deck-min",
+        "value": "1010px"
       },
       {
-        "name": "ship-short-viewport-height-max-at-920",
-        "value": "480px"
+        "name": "list-reflow-deck-below",
+        "value": "890px"
+      },
+      {
+        "name": "floating-return-deck-below",
+        "value": "1200px"
       },
       {
         "name": "log-single-pane-max",
         "value": "760px"
-      },
-      {
-        "name": "checkbox-touch-max",
-        "value": "760px"
-      },
-      {
-        "name": "extension-controls-touch-max",
-        "value": "600px"
       }
     ]
   },
@@ -1799,7 +2895,7 @@
       "refersTo": "button-primary",
       "description": "Confirm a local note save.",
       "html": "<button class=\"ds-btn ds-primary\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"/></svg>Save note</button>",
-      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-primary {background:var(--m-accent, #86dfc7);color:var(--m-accent-ink, #102b26);font-weight:600}.ds-primary:enabled:hover {background:var(--m-hover, #b7efdf)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-key-round, 11px);corner-shape:var(--m-cut, squircle);font:510 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color 160ms ease-out,color 160ms ease-out,box-shadow 160ms ease-out}.ds-btn:is(:hover,:focus-visible,:active) {transition-duration:0s}} @media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}} .ds-primary {background:var(--m-prime, #86dfc7);color:var(--m-accent-ink, #102b26);font-weight:600;box-shadow:var(--m-key-rim, inset 0 1px 0 rgb(214 238 246 / 20%), inset 0 -2px 0 #0f212e, 0 1px 2px rgb(0 5 10 / 60%))}.ds-primary:enabled:is(:hover,:focus-visible) {background:var(--m-prime-lit, #b7efdf)}.ds-primary:enabled:active {box-shadow:var(--m-key-down, inset 0 2px 6px rgb(0 5 10 / 72%), inset 0 0 0 1px rgb(0 5 10 / 34%))}"
     },
     {
       "name": "Export notes",
@@ -1807,7 +2903,7 @@
       "refersTo": "button-secondary",
       "description": "Use an outline for a secondary action in the log.",
       "html": "<button class=\"ds-btn ds-secondary\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M12 3v12m5-5-5 5-5-5M4 16v4h16v-4\"/></svg>Export notes</button>",
-      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-secondary {background:var(--m-field, #101e28);color:var(--m-soft, #c7d7e1);border:1px solid var(--m-control, #667f92)}.ds-secondary:enabled:hover {border-color:var(--m-dim, #9eb4c2);color:var(--m-text, #f4f2e9)}.ds-secondary:disabled {color:var(--m-dim, #9eb4c2)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-key-round, 11px);corner-shape:var(--m-cut, squircle);font:510 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color 160ms ease-out,color 160ms ease-out,box-shadow 160ms ease-out}.ds-btn:is(:hover,:focus-visible,:active) {transition-duration:0s}} @media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}} .ds-secondary {background:var(--m-key, linear-gradient(#2a4759, #1f3848));box-shadow:var(--m-key-rim, inset 0 1px 0 rgb(214 238 246 / 20%), inset 0 -2px 0 #0f212e, 0 1px 2px rgb(0 5 10 / 60%));color:var(--m-text, #f4f2e9)}.ds-secondary:enabled:is(:hover,:focus-visible) {background:var(--m-key-lit, linear-gradient(#36596d, #294a5c));box-shadow:var(--m-key-rim-lit, inset 0 1px 0 rgb(232 246 250 / 34%), inset 0 -2px 0 #132b3a, 0 1px 2px rgb(0 5 10 / 60%));color:var(--m-text, #f4f2e9)}.ds-secondary:enabled:active {box-shadow:var(--m-key-down, inset 0 2px 6px rgb(0 5 10 / 72%), inset 0 0 0 1px rgb(0 5 10 / 34%))}.ds-secondary[aria-pressed='true'] {background:var(--m-key-on, linear-gradient(#174b4c, #1d5a57));box-shadow:var(--m-key-on-rim, inset 0 2px 4px rgb(0 14 16 / 55%), inset 0 0 0 1px rgb(134 223 199 / 46%));color:var(--m-accent, #86dfc7)}"
     },
     {
       "name": "Back to items",
@@ -1815,15 +2911,15 @@
       "refersTo": "button-quiet",
       "description": "Return to the list from an inspection.",
       "html": "<button class=\"ds-btn ds-back\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M21 12H3m7-7-7 7 7 7\"/></svg>Back to items</button>",
-      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-btn {padding:6px 8px}.ds-btn:enabled:hover {color:var(--m-accent, #86dfc7);background:var(--m-raised, #172b37)}.ds-btn:disabled {color:var(--m-dim, #9eb4c2)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-key-round, 11px);corner-shape:var(--m-cut, squircle);font:510 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color 160ms ease-out,color 160ms ease-out,box-shadow 160ms ease-out}.ds-btn:is(:hover,:focus-visible,:active) {transition-duration:0s}} @media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}} .ds-quiet {padding:6px 8px}.ds-quiet:enabled:is(:hover,:focus-visible) {background:var(--m-key-lit, linear-gradient(#36596d, #294a5c));box-shadow:var(--m-key-rim-lit, inset 0 1px 0 rgb(232 246 250 / 34%), inset 0 -2px 0 #132b3a, 0 1px 2px rgb(0 5 10 / 60%));color:var(--m-text, #f4f2e9)}.ds-quiet:enabled:active {box-shadow:var(--m-key-down, inset 0 2px 6px rgb(0 5 10 / 72%), inset 0 0 0 1px rgb(0 5 10 / 34%))}"
     },
     {
       "name": "Next item",
       "kind": "button",
       "refersTo": "button-icon",
       "description": "Step through the current matches or warnings.",
-      "html": "<button class=\"ds-btn ds-icon ds-step\" type=\"button\" aria-label=\"Next item\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"/></svg></button>",
-      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:-2px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-btn {padding:6px 8px}.ds-btn:enabled:hover {color:var(--m-accent, #86dfc7);background:var(--m-raised, #172b37)}.ds-btn:disabled {color:var(--m-dim, #9eb4c2)}.ds-btn.ds-icon {flex:none;min-height:36px;width:36px;height:36px}@media (prefers-reduced-motion:no-preference) {.ds-step svg {transition:transform var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-step:enabled:hover svg {transform:translateX(2px)}}@media (pointer:coarse),(width <= 600px) {.ds-btn.ds-icon {min-height:44px;width:44px}}"
+      "html": "<button class=\"ds-btn ds-icon\" type=\"button\" aria-label=\"Next item\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-key-round, 11px);corner-shape:var(--m-cut, squircle);font:510 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color 160ms ease-out,color 160ms ease-out,box-shadow 160ms ease-out}.ds-btn:is(:hover,:focus-visible,:active) {transition-duration:0s}} @media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}} .ds-icon {padding:6px 8px;width:36px;height:36px;min-height:36px}.ds-icon:enabled:is(:hover,:focus-visible) {background:var(--m-key-lit, linear-gradient(#36596d, #294a5c));box-shadow:var(--m-key-rim-lit, inset 0 1px 0 rgb(232 246 250 / 34%), inset 0 -2px 0 #132b3a, 0 1px 2px rgb(0 5 10 / 60%));color:var(--m-text, #f4f2e9)}.ds-icon:enabled:active {box-shadow:var(--m-key-down, inset 0 2px 6px rgb(0 5 10 / 72%), inset 0 0 0 1px rgb(0 5 10 / 34%))}@media (pointer:coarse),(width <= 600px) {.ds-icon {width:44px;height:44px}}"
     },
     {
       "name": "Delete note",
@@ -1831,7 +2927,7 @@
       "refersTo": "button-danger",
       "description": "Confirm deletion inside the log dialog.",
       "html": "<button class=\"ds-btn ds-danger\" type=\"button\">Delete note</button>",
-      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-danger {font-weight:600;background:var(--m-danger, #ff9a94);color:var(--m-danger-ink, #381611)}.ds-danger:enabled:hover {background:var(--m-danger-hover, #ffbeb9)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}}"
+      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-key-round, 11px);corner-shape:var(--m-cut, squircle);font:510 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color 160ms ease-out,color 160ms ease-out,box-shadow 160ms ease-out}.ds-btn:is(:hover,:focus-visible,:active) {transition-duration:0s}} @media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}} .ds-danger {background:var(--m-danger, #ff9a94);color:var(--m-danger-ink, #381611);font-weight:600;box-shadow:var(--m-key-rim, inset 0 1px 0 rgb(214 238 246 / 20%), inset 0 -2px 0 #0f212e, 0 1px 2px rgb(0 5 10 / 60%))}.ds-danger:enabled:is(:hover,:focus-visible) {background:var(--m-danger-hover, #ffbeb9)}.ds-danger:enabled:active {box-shadow:var(--m-key-down, inset 0 2px 6px rgb(0 5 10 / 72%), inset 0 0 0 1px rgb(0 5 10 / 34%))}"
     },
     {
       "name": "Find an item",
@@ -1839,7 +2935,7 @@
       "refersTo": "search",
       "description": "Highlight matches by name, type, location or status on this page.",
       "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z M16 16l5 5\"/></svg><input type=\"search\" aria-label=\"Find an item\" placeholder=\"Find an item\"></label>",
-      "css": ".ds-search {box-sizing:border-box;display:inline-flex;position:relative;align-items:center;width:clamp(176px,15.4cqi,288px);max-width:100%;height:40px;color:var(--m-soft, #c7d7e1);background:color-mix(in srgb,var(--m-field, #101e28) 94%,transparent);border:1px solid var(--m-edge, #334e5d);border-radius:9px;font:400 14px/1.45 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif)} .ds-search svg {position:absolute;left:12px;color:var(--m-dim, #9eb4c2);pointer-events:none} .ds-search input {width:100%;height:100%;box-sizing:border-box;min-width:0;padding:0 12px 0 38px;border:0;border-radius:inherit;color:var(--m-text, #f4f2e9);background:transparent;font:inherit;caret-color:var(--m-accent, #86dfc7);color-scheme:var(--m-scheme, dark)} .ds-search input::placeholder {color:var(--m-dim, #9eb4c2);opacity:1} .ds-search:is(:hover,:active) {border-color:var(--m-control, #667f92);color:var(--m-text, #f4f2e9)} .ds-search input:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} @media (pointer:coarse),(width <= 600px) {.ds-search {min-height:44px}.ds-search input {font-size:16px}}"
+      "css": ".ds-search {box-sizing:border-box;display:inline-flex;position:relative;align-items:center;width:clamp(176px,15.4cqi,288px);max-width:100%;height:36px;color:var(--m-soft, #c7d7e1);background:color-mix(in srgb,var(--m-field, #101e28) 94%,transparent);border:1px solid var(--m-edge, #334e5d);border-radius:9px;font:400 14px/1.45 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif)} .ds-search svg {position:absolute;left:12px;color:var(--m-dim, #9eb4c2);pointer-events:none} .ds-search input {width:100%;height:100%;box-sizing:border-box;min-width:0;padding:0 12px 0 38px;border:0;border-radius:inherit;color:var(--m-text, #f4f2e9);background:transparent;font:inherit;caret-color:var(--m-accent, #86dfc7);color-scheme:var(--m-scheme, dark)} .ds-search input::placeholder {color:var(--m-dim, #9eb4c2);opacity:1} .ds-search:is(:hover,:active) {border-color:var(--m-control, #667f92);color:var(--m-text, #f4f2e9)} .ds-search input:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} @media (pointer:coarse),(width <= 600px) {.ds-search {min-height:44px}.ds-search input {font-size:16px}}"
     },
     {
       "name": "Select a row",
@@ -1850,68 +2946,107 @@
       "css": ".ds-check {appearance:none;display:inline-grid;place-items:center;box-sizing:border-box;width:32px;height:32px;min-width:32px;vertical-align:middle;border:0;border-radius:var(--m-radius, 6px);margin:0;padding:0;background:transparent;cursor:pointer;accent-color:var(--m-accent, #86dfc7)} .ds-check:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:2px} .ds-check::before,.ds-check::after {content:\"\";grid-area:1 / 1;box-sizing:border-box} .ds-check::before {width:20px;height:20px;border:1.5px solid var(--m-check-line, #849dab);border-radius:calc(var(--m-radius, 6px) - 1px);background:var(--m-field, #101e28);box-shadow:var(--m-check-shade, inset 0 2px 4px rgb(8 22 26 / 33%))} .ds-check::after {width:11px;height:7px;transform:translateY(-1px) rotate(-45deg) scale(0);border:solid var(--m-check-ink, #102b26);border-width:0 0 2.5px 2.5px} .ds-check:is(:checked,:indeterminate)::before {background:var(--m-check-fill, #86dfc7);border-color:var(--m-check-fill, #86dfc7);box-shadow:var(--m-check-on, inset 0 1px 0 rgb(228 255 245 / 45%), inset 0 -2px 0 rgb(50 117 96 / 25%))} .ds-check:checked::after {transform:translateY(-1px) rotate(-45deg)} .ds-check:indeterminate::after {width:10px;height:2px;transform:none;border:0;background:var(--m-check-ink, #102b26)} .ds-check:enabled:hover::before {border-color:var(--m-accent, #86dfc7);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-accent, #86dfc7) 15%,transparent)} .ds-check:disabled {opacity:.55;cursor:default}.ds-check:disabled::before {border-style:dashed} @media (pointer:coarse),(width <= 760px) {.ds-check {width:40px;height:44px}} @media (prefers-reduced-motion:no-preference) {.ds-check::before,.ds-check::after {transition:background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),transform var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-check:enabled:active::before {transform:scale(.88);transition-duration:80ms}} @media (forced-colors:active) {.ds-check {appearance:auto}.ds-check::before,.ds-check::after {content:none}}"
     },
     {
-      "name": "Activity groups",
+      "name": "Station in the rail",
       "kind": "nav",
-      "refersTo": "navigation",
-      "description": "Group available routes across the Sounding and Daywatch bridge.",
-      "html": "<nav class=\"ds-bar\" aria-label=\"Game activities\"><button class=\"ds-route\" type=\"button\"><svg class=\"ds-station ds-teal\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M3 20V8l5-5h8l5 5v12h-5V9l-2-2h-4L8 9v11z\" stroke-width=\"1.55\" fill=\"currentColor\" fill-opacity=\"0.08\"/><path d=\"M3 10h5m8 0h5M4 16h3m10 0h3M12 21v-8\" class=\"ds-seam\" stroke-width=\"1.35\" pathLength=\"1\"/><path d=\"M12 10l-3 6 3-1 3 1z\" fill=\"currentColor\" stroke=\"none\" fill-rule=\"evenodd\"/></svg>Control<svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button><button class=\"ds-route ds-current\" type=\"button\"><svg class=\"ds-station ds-iris\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M3 6l3-2h12l3 2v12l-3 2H6l-3-2zM3 10h6m6 0h6M9 8h6v5H9z\" stroke-width=\"1.55\" fill=\"currentColor\" fill-opacity=\"0.08\"/><path d=\"M7 4v4M17 4v4M7 12v5m10-5v5M3 16l4 4m14-4-4 4\" class=\"ds-seam\" stroke-width=\"1.35\" pathLength=\"1\"/><path d=\"M11 9h2v3h-2zM3 6h3v2H3zm15 0h3v2h-3z\" fill=\"currentColor\" stroke=\"none\" fill-rule=\"evenodd\"/></svg>Inventory<svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button></nav>",
-      "css": ".ds-bar {box-sizing:border-box;display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-height:61px;padding:0 12px;background:var(--m-nav, #0b151e)} .ds-route {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:0;border-radius:7px;background:transparent;color:var(--m-nav-copy, #c7d7e1);padding:6px 9px;letter-spacing:-.014em;font:480 13px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);cursor:pointer} .ds-route svg:last-child {color:var(--m-nav-sub, #9eb4c2)} .ds-teal {color:color-mix(in srgb,#27c7d2 62%,var(--m-nav-copy, #c7d7e1))} .ds-iris {color:color-mix(in srgb,#a9aeff 62%,var(--m-nav-copy, #c7d7e1))} .ds-route:is(:hover,:focus-visible) {background-color:color-mix(in srgb,var(--m-nav-copy, #c7d7e1) 9%,transparent);color:white} .ds-route:focus-visible {outline:2px solid var(--m-nav-current, #86dfc7);outline-offset:-2px} .ds-route.ds-current {color:var(--m-nav-current, #86dfc7);background:var(--m-nav-button, #16343b)} @media (prefers-reduced-motion:no-preference) {.ds-route {transition:background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))} .ds-route:active {transform:translateY(1px)} .ds-route:is(:hover,:focus-visible) .ds-seam {animation:ds-light-seam 220ms ease-out}} @keyframes ds-light-seam {from{stroke-dasharray:0 1}to{stroke-dasharray:1 1}} @media (pointer:coarse){.ds-route{min-height:44px}}"
+      "refersTo": "station-link",
+      "description": "A mark with its label. The lamp comes on under the pointer and in the current activity.",
+      "html": "<a class=\"ds-station\" href=\"#\" aria-current=\"page\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill-rule=\"evenodd\" focusable=\"false\" aria-hidden=\"true\"><path fill=\"#928ff5\" d=\"M8.2 5.2V3L9.7 1.5h4.6L15.8 3v2.2H14V3.7l-.4-.4h-3.2l-.4.4v1.5z M4.6 5.2h14.8L22 7.8v11.3l-2.6 2.6H4.6L2 19.1V7.8z\"/><path fill=\"#5a5e96\" d=\"M2 11.2h3.4V9h2.7v2.2h7.8V9h2.7v2.2H22v7.9l-2.6 2.6h-2.6v-7.3h-.9v-1.6H8.1v1.6H5.4v-1.6H2z\"/><path fill=\"#fff1cf\" d=\"M10.3 8.7h3.4v5L12 15.4l-1.7-1.7z\"/></svg>Items</a>",
+      "css": ".ds-station {box-sizing:border-box;display:grid;justify-items:center;align-content:center;gap:2px;width:76px;height:52px;border-radius:var(--m-key-round, 11px);corner-shape:var(--m-cut, squircle);color:var(--m-hull-copy, #c0d0d8);background:var(--m-hull, #070e16);font:500 12px/1.2 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);text-decoration:none} .ds-station:hover {background:var(--m-hull-lit, #13242f)} .ds-station[aria-current] {background:var(--m-hull-key, #17353c);color:var(--m-hull-on, #b9f5e3)} .ds-station:focus-visible {outline:2px solid var(--m-hull-ring, #86dfc7);outline-offset:-2px} .ds-station:active {box-shadow:var(--m-press, inset 0 2px 5px rgb(1 7 12 / 60%))}"
     },
     {
-      "name": "Eclipse stations",
-      "kind": "nav",
-      "refersTo": "spine-link",
-      "description": "Keep labels and station colors together on the Eclipse rail.",
-      "html": "<nav class=\"ds-rail\" aria-label=\"Quick access\"><a class=\"ds-destination\" tabindex=\"0\" role=\"link\" aria-current=\"page\"><svg class=\"ds-station ds-iris\" width=\"25\" height=\"25\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M2 8l3-3h3l1-2h6l1 2h3l3 3v9l-3 3H5l-3-3zM9 8v5h6V8z\" stroke=\"none\" fill=\"currentColor\" fill-rule=\"evenodd\"/><path d=\"M2 10h7m6 0h7M6 5v5m12-5v5M6 14v2l1 1m11-3v2l-1 1\" stroke-width=\"1.35\" stroke=\"#08090a\"/><path d=\"M10 9h4v3h-4zM8 5h8v1.5H8z\" fill=\"color-mix(in srgb,currentColor 33%,white)\" fill-rule=\"evenodd\" stroke=\"none\"/></svg><span>Items</span></a><a class=\"ds-destination\" tabindex=\"0\" role=\"link\"><svg class=\"ds-station ds-blue\" width=\"25\" height=\"25\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M22 3l-1 5-6 6-1 5-6 3 1-6-4-1-2-4-2-2 5-3 5 1 6-3z\" stroke=\"none\" fill=\"currentColor\" fill-rule=\"evenodd\"/><path d=\"M5 10l6-3m-2 9 6-2m-9-1 7-5\" stroke-width=\"1.35\" stroke=\"#08090a\"/><path d=\"M15 7l4-1-1 3-4 2zM2 17l3-1-2 4H1z\" fill=\"color-mix(in srgb,currentColor 33%,white)\" fill-rule=\"evenodd\" stroke=\"none\"/></svg><span>Ships</span></a></nav>",
-      "css": ".ds-rail {box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;width:80px;padding:10px 6px;background:#08090a;border-right:1px solid #252629} .ds-destination {box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:59px;width:100%;padding:9px 2px;color:#c3c6cd;text-decoration:none;text-align:center;overflow-wrap:anywhere;border-radius:10px;font:475 12px/1.26 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);letter-spacing:-.015em;cursor:pointer} .ds-iris {--ds-signal:#a9aeff} .ds-blue {--ds-signal:#4ea7fc} .ds-station {color:var(--ds-signal)} .ds-destination:is(:hover,:focus-visible) {color:#f7f8f8;background:#161718} .ds-destination[aria-current] {color:#e2e1ff;background:linear-gradient(140deg,#30304a,#1d1e30);font-weight:580} .ds-destination:focus-visible {outline:2px solid #a9aeff;outline-offset:-2px} @media (height <= 760px) {.ds-destination {padding-block:6px;gap:4px;min-height:54px}} @media (prefers-reduced-motion:no-preference) {.ds-destination,.ds-station {transition:color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),transform 220ms cubic-bezier(0.16, 1, 0.3, 1)} .ds-destination:is(:hover,:focus-visible) .ds-station {transform:translateY(-2px);color:color-mix(in srgb,var(--ds-signal) 74%,white)} .ds-destination:active .ds-station {transform:scale(.93)}} @media (forced-colors:active){.ds-station path:nth-child(2){stroke:Canvas}.ds-station path:last-child{fill:currentColor}}"
-    },
-    {
-      "name": "Pinned item",
-      "kind": "custom",
-      "refersTo": "inspector",
-      "description": "Show an unmarked item’s warning and place when the game supplies no artwork.",
-      "html": "<section class=\"ds-reading\" aria-label=\"Item details\"><div class=\"ds-bar\"><button class=\"ds-btn ds-back\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M21 12H3m7-7-7 7 7 7\"/></svg>Back to items</button></div><div class=\"ds-detail\"><div><h2>Beacon reserve</h2><p>Power cell</p><p class=\"ds-unmarked\">Not selected for actions</p></div><dl><div><dt>Status</dt><dd><span class=\"ds-warning\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\" aria-hidden=\"true\"><path d=\"M10.3 4a2 2 0 0 1 3.4 0l8 14a1.8 1.8 0 0 1-1.6 2.7H3.9A1.8 1.8 0 0 1 2.3 18z M12 9v5m0 3v.1\"/></svg>Low charge</span><br>Slot · Utility</dd></div><div><dt>Location</dt><dd>Locker 8<br>Farwater</dd></div></dl></div></section>",
-      "css": ".ds-btn {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:8px 14px;border:0;border-radius:var(--m-radius, 6px);font:500 15px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;background:transparent;color:var(--m-soft, #c7d7e1)} .ds-btn svg {flex:none} .ds-btn:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:3px} .ds-btn:disabled {opacity:.58;cursor:default} @media (prefers-reduced-motion:no-preference) {.ds-btn {transition:background-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1)),border-color var(--m-ease, 150ms cubic-bezier(0.16, 1, 0.3, 1))}.ds-btn:enabled:active {transform:translateY(1px)}} @media (prefers-reduced-motion:reduce) {.ds-btn:enabled:active {transform:none}} .ds-btn {padding:6px 8px}.ds-btn:enabled:hover {color:var(--m-accent, #86dfc7);background:var(--m-raised, #172b37)}.ds-btn:disabled {color:var(--m-dim, #9eb4c2)}@media (pointer:coarse),(width <= 600px) {.ds-btn {min-height:44px}.ds-btn.ds-icon {width:44px}} .ds-reading {box-sizing:border-box;width:min(360px,100%);background:var(--m-panel, #121f2b);color:var(--m-text, #f4f2e9);font:400 15px/1.45 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);font-variant-numeric:tabular-nums;border-radius:12px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--m-control, #667f92) 54%,transparent),0 16px 54px -14px rgb(1 7 11 / 65%),0 5px 14px -6px rgb(1 7 11 / 38%)} .ds-bar {display:flex;align-items:center;padding:6px 10px;min-height:48px;box-sizing:border-box} .ds-detail {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 18px;overflow-wrap:anywhere} .ds-detail h2 {margin:0 0 4px;font:550 21px/1.2 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);letter-spacing:-.024em;color:inherit} .ds-detail p {margin:0;color:var(--m-soft, #c7d7e1)} .ds-detail .ds-unmarked {font-size:14px;color:var(--m-dim, #9eb4c2);margin-top:6px} .ds-detail dl {margin:0;padding:14px 0 0;border-top:1px solid var(--m-rule, #263c48);display:grid;gap:12px} .ds-detail dl div {display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr)} .ds-detail dt {color:var(--m-dim, #9eb4c2)} .ds-detail dd {text-align:right;font-weight:500;margin:0} .ds-warning {color:var(--m-warn, #ffc17a);font-weight:550} .ds-warning svg {vertical-align:-2px;margin-right:6px} @media (width <= 600px){.ds-reading{border-radius:18px 18px 0 0}}"
+      "name": "Inspect key",
+      "kind": "button",
+      "refersTo": "latch",
+      "description": "Opens the reading of its item. It stays pressed in while the reading is pinned.",
+      "html": "<button class=\"ds-latch\" type=\"button\">Inspect</button>",
+      "css": ".ds-latch {width:64px;height:28px;padding:0;border:0;border-radius:var(--m-key-round, 11px);corner-shape:var(--m-cut, squircle);background:var(--m-key, linear-gradient(#2a4759, #1f3848));box-shadow:var(--m-key-rim, inset 0 1px 0 rgb(214 238 246 / 20%), inset 0 -2px 0 #0f212e, 0 1px 2px rgb(0 5 10 / 60%));color:var(--m-text, #f4f2e9);font:510 13px/1.35 var(--m-font, 'Meridian Inter', 'Segoe UI', sans-serif);cursor:pointer}.ds-latch:enabled:is(:hover,:focus-visible) {background:var(--m-key-lit, linear-gradient(#36596d, #294a5c));box-shadow:var(--m-key-rim-lit, inset 0 1px 0 rgb(232 246 250 / 34%), inset 0 -2px 0 #132b3a, 0 1px 2px rgb(0 5 10 / 60%));color:var(--m-text, #f4f2e9)}.ds-latch:enabled:active {box-shadow:var(--m-key-down, inset 0 2px 6px rgb(0 5 10 / 72%), inset 0 0 0 1px rgb(0 5 10 / 34%))}.ds-latch[aria-expanded='true'] {background:var(--m-key-on, linear-gradient(#174b4c, #1d5a57));color:var(--m-accent, #86dfc7)} .ds-latch:focus-visible {outline:2px solid var(--m-accent, #86dfc7);outline-offset:-2px}"
     }
   ],
   "narrative": {
-    "northStar": "A working starship manifest",
-    "overview": "The dark bridge keeps time, alerts and navigation together. On Items, the horizon holds the title, counts and tools so a player can check two items and inspect a third.\n\nFollow a place emblem from the picker to the same group in the inventory. Identify gear by its art and read warnings beside its status.",
+    "northStar": "A stowage plan you can put your hands on",
+    "overview": "A dark hull holds the stations, the clock and the alerts. Inside it is the deck, with a view of a world beyond the glass. What the player works on lies on surfaces in front of that view. On Items it is a plan of the holds: every place is a column, every piece of gear has a berth in it, and it stays there while the player checks, inspects, filters and comes back.\n\nEach theme is a material, not a palette. The geometry is the same in all three, so a player who changes theme finds every item in the same spot.",
     "keyCharacteristics": [
-      "Labeled stations and a searchable directory.",
-      "Places in columns or on horizontal shelves.",
-      "A bearing for inspection and a checkbox for action."
+      "One plan. Places stand side by side, and gear keeps its berth.",
+      "What can be pressed looks pressable. Everything else lies flat.",
+      "One order everywhere: what is it, is it all right, where is it, whose is it, what can I do.",
+      "Looking and choosing are separate. A bearing marks what is inspected, a lit key marks what an action will affect.",
+      "A way back to exactly the row that the player left.",
+      "Controls stand still. Light moves instead."
     ],
     "rules": [
       {
-        "name": "The Bearing Rule",
-        "body": "Point to the current route and the inspected item. A native checkbox marks gear for action. Keep its tick visible when the same object is under inspection.",
+        "name": "The Quiet View Rule",
+        "body": "The view stays in the window while the surfaces scroll over it, and it never moves by itself. Running text never stands on it. Where a heading does, the view steps back behind it.",
         "section": "colors"
       },
       {
+        "name": "The Bearing Rule",
+        "body": "Four corner brackets point at the inspected item. A lit plate and a lit key mark gear for action. Both can be on one item, and neither hides the other.",
+        "section": "colors"
+      },
+      {
+        "name": "The Way Out Rule",
+        "body": "What opens is closed by the same cross in its upper right corner, and by Escape. The name of the cross says where it leads. In a dock the way out stands right after what is held. A key that destroys never stands in between.",
+        "section": "components"
+      },
+      {
+        "name": "The Honest Key Rule",
+        "body": "The bright key is for a press that gives the player what they came for. A bid below the high bid, a load that is too heavy and a point for a skill without an effect never get it, and the reason stands beside the key before the press. The key still works, because the game decides. After a question the way back takes the place of the key that opened it.",
+        "section": "components"
+      },
+      {
+        "name": "The One Meaning Rule",
+        "body": "A press means one thing. The lens is for gear that an action will take together. A single goal gets a mark of its own, such as the pin of a destination. A filter simply lights up. A key that acts at once carries its verb and an arrow.",
+        "section": "components"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "A theme has one family of corners, and one component never mixes two. `--m-cut` sets it for everything: squircle, round or bevel. Sizes come from `--m-round` for a large surface, `--m-round-part` inside one, `--m-round-top` where a surface rests on an edge and `--m-key-round` for keys and fields. True circles are only worlds, dials and lamps.",
+        "section": "components"
+      },
+      {
+        "name": "The Lit Key Rule",
+        "body": "A choice is a push-button that lights up: raised with a dark lens at rest, pressed in and ticked when chosen. The control below it is still the game's own checkbox. It stands in the corner of its card and has a target of 32px, 44px for touch. The whole card takes on the light, and the same light arrives on its token in the dock.",
+        "section": "components"
+      },
+      {
+        "name": "The One Ramp Rule",
+        "body": "Text uses the same few steps on every screen: 12, 13, 14, 15, 16, 18, 20, 22, 26 and 30px, and 34, 40 or 54px for the one sentence or figure that answers a screen's question. No half steps. Where two things need telling apart, change weight or color before size.",
+        "section": "typography"
+      },
+      {
         "name": "The Label Placement Rule",
-        "body": "Repeat Location and Status above their values in comparison and when List reflows. In pinned details, align labels left and values right.",
+        "body": "A label stands above or before its value, or it is left out where the value explains itself. Never set small capitals above a heading.",
         "section": "typography"
       },
       {
         "name": "The Stillness Rule",
-        "body": "A selection can send one glint across the horizon. Pinning a portrait settles the bearing once. Count changes leave the portrait still. Reduced motion keeps the final marks and messages.",
+        "body": "A control keeps its position, its size and its label position on hover, focus, press and release. State shows in color, light, borders and shadow. A changing number has room reserved for it. Renaming opens over the item's own card, and nothing around it moves. [A browser test](tests/e2e/stationary.spec.ts) measures every kind of button.",
         "section": "elevation"
+      },
+      {
+        "name": "The One Press Rule",
+        "body": "A press in a new view is exactly one press on the original page. Meridian never chains two actions and never builds a request. **Original page** is one press away on every screen.",
+        "section": "components"
       }
     ],
     "dos": [
       "Do keep the 2px focus outline visible through reflow and zoom.",
       "Do preserve original controls, notices, costs, disabled states and active edits.",
-      "Do reuse existing game art at its original proportions. Omit missing artwork. Keep neutral placeholders in the fictional preview."
+      "Do reuse existing game art at its original proportions. Omit missing artwork. Keep neutral placeholders in the fictional preview.",
+      "Do say in words what a color or a shape says."
     ],
     "donts": [
-      "Don't change checkboxes during inspection or infer totals beyond this page.",
-      "Don't replace unfamiliar game icons, fetch extra artwork or simulate confirmations."
+      "Don't move, lift or scale a control to show its state.",
+      "Don't give a surface or a status the edge of a key.",
+      "Don't change checkboxes during inspection or count what lies beyond this page. A sum of figures that the page states says how it was made.",
+      "Don't replace unfamiliar game icons, fetch extra artwork or simulate confirmations.",
+      "Don't let one theme place an item where another theme doesn't."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "4261c5e4160fc057f1b9b6200da7285e774a2ba1216147cb2b04754c5b4a8a97"
+    "digest": "8aebd7f70b4135b9785fbe921eeef2517085e76da55ed2058c13d86fc85b1617"
   }
 }

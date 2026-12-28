@@ -1,0 +1,496 @@
+import type { Check, Field, GroupAction, Noun, Reach, Step } from '../features/ships/ledger/model'
+import { gaugeOf, type Ship, type ShipsModel, type Spot } from '../features/ships/model'
+import type { Load } from '../features/screens/load'
+import { painterOf } from '../integration/paint'
+import type { ScreenBinding } from '../integration/screens'
+import { concealed, controlOf, fill, localKeys, noticeOf, wordsOf, type Notice } from './controls'
+import { readInventoryTools, type InventoryTools } from './inventory-tools'
+import { plainLink, safeDestination } from './navigation'
+import type { PageLink, PageMenu } from './page-nav'
+import { factOf, isBlank, linesOf, readMeter, readWhereabouts, type Fact } from './swc'
+
+// The game shows everything that a player owns in one form. Another kind of it, such as vehicles,
+// is one more line here, once its real page has been seen.
+const kinds: readonly { readonly title: string; readonly noun: Noun }[] = [
+  { title: 'Ships', noun: { one: 'ship', many: 'ships' } },
+]
+
+type Kind = (typeof kinds)[number]
+
+/** Only the lists of the player: “My Owned Ships”, “My Assigned Ships” and “My Piloted Ships”. */
+function kindOf(form: HTMLFormElement): Kind | null {
+  const tabs = Array.from(
+    form.querySelectorAll('.inventory_header > .inventory_middle > span > .active > a'),
+    (tab) => wordsOf(tab),
+  )
+  if (!tabs.length) return null
+  return (
+    kinds.find(({ title }) =>
+      tabs.every((tab) =>
+        new RegExp(`^\\[?my (?:owned|assigned|piloted) ${title}\\]?$`, 'iu').test(tab),
+      ),
+    ) ?? null
+  )
+}
+
+const editor = 'input, textarea, select, [contenteditable]'
+const amount = (text: string | null) => (text?.trim() ? Number(text.replaceAll(',', '')) : NaN)
+
+/** The bar draws itself after the page has loaded. Its frame carries the same numbers before that. */
+function readLoad(frame: Element): Load | null {
+  const meter = readMeter(frame)
+  if (meter) return { now: meter.value, max: meter.max }
+  const name = /^(.+)-bar3$/iu.exec(frame.tagName)?.[1]?.toLowerCase() ?? ''
+  const now = amount(frame.getAttribute(name))
+  const max = amount(frame.getAttribute(name + '-max'))
+  return Number.isFinite(now) && Number.isFinite(max) && max >= 0 ? { now, max } : null
+}
+
+const frames: Readonly<Record<string, string>> = {
+  'HULL-BAR3': 'Hull',
+  'SHIELD-BAR3': 'Shields',
+  'IONIC-BAR3': 'Ionic',
+}
+
+function readGauges(cell: Element) {
+  const bars = Array.from(
+    cell.querySelectorAll('hull-bar3, shield-bar3, ionic-bar3, coloured-status-bar3'),
+  ).filter((bar) => !bar.parentElement?.closest('hull-bar3, shield-bar3, ionic-bar3'))
+  return bars.flatMap((bar) => {
+    const name = frames[bar.tagName] ?? bar.getAttribute('icon-title')?.trim() ?? ''
+    const load = readLoad(bar)
+    return name && load ? [gaugeOf(name, load)] : []
+  })
+}
+
+/** “Cal (-2, -309)” is a name and where it is. “(8, 4)” is only the latter. */
+function spotOf({ label, value }: Fact, links: readonly HTMLAnchorElement[] = []): Spot {
+  const [, name = value, at = ''] = /^(.*?)\s*\((-?\d+\s*,\s*-?\d+)\)$/u.exec(value) ?? []
+  const link = name && links.find((candidate) => wordsOf(candidate) === name)
+  return {
+    label,
+    name,
+    at,
+    map: link && safeDestination(link) ? { href: link.href, apart: !!link.target } : null,
+  }
+}
+
+function readPlace(cell: Element) {
+  const { carrier, inside, insideType, room, places, rest } = readWhereabouts(cell)
+  const links = [...cell.querySelectorAll<HTMLAnchorElement>('a[href]')]
+  const spots: Spot[] = []
+  if (room) spots.push(spotOf({ label: 'Room', value: room }))
+  if (inside) spots.push(spotOf({ label: insideType || 'Inside', value: inside }))
+  const lines: Fact[] = carrier ? [{ label: 'Carried by', value: carrier }] : []
+  for (const line of rest) {
+    const spot = spotOf(factOf(line))
+    // A stretch that Meridian has no name for is still the nearest thing to the ship.
+    if (spot.label && spot.at) spots.push(spot)
+    else lines.push(factOf(line))
+  }
+  spots.push(...places.map((place) => spotOf(place, links)))
+  const chain = places.flatMap((place) => spotOf(place).name || []).toReversed()
+  const only = chain.length || inside ? [] : lines.slice(0, 1).map(({ value }) => value)
+  return { spots, lines, moored: !!inside, place: [...chain, ...(inside ? [inside] : only)] }
+}
+
+const stepIds: Readonly<Record<string, string>> = {
+  'set destination': 'course',
+  'show stats': 'stats',
+  'infantry garrison': 'garrison',
+}
+
+const pictured = (element: Element) => {
+  const icon = element.querySelector('img')
+  return (icon?.title || icon?.alt || '').trim()
+}
+
+/** A link leads to its page. One that asks first or opens a window is pressed where it stands. */
+function readStep(element: HTMLElement): Step | null {
+  const label = wordsOf(element) || pictured(element) || element.title.trim()
+  if (!label) return null
+  const step = { id: stepIds[label.toLowerCase()] ?? label, label, reason: '' }
+  if (element instanceof HTMLAnchorElement) {
+    if (!element.hasAttribute('href') || !safeDestination(element)) return null
+    if (plainLink(element))
+      return { ...step, href: element.href, enabled: true, press: () => element.click() }
+  }
+  const control = controlOf(element, label)
+  return control && { ...step, href: null, enabled: control.enabled, press: control.press }
+}
+
+function checkOf(element: HTMLInputElement | null): Check | null {
+  if (element?.type !== 'checkbox') return null
+  const control = controlOf(element)
+  return {
+    on: () => element.checked,
+    enabled: control?.enabled ?? false,
+    press: () => control?.press(),
+  }
+}
+
+/** The seven cells of a row, by what the game calls them. Any other row is new to Meridian. */
+function cellsOf(row: HTMLTableRowElement) {
+  const [select, picture, details, location, status, icons, options, ...others] = row.cells
+  return select &&
+    picture?.matches('.inventory_image') &&
+    details &&
+    location?.matches('.inventory_location') &&
+    status &&
+    icons?.matches('.inventoryStatusIcons') &&
+    options &&
+    !others.length &&
+    Array.from(row.cells).every(({ colSpan }) => colSpan === 1)
+    ? { select, picture, details, location, status, icons, options }
+    : null
+}
+
+function readShip(
+  row: HTMLTableRowElement,
+  added: readonly HTMLTableRowElement[],
+  key: (id: string) => number,
+): Ship | null {
+  const cells = cellsOf(row)
+  const { id, name: known = '', typename = '' } = row.dataset
+  if (!cells || !id || !typename.trim()) return null
+  const { picture, details, icons } = cells
+  const title = details.querySelector(':scope > strong')
+  const written = wordsOf(title)
+  // While the game edits a name in place, the row still says which ship it is.
+  const name = title?.querySelector(editor) ? known.trim() : written
+  if (!name) return null
+
+  const facts = new Map<string, Fact>()
+  for (const line of linesOf(details)) {
+    const fact = factOf(line)
+    if (fact.label && line !== written) facts.set(fact.label.toLowerCase(), fact)
+  }
+  const editing = !!details.querySelector(editor)
+  const person = (role: string) => {
+    const fact = facts.get(role)
+    if (!fact || (editing && !fact.value)) return null
+    return isBlank(fact.value) ? '' : fact.value
+  }
+  const commander = person('commander')
+  const pilot = person('pilot')
+  const info = facts.get('info')?.value ?? ''
+  const where = readPlace(cells.location)
+  const gauges = readGauges(cells.status)
+  const marks = Array.from(icons.querySelectorAll('img'))
+    .filter((icon) => !icon.closest('a, button'))
+    .flatMap((icon) => icon.title.trim() || icon.alt.trim() || [])
+  if (details.querySelector('.protected-asset-font')) marks.push('Protected')
+  const warnings = Array.from(row.querySelectorAll('.warning'), wordsOf)
+  const notes = [cells.status, ...added].flatMap(linesOf).map((text) => ({
+    text,
+    warning: warnings.some((warning) => warning.includes(text)),
+  }))
+  const lines = [
+    ...where.lines,
+    ...Array.from(facts.values()).filter(
+      ({ label, value }) => !/^(?:info|commander|pilot)$/iu.test(label) && !isBlank(value),
+    ),
+  ]
+  const tag = details.querySelector<HTMLAnchorElement>(':scope > a[href]')
+  const image = picture.querySelector<HTMLImageElement>('img')
+  const large = picture.querySelector<HTMLAnchorElement>('a[href][rel~="lightbox"]')
+  const offered = [...icons.querySelectorAll('a'), ...cells.options.querySelectorAll('a, button')]
+  const steps = offered
+    .map((element) => (element instanceof HTMLElement ? readStep(element) : null))
+    .filter((step) => step !== null)
+  return {
+    key: key(id),
+    art: image ? { thumb: painterOf(image, true), full: painterOf(image) } : null,
+    enlarge: large ? () => large.click() : null,
+    name,
+    kind: typename.trim(),
+    tag: tag && safeDestination(tag) ? { text: wordsOf(tag), href: tag.href } : null,
+    info: isBlank(info) ? '' : info,
+    place: where.place,
+    moored: where.moored,
+    spots: where.spots,
+    check: checkOf(cells.select.querySelector('input')),
+    gauges,
+    alarms: gauges.map(({ alarm }) => alarm).filter(Boolean),
+    commander,
+    pilot,
+    lines,
+    marks,
+    notes,
+    steps,
+    more:
+      steps.length < offered.length ||
+      added.some((extra) => !!extra.querySelector(`a, button, ${editor}`)),
+    words: [
+      commander,
+      pilot,
+      info,
+      tag && wordsOf(tag),
+      ...marks,
+      ...notes.map(({ text }) => text),
+      ...lines.map(({ label, value }) => `${label} ${value}`),
+    ].join('\n'),
+  }
+}
+
+/** The rows of the list, or null when one of them is new to Meridian. */
+function readRows(table: HTMLTableElement, key: (id: string) => number) {
+  const ships: Ship[] = []
+  const said = { empty: '', filter: '' }
+  for (const body of table.tBodies) {
+    const [row, ...added] = body.rows
+    if (!row) continue
+    if (row.matches('.inventory_entity_row')) {
+      // A hidden ship could be checked, and then an action would reach further than it says.
+      const ship = concealed(row, table) ? null : readShip(row, added, key)
+      if (!ship) return null
+      ships.push(ship)
+      continue
+    }
+    for (const other of body.rows) {
+      if (other.matches('.header') || concealed(other, table)) continue
+      if (other.matches('.filter_row')) said.filter = wordsOf(other)
+      else if (other.matches('.empty_row')) said.empty = wordsOf(other)
+      else return null
+    }
+  }
+  return new Set(ships.map((ship) => ship.key)).size === ships.length ? { ships, ...said } : null
+}
+
+type Fillable = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+
+function labelOf(control: Fillable): string {
+  const own = wordsOf(control.labels?.[0])
+  if (own) return own
+  const pane = control.closest('.input_pane, .name_panel')
+  return wordsOf(pane?.querySelector('.input_pane_label, .name_panel_label'))
+}
+
+const kindOfField = (control: Fillable): Field['kind'] | null => {
+  if (control instanceof HTMLTextAreaElement) return 'long'
+  if (control instanceof HTMLSelectElement) return control.multiple ? null : 'list'
+  if (control.type === 'checkbox') return 'check'
+  if (control.type === 'radio') return 'pick'
+  return control.type === 'text' ? 'text' : null
+}
+
+function readField(control: Fillable, index: number, group: readonly HTMLInputElement[]) {
+  const kind = kindOfField(control)
+  if (!kind) return null
+  const label =
+    kind === 'pick'
+      ? wordsOf(control.closest('.action_pane_container')?.querySelector(':scope > strong'))
+      : labelOf(control)
+  const beside = control.closest('.name_panel_field, .input_pane_field')
+  const limit =
+    control instanceof HTMLSelectElement || control.maxLength <= 0 ? null : control.maxLength
+  const field: Field = {
+    key: `${index} ${control.name}`,
+    label: label.replace(/\s*:$/u, ''),
+    kind,
+    hint:
+      kind === 'pick'
+        ? ''
+        : linesOf(beside)
+            .join(' ')
+            .replace(/^\(|\)$/gu, ''),
+    limit,
+    enabled: !control.matches(':disabled, [readonly]'),
+    options:
+      control instanceof HTMLSelectElement
+        ? Array.from(control.options, (option) => ({
+            value: option.value,
+            label: option.text.trim(),
+          }))
+        : group.map((radio, at) => ({ value: String(at), label: labelOf(radio) })),
+    value() {
+      if (kind === 'pick') return String(group.findIndex((radio) => radio.checked))
+      if (kind === 'check')
+        return control instanceof HTMLInputElement && control.checked ? 'on' : ''
+      return control.value
+    },
+    set(value) {
+      if (kind === 'pick') group[Number(value)]?.click()
+      else if (kind === 'check') {
+        if (!!value !== (control instanceof HTMLInputElement && control.checked)) control.click()
+      } else if (control.value !== value)
+        // The game answers typing with a list of names that opens beside its own hidden field.
+        fill(control, value, control.matches('.ui-autocomplete-input') ? ['change'] : undefined)
+    },
+  }
+  return field
+}
+
+/** What the open pane asks for, or null when it asks for something new. */
+function readFields(pane: HTMLElement): Field[] | null {
+  if (pane.querySelector('a, button, input:is([type="button"], [type="submit"], [type="file"])'))
+    return null
+  const controls = Array.from(
+    pane.querySelectorAll<Fillable>('input:not([type="hidden"]), textarea, select'),
+  ).filter((control) => !concealed(control, pane))
+  const radios = controls.filter(
+    (control): control is HTMLInputElement =>
+      control instanceof HTMLInputElement && control.type === 'radio',
+  )
+  const fields = controls.flatMap((control, index) => {
+    const group = radios.filter(({ name }) => control.type === 'radio' && name === control.name)
+    return group.length && group[0] !== control ? [] : [readField(control, index, group)]
+  })
+  const read = fields.filter((field) => field !== null)
+  return read.length === fields.length ? read : null
+}
+
+function readAction(form: HTMLFormElement): GroupAction | null {
+  const root = form.querySelector(':scope > .inventory_action_pane')
+  const select = root?.querySelector<HTMLSelectElement>('select#eActionType')
+  const run = root?.querySelector<HTMLInputElement>('input#button-submit')
+  if (!root || !select || !run) return null
+  const options = Array.from(select.options, (option) => ({
+    value: option.value,
+    label: option.text.trim(),
+    offered: !option.hidden && !option.disabled,
+  }))
+  const chosen = select.value
+  const panes = Array.from(root.querySelectorAll<HTMLElement>('.action_pane')).filter(
+    (pane) => !concealed(pane, form),
+  )
+  const [pane] = panes
+  const fields = pane ? readFields(pane) : []
+  const asked = !!chosen && !!root.querySelector(`#action_confirm_pane_${CSS.escape(chosen)}`)
+  const closed = !!chosen && !pane && !!root.querySelector(`#action_pane_${CSS.escape(chosen)}`)
+  const warning = noticeOf(pane?.querySelector('.warning'))
+  // A pane without fields is nothing but its explanation.
+  const help = pane?.querySelector('.action_help_text') ?? (fields?.length ? null : pane)
+  return {
+    prompt: options.find(({ offered }) => !offered)?.label || 'Choose an action',
+    choices: options.filter(({ offered, label }) => offered && label),
+    chosen: () => select.value,
+    choose: (value) => {
+      if (value !== select.value) fill(select, value)
+    },
+    fields: asked ? [] : (fields ?? []),
+    help: warning ? '' : wordsOf(help),
+    note: warning,
+    run: controlOf(run, run.value.trim()),
+    elsewhere: asked
+      ? 'The game asks once more before it does this. Finish it on the original page.'
+      : closed || panes.length > 1 || !fields
+        ? 'Finish this on the original page.'
+        : '',
+  }
+}
+
+/** Only what the game shows right now. It keeps the other messages ready and hidden. */
+function readReach(form: HTMLFormElement): Reach | null {
+  const notice = Array.from(
+    form.querySelectorAll<HTMLElement>(
+      ':scope > :is(#divSelectMsg, #inventory-page-selected, #inventory-page-selected-too-big, #inventory-all-selected)',
+    ),
+  ).find((element) => !concealed(element) && wordsOf(element))
+  if (!notice) return null
+  const link = notice.querySelector<HTMLElement>('a')
+  const way = link && controlOf(link)
+  const text = way ? wordsOf(notice).replace(way.label, '') : wordsOf(notice)
+  return {
+    text: text
+      .replace(/\s+/gu, ' ')
+      .replace(/(?:\s*\.)+$/u, '.')
+      .trim(),
+    way,
+  }
+}
+
+/** A refusal, a question that waits behind the screen, or the page's answer to the last action. */
+function readNotice(form: HTMLFormElement, flash: Element): Notice | null {
+  const refusal = wordsOf(form.querySelector('#inventory_action_errors'))
+  if (refusal) return { text: refusal, warning: true }
+  const question = Array.from(
+    form.querySelectorAll<HTMLElement>('#action_confirm_pane > .action_confirm_pane'),
+  ).find((pane) => !concealed(pane))
+  const title = wordsOf(question?.querySelector('h2'))
+  if (title)
+    return { text: `The game asks: ${title}. Answer it on the original page.`, warning: true }
+  const text = Array.from(flash.querySelectorAll('.flash-msg'), wordsOf).filter(Boolean).join(' ')
+  if (!text) return null
+  const more = flash.querySelector('a, button, input, select')
+  return {
+    text: more ? `${text} The original page has more about this.` : text,
+    warning: !!flash.querySelector('.flash-red'),
+  }
+}
+
+/** The lists stand side by side. The other looks and the game's own tools share a key each. */
+function menusOf(tools: InventoryTools, form: HTMLFormElement): PageMenu[] {
+  const link = (label: string, href: string, current = false, note = ''): PageLink => ({
+    label,
+    note,
+    href,
+    press: null,
+    current,
+  })
+  const mark = form.querySelector<HTMLAnchorElement>('.inventory_select > .bookmark_area > a[href]')
+  const kept = [
+    ...tools.panels.map(({ label, press }) => ({ ...link(label, ''), press })),
+    ...(tools.tags ? [link('Manage Tags', tools.tags)] : []),
+    ...(mark && plainLink(mark) ? [link('Bookmark', mark.href, false, mark.title.trim())] : []),
+  ]
+  return [
+    ...tools.tabs.map(({ label, href, current }) => ({
+      label,
+      links: [link(label, href, current)],
+    })),
+    { label: 'View', links: tools.views.map((view) => link(view.label, view.href, view.current)) },
+    { label: 'Tools', links: kept },
+  ].filter(({ links }) => links.length)
+}
+
+export function bindShips(column: HTMLElement): ScreenBinding | null {
+  const forms = column.querySelectorAll<HTMLFormElement>('div.inventory > form#inventory-form')
+  const form = forms[0]
+  const kind = form && kindOf(form)
+  // The game's answers stand above the list. The screen starts there and repeats them.
+  const flash = column.querySelector<HTMLElement>(':scope > #flashmsgArea')
+  if (!form || !kind || !flash || forms.length > 1) return null
+  const key = localKeys()
+
+  function watch(changed: () => void) {
+    // The game may answer a check, or a press on one of its own keys, with more checks. It changes
+    // them without telling anybody, so look again once it has.
+    const listen = () => {
+      changed()
+      setTimeout(changed)
+    }
+    form?.addEventListener('change', listen)
+    form?.addEventListener('click', listen)
+    return () => {
+      form?.removeEventListener('change', listen)
+      form?.removeEventListener('click', listen)
+    }
+  }
+
+  function read(): ShipsModel | null {
+    if (!form?.isConnected || !kind || !flash) return null
+    const tables = form.querySelectorAll<HTMLTableElement>(':scope > table.inventory_list_table')
+    const tools = readInventoryTools(form)
+    const [table] = tables
+    const rows = table && tables.length === 1 && !concealed(table) ? readRows(table, key) : null
+    if (!rows || !tools) return null
+    const none = tools.choices.find(({ label }) => /^none$/iu.test(label))
+    return {
+      title: kind.title,
+      noun: kind.noun,
+      place: [],
+      notice: readNotice(form, flash),
+      nav: menusOf(tools, form),
+      ...rows,
+      range: tools.pages.length ? tools.range : '',
+      pages: tools.pages,
+      sets: tools.choices.filter((choice) => choice !== none),
+      selectNone: none ? none.choose : null,
+      reach: readReach(form),
+      action: readAction(form),
+      watch,
+    }
+  }
+  return { root: form, also: [flash], read }
+}

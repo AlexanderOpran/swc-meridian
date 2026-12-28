@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { button, compact, select } from './fixture'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { button, compact, infotext, picture, rename, row, select } from './fixture'
 
 // The local preview injects Meridian itself. Do not mount a second extension over it.
 test.beforeEach(({ baseURL }) => {
@@ -14,6 +14,14 @@ async function openBays(page: Page) {
   return page.locator('#listing')
 }
 
+/** A heading says its place, how much gear is there, what all of it shares, and what needs a look. */
+function bay(listing: Locator, place: string, items: number, warnings = 0) {
+  const alert = warnings ? `${warnings} with warnings` : ''
+  return listing.getByRole('heading', {
+    name: new RegExp(`^${place} ${items} items?\\D*${alert}$`),
+  })
+}
+
 test('location and list layouts change Tab order without moving native controls or changing the submission', async ({
   page,
 }) => {
@@ -23,18 +31,21 @@ test('location and list layouts change Tab order without moving native controls 
   const check = select(page, 'Deepwell')
   await check.check()
   await select(page, 'Hearthlight').check()
-  const group = page.getByRole('textbox', { name: 'Group name' })
-  await group.fill('Unsubmitted assignment')
+  const note = await infotext(page)
+  await note.fill('Unsubmitted words')
   const form = page.locator('form#inventory-form')
   const payload = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node)])
   const original = await payload()
   expect(original).toEqual([
     ['items', '70101'],
     ['items', '70102'],
-    ['group', 'Unsubmitted assignment'],
+    ['eActionType', '24'],
+    ['autocomplete_ap1', ''],
+    ['strNewName', ''],
+    ['infotext', 'Unsubmitted words'],
   ])
-  const firstEnd = button(page, 'Rename Northline 4')
-  const nextInPlace = page.getByRole('link', { name: 'View Hearthlight', exact: true })
+  const firstEnd = button(page, 'Edit Northline 4')
+  const nextInPlace = picture(page, 'Hearthlight')
   await firstEnd.press('Tab')
   await expect(nextInPlace).toBeFocused()
   await page.keyboard.press('Shift+Tab')
@@ -56,7 +67,7 @@ test('location and list layouts change Tab order without moving native controls 
       ),
   ).toBe(true)
   expect(await payload()).toEqual(original)
-  await expect(button(page, 'Compare 2 selected here')).toBeVisible()
+  await expect(button(page, 'Compare 2 items')).toBeVisible()
 })
 
 test('jump starts keyboard navigation at the chosen location on a compact screen', async ({
@@ -81,15 +92,13 @@ test('jump starts keyboard navigation at the chosen location on a compact screen
   await expect(target).toBeFocused()
   await expect(target).toContainText('2 with warnings')
   await page.keyboard.press('Enter')
-  const place = listing.getByRole('heading', { name: 'Farwater 3 items 2 with warnings' })
-  await expect(place).toBeInViewport({ ratio: 1 })
+  await expect(bay(listing, 'Farwater', 3, 2)).toBeInViewport({ ratio: 1 })
   await expect(button(page, 'Inspect Beacon reserve')).toBeFocused()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.keyboard.press('Tab')
-  const first = listing.getByRole('row').filter({ has: select(page, 'Beacon reserve') })
-  await expect(first.getByRole('link', { name: 'Power cell' })).toBeFocused()
-  await button(page, 'Rename Beacon reserve').press('Tab')
-  await expect(page.getByRole('link', { name: 'View Emberhand' })).toBeFocused()
+  await expect(select(page, 'Beacon reserve')).toBeFocused()
+  await button(page, 'Edit Beacon reserve').press('Tab')
+  await expect(picture(page, 'Emberhand')).toBeFocused()
 })
 
 test('warning review follows the visible locations even with an unrelated search and checked items', async ({
@@ -99,32 +108,37 @@ test('warning review follows the visible locations even with an unrelated search
   const check = select(page, 'Beacon reserve')
   await check.check()
   const finder = page.getByRole('searchbox', { name: 'Find an item' })
-  await finder.fill('Ready')
+  await finder.fill('gauntlet')
   const review = button(page, '4 with warnings')
   await review.press('Enter')
   const detail = page.getByRole('dialog', { name: 'Item details' })
   const identity = detail.getByRole('heading')
-  await expect(detail.getByText('Items with warnings')).toBeVisible()
+  const steps = page.getByRole('group', { name: 'Items with warnings' })
+  await expect(steps.getByText('1 of 4')).toBeVisible()
   await expect(identity).toHaveText('Deepwell')
   await expect(detail.getByText('Replace filter')).toBeVisible()
-  await expect(button(page, 'Previous item')).toBeDisabled()
-  const next = button(page, 'Next item')
-  await next.press('Enter')
+  await expect(button(page, 'Previous warning')).toBeDisabled()
+  const next = button(page, 'Next warning')
+  await expect(next).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(identity).toHaveText('Beacon reserve')
-  await expect(detail.getByText('Selected on this page')).toBeVisible()
+  await expect(detail.getByText('Selected', { exact: true })).toBeVisible()
   await next.press('Enter')
   await expect(identity).toHaveText('Coastal survey')
-  await expect(detail.getByText('Not selected for actions')).toBeVisible()
+  await expect(detail.getByText('Not selected. 1 other is selected')).toBeVisible()
   await next.press('Enter')
   await expect(identity).toHaveText(/^Samples from the western basin/)
   await expect(detail.getByText('Seal damaged')).toBeVisible()
   await expect(next).toBeDisabled()
-  await button(page, 'Previous item').press('Enter')
+  await page.keyboard.press('ArrowLeft')
   await expect(identity).toHaveText('Coastal survey')
+  await expect(next).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(button(page, 'Back to items')).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(review).toBeFocused()
   await expect(check).toBeChecked()
-  await expect(finder).toHaveValue('Ready')
+  await expect(finder).toHaveValue('gauntlet')
   await expect(page.locator('#listing :checked')).toHaveCount(1)
 })
 
@@ -133,16 +147,16 @@ test('a native warning update refreshes the count and returns focus when review 
 }) => {
   const listing = await openBays(page)
   await button(page, '4 with warnings').click()
-  await expect(button(page, 'Back to items')).toBeFocused()
-  await listing.getByText('Replace filter', { exact: true }).evaluate((status) => {
-    status.classList.remove('warning')
-    status.textContent = 'Ready'
-  })
+  await expect(button(page, 'Next warning')).toBeFocused()
+  await row(page, 'Deepwell')
+    .locator('td > .warning')
+    .evaluate((status) => {
+      status.classList.remove('warning')
+      status.textContent = 'Ready'
+    })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(button(page, '3 with warnings')).toBeFocused()
-  await expect(
-    listing.getByRole('heading', { name: 'Ember Quay 4 items', exact: true }),
-  ).toBeVisible()
+  await expect(bay(listing, 'Ember Quay', 4)).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('Beacon reserve')
 })
@@ -153,40 +167,35 @@ test('moving an item updates its location, warnings and Tab order while preservi
   const listing = await openBays(page)
   const check = select(page, 'Deepwell')
   await check.check()
-  await button(page, 'Rename Deepwell').click()
-  const editor = page.getByRole('textbox', { name: 'Item name' })
+  const editor = await rename(page, 'Deepwell')
   await editor.fill('Draft designation')
-  const row = listing.getByRole('row').filter({ has: check })
-  await row.getByRole('link', { name: 'Ember Quay' }).evaluate((place) => {
-    place.textContent = 'Aster Vale'
-  })
-  await expect(
-    listing.getByRole('heading', { name: 'Aster Vale 6 items 1 with warnings' }),
-  ).toBeVisible()
-  await expect(
-    listing.getByRole('heading', { name: 'Ember Quay 3 items', exact: true }),
-  ).toBeVisible()
+  await row(page, 'Deepwell')
+    .locator('.inventory_location em')
+    .evaluate((place) => {
+      place.textContent = 'Aster Vale'
+    })
+  await expect(bay(listing, 'Aster Vale', 6, 1)).toBeVisible()
+  await expect(bay(listing, 'Ember Quay', 3)).toBeVisible()
   await expect(editor).toBeFocused()
   await expect(editor).toHaveValue('Draft designation')
-  await button(page, 'Rename Northline 4').press('Tab')
-  await expect(row.getByRole('link', { name: 'View Deepwell' })).toBeFocused()
+  await button(page, 'Edit Northline 4').press('Tab')
+  await expect(picture(page, 'Deepwell')).toBeFocused()
   await expect(check).toBeChecked()
 })
 
 test('a focused draft and its selection follow the same item across shelves and columns', async ({
   page,
 }) => {
-  const listing = await openBays(page)
+  await openBays(page)
   await select(page, 'Hearthlight').check()
-  await button(page, 'Rename Deepwell').click()
-  const editor = page.getByRole('textbox', { name: 'Item name' })
+  const editor = await rename(page, 'Deepwell')
   await editor.fill('Deepwell repair cycle')
   const original = await editor.elementHandle()
   await editor.evaluate((input: HTMLInputElement) => input.setSelectionRange(9, 15))
 
-  const hidden = listing.locator('tr[data-name="Hearthlight"]')
+  const hidden = row(page, 'Hearthlight')
   await hidden.evaluate((row) => row.setAttribute('hidden', ''))
-  await expect(page.getByText('1 checked in hidden rows')).toBeVisible()
+  await expect(page.getByText('1 out of view')).toBeVisible()
   async function expectDraftAt(viewport: typeof compact) {
     await page.setViewportSize(viewport)
     await expect(editor).toBeInViewport({ ratio: 1 })
@@ -207,25 +216,23 @@ test('a focused draft and its selection follow the same item across shelves and 
   await expectDraftAt({ width: 1920, height: 1080 })
   await expectDraftAt({ width: 1366, height: 768 })
   await expect(hidden.locator('input')).toBeChecked()
+  // The next line of the same card is one step away.
   await page.keyboard.press('Tab')
-  await expect(button(page, 'Save')).toBeFocused()
+  await expect(row(page, 'Deepwell').getByRole('button', { name: 'Engineering' })).toBeFocused()
 })
 
 test('reflow respects a player who scrolled a focused draft out of view', async ({ page }) => {
   await page.setViewportSize(compact)
   const listing = await openBays(page)
-  await button(page, 'Rename Deepwell').click()
-  const editor = page.getByRole('textbox', { name: 'Item name' })
+  const editor = await rename(page, 'Deepwell')
   await editor.fill('Keep this draft')
   await expect(editor).toBeInViewport()
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await expect(editor).not.toBeInViewport()
 
   await page.setViewportSize({ width: 430, height: 760 })
-  await listing
-    .locator('tr[data-name="Hearthlight"]')
-    .evaluate((row) => row.setAttribute('hidden', ''))
-  await expect(listing.getByRole('heading', { name: 'Aster Vale 4 items' })).toBeVisible()
+  await row(page, 'Hearthlight').evaluate((node) => node.setAttribute('hidden', ''))
+  await expect(bay(listing, 'Aster Vale', 4)).toBeVisible()
   await expect(editor).toBeFocused()
   await expect(editor).toHaveValue('Keep this draft')
   await expect(editor).not.toBeInViewport()
@@ -235,26 +242,26 @@ test('reflow respects a player who scrolled a focused draft out of view', async 
 test('native hidden checks stay in the form without reserving a blank place in the grid', async ({
   page,
 }) => {
-  const listing = await openBays(page)
+  await openBays(page)
   const check = select(page, 'Deepwell')
   await check.check()
-  const row = listing.locator('tr[data-name="Deepwell"]')
-  const secondTile = listing.locator('tr[data-name="Hearthlight"]')
+  const gear = row(page, 'Deepwell')
+  const secondTile = row(page, 'Hearthlight')
   const position = () =>
     secondTile.evaluate((node) => {
       const box = node.getBoundingClientRect()
       return [box.x + window.scrollX, box.y + window.scrollY]
     })
   const before = await position()
-  await row.evaluate((node) => node.setAttribute('hidden', ''))
-  await expect(page.getByText('1 checked in hidden rows')).toBeVisible()
+  await gear.evaluate((node) => node.setAttribute('hidden', ''))
+  await expect(page.getByText('1 out of view')).toBeVisible()
   await expect(button(page, '3 with warnings')).toBeVisible()
   expect(await position()).toEqual(before)
-  await expect(row.locator('input')).toBeChecked()
-  await row.evaluate((node) => node.removeAttribute('hidden'))
+  await expect(gear.locator('input')).toBeChecked()
+  await gear.evaluate((node) => node.removeAttribute('hidden'))
   await expect(check).toBeChecked()
   await expect(button(page, '4 with warnings')).toBeVisible()
-  await expect(page.getByText('1 checked in hidden rows')).toHaveCount(0)
+  await expect(page.getByText('1 out of view')).toHaveCount(0)
 })
 
 test('a new native caption suspends grouping without replacing an active editor or checked row', async ({
@@ -263,8 +270,7 @@ test('a new native caption suspends grouping without replacing an active editor 
   const listing = await openBays(page)
   const check = select(page, 'Hearthlight')
   await check.check()
-  await button(page, 'Rename Deepwell').click()
-  const editor = page.getByRole('textbox', { name: 'Item name' })
+  const editor = await rename(page, 'Deepwell')
   await editor.fill('Draft designation')
   await listing.evaluate((table) => {
     const caption = document.createElement('caption')
@@ -320,6 +326,6 @@ test('browsers without grid reading order retain List and native keyboard order'
   await expect(button(page, 'Inspect Deepwell')).toBeVisible()
   await expect(page.getByRole('group', { name: 'Item layout' })).toHaveCount(0)
   await expect(page.locator('#listing caption')).toHaveCount(0)
-  await button(page, 'Rename Northline 4').press('Tab')
+  await button(page, 'Edit Northline 4').press('Tab')
   await expect(select(page, 'Deepwell')).toBeFocused()
 })

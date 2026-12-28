@@ -1,0 +1,477 @@
+@import url('./base.css');
+@import url('./glyphs.css');
+
+/* What every new screen shares: its heading, the way back to the original page, gauges and
+ * the pieces a hand learns once. Each screen brings its own layout. */
+:host(meridian-screen) {
+  container-type: inline-size;
+}
+
+.spoken {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.screen {
+  --pad: clamp(12px, 1.6cqi, 28px);
+
+  min-height: calc(100dvh - 54px);
+  color: var(--m-text);
+}
+
+/* The original page follows right below its heading. */
+.screen:has(.original[aria-pressed='true']) {
+  min-height: 0;
+}
+
+.screen-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 60px;
+  padding: 8px var(--pad);
+}
+
+.screen-head h1 {
+  flex: none;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+
+.screen-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  min-width: 0;
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 480;
+}
+
+.screen-place svg {
+  color: var(--m-accent);
+}
+
+/* The divider ends a part, so a line never begins with one. */
+.screen-place span:not(:last-child)::after {
+  content: '/';
+  margin-inline-start: 7px;
+  color: var(--m-control);
+}
+
+.screen-place span:last-child {
+  color: var(--m-text);
+  font-weight: 560;
+}
+
+.original {
+  flex: none;
+  margin-inline-start: auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+/* The page's own menus. The rail has the rest. */
+.page-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  min-width: 0;
+
+  /* More links than the line has room for run on under the finger. */
+  padding-block: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.page-nav + .original {
+  margin-inline-start: 0;
+}
+
+.page-nav .key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: var(--m-key-round);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The page that is open keeps its key down. */
+.page-nav .key[aria-current] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+}
+
+.page-nav .key[aria-current]:is(:hover, :focus-visible) {
+  background: var(--m-key-on-lit);
+}
+
+.page-menu {
+  display: block;
+  anchor-scope: --page-menu;
+}
+
+.page-menu > .key {
+  anchor-name: --page-menu;
+}
+
+.page-links {
+  position: fixed;
+  position-anchor: --page-menu;
+  inset: auto;
+  top: anchor(bottom, 60px);
+  right: max(8px, anchor(right, 8px));
+  box-sizing: border-box;
+  width: max-content;
+  min-width: max(172px, anchor-size(width));
+  max-width: calc(100vw - 16px);
+  margin: 6px 0 0;
+  padding: 6px;
+  color: var(--m-text);
+  background: var(--m-panel);
+  border: 0;
+  border-radius: var(--m-round-part);
+  box-shadow:
+    inset 0 0 0 1px var(--m-plate-edge),
+    var(--m-lift);
+}
+
+.page-links:popover-open {
+  display: grid;
+}
+
+.page-links :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--m-key-round);
+  background: transparent;
+  color: var(--m-text);
+  font: 500 14px/1.35 var(--m-font);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.page-links :is(a, button):is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+}
+
+.page-links :is(a, button):active {
+  box-shadow: var(--m-press);
+}
+
+.page-links [aria-current] {
+  color: var(--m-accent);
+}
+
+/* A gauge states its numbers first. The bar only repeats them. */
+.load {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.load-label {
+  color: var(--m-soft);
+}
+
+.load-words {
+  color: var(--m-dim);
+  white-space: nowrap;
+}
+
+.load-words b {
+  color: var(--m-text);
+  font-weight: 600;
+}
+
+.load-turn {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 5px;
+  background: currentcolor;
+  clip-path: polygon(0 38%, 55% 38%, 55% 8%, 100% 50%, 55% 92%, 55% 62%, 0 62%);
+}
+
+.load-bar {
+  position: relative;
+  grid-column: 1 / -1;
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--m-gauge-track);
+  box-shadow: inset 0 0 0 1px var(--m-plate-edge);
+}
+
+.load-fill,
+.load-ghost {
+  position: absolute;
+  inset-block: 0;
+}
+
+.load-fill {
+  inset-inline-start: 0;
+  background: var(--m-gauge);
+}
+
+/* What a choice would add stands out against what is already there. */
+.load-ghost {
+  background: repeating-linear-gradient(
+    115deg,
+    var(--m-accent) 0 3px,
+    color-mix(in srgb, var(--m-accent) 34%, var(--m-gauge-track)) 3px 6px
+  );
+}
+
+.load-ghost.less {
+  background: repeating-linear-gradient(115deg, var(--m-gauge) 0 2px, var(--m-gauge-track) 2px 6px);
+}
+
+.over .load-ghost {
+  background: var(--m-warn);
+}
+
+.over .load-next {
+  color: var(--m-warn);
+}
+
+/* Where to go is one choice out of several, so it never wears the box of a set. An open sight waits
+ * beside every place. The chosen one closes its ring, fills and sets its bearings. */
+.pin {
+  --pin-line: var(--m-soft);
+  --pin-lit: var(--m-accent);
+  --pin-well: var(--m-lens);
+  --pin-ink: var(--m-check-ink);
+  --pin-shade: rgb(0 5 10 / 72%);
+  --pin-gloss: rgb(240 255 250 / 62%);
+  --pin-width: 2;
+
+  overflow: visible;
+}
+
+.pin path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pin :is(.pin-well, .pin-ring) {
+  d: path('M12 4.4a7.6 7.6 0 0 1 0 15.2 7.6 7.6 0 0 1 0-15.2z');
+}
+
+.pin .pin-well {
+  fill: var(--pin-well);
+}
+
+.pin .pin-ring {
+  stroke: var(--sight, var(--pin-line));
+  stroke-width: var(--pin-width);
+  stroke-dasharray: 16 9;
+  stroke-dashoffset: -4.5;
+}
+
+/* Light from above: a shadow inside the open sight, a gloss on the closed one. */
+.pin .pin-shade {
+  d: path('M6.7 10.4a5.5 5.5 0 0 1 10.6 0');
+  stroke: var(--pin-shade);
+  stroke-width: 1.6;
+}
+
+.pin .pin-ticks {
+  stroke: var(--pin-lit);
+  stroke-width: 2.2;
+  opacity: 0;
+}
+
+.pin .pin-core {
+  fill: var(--pin-ink);
+  opacity: 0;
+}
+
+:is([aria-pressed='true'] > .pin, .pin.set) {
+  --pin-well: var(--pin-lit);
+  --pin-shade: var(--pin-gloss);
+
+  & .pin-ring {
+    stroke: var(--pin-lit);
+    stroke-dasharray: 25 0;
+    stroke-dashoffset: 0;
+  }
+
+  & :is(.pin-ticks, .pin-core) {
+    opacity: 1;
+  }
+}
+
+/* Printed: one even line and flat color. */
+:host([data-meridian-theme='daywatch']) .pin {
+  --pin-line: var(--m-dim);
+  --pin-shade: transparent;
+  --pin-gloss: transparent;
+  --pin-width: 1.7;
+
+  & path {
+    stroke-linecap: butt;
+  }
+
+  & .pin-ticks {
+    stroke-width: 1.8;
+  }
+}
+
+/* Cut: the same sight without a curve. */
+:host([data-meridian-theme='eclipse']) .pin {
+  --pin-shade: transparent;
+  --pin-gloss: rgb(255 255 255 / 68%);
+  --pin-width: 1.8;
+
+  & path {
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+  }
+
+  & :is(.pin-well, .pin-ring) {
+    d: path('M12 3.6 20.4 12 12 20.4 3.6 12z');
+  }
+
+  & .pin-shade {
+    d: path('M5.4 12 12 5.4 18.6 12');
+    stroke-width: 1.2;
+  }
+
+  & .pin-ticks {
+    stroke-width: 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [aria-pressed='true'] > .pin .pin-ring {
+    animation: pin-closes 200ms var(--m-settle);
+  }
+
+  [aria-pressed='true'] > .pin .pin-ticks {
+    stroke-dasharray: 3.4 4;
+    animation: pin-bears 200ms 60ms var(--m-settle) backwards;
+  }
+}
+
+@keyframes pin-closes {
+  from {
+    stroke-dasharray: 16 9;
+    stroke-dashoffset: -4.5;
+  }
+}
+
+@keyframes pin-bears {
+  from {
+    stroke-dashoffset: 3.4;
+  }
+}
+
+/* What closes a thing stands in its upper right corner, and it is a key like any other. */
+.close-key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0 0 1px;
+}
+
+/* A thumb gets more than it sees. */
+@media (pointer: coarse), (width <= 600px) {
+  .close-key::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+.excess,
+.warning {
+  color: var(--m-warn);
+}
+
+.art {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .load-fill {
+    transition: inline-size 240ms var(--m-settle);
+  }
+}
+
+/* The name of the craft keeps its line. The keys beside it run on under the finger. */
+@container (620px <= width < 1000px) {
+  .screen-place:has(+ .page-nav) {
+    flex: none;
+    max-width: 46%;
+  }
+}
+
+@container (width < 620px) {
+  .screen-head {
+    flex-wrap: wrap;
+    min-height: 54px;
+    padding-block: 6px;
+  }
+
+  .screen-head h1 {
+    font-size: 20px;
+  }
+
+  .screen-place {
+    order: 3;
+    flex-basis: 100%;
+    padding-block-end: 6px;
+  }
+
+  .original {
+    min-height: 44px;
+  }
+
+  .page-nav {
+    order: 4;
+    flex-basis: 100%;
+    margin-inline: calc(-1 * var(--pad));
+    padding: 2px var(--pad) 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .page-nav + .original {
+    margin-inline-start: auto;
+  }
+
+  .page-nav .key,
+  .page-links :is(a, button) {
+    min-height: 44px;
+  }
+}

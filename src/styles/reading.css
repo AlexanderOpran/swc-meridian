@@ -1,0 +1,467 @@
+/* One reading, first as a preview and then pinned. The facts keep their place between the two.
+ * Only the last row changes, from a cue to the controls. */
+.item-inspection:popover-open {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.item-inspection.floating-detail:not([data-sheet]) {
+  /* Above or below its card, a reading scrolls before it covers what it describes. */
+  max-height: min(calc(100dvh - 24px), max(210px, var(--m-reading-space, 100dvh)));
+}
+
+.item-detail {
+  --pad: 14px;
+  --gap: 12px;
+  --fade: 30px;
+
+  display: grid;
+  flex: 1 1 auto;
+
+  /* No part gives way to another one. What does not fit scrolls. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: var(--gap);
+  min-height: 0;
+  padding: var(--pad) var(--pad) calc(var(--pad) - var(--gap));
+  container-type: scroll-state;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+
+/* A reading that goes on fades at its lower end, until its last line is in view. The fade is
+ * a row without height, so the last gap of the grid is taken out of the padding. */
+.item-detail::after {
+  content: '';
+  position: sticky;
+  z-index: 1;
+  bottom: calc(var(--gap) - var(--pad));
+  align-self: end;
+  height: var(--fade);
+  margin: calc(-1 * var(--fade)) calc(-1 * var(--pad)) calc(var(--gap) - var(--pad));
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(transparent, var(--m-panel) 92%);
+}
+
+@container scroll-state(scrollable: bottom) {
+  .item-detail::after {
+    opacity: 1;
+  }
+}
+
+.item-detail:focus-visible {
+  outline: 2px solid var(--m-accent);
+  outline-offset: -3px;
+}
+
+/* The object is the largest thing in a reading. It stands on a stage as wide as the panel, with
+ * the world of its place behind it. Amber light means that it needs attention. */
+.stage {
+  --lamp: var(--tone);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  min-height: 132px;
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+  padding: 14px 42px 13px var(--pad);
+  overflow: clip;
+  background:
+    radial-gradient(
+      62% 96% at 78% 44%,
+      color-mix(in srgb, var(--lamp) 34%, transparent),
+      transparent
+    ),
+    var(--m-stage);
+}
+
+.stage.alert {
+  --lamp: var(--m-warn-line);
+}
+
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--m-rule), var(--lamp) 78%, var(--m-rule));
+}
+
+.stage-world {
+  position: absolute;
+  z-index: -1;
+  inset: auto -66px -92px auto;
+  opacity: 0.34;
+  mask-image: linear-gradient(200deg, #000 22%, transparent 66%);
+}
+
+.item-inspection .item-detail .stage .artwork {
+  align-self: center;
+  width: 104px;
+  height: 104px;
+  border: 0;
+  overflow: visible;
+  background: none;
+}
+
+.item-inspection .item-detail .stage .artwork canvas {
+  max-width: 78px;
+  max-height: 78px;
+}
+
+.item-identity {
+  min-width: 0;
+}
+
+.stage.bare .item-identity {
+  grid-column: 1 / -1;
+}
+
+.item-identity h2 {
+  font-size: 20px;
+  font-optical-sizing: auto;
+  font-weight: 620;
+  letter-spacing: -0.024em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.item-identity p {
+  margin-top: 3px;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.check-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 5px;
+  margin-top: 6px;
+  color: var(--m-accent);
+  font-size: 13px;
+  font-weight: 540;
+  line-height: 17px;
+}
+
+.check-state.unmarked {
+  color: var(--m-soft);
+  font-weight: 460;
+}
+
+/* The state of the item, and the measurement behind it. A calm one is a line like any other.
+ * Only a warning gets a ground of its own. */
+.item-state {
+  display: grid;
+  gap: 7px;
+  padding: 0 2px;
+  color: var(--m-text);
+  font-weight: 540;
+  line-height: 1.35;
+}
+
+.item-state.alert {
+  padding: 9px 12px 10px;
+  border-radius: var(--m-round-part);
+  background: var(--m-warning-bg);
+}
+
+.item-alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--m-warn);
+  font-weight: 590;
+}
+
+/* One fact per line. The labels share an edge and so do the answers, so the eye runs down. */
+.item-detail dl {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-inline: 2px;
+}
+
+.item-detail dl > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.item-detail dt {
+  color: var(--m-dim);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.item-detail dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 490;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.item-detail .reading-place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stop-line small {
+  color: var(--m-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop-line a {
+  color: var(--m-text);
+  text-decoration: underline color-mix(in srgb, currentcolor 34%, transparent) 1px;
+  text-underline-offset: 3px;
+}
+
+.stop-line a:is(:hover, :focus-visible) {
+  color: var(--m-accent);
+  text-decoration-color: currentcolor;
+}
+
+.status-line {
+  display: block;
+}
+
+.status-line.warning {
+  font-weight: 570;
+}
+
+.status-line svg {
+  margin-right: 5px;
+  vertical-align: -3px;
+}
+
+/* A share of a whole, drawn under the game's own words for it. */
+.status-line.measured {
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.gauge {
+  display: block;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: linear-gradient(var(--m-gauge), var(--m-gauge)) 0 0 / var(--m-level, 0%) 100%
+    no-repeat var(--m-gauge-track);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-gauge) 34%, transparent);
+}
+
+.low .gauge {
+  background-image: linear-gradient(var(--m-warn), var(--m-warn));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-warn) 42%, transparent);
+}
+
+.reading-foot {
+  display: flex;
+  flex: none;
+  order: 1;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 46px;
+  padding: 4px 6px;
+  border-top: 1px solid var(--m-rule);
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.reading-foot button {
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.pin-cue {
+  padding-inline: 14px;
+}
+
+.pin-cue svg {
+  color: var(--m-accent);
+}
+
+.pin-cue kbd {
+  color: var(--m-soft);
+}
+
+/* The way out of a reading, a comparison and every other panel is in the same corner. */
+.reading-foot .return-to-list {
+  position: absolute;
+  z-index: 1;
+  inset: 7px 7px auto auto;
+  padding: 0;
+}
+
+.esc-cue {
+  padding-inline-start: 8px;
+}
+
+.reading-foot .log-action {
+  gap: 6px;
+  width: auto;
+  margin: 0 0 0 auto;
+  color: var(--m-soft);
+}
+
+.item-inspection .step-controls {
+  gap: 2px;
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 520;
+}
+
+.item-inspection .step-count {
+  min-width: 58px;
+  text-align: center;
+}
+
+/* A finger needs more than a pointer does, beside the card as much as in a sheet. */
+@media (pointer: coarse) {
+  .reading-foot button {
+    min-height: 44px;
+  }
+}
+
+/* A sheet stands on the lower edge, so its last row is always under the same thumb. */
+.item-inspection[data-sheet] {
+  max-height: min(66dvh, 460px);
+}
+
+[data-sheet] .reading-foot {
+  gap: 2px;
+  min-height: 56px;
+}
+
+[data-sheet] .reading-foot button {
+  min-height: 46px;
+}
+
+[data-sheet] .reading-foot .return-to-list {
+  inset: 4px 4px auto auto;
+  width: 46px;
+}
+
+[data-sheet] .stage {
+  padding-inline-end: 52px;
+}
+
+[data-sheet] .esc-cue,
+[data-sheet] .reading-foot:not(:has(.log-action, .step-controls)) {
+  display: none;
+}
+
+[data-sheet] .step-controls {
+  margin-inline: auto;
+}
+
+[data-sheet] .step-controls .icon-button {
+  width: 48px;
+  height: 46px;
+}
+
+[data-sheet] .reading-foot .log-action {
+  margin: 0;
+}
+
+/* Beside its card, a reading is turned from the deck or with the arrow keys. */
+.item-inspection:not([data-sheet]) .step-controls {
+  display: none;
+}
+
+.item-inspection .step-controls .icon-button:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (width < 380px) {
+  [data-sheet] .step-controls .icon-button {
+    width: 44px;
+  }
+
+  .item-inspection .step-count {
+    min-width: 50px;
+  }
+
+  [data-sheet] .reading-foot .log-action {
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  [data-sheet] .log-action span {
+    display: none;
+  }
+}
+
+/* Under a row with little space, the picture is a badge beside the name. */
+[data-tight] .item-detail {
+  --gap: 10px;
+}
+
+[data-tight] .stage {
+  align-items: center;
+  min-height: 82px;
+  padding-block: 9px;
+}
+
+.item-inspection[data-tight] .item-detail .stage .artwork {
+  width: 60px;
+  height: 60px;
+}
+
+.item-inspection[data-tight] .item-detail .stage .artwork canvas {
+  max-width: 46px;
+  max-height: 46px;
+}
+
+/* A short window keeps the name and the state together above the fold of the panel. */
+@media (height < 505px) {
+  .item-detail {
+    --pad: 11px;
+    --gap: 9px;
+
+    /* Shorter than the ground of a warning, so the fade never dims its words. */
+    --fade: 10px;
+  }
+
+  .stage {
+    min-height: 0;
+    padding-block: 7px;
+  }
+
+  .item-inspection .item-detail .stage .artwork {
+    width: 64px;
+    height: 64px;
+  }
+
+  .item-inspection .item-detail .stage .artwork canvas {
+    max-width: 50px;
+    max-height: 50px;
+  }
+
+  .item-identity h2 {
+    font-size: 17px;
+    text-wrap: wrap;
+  }
+
+  .check-state {
+    margin-top: 3px;
+  }
+
+  .item-inspection[data-sheet] {
+    max-height: 78dvh;
+  }
+}

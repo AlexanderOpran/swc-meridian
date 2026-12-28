@@ -21,11 +21,22 @@ describe('extension settings', () => {
   it('keeps legacy switches and writes the default theme only when a preference changes', async () => {
     const legacy = { enabled: false, redesign: true, tools: false }
     await fakeBrowser.storage.local.set({ preferences: legacy })
-    expect(await preferences.get()).toEqual({ ...legacy, theme: 'sounding' })
+    expect(await preferences.get()).toEqual({ ...legacy, theme: 'nightwatch', layout: 'places' })
     expect(await fakeBrowser.storage.local.get('preferences')).toEqual({ preferences: legacy })
     await preferences.set('enabled', true)
     expect(await fakeBrowser.storage.local.get('preferences')).toEqual({
-      preferences: { ...legacy, enabled: true, theme: 'sounding' },
+      preferences: { ...legacy, enabled: true, theme: 'nightwatch', layout: 'places' },
+    })
+  })
+
+  it('keeps a theme saved under its former name and stores the new one on the next change', async () => {
+    const saved = { ...defaults, redesign: false, theme: 'sounding' }
+    await fakeBrowser.storage.local.set({ preferences: saved })
+    expect(await preferences.get()).toEqual({ ...saved, theme: 'nightwatch' })
+    expect(await fakeBrowser.storage.local.get('preferences')).toEqual({ preferences: saved })
+    await preferences.set('tools', false)
+    expect(await fakeBrowser.storage.local.get('preferences')).toEqual({
+      preferences: { ...saved, tools: false, theme: 'nightwatch' },
     })
   })
 
@@ -52,11 +63,25 @@ describe('extension settings', () => {
       redesign: false,
       tools: false,
       theme: 'daywatch',
+      layout: 'places',
     })
     expect(changed).toHaveBeenCalledTimes(3)
     stop()
     await preferences.set('enabled', false)
     expect(changed).toHaveBeenCalledTimes(3)
+  })
+
+  it('keeps the item layout without asking open tabs to start over', async () => {
+    const changed = vi.fn()
+    const stop = preferences.watch(changed)
+    await preferences.set('layout', 'list')
+    expect((await preferences.get()).layout).toBe('list')
+    expect(changed).not.toHaveBeenCalled()
+    await preferences.set('theme', 'eclipse')
+    expect(changed).toHaveBeenCalledTimes(1)
+    expect((await preferences.get()).layout).toBe('list')
+    expect(readPreferences({ ...defaults, layout: 'shelves' })).toEqual(defaults)
+    stop()
   })
 
   it('does not replace settings with defaults after a failed read or write', async () => {
@@ -73,12 +98,16 @@ describe('messages between the game and extension', () => {
   it('accepts just the approved commands, without page data', () => {
     expect(isRequest({ type: 'meridian:preferences' })).toBe(true)
     expect(isRequest({ type: 'meridian:log' })).toBe(true)
+    expect(isRequest({ type: 'meridian:layout-list' })).toBe(true)
+    expect(isRequest({ type: 'meridian:layout-places' })).toBe(true)
     for (const message of [
       null,
       1,
       'meridian:log',
       { type: 'save' },
       { type: 'meridian:log', body: 'x' },
+      { type: 'meridian:layout-list', items: 'x' },
+      { type: 'meridian:layout-other' },
     ]) {
       expect(isRequest(message)).toBe(false)
     }

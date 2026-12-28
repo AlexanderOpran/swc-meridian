@@ -4,18 +4,21 @@ import BrandMark from '../ui/BrandMark.vue'
 import UiIcon from '../ui/UiIcon.vue'
 import { includeStudies } from '../build-mode'
 import Study from './FleetPanels.vue'
+import ScreenHost from '../features/screens/ScreenHost.vue'
 import ItemsDeck from '../features/items/ItemsDeck.vue'
 import GameHeader from '../features/shell/GameHeader.vue'
 import StationSpine from '../features/shell/StationSpine.vue'
 import type { ShellController } from './shell'
 import type { ItemsController } from './items'
 import type { InventoryController } from './inventory'
+import type { ScreenController } from './screens'
 import type { Panels } from './page'
 
 const props = defineProps<{
   panels: Panels
   inventory: InventoryController | null
   items: ItemsController | null
+  screen: ScreenController | null
   shell: ShellController | null
   tools: boolean
   standalone: boolean
@@ -25,7 +28,7 @@ const props = defineProps<{
 const FleetPanels = includeStudies ? Study : null
 const failed = ref(false)
 const opening = ref(false)
-async function launch(event: MouseEvent) {
+async function launch(event: Event) {
   if (!event.isTrusted || opening.value) return
   opening.value = true
   failed.value = false
@@ -43,16 +46,17 @@ async function launch(event: MouseEvent) {
   <Teleport v-if="shell && panels.bridge" :to="panels.bridge">
     <GameHeader
       :links="shell.links.value"
-      :items="items && !items.state.value.comparing ? items.state.value.items : []"
+      :strip="shell.strip.value"
+      v-bind="items ? { gear: items, items: items.state.value.items } : {}"
       :mode="shell.dock.mode.value"
       :menu-first="shell.dock.near.value"
       :tools="tools"
       :opening="opening"
       :failed="failed"
-      :eclipse="!!panels.spine"
       @menu="shell.dock.toggleMenu"
       @log="launch"
-      @locate="items?.locate($event)"
+      @locate="items?.visit($event)"
+      @jump="items?.jump($event)"
     />
   </Teleport>
   <Teleport v-if="panels.spine && shell?.dock.mode.value === 'spine'" :to="panels.spine">
@@ -73,6 +77,9 @@ async function launch(event: MouseEvent) {
     <span v-if="failed" class="error" role="alert">Open the log from the toolbar.</span>
   </div>
   <ItemsDeck v-if="items" :controller="items" :tools="tools" :opening="opening" @log="launch" />
+  <Teleport v-if="screen && panels.screen" :to="panels.screen">
+    <ScreenHost :screen="screen" />
+  </Teleport>
   <FleetPanels
     v-if="FleetPanels && (panels.brand || inventory)"
     :panels="panels"

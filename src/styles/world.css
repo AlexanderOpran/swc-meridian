@@ -1,16 +1,18 @@
-/* One shared game surface. An optional station rail occupies only its own column. */
+/* The hull runs along the top and the left. Everything the game shows sits inside it. */
 .swc-grid.swc-content[data-meridian-shell] {
   --m-world-column: 1;
-  --m-station-width: 80px;
+  --m-station-width: 88px;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
+
+  /* The last row takes only what is left. A plain 1fr counts the bar twice beside the rail. */
+  grid-template-rows: auto auto minmax(0, 1fr);
   align-content: start;
   min-height: 100dvh;
   min-width: 0;
   gap: 0;
-  background-color: var(--m-nav);
+  background-color: var(--m-hull);
   reading-flow: grid-rows;
 }
 
@@ -41,18 +43,34 @@
   align-self: start;
   overflow: hidden auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--m-nav-line) var(--m-nav);
-  border-right: 1px solid var(--m-rule);
+  scrollbar-color: var(--m-hull-line) var(--m-hull);
 }
 
 [data-meridian-shell] > .swc_header {
   grid-row: 1;
   align-self: start;
-  background: var(--m-nav);
+  background: var(--m-hull);
 }
 
 [data-meridian-shell] > .swc-content-left {
   grid-row: 2;
+}
+
+/* A recognized screen gets the viewport. Any other native page keeps its own dark ground. */
+[data-meridian-shell] > .swc-content-left:has(> :is([data-meridian-items], meridian-screen)) {
+  position: relative;
+  isolation: isolate;
+
+  /* The view ends with the page. Without this it would hang over the game's footer. */
+  overflow: clip;
+  border-radius: 14px 14px 0 0;
+  background: var(--m-ink);
+  box-shadow: 0 0 0 1px var(--m-hull-line);
+}
+
+[data-meridian-layout='spine']
+  > .swc-content-left:has(> :is([data-meridian-items], meridian-screen)) {
+  border-top-right-radius: 0;
 }
 
 [data-meridian-shell] > .swc-content-rightmenu {
@@ -60,15 +78,23 @@
   grid-row: 3;
 }
 
-[data-meridian-menu-first] > .swc-content-rightmenu {
-  grid-row: 2;
+/* The view from the deck. It stays in the window while the gear scrolls over it, and it never
+ * moves by itself. Gear stands on surfaces of its own, so no text has to be read on it. */
+[data-meridian-shell]
+  > .swc-content-left:has(> :is([data-meridian-items], meridian-screen))::before {
+  content: '';
+  position: sticky;
+  z-index: -1;
+  top: 0;
+  display: block;
+  height: 100dvh;
+  margin-block-end: -100dvh;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--m-ink) 58px, transparent 150px),
+    var(--m-scene) 50% 100% / cover no-repeat;
 }
 
-[data-meridian-menu-first] > .swc-content-left {
-  grid-row: 3;
-}
-
-/* Simple native signals can sit beside Meridian. Complicated native account controls keep their own row. */
 [data-meridian-shell] > .swc_header:has(> [data-meridian-scenery]) {
   display: flex;
   align-items: center;
@@ -82,102 +108,27 @@
 
 [data-meridian-shell] > .swc_header > meridian-bridge {
   order: 0;
-  flex: 1 1 530px;
+  flex: 1 1 500px;
   min-width: 0;
 }
 
 [data-meridian-shell] > .swc_header > .header_topmenu {
   order: 2;
   flex: 1 1 100%;
-  border-block: 1px solid var(--m-rule);
+  border-block: 1px solid var(--m-hull-line);
   padding-block: 6px;
   justify-content: center;
 }
 
-[data-meridian-shell] > .swc_header > .header_alertcontainer:not(:has(> :not(a, time))) {
-  min-height: 38px;
-  gap: 0 16px;
-  padding: 0 23px 0 8px;
-  font-size: 13px;
-  color: var(--m-nav-sub);
-}
-
-[data-meridian-shell] > .swc_header .header_alertcontainer > :is(a, time) {
-  font: 470 13px/1.35 var(--m-font);
-  color: var(--m-nav-copy);
-  gap: 6px;
-  white-space: nowrap;
-  min-height: 30px;
-}
-
-[data-meridian-shell] > .swc_header .header_alertcontainer a:is(:hover, :focus-visible) {
-  color: var(--m-nav-current);
-}
-
-[data-meridian-shell] .header_alertcontainer > time::before {
-  content: '';
-  display: inline-block;
-  width: 17px;
-  height: 17px;
-  background-color: var(--m-nav-sub);
-  mask: url('../assets/cycle.svg?inline') center / contain no-repeat;
-}
-
-/* Echo the station colors without competing with live alert text or counts. */
-@media (width >= 1260px), (468px <= width < 980px) {
-  [data-meridian-shell] .header_alertcontainer > [data-meridian-signal]::before {
-    content: '';
-    display: inline-block;
-    flex: none;
-    width: 16px;
-    height: 16px;
-    background: var(--m-signal-color, var(--m-nav-sub));
-    mask: var(--m-alert-glyph) center / contain no-repeat;
-  }
-
-  [data-meridian-signal='messages'] {
-    --m-alert-glyph: url('../assets/messages.svg?inline');
-  }
-
-  [data-meridian-signal='events'] {
-    --m-alert-glyph: url('../assets/events.svg?inline');
-  }
-
-  [data-meridian-signal='reports'] {
-    --m-alert-glyph: url('../assets/reports.svg?inline');
-  }
-
-  html[data-meridian-theme='eclipse'] [data-meridian-signal='messages'] {
-    --m-signal-color: var(--m-blue);
-  }
-
-  html[data-meridian-theme='eclipse'] [data-meridian-signal='events'] {
-    --m-signal-color: var(--m-teal);
-  }
-
-  html[data-meridian-theme='eclipse'] [data-meridian-signal='reports'] {
-    --m-signal-color: var(--m-accent);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    [data-meridian-signal]::before {
-      transition: transform 230ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    [data-meridian-signal]:is(:hover, :focus-visible)::before {
-      transform: translateY(-1px) scale(1.1);
-    }
-  }
-}
-
-/* Only collapse the plain navigation list. Live feedback and complex controls stay available.
+/* Only collapse the plain navigation list, and the strip whose every part is in the bar. Live feedback and complex controls stay available.
    In older engines leave the complete native navigation in flow. */
 @supports (interactivity: inert) {
-  [data-meridian-shell]:not([data-meridian-menu-first])
+  [data-meridian-shell]:not([data-meridian-menu-open])
     > .swc_header:has(> [data-meridian-scenery])
     > .header_topmenu:has(> ul > li > a):not(:has(:not(ul, li, a), [role='alert'], [aria-live])),
-  [data-meridian-shell]:not([data-meridian-menu-first])
-    > .swc-content-rightmenu:not(:has(input, textarea, select, form, [role='alert'], [aria-live])) {
+  [data-meridian-shell]:not([data-meridian-menu-open])
+    > .swc-content-rightmenu:not(:has(input, textarea, select, form, [role='alert'], [aria-live])),
+  [data-meridian-shell] > .swc_header > [data-meridian-strip] {
     position: absolute;
     clip-path: inset(50%);
     pointer-events: none;
@@ -193,75 +144,254 @@
   }
 }
 
-@media (width >= 980px) {
-  .swc-grid.swc-content[data-meridian-menu-first] {
-    --m-world-column: 2;
+/* Open, both native menus become one panel over the page: the game's activities, then its public
+   pages. They keep their place in the document and nothing moves to make room for them. */
+[data-meridian-menu-open] {
+  --m-menu-width: 252px;
+  --m-menu-inset: 0 auto 0 var(--m-station-width);
+  --m-pages-width: 146px;
+  --m-pages-inset: 0 auto 0 calc(var(--m-station-width) + var(--m-menu-width));
+}
 
-    grid-template-columns: 252px minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
+[data-meridian-menu-open] > .swc-content-rightmenu,
+[data-meridian-menu-open]
+  > .swc_header:has(> [data-meridian-scenery])
+  > .header_topmenu:has(> ul > li > a):not(:has(:not(ul, li, a), [role='alert'], [aria-live])) {
+  position: fixed;
+  z-index: 30;
+  inset: var(--m-menu-inset);
+  align-self: stretch;
+  width: var(--m-menu-width);
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 12px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--m-hull-dim) transparent;
+  background: var(--m-hull);
+  border: 0 solid var(--m-hull-line);
+  border-left-width: 1px;
+  box-shadow: 0 0 44px color-mix(in srgb, var(--m-hull) 52%, transparent);
 
-  .swc-grid.swc-content[data-meridian-menu-first][data-meridian-layout='spine'] {
-    --m-world-column: 3;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: uncover-menu 170ms var(--m-settle);
 
-    grid-template-columns: var(--m-station-width) 236px minmax(0, 1fr);
-  }
+    & :is(a, .inventory-item) {
+      transition:
+        color var(--m-ease),
+        background-color var(--m-ease),
+        box-shadow var(--m-ease);
+    }
 
-  [data-meridian-menu-first] > .swc_header {
-    grid-column: calc(var(--m-world-column) - 1) / -1;
-  }
-
-  [data-meridian-menu-first] > .swc-content-left {
-    grid-row: 2;
-  }
-
-  [data-meridian-menu-first] > .swc-content-rightmenu {
-    grid-column: calc(var(--m-world-column) - 1);
-    grid-row: 2;
-    position: sticky;
-    top: 0;
-    max-height: 100dvh;
-    overflow: auto;
-    align-self: start;
-    scrollbar-width: thin;
-    padding: 10px 0;
-    border-right: 1px solid var(--m-rule);
-    scrollbar-color: var(--m-nav-line) var(--m-nav);
+    & :is(a, .inventory-item):is(:hover, :active) {
+      transition-duration: 0s;
+    }
   }
 }
 
-@media (width < 1120px) {
-  [data-meridian-shell] > .swc_header > .header_alertcontainer:not(:has(> :not(a, time))) {
-    flex-grow: 0;
-    justify-content: end;
-    padding-inline: 14px;
-    gap: 0 12px;
-  }
-}
+/* The second half lies on the first. Only its far side throws a shadow. */
+[data-meridian-menu-open]
+  > .swc_header:has(> [data-meridian-scenery])
+  > .header_topmenu:has(> ul > li > a):not(:has(:not(ul, li, a), [role='alert'], [aria-live])) {
+  z-index: 31;
+  inset: var(--m-pages-inset);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1px;
+  reading-flow: grid-order;
+  width: var(--m-pages-width);
+  padding: 8px;
+  border-right-width: 1px;
+  clip-path: inset(0 -60px 0 0);
+  anchor-name: --meridian-pages;
 
-@media (width < 980px) {
-  [data-meridian-shell] > .swc_header > .header_alertcontainer:not(:has(> :not(a, time))) {
-    order: -1;
-    min-height: 30px;
+  & > ul {
+    display: contents;
+  }
+
+  & > ul > li > a {
+    box-sizing: border-box;
     width: 100%;
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: var(--m-key-round);
   }
 
-  [data-meridian-shell] > .swc_header .header_alertcontainer > time {
-    margin-right: auto;
+  & > ul > li > a:is(:hover, :focus-visible) {
+    background: var(--m-hull-lit);
+    text-decoration: none;
+  }
+
+  & > ul > li > a[data-meridian-current] {
+    background: var(--m-hull-key);
+    color: var(--m-hull-on);
+  }
+
+  & > ul > li > a:active {
+    box-shadow: var(--m-press);
+  }
+
+  @media (pointer: coarse), (width <= 600px) {
+    & > ul > li > a {
+      min-height: 44px;
+    }
   }
 }
 
-@media (width <= 382px) {
-  [data-meridian-shell] > .swc_header > .header_alertcontainer:not(:has(> :not(a, time))) {
-    gap: 0 8px;
-    padding-inline: 9px;
-  }
+[data-meridian-menu-open] > .swc-content-rightmenu a[data-meridian-route]:active {
+  box-shadow: var(--m-press);
+}
 
-  [data-meridian-shell] > .swc_header .header_alertcontainer > :is(a, time) {
-    font-size: 12px;
-  }
+/* Its first line carries on from the bar beside it. */
+[data-meridian-menu-open] > .swc-content-rightmenu > .menuswapper {
+  box-sizing: border-box;
+  min-height: 51px;
+  border-top: 0;
+}
 
-  [data-meridian-shell] .header_alertcontainer > time::before {
+/* The rail stays clear of the panel's shadow. A pinned reading comes back once the menu closes. */
+[data-meridian-menu-open] > meridian-stations[data-meridian-owned] {
+  z-index: 31;
+}
+
+[data-meridian-menu-open] meridian-item-detail[data-meridian-owned] {
+  visibility: hidden;
+}
+
+/* A faction pays for the banner in the masthead. It keeps a place, at the foot of the menu. */
+[data-meridian-menu-open] > .swc_header > [data-meridian-scenery='banner'] {
+  position: fixed;
+  z-index: 32;
+  inset: auto auto 0 var(--m-station-width);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--m-menu-width) + var(--m-pages-width));
+  height: 68px;
+  padding: 8px;
+  overflow: hidden;
+  background: var(--m-hull);
+  border-top: 1px solid var(--m-hull-line);
+
+  & > :not(#swcads) {
     display: none;
   }
+
+  & > #swcads {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--m-key-round);
+  }
+
+  @media (width < 980px) {
+    display: none;
+  }
+}
+
+@media (width >= 980px) {
+  [data-meridian-menu-open]:has(> .swc_header > [data-meridian-scenery='banner'])
+    > .swc-content-rightmenu {
+    padding-bottom: 80px;
+  }
+}
+
+/* Uncovered from the rail outward. */
+@keyframes uncover-menu {
+  from {
+    clip-path: inset(0 70% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 -60px 0 0);
+  }
+}
+
+/* On a compact window the panel hangs from the bar that holds its button. */
+@media (width < 980px) {
+  [data-meridian-shell] > .swc_header > meridian-bridge {
+    anchor-name: --meridian-bar;
+  }
+
+  [data-meridian-menu-open] {
+    --m-menu-inset: anchor(--meridian-bar bottom, 86px) var(--m-pages-width) 0 auto;
+    --m-pages-inset: anchor(--meridian-bar bottom, 86px) 0 0 auto;
+  }
+
+  [data-meridian-menu-open] > .swc-content-rightmenu,
+  [data-meridian-menu-open] > .swc_header > .header_topmenu {
+    position-anchor: --meridian-bar;
+  }
+}
+
+/* A phone gives it the whole window, with the short list of pages where a thumb rests. */
+@media (width < 600px) {
+  [data-meridian-menu-open] {
+    --m-menu-width: auto;
+    --m-menu-inset: anchor(--meridian-bar bottom, 86px) 0 anchor(--meridian-pages top, 0) 0;
+    --m-pages-width: auto;
+    --m-pages-inset: auto 0 0;
+  }
+
+  [data-meridian-menu-open] > .swc-content-rightmenu {
+    border-left: 0;
+  }
+
+  [data-meridian-menu-open] > .swc-content-rightmenu > .menuswapper {
+    min-height: 44px;
+  }
+
+  [data-meridian-menu-open]
+    > .swc_header:has(> [data-meridian-scenery])
+    > .header_topmenu:has(> ul > li > a):not(:has(:not(ul, li, a), [role='alert'], [aria-live])) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 4px;
+    border-width: 1px 0 0;
+
+    & > ul > li > a {
+      justify-content: center;
+      padding-inline: 2px;
+    }
+  }
+}
+
+/* Two columns of assets keep all nine in view. Each still has a finger's height. */
+@media (370px <= width < 600px) {
+  [data-meridian-menu-open] > .swc-content-rightmenu #inventorypersonal {
+    & :has(> .inventory-item) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    & > * > :not(.inventory-item) {
+      grid-column: 1 / -1;
+    }
+
+    & .inventory-item:has([data-meridian-route]) {
+      margin-inline: 4px;
+      padding-inline: 2px;
+      gap: 0;
+    }
+
+    & .inventory-data-area:has([data-meridian-route]) > div > a {
+      min-width: 26px;
+      padding-inline: 4px;
+    }
+  }
+}
+
+/* The original page stays in the document, one press away, while a screen presents it. The game
+ * writes a display of its own on some of these parts, so this one has to be the stronger. */
+[data-meridian-ui] [data-meridian-behind] {
+  display: none !important;
 }

@@ -1,17 +1,32 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import { readGauge } from './gauge'
 import type { ItemStatus } from './model'
 
-defineProps<{ lines: readonly ItemStatus[] }>()
+const props = defineProps<{
+  lines: readonly ItemStatus[]
+  /** All lines of the item, where only some of them are listed here. */
+  all?: readonly ItemStatus[]
+}>()
+const readings = computed(() =>
+  props.lines.map((line) => ({ line, gauge: readGauge(line, props.all ?? props.lines) })),
+)
 </script>
 
 <template>
   <span
-    v-for="(line, index) in lines"
+    v-for="({ line, gauge }, index) in readings"
     :key="line.text + index"
     class="status-line"
-    :class="{ warning: line.warning }"
+    :class="{ warning: line.warning, measured: gauge, low: gauge?.low }"
   >
     <UiIcon v-if="line.warning" name="warning" :size="16" />{{ line.text }}
+    <span
+      v-if="gauge"
+      class="gauge"
+      aria-hidden="true"
+      :style="{ '--m-level': gauge.percent + '%' }"
+    ></span>
   </span>
 </template>

@@ -1,0 +1,312 @@
+/* Who and what the player can see: one row each, with a mark, health and what can be done. */
+.around {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sights {
+  container-type: inline-size;
+  padding: 14px 18px 10px;
+}
+
+.sights > h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sight-group {
+  padding-block-start: 8px;
+}
+
+.sight-group h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+}
+
+.sight-count {
+  color: var(--m-dim);
+  font-weight: 440;
+}
+
+.sight-rows {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 120px auto;
+  column-gap: 14px;
+}
+
+.sight {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 6px 14px;
+  padding-block: 10px;
+}
+
+.sight + .sight {
+  border-block-start: 1px solid var(--m-rule);
+}
+
+.sight-art {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--m-key-round);
+}
+
+.sight-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  font-size: 15px;
+  font-weight: 580;
+  overflow-wrap: anywhere;
+}
+
+.sight-name strong {
+  font-weight: inherit;
+}
+
+.sight-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 12px;
+  color: var(--m-soft);
+  font-size: 13px;
+}
+
+.sight-fact {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.sight-fact i {
+  color: var(--m-dim);
+}
+
+.sight-meters {
+  display: grid;
+  gap: 6px;
+}
+
+.gauge {
+  display: grid;
+  gap: 4px;
+  color: var(--m-text);
+  font-size: 13px;
+}
+
+.gauge-words {
+  display: flex;
+  justify-content: space-between;
+}
+
+.gauge i {
+  color: var(--m-dim);
+}
+
+.gauge-bar {
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--m-gauge-track);
+}
+
+.gauge-bar span {
+  display: block;
+  height: 100%;
+  background: var(--good);
+}
+
+.gauge-bar .low {
+  background: var(--m-danger);
+}
+
+.sight-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* What sends someone away stands apart. */
+.sight-actions .key + .danger {
+  margin-inline-start: 8px;
+}
+
+.sight-actions .key.key {
+  min-height: 36px;
+  padding: 6px 13px;
+}
+
+.more {
+  width: 100%;
+  margin-block: 6px 4px;
+}
+
+.around-none {
+  padding-block: 8px;
+  color: var(--m-dim);
+  font-size: 14px;
+}
+
+/* Friend or foe: a lamp with its word. The shape says what the color says. */
+.lamp {
+  --lamp: var(--iff-tone, var(--m-dim));
+
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-text) 26%, transparent);
+  corner-shape: round;
+}
+
+.lamp.friend {
+  --iff-tone: var(--iff-friend);
+}
+
+.lamp.enemy {
+  --iff-tone: var(--iff-enemy);
+
+  border-radius: 0;
+  rotate: 45deg;
+}
+
+.lamp.neutral {
+  --iff-tone: var(--iff-neutral);
+
+  border-radius: 1px;
+}
+
+.lamp.cyan {
+  --iff-tone: #38c6e8;
+}
+
+.lamp.teal {
+  --iff-tone: #23a59a;
+}
+
+.lamp.mint {
+  --iff-tone: #9beec2;
+}
+
+.lamp.white {
+  --iff-tone: #f2f5f7;
+}
+
+.lamp.orange {
+  --iff-tone: #f08a36;
+}
+
+.lamp.amber {
+  --iff-tone: #f3bd3c;
+}
+
+.lamp.salmon {
+  --iff-tone: #f6a08c;
+}
+
+.lamp.maroon {
+  --iff-tone: #a03a4c;
+}
+
+.lamp.plum {
+  --iff-tone: #9b4fa8;
+}
+
+.lamp.tan {
+  --iff-tone: #c9a878;
+}
+
+.lamp.lavender {
+  --iff-tone: #cdbdf6;
+}
+
+.lamp.clay {
+  --iff-tone: #b56b4a;
+}
+
+.mark-menu {
+  display: inline-block;
+}
+
+.mark-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 7px;
+  color: var(--m-soft);
+  font-size: 13px;
+  font-weight: 480;
+}
+
+button.mark-key {
+  anchor-name: --page-menu;
+}
+
+button.mark-key:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
+}
+
+.marks {
+  position-try-fallbacks: flip-block;
+}
+
+.mark-row {
+  display: flex;
+  align-items: center;
+}
+
+.marks .mark-row button {
+  justify-content: center;
+  gap: 9px;
+  width: 40px;
+  padding: 6px 0;
+}
+
+.marks .mark-row .plain {
+  justify-content: flex-start;
+  width: 112px;
+  padding-inline: 12px;
+}
+
+.marks .mark-row button[aria-pressed='true'] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+}
+
+.marks .lamp {
+  width: 13px;
+  height: 13px;
+}
+
+/* A narrow list puts the gauge and the keys under the name. */
+@container (width < 560px) {
+  .sight-rows {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+
+  .sight-words {
+    grid-column: 2 / -1;
+  }
+
+  .sight-meters {
+    grid-column: 2;
+  }
+
+  .sight-actions {
+    grid-column: 3;
+  }
+}
+
+@container (width < 340px) {
+  .sight :is(.sight-meters, .sight-actions) {
+    grid-column: 2 / -1;
+  }
+}

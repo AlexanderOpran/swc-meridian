@@ -1,0 +1,134 @@
+/* One light for every station and place. A theme recolors the metal, never the drawing.
+ * The hull stays dark in daylight, so its marks keep the brighter set. */
+:host,
+html[data-meridian-ui],
+.hull,
+[data-meridian-shell] > .swc-content-rightmenu {
+  --g-teal: #36bccb;
+  --g-blue: #549fee;
+  --g-iris: #928ff5;
+  --g-rose: #e583ae;
+  --g-mint: #55c08a;
+  --g-copper: #e08a62;
+  --g-sand: #d9b173;
+  --g-slate: #8aa0b2;
+  --g-cut: #0b1c27 44%;
+  --g-gleam: #f6ffff 52%;
+  --g-lamp: #fff1cf;
+  --g-flare: #fff1cf;
+}
+
+:host([data-meridian-theme='daywatch']),
+:host([data-meridian-theme='daywatch']) .hull [aria-current],
+html[data-meridian-ui][data-meridian-theme='daywatch'],
+html[data-meridian-theme='daywatch']
+  [data-meridian-shell]
+  > .swc-content-rightmenu
+  :is([data-meridian-current], .inventory-item:has([data-meridian-current])) {
+  --g-teal: #0e8792;
+  --g-blue: #2a6fc4;
+  --g-iris: #5f57c9;
+  --g-rose: #bb4a80;
+  --g-mint: #23855a;
+  --g-copper: #b45a31;
+  --g-sand: #94702e;
+  --g-slate: #5b7280;
+  --g-cut: #0a2a30 40%;
+  --g-gleam: #fff 46%;
+  --g-lamp: #fff6dc;
+  --g-flare: #a8640a;
+}
+
+:host([data-meridian-theme='eclipse']),
+:host([data-meridian-theme='eclipse']) .hull,
+html[data-meridian-ui][data-meridian-theme='eclipse'],
+html[data-meridian-theme='eclipse'] [data-meridian-shell] > .swc-content-rightmenu {
+  --g-teal: #16b6ca;
+  --g-blue: #4e9ff5;
+  --g-iris: #9a97ff;
+  --g-rose: #ea7fae;
+  --g-mint: #4cc38a;
+  --g-copper: #ec8a5e;
+  --g-sand: #dfb46c;
+  --g-slate: #8e94a3;
+  --g-cut: #12131d 45%;
+  --g-gleam: #fff 55%;
+  --g-lamp: #fff;
+  --g-flare: #fff;
+}
+
+[data-meridian-tone] {
+  --tone: var(--g-slate);
+  --shade: color-mix(in oklab, var(--tone), var(--g-cut));
+  --bulb: var(--g-lamp);
+}
+
+[data-meridian-tone='teal'] {
+  --tone: var(--g-teal);
+}
+
+[data-meridian-tone='blue'] {
+  --tone: var(--g-blue);
+}
+
+[data-meridian-tone='iris'] {
+  --tone: var(--g-iris);
+}
+
+[data-meridian-tone='rose'] {
+  --tone: var(--g-rose);
+}
+
+[data-meridian-tone='mint'] {
+  --tone: var(--g-mint);
+}
+
+[data-meridian-tone='copper'] {
+  --tone: var(--g-copper);
+}
+
+[data-meridian-tone='sand'] {
+  --tone: var(--g-sand);
+}
+
+/* On a pale surface this part of the lamp has no hull behind it. */
+[data-meridian-flare] {
+  --bulb: var(--g-flare);
+}
+
+svg[data-meridian-tone] path:nth-child(1) {
+  fill: var(--tone);
+}
+
+svg[data-meridian-tone] path:nth-child(2) {
+  fill: var(--shade);
+}
+
+svg[data-meridian-tone] path:nth-child(3) {
+  fill: color-mix(in oklab, var(--tone), var(--g-gleam));
+}
+
+svg[data-meridian-tone] path:nth-child(4) {
+  fill: color-mix(in oklab, var(--bulb), var(--shade) 58%);
+  transition: fill var(--m-ease);
+}
+
+/* The lamp comes on at once and fades when attention leaves. */
+.lit svg[data-meridian-tone] path:nth-child(4),
+svg.lit[data-meridian-tone] path:nth-child(4),
+:is(a, button):is(
+    :hover,
+    :focus-visible,
+    [aria-current],
+    [aria-expanded='true'],
+    [data-meridian-current]
+  )
+  svg[data-meridian-tone]
+  path:nth-child(4),
+[data-meridian-shell]
+  .inventory-item:is(:hover, :focus-within, :has([data-meridian-current]))
+  svg[data-meridian-tone]
+  path:nth-child(4) {
+  fill: var(--bulb);
+  transition-duration: 0s;
+}

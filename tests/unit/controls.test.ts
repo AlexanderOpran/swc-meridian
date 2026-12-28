@@ -158,7 +158,7 @@ describe('toolbar popup', () => {
       attachTo: document.body,
       props: { store, openLog: () => Promise.resolve() },
     })
-    const dark = panel.get<HTMLInputElement>('input[aria-label="Sounding"]').element
+    const dark = panel.get<HTMLInputElement>('input[aria-label="Nightwatch"]').element
     const light = panel.get<HTMLInputElement>('input[aria-label="Daywatch"]').element
     expect(panel.get('fieldset legend').text()).toBe('Theme')
     expect(dark.matches(':disabled')).toBe(true)
@@ -167,7 +167,7 @@ describe('toolbar popup', () => {
     expect(light.checked).toBe(true)
     dark.click()
     await flushPromises()
-    expect(set).toHaveBeenCalledWith('theme', 'sounding')
+    expect(set).toHaveBeenCalledWith('theme', 'nightwatch')
     expect(panel.get('[role="alert"]').text()).toContain('wasn’t saved')
     expect(light.checked).toBe(true)
     expect(dark.checked).toBe(false)
@@ -175,7 +175,7 @@ describe('toolbar popup', () => {
     dark.click()
     await flushPromises()
     expect(panel.find('[role="alert"]').exists()).toBe(false)
-    expect(root.dataset.meridianTheme).toBe('sounding')
+    expect(root.dataset.meridianTheme).toBe('nightwatch')
     expect(dark.checked).toBe(true)
     await panel.get('[role="switch"][aria-label$=" enabled"]').trigger('click')
     await flushPromises()

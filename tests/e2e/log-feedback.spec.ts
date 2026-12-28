@@ -67,6 +67,10 @@ test('a long Log scrolls within its index and keeps the editor aligned with the 
   await addNote('Cold storage\nConfirm cargo transfer.')
   await addNote('Handover\nLog the remaining power cells.')
   await addNote('Scout report\nMark a safe approach.')
+  await addNote('Repairs\nAsk the yard about the coils.')
+  await addNote('Passenger list\nTwo seats are free.')
+  await addNote('Farwater run\nCompare both routes.')
+  await addNote('Spare parts\nCount the seals.')
   await addNote('Route 8\nCheck the manifest.')
   await expect(index.getByRole('listitem').first().getByRole('button')).toHaveAccessibleName(
     /^Route 8 Check the manifest\./,
@@ -78,9 +82,11 @@ test('a long Log scrolls within its index and keeps the editor aligned with the 
     const book = await page.locator('.book').boundingBox()
     expect(header?.x).toBe(book?.x)
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
-    expect(await index.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
-      true,
-    )
+    const room = await index.evaluate((node) => ({
+      all: node.scrollHeight,
+      seen: node.clientHeight,
+    }))
+    expect(room.all).toBeGreaterThan(room.seen)
     await expect(button(page, 'Save note')).toBeInViewport({ ratio: 1 })
   }
   await checkLayout(1366, 768)

@@ -1,20 +1,26 @@
 export const themes = [
-  { value: 'sounding', label: 'Sounding', tone: 'Dark', accent: 'sea glass' },
+  { value: 'nightwatch', label: 'Nightwatch', tone: 'Dark', accent: 'sea glass' },
   { value: 'daywatch', label: 'Daywatch', tone: 'Light', accent: 'deep teal' },
   { value: 'eclipse', label: 'Eclipse', tone: 'Dark', accent: 'ice violet' },
 ] as const
 
 export type Theme = (typeof themes)[number]['value']
 
-export function isTheme(value: unknown): value is Theme {
-  return themes.some((theme) => theme.value === value)
+/** Accept a current theme, or the name Nightwatch had in earlier preferences and preview links. */
+export function readTheme(value: unknown): Theme | undefined {
+  if (value === 'sounding') return 'nightwatch'
+  return themes.find((theme) => theme.value === value)?.value
 }
+
+/** How My Owned Items is laid out: places side by side, or the game's own order. */
+export type Layout = 'places' | 'list'
 
 export interface Preferences {
   enabled: boolean
   redesign: boolean
   tools: boolean
   theme: Theme
+  layout: Layout
 }
 
 export type Preference = keyof Preferences
@@ -29,13 +35,15 @@ export const defaults: Readonly<Preferences> = {
   enabled: true,
   redesign: true,
   tools: true,
-  theme: 'sounding',
+  theme: 'nightwatch',
+  layout: 'places',
 }
 export const inactive: Readonly<Preferences> = {
   enabled: false,
   redesign: false,
   tools: false,
   theme: defaults.theme,
+  layout: defaults.layout,
 }
 
 export function readPreferences(raw: unknown): Preferences {
@@ -51,6 +59,7 @@ export function readPreferences(raw: unknown): Preferences {
   )
     return { ...inactive }
   // Pre-theme records keep their switches. Save the normalized record on the next change.
-  const theme = 'theme' in raw && isTheme(raw.theme) ? raw.theme : defaults.theme
-  return { enabled: raw.enabled, redesign: raw.redesign, tools: raw.tools, theme }
+  const theme = ('theme' in raw && readTheme(raw.theme)) || defaults.theme
+  const layout = 'layout' in raw && raw.layout === 'list' ? 'list' : defaults.layout
+  return { enabled: raw.enabled, redesign: raw.redesign, tools: raw.tools, theme, layout }
 }

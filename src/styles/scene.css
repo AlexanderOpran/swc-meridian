@@ -1,0 +1,15 @@
+/* What lies beyond the glass. One scene per theme, shared by the game page and Meridian's own. */
+html[data-meridian-ui],
+html[data-meridian-ui] .settings .theme-swatch[data-palette='nightwatch'] {
+  --m-scene: url('../assets/scene-night.svg?inline');
+}
+
+html[data-meridian-ui][data-meridian-theme='daywatch'],
+html[data-meridian-ui] .settings .theme-swatch[data-palette='daywatch'] {
+  --m-scene: url('../assets/scene-day.svg?inline');
+}
+
+html[data-meridian-ui][data-meridian-theme='eclipse'],
+html[data-meridian-ui] .settings .theme-swatch[data-palette='eclipse'] {
+  --m-scene: url('../assets/scene-eclipse.svg?inline');
+}

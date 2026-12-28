@@ -1,0 +1,613 @@
+@import url('./sights.css');
+
+.location {
+  --deck-ground: #0a1722;
+  --deck-grid: rgb(150 200 220 / 4%);
+  --deck-hull: #142634;
+  --deck-line: #4a6a7b;
+  --deck-floor: #22394a;
+  --deck-here: linear-gradient(#276a66, #1d504f);
+  --deck-here-ink: var(--m-text);
+  --deck-here-rim: inset 0 2px 6px rgb(0 14 16 / 42%), inset 0 0 0 2px var(--m-accent);
+  --deck-far: linear-gradient(#1f3645, #182c3a);
+  --deck-seam: rgb(190 226 240 / 7%);
+  --deck-join: round;
+  --tile-round: 18px;
+  --tile-inner: 12px;
+  --good: #69c9a0;
+  --iff-friend: #55cf86;
+  --iff-enemy: #f0716c;
+  --iff-neutral: #b594ee;
+
+  display: grid;
+  grid-template: auto auto auto 1fr / minmax(0, 1fr) minmax(380px, 440px);
+  gap: 16px;
+  align-items: start;
+  padding: 8px var(--pad) 40px;
+}
+
+:host([data-meridian-theme='daywatch']) .location {
+  --deck-ground: #e4eeeb;
+  --deck-grid: rgb(15 91 88 / 6%);
+  --deck-hull: #f3f8f6;
+  --deck-line: #0f5b58;
+  --deck-floor: #c5dad5;
+  --deck-here: linear-gradient(#0a7772, #076560);
+  --deck-here-ink: #fff;
+  --deck-here-rim: inset 0 2px 5px rgb(0 40 38 / 34%);
+  --deck-far: linear-gradient(#fbfdfc, #eef4f2);
+  --deck-seam: rgb(15 91 88 / 11%);
+  --deck-join: miter;
+  --tile-round: 4px;
+  --tile-inner: 1px;
+  --good: #1f7f79;
+  --iff-friend: #1d9a53;
+  --iff-enemy: #cf3b36;
+  --iff-neutral: #7c55c4;
+}
+
+:host([data-meridian-theme='eclipse']) .location {
+  --deck-ground: #0d0e10;
+  --deck-grid: rgb(190 190 230 / 5%);
+  --deck-hull: #191a1e;
+  --deck-line: #5d5e6e;
+  --deck-floor: #2b2c35;
+  --deck-here: linear-gradient(#414177, #34345f);
+  --deck-here-rim: inset 0 2px 6px rgb(3 3 14 / 50%), inset 0 0 0 1.5px var(--m-accent);
+  --deck-far: linear-gradient(#25262c, #1d1e23);
+  --deck-seam: rgb(210 210 250 / 7%);
+  --deck-join: bevel;
+  --tile-round: 0 14px;
+  --tile-inner: 0 10px;
+  --good: #8f94d8;
+}
+
+.location :is(ul, h3) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.location h3 {
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--m-soft);
+}
+
+.location i {
+  font-style: normal;
+}
+
+:is(.plan, .room, .sights) {
+  min-width: 0;
+  border-radius: var(--m-round);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+}
+
+/* The plan: the rooms where the game puts them, the doors between them and the hull around. */
+.plan {
+  grid-row: 1 / 3;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--deck-ground);
+}
+
+.plan-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 18px;
+  background: var(--m-plate);
+}
+
+.plan-head .art {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--m-key-round);
+  background: var(--m-well);
+}
+
+.plan-head h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 590;
+}
+
+.plan-head p {
+  color: var(--m-dim);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* A link in a line of text: a faint line that turns full under the hand. */
+.location a:not(.key) {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 34%, transparent);
+  text-decoration-thickness: 1px;
+}
+
+.location a:not(.key):hover {
+  text-decoration-color: currentcolor;
+}
+
+.deck {
+  display: grid;
+  align-content: center;
+  overflow: auto hidden;
+  background:
+    linear-gradient(var(--deck-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--deck-grid) 1px, transparent 1px) 0 0 / 24px 24px;
+}
+
+.deck-sheet {
+  position: relative;
+}
+
+.deck-sheet > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.deck path {
+  fill: none;
+}
+
+.deck :is(.hull-line, .hull-floor) {
+  stroke-linejoin: var(--deck-join);
+}
+
+.deck .hull-line {
+  fill: var(--deck-line);
+  stroke: var(--deck-line);
+  stroke-width: calc(var(--gap) * 1px + 7px);
+}
+
+.deck .hull-floor {
+  fill: var(--deck-hull);
+  stroke: var(--deck-hull);
+  stroke-width: calc(var(--gap) * 1px + 3px);
+}
+
+.door-floor {
+  fill: var(--deck-floor);
+}
+
+.door-jamb {
+  stroke: var(--deck-line);
+  stroke-width: 2;
+}
+
+.door-leaf {
+  stroke: var(--m-soft);
+  stroke-width: 4;
+}
+
+.door-arrow {
+  stroke: var(--m-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.door.beside .door-floor {
+  fill: color-mix(in oklab, var(--m-accent) 24%, var(--deck-floor));
+}
+
+.door.way .door-floor {
+  fill: var(--m-accent);
+}
+
+.door.way :is(.door-arrow, .door-leaf) {
+  stroke: var(--m-accent-ink);
+}
+
+/* A room is a key as large as the room. The floor inside it tells the plan from a grid of keys. */
+.tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 0;
+  padding: 11px;
+  border-radius: var(--tile-round);
+  color: var(--m-text);
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.2;
+  text-align: start;
+  background: var(--deck-far);
+  box-shadow: var(--m-key-rim);
+}
+
+.tile::before {
+  content: '';
+  position: absolute;
+  inset: 7px 7px 9px;
+  border: 1.5px solid var(--deck-seam);
+  border-radius: var(--tile-inner);
+  pointer-events: none;
+}
+
+.tile.near {
+  background: var(--m-key-lit);
+}
+
+.tile.key:is(:hover, :focus-visible, .lit) {
+  background: color-mix(in oklab, var(--m-accent) 34%, var(--m-plate-lit));
+  box-shadow: var(--m-key-rim-lit);
+}
+
+.tile.key.way:not(:hover, :focus-visible, .lit) {
+  background: color-mix(in oklab, var(--m-accent) 17%, var(--m-plate-lit));
+}
+
+.tile.key:active {
+  box-shadow: var(--m-key-down);
+}
+
+.tile:not(.key, .here) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-control) 46%, transparent);
+  color: var(--m-dim);
+  cursor: default;
+}
+
+.tile.here {
+  background: var(--deck-here);
+  box-shadow: var(--deck-here-rim);
+  color: var(--deck-here-ink);
+  cursor: default;
+}
+
+.tile:focus-visible {
+  outline-offset: 2px;
+}
+
+.tile .sign-glyph {
+  color: var(--m-soft);
+}
+
+.tile-name {
+  position: relative;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* On a small plan the sign speaks for the room, and the line below the plan has the name. */
+.small .tile {
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.small .tile-name {
+  display: none;
+}
+
+.tiny .tile::before {
+  display: none;
+}
+
+.you {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  background: var(--deck-here-ink);
+  color: #17494a;
+  pointer-events: none;
+}
+
+.tiny .you {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+}
+
+:host([data-meridian-theme='eclipse']) .you {
+  color: #2c2c52;
+}
+
+.plan-foot {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  padding: 11px 18px;
+  background: var(--m-plate);
+  color: var(--m-dim);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.plan-foot b {
+  overflow: hidden;
+  color: var(--m-text);
+  font-weight: 580;
+  text-overflow: ellipsis;
+}
+
+/* The room, and the next one */
+.room {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+
+.room-head {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+:is(.room-art, .sight-art) {
+  display: grid;
+  overflow: hidden;
+  background: var(--m-well);
+}
+
+.room-art {
+  width: 112px;
+  height: 112px;
+  border-radius: var(--m-round-part);
+}
+
+:is(.room-art, .sight-art) .art {
+  width: 100%;
+  height: 100%;
+}
+
+.room-head h2 {
+  font-size: 26px;
+  font-weight: 610;
+  letter-spacing: -0.03em;
+}
+
+:is(.room-you, .room-party) {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.room-about {
+  max-width: 62ch;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.location .key {
+  font-size: 14px;
+}
+
+.location a.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--m-key-round);
+  font-weight: 510;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.location a.key:active {
+  box-shadow: var(--m-key-down);
+}
+
+.walk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--m-rule);
+}
+
+.compass {
+  display: grid;
+  gap: 8px;
+}
+
+.pad {
+  display: grid;
+  grid-template: 'a n b' 56px 'w c e' 56px 's1 s s2' 56px / 56px 56px 56px;
+  gap: 5px;
+}
+
+.pad-key {
+  min-height: 0;
+  padding: 0;
+  color: var(--m-text);
+}
+
+.pad-key.north {
+  grid-area: n;
+}
+
+.pad-key.east {
+  grid-area: e;
+}
+
+.pad-key.south {
+  grid-area: s;
+}
+
+.pad-key.west {
+  grid-area: w;
+}
+
+.pad-key:not(.key) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-control) 40%, transparent);
+  color: color-mix(in srgb, var(--m-dim) 60%, transparent);
+  cursor: default;
+}
+
+.pad-you {
+  grid-area: c;
+  display: grid;
+  place-items: center;
+  color: var(--m-accent);
+}
+
+.goals {
+  display: grid;
+  gap: 7px;
+}
+
+.many {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.many .compass {
+  justify-content: center;
+}
+
+.many .pad {
+  grid-template: 'a n b' 46px 'w c e' 46px 's1 s s2' 46px / 46px 46px 46px;
+}
+
+.many .goals {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.many h3 {
+  grid-column: 1 / -1;
+}
+
+.goal {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 14px 8px;
+  text-align: start;
+}
+
+.goal .sign-glyph {
+  color: var(--m-soft);
+}
+
+.goal-name {
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.goal-name small {
+  display: block;
+  color: var(--m-dim);
+  font-size: 13px;
+  font-weight: 440;
+}
+
+/* Who is here: the people of this room under the room, the others under the plan. */
+.in-room {
+  grid-area: 2 / 2 / 5 / 3;
+}
+
+.beyond {
+  grid-area: 3 / 1 / 4 / 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .door-floor {
+    transition: fill 180ms var(--m-settle);
+  }
+}
+
+@container (width >= 1500px) {
+  .location {
+    grid-template-columns: minmax(0, 1fr) minmax(480px, 31cqi);
+    gap: 20px;
+  }
+
+  .around {
+    gap: 20px;
+  }
+
+  .room {
+    gap: 18px;
+    padding: 22px 24px 24px;
+  }
+
+  .sights {
+    padding: 18px 24px 14px;
+  }
+
+  .room-head {
+    grid-template-columns: 128px minmax(0, 1fr);
+  }
+
+  .room-art {
+    width: 128px;
+    height: 128px;
+  }
+
+  .room-head h2 {
+    font-size: 30px;
+  }
+
+  .tile {
+    font-size: 15px;
+  }
+}
+
+@container (width < 1000px) {
+  .location {
+    grid-template: none / minmax(0, 1fr);
+  }
+
+  .location > * {
+    grid-area: auto;
+  }
+}
+
+@container (width < 620px) {
+  .plan-head {
+    padding-inline: 14px;
+  }
+
+  .walk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compass {
+    justify-content: center;
+  }
+
+  .location .sight-actions .key {
+    min-height: 44px;
+  }
+
+  button.mark-key {
+    min-height: 32px;
+  }
+}

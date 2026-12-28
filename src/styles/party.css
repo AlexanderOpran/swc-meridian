@@ -1,0 +1,1264 @@
+@import url('./checks.css');
+
+.party {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 114px);
+}
+
+/* Headings stand on the open view here, so the view steps back behind them. */
+.party::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--m-ink) 72%, transparent);
+  pointer-events: none;
+}
+
+.party :is(h3, h4) {
+  margin: 0;
+  letter-spacing: -0.012em;
+}
+
+.party ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.party h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Who walks through the door. The cabin runs from edge to edge. */
+.formation {
+  --gap: 8px;
+  --well: 84px;
+  --foot: 24px;
+
+  padding: 10px var(--pad) 16px;
+  background: var(--cabin);
+  box-shadow: inset 0 -1px 0 var(--m-edge);
+}
+
+/* The cabin of each theme: its wall, the wells the seats stand in, their padding and the light. */
+:host {
+  --cabin:
+    radial-gradient(120% 90% at 50% 0, rgb(70 128 140 / 22%), transparent 62%),
+    linear-gradient(#0e202c, #08121b 78%, #0b1722);
+  --bay: linear-gradient(#040b12, #081722 58%, #0c1f2b);
+  --bay-line:
+    inset 0 7px 14px -5px rgb(0 3 7 / 78%), inset 0 0 0 1px rgb(2 8 13 / 72%),
+    0 1px 0 rgb(170 216 226 / 13%);
+  --pad-high: #1d3645;
+  --pad-mid: #142835;
+  --pad-low: #0c1b26;
+  --pad-line: inset 0 -3px 5px rgb(1 7 12 / 42%);
+  --strap: rgb(3 10 16 / 62%);
+  --buckle: #35566a;
+  --lens: #1b303d;
+  --beam: rgb(150 236 212 / 26%);
+  --rail: #2b4757;
+  --sill: #0b1d28;
+}
+
+:host([data-meridian-theme='daywatch']) {
+  --cabin:
+    radial-gradient(110% 100% at 50% 0, #fff, transparent 66%), linear-gradient(#eff5f2, #d9e5e1);
+  --bay: linear-gradient(#d3dfdb, #e6eeeb 42%, #f3f7f5);
+  --bay-line:
+    inset 0 4px 8px -4px rgb(26 74 70 / 34%), inset 0 0 0 1px rgb(36 88 84 / 15%), 0 1px 0 #fff;
+  --pad-high: #fbfdfc;
+  --pad-mid: #dbe7e3;
+  --pad-low: #bccfca;
+  --pad-line: inset 0 0 0 1px rgb(34 86 82 / 15%);
+  --strap: rgb(19 84 80 / 26%);
+  --buckle: #6f9691;
+  --lens: #b7c9c5;
+  --beam: rgb(255 255 255 / 92%);
+  --guest: saturate(3.2) brightness(0.94);
+  --rail: #9db7b2;
+  --sill: #f1f6f4;
+}
+
+:host([data-meridian-theme='eclipse']) {
+  --cabin:
+    radial-gradient(100% 100% at 62% 0, rgb(92 90 178 / 20%), transparent 60%),
+    linear-gradient(#131318, #09090b 80%);
+  --bay: linear-gradient(#050506, #0c0c10 60%, #131318);
+  --bay-line:
+    inset 0 7px 14px -6px rgb(0 0 0 / 88%), inset 0 0 0 1px #24242c, 0 1px 0 rgb(214 214 255 / 7%);
+  --pad-high: #2c2c37;
+  --pad-mid: #1c1c24;
+  --pad-low: #111116;
+  --pad-line: inset 0 -3px 5px rgb(0 0 0 / 46%);
+  --strap: rgb(4 4 7 / 66%);
+  --buckle: #4a4a5e;
+  --lens: #2e2e3a;
+  --lamp-round: 0;
+  --well-round: var(--m-round-part);
+  --gauge-round: 0;
+  --beam: rgb(178 180 255 / 25%);
+  --rail: #41417c;
+  --sill: #121217;
+}
+
+.formation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 22px;
+  min-height: 44px;
+}
+
+.figure {
+  color: var(--m-soft);
+  font-size: 15px;
+}
+
+.figure-value {
+  display: inline-block;
+  margin-inline-end: 3px;
+  color: var(--m-text);
+  font-size: 26px;
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  line-height: 32px;
+}
+
+.free .figure-value {
+  color: var(--m-accent);
+}
+
+.none .figure-value {
+  color: var(--m-dim);
+}
+
+.formation-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-inline-start: auto;
+}
+
+.formation-tools button,
+.group-head button {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+.tactic {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.seats {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  padding-block-start: 6px;
+}
+
+/* One in the party: the seat on the left, and beside it everything there is to know. */
+.card {
+  position: relative;
+  display: grid;
+  flex: 1 1 344px;
+  grid-template:
+    'well who choice' auto
+    'well health health' auto
+    'well signs signs' auto
+    'well facts facts' minmax(0, 1fr)
+    'well keys keys' auto
+    / calc(var(--well) * (0.4 + 0.6 * var(--seats))) minmax(0, 1fr) auto;
+  gap: 0 14px;
+  max-width: 430px;
+  min-height: 206px;
+  padding: 6px 12px 10px 6px;
+  border-radius: var(--m-round-part);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+}
+
+.plate.checked {
+  background: var(--m-plate-on);
+}
+
+.well {
+  position: relative;
+  grid-area: well;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--foot);
+  place-items: end center;
+  overflow: hidden;
+  border-radius: var(--well-round, calc(var(--m-round-part) - 2px));
+  background: var(--bay);
+  box-shadow: var(--bay-line);
+}
+
+.cabin {
+  position: absolute;
+  inset: 0 0 var(--foot);
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  pointer-events: none;
+}
+
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  overflow: hidden;
+  border-radius: var(--m-key-round);
+  background: var(--m-well);
+  box-shadow:
+    0 0 0 2px var(--rail),
+    0 6px 12px -4px rgb(0 4 8 / 60%);
+}
+
+.portrait .art {
+  width: 100%;
+  height: 100%;
+}
+
+.well .portrait {
+  position: relative;
+  align-self: start;
+  margin-block-start: 34px;
+}
+
+/* What all seats are bolted to. It carries the count of the slots. */
+.rail {
+  position: relative;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  place-self: stretch;
+  background: var(--sill);
+  box-shadow: 0 -1px 0 var(--rail);
+  color: var(--m-soft);
+  font-size: 13px;
+  font-weight: 540;
+}
+
+.chair {
+  position: relative;
+}
+
+.chair i {
+  position: absolute;
+  inset-inline: 0;
+  margin-inline: auto;
+  border-radius: var(--m-round-part);
+  background: linear-gradient(var(--pad-high), var(--pad-mid) 55%, var(--pad-low));
+  box-shadow: var(--pad-line);
+}
+
+.chair .headrest {
+  top: 11px;
+  width: min(44%, 48px);
+  height: 19px;
+  border-radius: var(--m-key-round);
+}
+
+/* Two straps meet in the buckle. */
+.chair .back {
+  top: 26px;
+  bottom: 21%;
+  width: min(76%, 92px);
+  background:
+    linear-gradient(var(--buckle), var(--buckle)) 50% 77% / 13px 9px no-repeat,
+    linear-gradient(
+        80deg,
+        transparent calc(50% - 3px),
+        var(--strap) 0 calc(50% + 3px),
+        transparent 0
+      )
+      14% 0 / 50% 78% no-repeat,
+    linear-gradient(
+        100deg,
+        transparent calc(50% - 3px),
+        var(--strap) 0 calc(50% + 3px),
+        transparent 0
+      )
+      86% 0 / 50% 78% no-repeat,
+    linear-gradient(90deg, rgb(0 0 0 / 12%), transparent 16% 84%, rgb(0 0 0 / 12%)),
+    linear-gradient(var(--pad-high), var(--pad-mid) 50%, var(--pad-low));
+}
+
+.chair .cushion {
+  bottom: 5px;
+  width: min(88%, 106px);
+  height: 23%;
+  background: linear-gradient(var(--pad-high), var(--pad-mid) 34%, var(--pad-low));
+}
+
+/* The light falls from the two lamps above and stays inside the well. */
+.chair .beam {
+  inset: 0;
+  border-radius: 0;
+  background: radial-gradient(64% 70% at 50% 0, var(--beam), transparent);
+  box-shadow: none;
+  opacity: 0;
+}
+
+.chair.taken .beam {
+  opacity: 1;
+}
+
+/* A thought: this is where they would sit. */
+.guest :is(.headrest, .back, .cushion) {
+  filter: var(--guest, brightness(1.45));
+}
+
+.lamp {
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 15px);
+  width: 14px;
+  height: 4px;
+  border-radius: var(--lamp-round, 2px);
+  background: var(--lens);
+}
+
+.lamp + .lamp {
+  left: calc(50% + 1px);
+}
+
+.lamp.lit {
+  background: var(--m-accent);
+}
+
+.lamp.guest {
+  background: var(--m-hover);
+}
+
+/* Every free slot as a seat of its own. */
+.bench {
+  display: flex;
+  flex: 12 1 220px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bench .well {
+  --foot: 9px;
+
+  flex: 1 1 42px;
+  min-height: 76px;
+  max-width: 124px;
+  container-type: size;
+}
+
+.bench .well::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--foot);
+  background: var(--sill);
+  box-shadow: 0 -1px 0 var(--rail);
+}
+
+/* In a low row the seats stand behind the rail, so only the backs are in view. */
+@container (height < 120px) {
+  .bench .chair {
+    justify-self: center;
+    width: min(100%, 132cqh);
+  }
+
+  .bench .cushion {
+    display: none;
+  }
+
+  .bench .beam {
+    inset: 0 -60px;
+  }
+
+  .bench .headrest {
+    top: 12px;
+    height: 16px;
+  }
+
+  .bench .back {
+    top: 25px;
+    bottom: -14px;
+  }
+}
+
+/* What is it, is it all right, whose is it, what can I do. */
+.who {
+  grid-area: who;
+  min-width: 0;
+  padding-block-start: 5px;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.name a {
+  color: var(--m-text);
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+}
+
+.name a:is(:hover, :focus-visible) {
+  text-decoration-color: currentcolor;
+}
+
+.who p {
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.choice {
+  grid-area: choice;
+  margin: 1px -6px 0 0;
+}
+
+.health {
+  grid-area: health;
+  display: grid;
+  gap: 6px;
+  padding-block: 7px 4px;
+}
+
+.gauge {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 3px 8px;
+}
+
+.gauge-name {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.gauge-words {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: end;
+}
+
+.gauge-bar {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  height: 8px;
+  border-radius: var(--gauge-round, 4px);
+  background: var(--m-gauge-track);
+  box-shadow: inset 0 0 0 1px var(--m-plate-edge);
+}
+
+.gauge-fill {
+  display: block;
+  width: var(--full);
+  height: 100%;
+  background: color-mix(
+    in oklab,
+    var(--m-gauge) clamp(0%, (var(--full) - 50%) * 2, 100%),
+    color-mix(in oklab, var(--m-warn) clamp(0%, var(--full) * 2, 100%), var(--m-danger))
+  );
+}
+
+.signs {
+  grid-area: signs;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 540;
+  text-align: start;
+  text-decoration: none;
+}
+
+.sign.quiet {
+  margin-inline-start: -8px;
+  padding: 3px 8px;
+  border-radius: var(--m-key-round);
+}
+
+.sign.warning:not(:disabled) {
+  color: var(--m-warn);
+}
+
+.sign-go {
+  color: var(--m-dim);
+}
+
+.facts {
+  grid-area: facts;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  color: var(--m-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.facts small {
+  margin-inline-end: 6px;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.keys {
+  grid-area: keys;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: 6px 10px;
+  padding-block-start: 8px;
+}
+
+.keys :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 12px 6px;
+  border-radius: var(--m-key-round);
+  font-size: 14px;
+  font-weight: 510;
+  text-decoration: none;
+}
+
+/* On every card there is one, so it stays calm until a hand is on it. */
+.keys .danger:not(:disabled, :hover, :focus-visible, :active) {
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+}
+
+.keys .squad {
+  margin-inline: -8px auto;
+  padding-inline: 8px;
+}
+
+/* Everyone else at the same place. */
+.near {
+  flex: 1;
+  padding: 8px var(--pad) 28px;
+}
+
+.part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  min-height: 48px;
+}
+
+.part-head .text-field {
+  flex: 0 1 280px;
+  height: 36px;
+}
+
+.group + .group {
+  margin-block-start: 18px;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.group-head h3 {
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 560;
+}
+
+.group-count {
+  color: var(--m-dim);
+  font-size: 14px;
+}
+
+.nobody {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--m-soft);
+}
+
+.rows {
+  display: grid;
+  gap: 5px;
+}
+
+.row {
+  display: grid;
+  grid-template:
+    'choice art who health signs facts size keys' minmax(58px, auto) /
+    42px 46px minmax(150px, 1.3fr) minmax(120px, 0.8fr) minmax(0, 1.1fr) minmax(0, 1fr)
+    max-content 150px;
+  align-items: center;
+  gap: 0 16px;
+  padding: 5px 10px 5px 6px;
+  border-radius: var(--m-round-part);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+}
+
+.row :is(.who, .health, .keys, .choice) {
+  margin: 0;
+  padding: 0;
+}
+
+.row .name {
+  font-size: 15px;
+}
+
+.row .who p {
+  font-size: 13px;
+}
+
+.row .portrait {
+  grid-area: art;
+  width: 46px;
+  height: 46px;
+  background: var(--bay);
+  box-shadow: var(--bay-line);
+}
+
+.row .gauge-bar {
+  height: 6px;
+}
+
+.row .gauge-words {
+  font-size: 14px;
+}
+
+.size {
+  grid-area: size;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: end;
+  gap: 0 8px;
+  min-width: 84px;
+  font-size: 14px;
+}
+
+.size-words {
+  font-weight: 520;
+}
+
+.size small {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  text-align: end;
+}
+
+.pips {
+  display: flex;
+  gap: 2px;
+}
+
+.pip-frame {
+  fill: none;
+  stroke: var(--m-accent);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pip-fill {
+  fill: var(--m-accent);
+}
+
+/* A larger party gets lower cards, so everyone's health is in view at once. */
+.many .card {
+  --well: 66px;
+  --foot: 22px;
+
+  flex-basis: 290px;
+  gap: 0 12px;
+  max-width: 420px;
+  min-height: 160px;
+  padding: 5px 9px 7px 5px;
+}
+
+.many .name {
+  font-size: 15px;
+}
+
+.many .who p {
+  font-size: 13px;
+}
+
+.many .well .portrait {
+  width: 50px;
+  height: 50px;
+  margin-block-start: 24px;
+}
+
+.many .health {
+  gap: 1px;
+  padding-block: 4px 1px;
+}
+
+.many .gauge {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.many .gauge-bar {
+  grid-area: 1 / 2;
+}
+
+.many .gauge-words {
+  grid-column: 3;
+  min-width: 62px;
+  font-size: 14px;
+}
+
+.many .keys {
+  padding-block-start: 3px;
+}
+
+/* What the checked ones should do. It rests on the lower edge and rises with the first check. */
+.console {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px var(--pad) 12px;
+  border-radius: var(--m-round-top);
+  background: var(--m-plate);
+  box-shadow: var(--m-dock-cast);
+}
+
+.briefing {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+}
+
+.tally {
+  flex: none;
+  color: var(--m-soft);
+  font-size: 13px;
+}
+
+.tally-value {
+  display: inline-block;
+  min-width: 1ch;
+  margin-inline-end: 4px;
+  color: var(--m-text);
+  font-size: 26px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+
+.party .tokens {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 7px;
+  min-width: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.tokens li {
+  position: relative;
+  flex: none;
+}
+
+.token {
+  gap: 9px;
+  min-height: 40px;
+  max-width: 200px;
+  padding: 3px 34px 3px 4px;
+  background: var(--m-key-on);
+  box-shadow: var(--m-token-rim);
+  color: var(--m-text);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.token span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.token .art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--m-lens-round);
+}
+
+.token:is(:hover, :focus-visible) {
+  background: var(--m-key-on-lit);
+}
+
+.token:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Checked, but this order passes them by. */
+.out .token {
+  background: transparent;
+  box-shadow: none;
+  outline: 1px dashed var(--m-warn-line);
+  outline-offset: -1px;
+  color: var(--m-soft);
+}
+
+.out .art {
+  opacity: 0.55;
+}
+
+.release {
+  position: absolute;
+  inset: 5px 4px auto auto;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  color: var(--m-dim);
+}
+
+.release:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
+}
+
+.effect {
+  flex: 1 1 280px;
+  min-width: 0;
+  color: var(--m-soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.effect strong {
+  color: var(--m-text);
+  font-weight: 580;
+}
+
+.effect .warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 540;
+}
+
+.effect p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.effect-words {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.send {
+  flex: none;
+  width: 178px;
+  min-height: 42px;
+}
+
+.orders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+
+.order-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.order-group:last-child:not(:has(.order-name)) {
+  margin-inline-start: auto;
+}
+
+.orders-name {
+  font-size: 14px;
+  font-weight: 560;
+}
+
+.order-name {
+  margin-inline-end: 3px;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.orders button {
+  min-height: 36px;
+  padding: 5px 12px 6px;
+  font-size: 14px;
+}
+
+/* A choice destroys nothing yet. The key that sends it wears the red. */
+.orders .grave:not(:disabled) {
+  color: var(--m-danger);
+}
+
+.orders .grave[aria-pressed='true'],
+.orders .grave[aria-pressed='true']:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--m-grave);
+  box-shadow:
+    var(--m-press),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--m-danger) 70%, transparent);
+  color: var(--m-danger);
+}
+
+.unfold {
+  display: none;
+}
+
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-weight: 540;
+}
+
+.answer:not(.warning) svg {
+  color: var(--m-accent);
+}
+
+.answer.alone {
+  position: sticky;
+  bottom: 0;
+  padding: 10px var(--pad);
+  background: var(--m-plate);
+  box-shadow: var(--m-dock-cast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lamp,
+  .chair i {
+    transition:
+      background-color 160ms ease-out,
+      opacity 160ms ease-out,
+      filter 160ms ease-out;
+  }
+
+  /* The count follows whoever sat down or got up. */
+  .roll {
+    animation: roll 220ms var(--m-settle);
+  }
+
+  .briefing,
+  .answer {
+    animation: brief 180ms var(--m-settle);
+  }
+
+  .gauge-fill {
+    transition: width 240ms var(--m-settle);
+  }
+
+  .seat-enter-active {
+    animation: sit 240ms var(--m-settle);
+  }
+
+  .seat-move {
+    transition: transform 240ms var(--m-settle);
+  }
+
+  /* A check sends one band of light through its plate. */
+  .plate.checked::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        100deg,
+        transparent 40%,
+        color-mix(in srgb, var(--m-accent) 26%, transparent) 50%,
+        transparent 60%
+      )
+      140% 0 / 260% 100% no-repeat;
+    pointer-events: none;
+    animation: band 420ms ease-out both;
+  }
+}
+
+/* Whoever leaves is gone at once. The others close the gap. */
+.seat-leave-active {
+  display: none;
+}
+
+@keyframes roll {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+
+@keyframes brief {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(-8px);
+  }
+}
+
+@keyframes sit {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes band {
+  to {
+    background-position: -40% 0;
+  }
+}
+
+@container (width >= 1500px) {
+  .formation {
+    --well: 96px;
+  }
+
+  .card {
+    flex-basis: 380px;
+    min-height: 222px;
+  }
+
+  .well .portrait {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* A row in two lines: who and how, then the rest. */
+@container (width < 1120px) {
+  .row {
+    grid-template:
+      'choice art who health keys' auto
+      'choice art signs facts size' auto
+      / 42px 46px minmax(0, 1.2fr) minmax(0, 1fr) 150px;
+    padding-block: 8px;
+  }
+
+  .row .portrait {
+    align-self: start;
+  }
+
+  .row .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+
+  .orders {
+    gap: 8px 16px;
+  }
+}
+
+@container (width < 760px) {
+  .card {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .bench {
+    flex-basis: 100%;
+    gap: 4px;
+  }
+
+  .bench .well {
+    flex-basis: 26px;
+    min-height: 60px;
+  }
+
+  .bench .lamp {
+    left: calc(50% - 9px);
+    width: 8px;
+  }
+
+  .bench .lamp + .lamp {
+    left: calc(50% + 1px);
+  }
+
+  .row .choice {
+    margin-inline-end: -6px;
+  }
+
+  .formation-tools {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  .tactic {
+    margin-inline-start: auto;
+  }
+
+  .row {
+    grid-template:
+      'art who choice' auto
+      'art health health' auto
+      'art signs signs' auto
+      'art facts facts' auto
+      'size keys keys' auto
+      / 56px minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 8px;
+  }
+
+  .row .portrait {
+    width: 56px;
+    height: 56px;
+  }
+
+  .row .health {
+    padding-block: 2px;
+  }
+
+  .size {
+    grid-template-columns: auto;
+    justify-content: start;
+    min-width: 0;
+  }
+
+  .size .pips {
+    display: none;
+  }
+
+  .size small {
+    text-align: start;
+  }
+
+  .part-head .text-field {
+    flex-basis: 100%;
+    height: 44px;
+  }
+
+  :is(.formation-tools, .group-head, .keys, .orders) :is(button, a) {
+    min-height: 44px;
+  }
+
+  .sign.quiet {
+    min-height: 40px;
+  }
+
+  /* The orders open above the one key that calls them. */
+  .console {
+    grid-template-columns: 58px minmax(0, 1fr) 190px;
+    column-gap: 12px;
+  }
+
+  .console > * {
+    grid-column: 1 / -1;
+  }
+
+  .unfold {
+    display: flex;
+    order: 1;
+  }
+
+  .briefing ~ .unfold {
+    grid-area: 4 / 1 / auto / 3;
+  }
+
+  .unfold svg {
+    rotate: 180deg;
+  }
+
+  .unfold[aria-expanded='true'] svg {
+    rotate: none;
+  }
+
+  .orders {
+    display: none;
+  }
+
+  .briefing ~ .orders {
+    grid-row: 3;
+  }
+
+  .orders.open {
+    display: grid;
+    gap: 10px;
+    max-height: calc(100dvh - 230px);
+    min-height: 110px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .order-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .order-group:last-child:not(:has(.order-name)) {
+    margin: 0;
+  }
+
+  .order-name {
+    grid-column: 1 / -1;
+  }
+
+  .briefing {
+    display: contents;
+  }
+
+  .briefing .tokens {
+    display: none;
+  }
+
+  .tally {
+    display: grid;
+    grid-area: 2 / 1;
+    align-content: start;
+    padding-block-start: 5px;
+    line-height: 20px;
+  }
+
+  .effect {
+    grid-area: 2 / 2 / auto / -1;
+  }
+
+  .send {
+    grid-area: 4 / 3;
+    width: auto;
+    min-height: 44px;
+  }
+}

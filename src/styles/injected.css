@@ -1,6 +1,11 @@
 @import url('./base.css');
 @import url('./place-index.css');
+@import url('./glyphs.css');
 @import url('./item-deck.css');
+@import url('./item-tools.css');
+@import url('./reading.css');
+@import url('./spares.css');
+@import url('./tray.css');
 @import url('./comparison.css');
 @import url('./motion.css');
 @import url('./floating.css');
@@ -49,9 +54,17 @@
   color: #f4f2e9;
 }
 
-.compare {
+/* This older bar stays dark in every theme. */
+.deck-tools .brand .crest,
+:host(meridian-brand) .brand .crest {
+  --needle: #f3f5e9;
+  --facet: #41657a;
+  --pin: #0b1720;
+  --m-accent: var(--m-nav-current);
+}
+
+.inventory-tools .compare {
   color: var(--m-accent);
-  background: var(--m-raised);
 }
 
 .inventory-tools {
@@ -148,7 +161,7 @@
   color: var(--m-warn);
 }
 
-.log-action {
+.secondary.log-action {
   margin-top: 22px;
   width: 100%;
   color: var(--m-accent);
@@ -156,7 +169,7 @@
   justify-content: flex-start;
 }
 
-.log-action svg:last-child {
+.secondary.log-action svg:last-child {
   margin-left: auto;
 }
 
@@ -177,14 +190,14 @@
   filter: drop-shadow(0 10px 9px rgb(4 44 35 / 21%));
 }
 
-:host([data-meridian-theme='daywatch']) :is(.log-action, .compare) {
+:host([data-meridian-theme='daywatch']) :is(.secondary.log-action, .inventory-tools .compare) {
   background: var(--m-accent);
   color: var(--m-accent-ink);
   border-color: var(--m-accent);
 }
 
 :host([data-meridian-theme='daywatch'])
-  :is(.log-action, .compare):is(:hover, [aria-pressed='true']) {
+  :is(.secondary.log-action, .inventory-tools .compare):is(:hover, [aria-pressed='true']) {
   background: var(--m-hover);
 }
 
@@ -218,7 +231,7 @@
     gap: 7px;
   }
 
-  .brand img {
+  .brand .crest {
     width: 29px;
     height: 29px;
   }
@@ -251,7 +264,7 @@
     max-width: none;
   }
 
-  .compare {
+  .inventory-tools .compare {
     grid-column: 1 / -1;
   }
 
@@ -273,13 +286,13 @@
     var(--m-deep) url('../assets/orbit.svg?inline') center / cover no-repeat;
 }
 
-:host([data-meridian-theme='eclipse']) .log-action {
+:host([data-meridian-theme='eclipse']) .secondary.log-action {
   background: var(--m-selected);
   border-color: var(--m-nav-line);
   color: var(--m-nav-current);
 }
 
-:host([data-meridian-theme='eclipse']) .log-action:enabled:hover {
+:host([data-meridian-theme='eclipse']) .secondary.log-action:enabled:hover {
   border-color: var(--m-accent);
   color: var(--m-hover);
 }

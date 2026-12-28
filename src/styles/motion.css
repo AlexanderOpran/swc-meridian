@@ -55,21 +55,17 @@
     animation: sight-focus 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  .step-controls svg {
-    transition: transform var(--m-ease);
+  /* While a player steps through a set, each object only settles into its light. */
+  .item-inspection:has(.step-controls) :is(.sight .scale, .sight .dust) {
+    animation: none;
   }
 
-  .step-controls .icon-button:first-child:enabled:hover svg {
-    transform: translateX(-2px);
-  }
-
-  .step-controls .icon-button:nth-child(2):enabled:hover svg,
-  .step-controls .icon-button:nth-child(3):last-child:enabled:not(.close-detail):hover svg {
-    transform: translateX(2px);
+  .item-inspection:has(.step-controls) .artwork canvas {
+    animation-duration: 180ms;
   }
 
   .counts > span + span {
-    animation: register-count 160ms ease-out;
+    animation: register-count 200ms ease-out;
   }
 }
 
@@ -119,12 +115,6 @@
 
 @keyframes register-count {
   from {
-    transform: translateY(3px);
-    opacity: 0.65;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
+    opacity: 0.4;
   }
 }

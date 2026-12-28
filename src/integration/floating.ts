@@ -1,13 +1,33 @@
-import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom'
+import {
+  autoUpdate,
+  computePosition,
+  flip,
+  offset,
+  shift,
+  size,
+  type Placement,
+  type Side,
+} from '@floating-ui/dom'
 
 const sheetQuery = '(width <= 600px)'
+/** On a phone a reading takes the lower part of the window instead of a place beside its card. */
+export const opensAsSheet = () => window.matchMedia?.(sheetQuery).matches ?? false
+
 const previews = new WeakMap<HTMLElement, { panel: HTMLElement; signal: AbortSignal }>()
 const escapeOwners =
   'input, textarea, select, [contenteditable], [role="textbox"], [role="searchbox"], ' +
   '[role="combobox"], dialog, [role="dialog"], [role="alertdialog"]'
 
+/** An open popover of the game's own closes first. Meridian keeps its own in shadow roots. */
+export function gamePopoverOpen(): boolean {
+  for (const panel of document.querySelectorAll('[popover]'))
+    if (panel.matches(':popover-open')) return true
+  return false
+}
+
 /** Leave the native form and other dialogs in charge of their own Escape key. */
 function handlesEscape(event: KeyboardEvent, panel: HTMLElement): boolean {
+  if (gamePopoverOpen()) return true
   for (const target of event.composedPath()) {
     if (target === panel) break
     // A hover preview can appear while a previous selection still has focus.
@@ -22,43 +42,94 @@ function handlesEscape(event: KeyboardEvent, panel: HTMLElement): boolean {
   return false
 }
 
+export interface Berth {
+  /** Line up both top edges, so a preview grows downward into the pinned reading. */
+  align?: 'start'
+  /** Take the width of the card, within these limits. */
+  width?: readonly [least: number, most: number]
+  /** Stay clear of what lies outside this element, such as the rail. */
+  within?: Element
+  /** Stay below this edge, in window pixels. The controls above it can turn the reading. */
+  below?: () => number
+  /** Open below the row instead, clear of what stands before this part of it. */
+  under?: Element
+  gap?: number
+  /** Start this much above the card, over the heading of the place next door. */
+  lift?: number
+}
+
 /** A manual popover escapes the manifest's clipping without moving its shadow content. */
 export function floatBeside(
   anchor: HTMLElement,
   panel: HTMLElement,
   dismiss: (restore: boolean) => void,
   reference: HTMLElement = anchor,
-): () => void {
+  { align, width, within, below, under, gap = 8, lift = 0 }: Berth = {},
+): (keepOpen?: boolean) => void {
   const listeners = new AbortController()
   const { signal } = listeners
   const sheet = window.matchMedia?.(sheetQuery)
+  // A reading may cover the list but never the checked gear and its actions.
+  const clear = () => {
+    const dock = within?.querySelector('[data-meridian-docked]')?.getBoundingClientRect()
+    return {
+      top: Math.max(12, (below?.() ?? 0) + 6),
+      left: Math.max(12, (within?.getBoundingClientRect().left ?? 0) + 8),
+      right: 12,
+      bottom: Math.max(
+        12 + Number(document.documentElement.dataset.meridianDock ?? 0),
+        // At the end of the page the dock stands above the footer.
+        dock?.height ? innerHeight - dock.top + 8 : 0,
+      ),
+    }
+  }
+  // From a shared top edge a preview grows downward into the pinned reading.
+  const beside = (side: Side): Placement => (align ? `${side}-${align}` : side)
   const middleware = [
-    offset(8),
+    offset(({ placement, rects }) =>
+      under
+        ? {
+            mainAxis: 4,
+            // The key that opened it stays right above it, so a hand goes straight down into it.
+            crossAxis:
+              Math.max(
+                under.getBoundingClientRect().left,
+                anchor.getBoundingClientRect().right - rects.floating.width,
+              ) - reference.getBoundingClientRect().left,
+          }
+        : { mainAxis: gap, crossAxis: /^(left|right)/.test(placement) ? -lift : 0 },
+    ),
     flip(({ rects, placement }) => ({
-      padding: 12,
+      padding: clear(),
       crossAxis: false,
       // When neither side fits, use the larger vertical gap. A taller pinned
       // reading must not cause another flip back onto the shelf.
-      mainAxis: placement === 'right' || placement === 'left',
-      fallbackPlacements:
-        reference === anchor
-          ? ['left']
+      mainAxis: !!under || placement.startsWith('right') || placement.startsWith('left'),
+      fallbackPlacements: under
+        ? [beside('top')]
+        : reference === anchor
+          ? [beside('left')]
           : rects.reference.y + rects.reference.height / 2 > window.innerHeight / 2 + 1
-            ? ['left', 'top']
-            : ['left', 'bottom'],
+            ? [beside('left'), beside('top')]
+            : [beside('left'), beside('bottom')],
     })),
     // Let long readings scroll within the space above/below the item before
     // allowing a very short window to shift the panel over its source.
-    size({
-      padding: 12,
+    size(() => ({
+      padding: clear(),
       apply({ availableHeight, placement }) {
         if (signal.aborted || compact) return
-        if (placement === 'top' || placement === 'bottom')
-          panel.style.setProperty('--m-reading-space', `${availableHeight}px`)
-        else panel.style.removeProperty('--m-reading-space')
+        const stacked = placement.startsWith('top') || placement.startsWith('bottom')
+        // With little height the picture steps back first. What to do next stays in view.
+        panel.toggleAttribute('data-tight', stacked && availableHeight < 420)
+        if (stacked) panel.style.setProperty('--m-reading-space', `${availableHeight}px`)
+        else if (below) {
+          const { top, bottom } = clear()
+          panel.style.setProperty('--m-reading-space', `${innerHeight - top - bottom}px`)
+        } else panel.style.removeProperty('--m-reading-space')
       },
-    }),
-    shift({ padding: 12, crossAxis: true }),
+    })),
+    shift(() => ({ padding: clear(), crossAxis: true })),
   ]
   let stop: (() => void) | undefined
   let revision = 0
@@ -67,17 +138,36 @@ export function floatBeside(
   function position() {
     if (signal.aborted || compact) return
     const request = ++revision
+    if (width) {
+      const [least, most] = width
+      const card = reference.getBoundingClientRect().width
+      panel.style.width = `${under ? most : Math.min(most, Math.max(least, card))}px`
+    }
     const current = () => request === revision && anchor.isConnected && panel.isConnected
-    computePosition(reference, panel, { strategy: 'fixed', placement: 'right', middleware })
+    computePosition(reference, panel, {
+      strategy: 'fixed',
+      placement: beside(under ? 'bottom' : 'right'),
+      middleware,
+    })
       .then(({ x, y, placement }) => {
         if (!current()) return
         panel.style.left = `${x}px`
         panel.style.top = `${y}px`
-        panel.dataset.placement = placement
+        panel.dataset.placement = placement.replace(/-.*/, '')
+        point(x, y)
       })
       .catch(() => {
         if (current()) dismiss(false)
       })
+  }
+
+  /** A reading points at its card, wherever the window made room for it. */
+  function point(x: number, y: number) {
+    const { top } = reference.getBoundingClientRect()
+    const level = Math.min(Math.max(top + 18, y + 18), y + panel.offsetHeight - 18)
+    const edge = panel.dataset.placement === 'left' ? x + panel.offsetWidth : x
+    panel.style.setProperty('--m-point-x', `${edge}px`)
+    panel.style.setProperty('--m-point-y', `${level}px`)
   }
 
   function reset() {
@@ -86,7 +176,10 @@ export function floatBeside(
     stop = undefined
     panel.style.removeProperty('left')
     panel.style.removeProperty('top')
-    panel.style.removeProperty('--m-reading-space')
+    panel.style.removeProperty('width')
+    panel.removeAttribute('data-tight')
+    for (const name of ['--m-reading-space', '--m-point-x', '--m-point-y'])
+      panel.style.removeProperty(name)
     delete panel.dataset.placement
   }
 
@@ -99,7 +192,7 @@ export function floatBeside(
     if (!compact) stop = autoUpdate(reference, panel, position)
   }
 
-  panel.showPopover?.()
+  if (!panel.matches(':popover-open')) panel.showPopover?.()
   if (panel.getAttribute('role') === 'tooltip') previews.set(anchor, { panel, signal })
   arrange()
   sheet?.addEventListener('change', arrange, { signal })
@@ -109,7 +202,11 @@ export function floatBeside(
     'pointerdown',
     (event) => {
       const path = event.composedPath()
-      if (!path.includes(panel) && !path.includes(anchor)) dismiss(false)
+      // The steps through a set of cards belong to the reading they turn.
+      const stepping = path.some(
+        (node) => node instanceof Element && node.matches('.warning-steps'),
+      )
+      if (!path.includes(panel) && !path.includes(anchor) && !stepping) dismiss(false)
     },
     { capture: true, signal },
   )
@@ -122,13 +219,14 @@ export function floatBeside(
     { signal },
   )
 
-  return () => {
+  // A panel that only moves to another card stays open, and the focus inside it survives.
+  return (keepOpen = false) => {
     if (signal.aborted) return
     listeners.abort()
     if (previews.get(anchor)?.signal === signal) previews.delete(anchor)
     reset()
     panel.removeAttribute('data-sheet')
-    if (panel.isConnected && panel.hasAttribute('popover')) panel.hidePopover?.()
+    if (!keepOpen && panel.isConnected && panel.hasAttribute('popover')) panel.hidePopover?.()
   }
 }
 
@@ -162,7 +260,16 @@ function crossing(trigger: HTMLElement, exit: PointerEvent, advance: () => void)
   return stop
 }
 
+/** Scrolling and jumps carry the gear under a pointer that rests. */
+const resting = ({ movementX, movementY }: PointerEvent) => movementX === 0 && movementY === 0
+
 /** Give the pointer time to cross the gap from the trigger to its preview. */
+// While a player browses from card to card, the next preview takes the place of the last one.
+// A pointer on its way into the open preview is not browsing.
+let lastLeft = -Infinity
+let lastApproach = -Infinity
+const browsing = () => performance.now() - lastLeft < 260
+
 export function previewIntent(
   trigger: HTMLElement,
   show: () => void,
@@ -191,10 +298,12 @@ export function previewIntent(
     if (focused || hovered) return
     cancel()
     if (!revealed) return
+    lastLeft = performance.now()
     let approaching = false
     if (event)
       stopCrossing = crossing(trigger, event, () => {
         approaching = true
+        lastApproach = performance.now()
       })
     function check() {
       if (approaching) {
@@ -209,17 +318,31 @@ export function previewIntent(
     timer = window.setTimeout(check, 200)
   }
 
+  /** A preview answers a hand that moves, never a page that moves under it. */
+  function wake(event: PointerEvent) {
+    if (resting(event)) return
+    trigger.removeEventListener('pointermove', wake)
+    if (!hovered || focused || event.buttons) return
+    const quick = browsing()
+    timer = window.setTimeout(() => {
+      if (quick && performance.now() - lastApproach > 400) reveal()
+      else timer = window.setTimeout(reveal, 90)
+    }, 150)
+  }
+
   function enter(event: PointerEvent) {
     if (event.pointerType !== 'mouse' || event.buttons || window.matchMedia?.(sheetQuery).matches)
       return
     hovered = true
     cancel()
-    if (!focused) timer = window.setTimeout(reveal, 240)
+    trigger.addEventListener('pointermove', wake, { signal, passive: true })
+    wake(event)
   }
 
   function exit(event: PointerEvent) {
     if (event.pointerType !== 'mouse' || !hovered) return
     hovered = false
+    trigger.removeEventListener('pointermove', wake)
     leave(event)
   }
 
@@ -245,5 +368,6 @@ export function previewIntent(
   return () => {
     listeners.abort()
     cancel()
+    lastLeft = lastApproach = -Infinity
   }
 }

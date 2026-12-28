@@ -1,0 +1,117 @@
+import { safeDestination } from './navigation'
+import { wordsOf } from './controls'
+
+/** One of the small lamps in the game's top strip: messages, events and news. */
+export interface Signal {
+  readonly label: string
+  readonly href: string
+  /** The game says that something new waits there. */
+  readonly lit: boolean
+  /** The game's own words for it, such as “No New Messages”. */
+  readonly note: string
+}
+
+export interface Clock {
+  readonly year: string
+  readonly day: string
+  /** Hours and minutes. Seconds would only flicker. */
+  readonly time: string
+}
+
+export interface Route {
+  readonly label: string
+  readonly href: string
+}
+
+export interface GameStrip {
+  readonly signals: readonly Signal[]
+  readonly clock: Clock | null
+  readonly player: string
+  readonly online: Route | null
+  readonly logout: string
+}
+
+/** By the words of the game's own icons, without the “No New” in front. */
+const names: Readonly<Record<string, string>> = {
+  messages: 'Messages',
+  'general events': 'Events',
+  'inventory events': 'Inventory Events',
+  'combat events': 'Combat Events',
+  'journal events': 'Journal',
+  'sim news': 'Sim News',
+  'gns posts': 'GNS',
+}
+// What concerns the player comes first, then what happens around them.
+const order = Object.values(names)
+
+const nothing = /^no\s+(?:new|unread)\s+/iu
+
+function readSignal(cell: Element): Signal | null {
+  const link = cell.querySelector<HTMLAnchorElement>(':scope > a[href]')
+  const icon = link?.querySelector('img')
+  if (!link || !icon || !safeDestination(link)) return null
+  const note = (icon.title || icon.alt).trim()
+  if (!note) return null
+  const subject = note
+    .replace(nothing, '')
+    .replace(/^\d[\d,]*\s+/u, '')
+    .replace(/^(?:new|unread)\s+/iu, '')
+  // One message is “1 New Message”. The name of the lamp stays the same.
+  const known = Object.keys(names).find((name) =>
+    [name, name.replace(/s$/u, '')].includes(subject.toLowerCase()),
+  )
+  return {
+    label: known ? (names[known] ?? subject) : subject,
+    href: link.href,
+    lit: !nothing.test(note),
+    note,
+  }
+}
+
+function readClock(root: Element): Clock | null {
+  const [year, day, hour, minute] = ['year', 'day', 'hour', 'minute'].map((part) =>
+    wordsOf(root.querySelector('#clock' + part)),
+  )
+  return year && day && hour && minute ? { year, day, time: `${hour}:${minute}` } : null
+}
+
+/**
+ * The strip with the clock, the lamps and the player's name. Meridian shows all of it in one bar.
+ * Anything in it that is new here keeps the original strip on the page.
+ */
+export function readStrip(strip: Element): GameStrip | null {
+  const known =
+    '.header_alertbarcounter, .header_alertbarlogout, .header_alertbarevents, script, style'
+  if (Array.from(strip.children).some((part) => !part.matches(known))) return null
+  const cells = Array.from(strip.querySelectorAll('.header_alertbarevents .notifier'))
+  const signals = cells.map(readSignal)
+  if (!cells.length || !signals.every((signal) => signal !== null)) return null
+  const logout = strip.querySelector<HTMLAnchorElement>('.header_alertbarlogout > a[href]')
+  const player = wordsOf(strip.querySelector('#alertbarhandle'))
+  if (!logout || !player || !safeDestination(logout)) return null
+  const online = strip.querySelector<HTMLAnchorElement>('#counter > a[href]')
+  const rank = ({ label }: Signal) => (order.includes(label) ? order.indexOf(label) : order.length)
+  return {
+    signals: signals.sort((a, b) => rank(a) - rank(b)),
+    clock: readClock(strip),
+    player,
+    online:
+      online && safeDestination(online) ? { label: wordsOf(online), href: online.href } : null,
+    logout: logout.href,
+  }
+}
+
+/** A masthead with one of these can be pressed or announces something. */
+export const mastheadControls = ['tabindex', 'onclick', 'contenteditable', 'role'] as const
+
+/** The masthead is a picture and, on some pages, one banner. Anything else in it stays in view. */
+export function readMasthead(scenery: Element): { banner: HTMLElement | null } | null {
+  if (mastheadControls.some((name) => scenery.hasAttribute(name))) return null
+  const banners = scenery.querySelectorAll<HTMLElement>(':scope > #swcads')
+  const known = Array.from(scenery.children).every((layer) =>
+    layer.matches('#swcads, #headerleft:empty, #headerright:empty, div:not([id], [class]):empty'),
+  )
+  if (!known || banners.length > 1 || wordsOf(scenery)) return null
+  const banner = banners[0]?.querySelector('a, img') ? (banners[0] ?? null) : null
+  return { banner }
+}

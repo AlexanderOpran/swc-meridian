@@ -1,171 +1,357 @@
-/* Keep the accessible table. Give the player one aligned column per piece of gear. */
-.comparing .inspector-bar {
-  display: flex;
-  padding: 8px clamp(10px, 2cqi, 30px);
-  gap: 8px 18px;
+/* A sheet on the dock. The gear above it stays in place and stays live. */
+.comparing {
+  position: fixed;
+  inset: auto auto calc(var(--m-dock, 0px) - 1px) calc(var(--m-left, 0px) + 14px);
+  display: none;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(
+    var(--m-sheet, calc(132px + var(--m-columns, 2) * 300px)),
+    calc(100vw - var(--m-left, 0px) - var(--m-right, 0px) - 28px)
+  );
+  height: auto;
+  max-height: calc(100dvh - var(--m-dock, 0px) - 84px);
+  margin: 0;
+  padding: 1px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--m-round-top);
   background: var(--m-panel);
-  border-bottom: 1px solid var(--m-rule);
+  color: var(--m-text);
+  box-shadow:
+    inset 0 0 0 1px var(--m-edge),
+    0 -24px 60px -24px rgb(0 4 8 / 80%);
 }
 
-.comparing .inspector-bar h1 {
-  font-size: clamp(16px, 1.65cqi, 20px);
-  font-weight: 565;
-  letter-spacing: -0.02em;
+.comparing:popover-open {
+  display: grid;
 }
 
-.comparing .comparison-note {
-  color: var(--m-warn);
+:host([data-meridian-theme='daywatch']) .comparing {
+  box-shadow:
+    inset 0 0 0 1px var(--m-edge),
+    0 -24px 60px -24px rgb(14 50 49 / 46%);
+}
+
+.sheet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 6px 8px 6px 18px;
+}
+
+.sheet-bar h2 {
+  margin-inline-end: auto;
+  font-size: 18px;
+}
+
+.sheet-bar button {
+  min-height: 34px;
   font-size: 14px;
-  font-weight: 500;
 }
 
-.comparing .return-to-list {
-  color: var(--m-accent);
+.sheet-bar .return-to-list {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.comparison-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--m-warn);
+  font-size: 13px;
+  font-weight: 540;
+}
+
+.comparison-scroll {
+  display: grid;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  container-type: scroll-state;
+}
+
+/* Columns past the edge fade into it. */
+.comparison-scroll::after {
+  content: '';
+  grid-area: 1 / 1;
+  position: sticky;
+  z-index: 2;
+  right: 0;
+  justify-self: end;
+  width: 56px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--m-panel) 94%);
+}
+
+@container scroll-state(scrollable: right) {
+  .comparison-scroll::after {
+    opacity: 1;
+  }
+}
+
+.comparison-scroll:focus-visible {
+  outline-offset: -2px;
 }
 
 .item-compare {
-  display: block;
-  width: min(100%, 1120px);
-  margin: 0 auto;
-  text-align: left;
+  grid-area: 1 / 1;
+  width: max(100%, calc(132px + var(--m-columns, 2) * var(--m-column, 0px)));
   border-spacing: 0;
-  padding: 0 10px;
-}
-
-/* Column headings stay available to screen readers. Each visual stack labels its values. */
-.item-compare thead {
-  position: absolute;
-  clip-path: inset(50%);
-  overflow: hidden;
-  width: max-content;
-  max-width: 100%;
-  height: 1px;
-  white-space: normal;
-}
-
-.item-compare tbody {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(50%, 262px), 1fr));
-  justify-content: center;
-}
-
-.item-compare tr {
-  min-width: 0;
-  grid-row: span 3;
-  display: grid;
-  grid-template-rows: subgrid;
-  position: relative;
-  padding: 10px clamp(10px, 2.2cqi, 32px) 18px;
-  background: radial-gradient(
-    ellipse at 24% 0,
-    color-mix(in srgb, var(--m-accent) 8%, transparent),
-    transparent 58%
-  );
-}
-
-.item-compare tr.attention {
-  background: radial-gradient(
-    ellipse at 24% 0,
-    color-mix(in srgb, var(--m-warn) 8%, transparent),
-    transparent 58%
-  );
-}
-
-.item-compare tbody :is(td, th) {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  display: block;
+  table-layout: fixed;
   text-align: start;
-  padding: 10px 0;
-  font-size: 15px;
-  font-weight: 470;
-  line-height: 1.45;
 }
 
-.item-compare td {
+.item-compare :is(th, td) {
+  padding: 10px 16px;
   border-top: 1px solid var(--m-rule);
-  white-space: pre-line;
+  vertical-align: top;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
 
-.item-reference {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: clamp(17px, 1.65cqi, 21px);
-  font-weight: 585;
-  line-height: 1.26;
-  letter-spacing: -0.022em;
+.item-compare :is(tbody th, thead td) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 132px;
+  padding-inline: 18px 8px;
+  background: var(--m-panel);
+}
+
+.item-compare tbody th {
+  color: var(--m-soft);
+  font-size: 13px;
+  font-weight: 520;
+  line-height: 21px;
+}
+
+.item-compare thead th {
+  font-size: 16px;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.item-compare tbody td {
+  font-size: 15px;
+  font-weight: 510;
+  line-height: 21px;
+}
+
+.item-compare tbody td > span {
+  display: block;
 }
 
 .item-compare small {
-  display: block;
+  margin-inline-start: 5px;
+  color: var(--m-dim);
+  font-size: 12px;
+  font-weight: 450;
+}
+
+/* What is equal steps back. What differs keeps the light. */
+.item-compare .same :is(th, td) {
+  color: var(--m-dim);
   font-weight: 440;
-  font-size: 14px;
-  margin-top: 4px;
-  letter-spacing: 0;
-  color: var(--m-soft);
 }
 
-.item-reference canvas {
-  width: 78px;
-  height: 78px;
-  flex: none;
-  border-radius: 12px;
-  object-fit: contain;
-  background: color-mix(in srgb, var(--m-accent) 9%, transparent);
-}
-
-.comparison-field {
+.item-reference {
   display: flex;
   align-items: center;
-  color: var(--m-dim);
-  font-size: 13px;
-  font-weight: 510;
-  gap: 7px;
-  margin-bottom: 6px;
+  justify-content: flex-start;
+  gap: 12px;
+  width: calc(100% + 16px);
+  margin: -5px -8px;
+  padding: 5px 8px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
 }
 
-.comparison-field svg {
-  color: var(--m-accent);
+.item-reference:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
 }
 
-.comparing .inspection-actions {
-  padding-block: 9px;
+.item-reference:focus-visible {
+  outline-offset: -2px;
 }
 
-@container (width < 790px) {
-  .item-reference {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+.reference-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--m-round-part);
+  background: var(--m-well);
+}
+
+.attention .reference-art {
+  background: var(--m-bay-warn), var(--m-well);
+}
+
+.reference-art canvas {
+  max-width: 48px;
+  max-height: 48px;
+}
+
+.item-compare tbody .reference-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-soft);
+  font-weight: 460;
+}
+
+.item-compare .same .reference-place {
+  color: inherit;
+}
+
+.item-compare .status-line.warning + .status-line,
+.item-compare .status-line:not(.warning) + .status-line:not(.warning) {
+  color: var(--m-soft);
+  font-weight: 460;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .comparing:popover-open {
+    animation: raise-sheet 240ms var(--m-settle);
   }
 
-  .item-reference canvas {
-    width: 56px;
-    height: 56px;
+  /* Then what differs lights up once, row by row. That is the answer the player asked for. */
+  .item-compare tbody tr:not(.same) > * {
+    animation: light-difference 520ms ease-out 170ms;
   }
 
-  .item-compare tbody :is(td, th) {
-    font-size: 14px;
+  .item-compare tbody tr:not(.same) ~ tr:not(.same) > * {
+    animation-delay: 230ms;
   }
 
-  .item-compare {
+  .item-compare tbody tr:not(.same) ~ tr:not(.same) ~ tr:not(.same) > * {
+    animation-delay: 290ms;
+  }
+}
+
+@keyframes light-difference {
+  from {
+    background-color: color-mix(in srgb, var(--m-accent) 24%, var(--m-panel));
+  }
+}
+
+/* Uncovered from the dock upward. Its button is already where it will be pressed. */
+@keyframes raise-sheet {
+  from {
+    clip-path: inset(100% -40px 0);
+  }
+
+  to {
+    clip-path: inset(-60px -40px 0);
+  }
+}
+
+@media (width < 650px) {
+  .comparing {
+    left: 0;
+    width: 100%;
+  }
+
+  .sheet-bar {
+    padding: 4px 6px 4px 14px;
+  }
+
+  .sheet-bar .quiet span {
+    display: none;
+  }
+
+  .sheet-bar :is(.quiet, .return-to-list) {
+    width: 44px;
     padding: 0;
   }
 
-  .comparing .inspector-bar {
-    gap: 6px;
-    justify-content: space-between;
+  .item-compare {
+    width: max(100%, calc(var(--m-columns, 2) * 46vw));
   }
 
-  .comparing .inspector-bar h1 {
+  /* Each fact names its row above the values instead of taking a third of the screen. */
+  .item-compare :is(thead, tbody) {
+    display: grid;
+  }
+
+  .item-compare tr {
+    display: grid;
+    grid-template-columns: repeat(var(--m-columns, 2), minmax(0, 1fr));
+    border-top: 1px solid var(--m-rule);
+  }
+
+  .item-compare thead td {
+    display: none;
+  }
+
+  .item-compare :is(th, td) {
+    padding: 2px 14px 10px;
+    border: 0;
+  }
+
+  .item-compare thead th {
+    width: auto;
+    padding-block: 10px;
     font-size: 15px;
+  }
+
+  .item-compare tbody th {
+    grid-column: 1 / -1;
+    width: fit-content;
+    padding: 8px 14px 0;
+  }
+
+  .item-reference {
+    display: grid;
+    justify-items: start;
+    gap: 7px;
   }
 }
 
-@container (width < 310px) {
-  .item-compare tbody {
-    grid-template-columns: minmax(0, 1fr);
+@media (pointer: coarse), (width < 650px) {
+  .sheet-bar button {
+    min-height: 44px;
+  }
+}
+
+/* A short window spends its height on the rows that differ. */
+@media (height < 560px) {
+  .sheet-bar {
+    min-height: 42px;
+    padding-block: 3px;
+  }
+
+  .item-compare :is(th, td) {
+    padding-block: 6px;
+  }
+
+  .item-reference {
+    display: flex;
+    align-items: center;
+  }
+
+  .reference-art {
+    width: 36px;
+    height: 36px;
+  }
+
+  .reference-art canvas {
+    max-width: 32px;
+    max-height: 32px;
+  }
+
+  .comparing {
+    max-height: calc(100dvh - var(--m-dock, 0px) - 24px);
   }
 }

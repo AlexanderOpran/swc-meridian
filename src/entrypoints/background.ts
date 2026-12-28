@@ -32,6 +32,11 @@ export default defineBackground(() => {
         if (!view.enabled || !view.tools) return false
         await browser.tabs.create({ url: browser.runtime.getURL('/log.html') })
         return true
+      case 'meridian:layout-places':
+      case 'meridian:layout-list':
+        if (!view.enabled || !view.redesign) return false
+        await preferences.set('layout', request.type.endsWith('list') ? 'list' : 'places')
+        return true
     }
   }
 

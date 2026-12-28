@@ -1,0 +1,153 @@
+/* Daywatch: printed manifests. White sheets, fine rules, one tint per meaning. Geometry never
+ * changes with the theme: a player who switches finds every item in the same spot. */
+html[data-meridian-theme='daywatch'] {
+  /* A cell of the sheet, in both layouts. Neighbors share the rule between them, so an outline
+   * and a rule never lie side by side. */
+  & [data-meridian-item-list] {
+    --line: var(--m-plate-edge);
+    --ground: transparent;
+    --outline: 0 0 0 0 transparent;
+    --sheet: 0 0 0 1px var(--m-plate-edge), 0 2px 3px rgb(22 62 60 / 7%);
+
+    & > tbody:has(> [data-meridian-item])::before {
+      content: '';
+      background:
+        linear-gradient(var(--line) 0 0) 50% 100% / calc(100% - var(--indent)) 1px no-repeat,
+        linear-gradient(var(--ground) 0 0) 0 100% / 100% calc(100% - 1px) no-repeat;
+      box-shadow: var(--outline);
+    }
+
+    & > tbody:has(> [data-meridian-item]:is(:hover, [data-meridian-sighted])) {
+      --ground: var(--m-plate-lit);
+    }
+
+    /* A marker pen across the row. Teal belongs to checks, so this one is blue. */
+    & > tbody:has(> [data-meridian-item][data-meridian-match]) {
+      --line: transparent;
+      --ground: color-mix(in srgb, var(--m-find) 26%, var(--m-plate));
+      --outline: inset 0 0 0 1px #6b93c4;
+    }
+
+    & > tbody:has(input[data-meridian-check]:checked) {
+      --line: transparent;
+      --ground: var(--m-plate-on);
+      --outline: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 62%, var(--m-plate));
+    }
+
+    & > tbody:has(> tr[data-meridian-item][data-meridian-sighted]) {
+      --outline: inset 0 0 0 2px var(--m-accent);
+    }
+  }
+
+  /* The list is a single sheet: one heavy rule under its headings and a hairline per row. */
+  & [data-meridian-item-list]:not([data-meridian-bays]) {
+    --indent: 0px;
+
+    &::before {
+      border-radius: var(--m-round);
+      background: var(--m-plate);
+      box-shadow: var(--sheet);
+    }
+
+    & tr.header {
+      border-color: var(--m-text);
+      background: var(--m-plate);
+      box-shadow: 0 1px 0 var(--m-text);
+    }
+
+    & tr.header > td {
+      color: var(--m-soft);
+      font-weight: 600;
+    }
+
+    & [data-meridian-item] {
+      border-color: transparent;
+    }
+
+    & > tbody:has(> [data-meridian-item])::before {
+      inset: -1px 0 0;
+    }
+
+    & [data-meridian-item] > td:nth-child(2) > a {
+      border-radius: var(--m-lens-round);
+    }
+  }
+
+  & [data-meridian-item-list][data-meridian-bays] {
+    --indent: 12px;
+
+    /* A layer of its own holds the sheet, the cells on it and the filled cells, in that order. */
+    &:has([data-meridian-item]) {
+      contain: layout;
+    }
+
+    /* One sheet per place, with one rule between its columns. */
+    & [data-meridian-sheet] {
+      --columns: attr(data-meridian-width type(<integer>), 1);
+
+      z-index: -3;
+      display: block;
+      margin-block-end: 6px;
+      border-radius: var(--m-round);
+      background: linear-gradient(
+          90deg,
+          transparent calc(100% - 7px),
+          var(--m-plate-edge) calc(100% - 7px) calc(100% - 6px),
+          transparent calc(100% - 6px)
+        )
+        0 0 / calc((100% + 12px) / var(--columns)) 100% var(--m-plate);
+      box-shadow: var(--sheet);
+    }
+
+    /* The head of the sheet, printed in the ink of its place. */
+    & h2[data-meridian-bay] {
+      border-radius: var(--m-round-top);
+      box-shadow:
+        inset 0 3px 0 var(--tone),
+        inset 0 0 0 1px var(--m-plate-edge);
+      font-weight: 660;
+    }
+
+    & h2[data-meridian-bay]::after {
+      height: 1px;
+      background: color-mix(in srgb, var(--m-text) 76%, var(--m-plate));
+      opacity: 1;
+    }
+
+    & h2[data-meridian-here]::after {
+      background: var(--tone);
+    }
+
+    /* A cell is as high as its grid lines, up to 3px more than the card. A fixed part takes its
+     * place on this grid, and not on the window, because the grid contains its layout. The rule
+     * is at the top: the heading covers the first one, and the last row has none below it. */
+    & > tbody:has(> [data-meridian-item])::before {
+      position: fixed;
+      grid-area: attr(data-meridian-row type(<integer>), 1) /
+        attr(data-meridian-column type(<integer>), 1) / span
+        attr(data-meridian-span type(<integer>), 1) / span 1;
+      z-index: -2;
+      inset: -7px 0 -6px;
+      background:
+        linear-gradient(var(--line) 0 0) 50% 0 / calc(100% - var(--indent)) 1px no-repeat,
+        linear-gradient(var(--ground) 0 0) 0 100% / 100% calc(100% - 1px) no-repeat;
+    }
+
+    & > tbody:is(:has(> [data-meridian-match]), :has(input[data-meridian-check]:checked))::before {
+      z-index: -1;
+    }
+
+    & [data-meridian-item],
+    & [data-meridian-item]:is(:hover, [data-meridian-sighted]),
+    & [data-meridian-item]:has(> td > input[data-meridian-check]:checked),
+    & [data-meridian-match]:not(:has(> td > input[data-meridian-check]:checked)) {
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+
+  & [data-meridian-item] > td:nth-child(3) > strong {
+    font-weight: 630;
+    letter-spacing: -0.012em;
+  }
+}

@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } fr
 import type { PreferencesStore } from '../../settings/model'
 import { useDocumentTheme } from '../../settings/useDocumentTheme'
 import { usePreferences } from '../../settings/usePreferences'
-import BrandMark from '../../ui/BrandMark.vue'
+import CrestMark from '../../ui/CrestMark.vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import { exportNotes, limits, type LogRepository, type Note } from './model'
 import { useLog } from './useLog'
@@ -227,18 +227,32 @@ onUnmounted(() => {
 <template>
   <div class="journal">
     <header class="journal-head">
-      <BrandMark />
+      <span class="brand"><CrestMark /></span>
+      <h1>Captain’s Log</h1>
       <span class="privacy"
         ><UiIcon name="private" :size="16" />{{
           demo?.disclosure ?? 'Private to this device'
         }}</span
       >
-      <button type="button" class="quiet" :disabled="pending" @click="request({ kind: 'close' })">
+      <button
+        v-if="enabled"
+        class="quiet export"
+        type="button"
+        :disabled="!notes.length || !!readIssue || pending"
+        @click="download"
+      >
+        <UiIcon name="download" /> Export notes
+      </button>
+      <button
+        type="button"
+        class="secondary"
+        :disabled="pending"
+        @click="request({ kind: 'close' })"
+      >
         <UiIcon name="back" /> Close log
       </button>
     </header>
     <main v-if="!enabled" class="unavailable">
-      <h1>Captain’s Log</h1>
       <p v-if="settings.issue.value" role="alert" class="error">{{ settings.issue.value }}</p>
       <p v-else-if="settings.pending.value">Checking settings…</p>
       <p v-else>
@@ -250,17 +264,6 @@ onUnmounted(() => {
       </button>
     </main>
     <main v-else class="log-main" :class="{ editing: showEditor }">
-      <div class="log-heading">
-        <h1>Captain’s Log</h1>
-        <button
-          class="secondary export"
-          type="button"
-          :disabled="!notes.length || !!readIssue || pending"
-          @click="download"
-        >
-          <UiIcon name="download" /> Export notes
-        </button>
-      </div>
       <p v-if="exportIssue" class="problem" role="alert">{{ exportIssue }}</p>
       <div v-if="readIssue" class="problem" role="alert">
         <span>{{ readIssue }}</span>
@@ -277,7 +280,7 @@ onUnmounted(() => {
                 v-model="query"
                 type="search"
                 aria-label="Search notes"
-                placeholder="Search notes"
+                placeholder="Search"
               />
             </label>
             <button
@@ -319,12 +322,12 @@ onUnmounted(() => {
                 <span class="note-title">{{ heading }}</span>
                 <span v-if="excerpt" class="note-preview">{{ excerpt }}</span>
                 <span class="note-meta">
-                  <time :datetime="new Date(note.updatedAt).toISOString()">{{
-                    dates.format(note.updatedAt)
-                  }}</time>
                   <span v-if="note.label" class="note-label"
                     ><UiIcon name="tag" :size="14" />{{ note.label }}</span
                   >
+                  <time :datetime="new Date(note.updatedAt).toISOString()">{{
+                    dates.format(note.updatedAt)
+                  }}</time>
                 </span>
               </button>
             </li>
@@ -343,38 +346,31 @@ onUnmounted(() => {
             <button class="quiet to-list" type="button" :disabled="pending" @click="showList">
               <UiIcon name="left" /> Notes
             </button>
-            <span v-if="original">{{ dates.format(original.updatedAt) }}</span>
+            <span v-if="original">Last saved {{ dates.format(original.updatedAt) }}</span>
             <span v-else>New note</span>
-            <button
-              v-if="original"
-              type="button"
-              class="quiet delete"
-              :disabled="!!readIssue || pending || stale"
-              @click="request({ kind: 'delete', note: original })"
-            >
-              <UiIcon name="delete" :size="16" /> Delete
-            </button>
           </div>
-          <input
-            ref="title"
-            v-model="draft.title"
-            class="note-heading"
-            type="text"
-            aria-label="Title"
-            placeholder="Note title"
-            :maxlength="limits.title"
-            :readonly="pending || !!readIssue"
-          />
-          <label class="label-input">
-            <UiIcon name="tag" :size="17" />
+          <div class="titles">
             <input
-              v-model="draft.label"
-              aria-label="Label"
-              placeholder="Ship or label (optional)"
-              :maxlength="limits.label"
+              ref="title"
+              v-model="draft.title"
+              class="note-heading"
+              type="text"
+              aria-label="Title"
+              placeholder="Note title"
+              :maxlength="limits.title"
               :readonly="pending || !!readIssue"
             />
-          </label>
+            <label class="text-field label-input">
+              <UiIcon name="tag" :size="17" />
+              <input
+                v-model="draft.label"
+                aria-label="Label"
+                placeholder="Ship or label (optional)"
+                :maxlength="limits.label"
+                :readonly="pending || !!readIssue"
+              />
+            </label>
+          </div>
           <textarea
             ref="body"
             v-model="draft.body"
@@ -403,15 +399,26 @@ onUnmounted(() => {
         </form>
 
         <!-- The list remains visible after a compact deletion, while the editor is hidden. -->
-        <div v-if="!stale" class="editor-foot">
-          <span role="status">
-            <span v-if="!progress && status" ref="receipt" class="saved-state">
-              <UiIcon name="check" :size="19" />{{ status }}
+        <div class="editor-foot">
+          <template v-if="!stale">
+            <button class="primary" type="submit" form="note-editor" :disabled="!canSave">
+              <UiIcon name="check" />Save note
+            </button>
+            <span role="status">
+              <span v-if="!progress && status" ref="receipt" class="saved-state">
+                <UiIcon name="check" :size="19" />{{ status }}
+              </span>
+              <template v-else>{{ progress }}</template>
             </span>
-            <template v-else>{{ progress }}</template>
-          </span>
-          <button class="primary" type="submit" form="note-editor" :disabled="!canSave">
-            <UiIcon name="check" />Save note
+          </template>
+          <button
+            v-if="original"
+            type="button"
+            class="key danger delete"
+            :disabled="!!readIssue || pending || stale"
+            @click="request({ kind: 'delete', note: original })"
+          >
+            <UiIcon name="delete" :size="16" /> Delete
           </button>
         </div>
       </div>

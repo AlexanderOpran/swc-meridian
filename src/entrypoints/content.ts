@@ -2,9 +2,10 @@ import { storage } from 'wxt/utils/storage'
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root'
 import { fixtureBuild } from '../build-mode'
-import { acceptsOrigin, getView, openLog, signalKey } from '../settings/messages'
+import { acceptsOrigin, getView, keepLayout, openLog, signalKey } from '../settings/messages'
 import { inactive, type Preferences } from '../settings/model'
 import { connectPage, shadowCss } from '../integration/page'
+import { loadTypeface } from '../integration/typeface'
 
 export default defineContentScript({
   matches: ['https://www.swcombine.com/*'],
@@ -33,6 +34,10 @@ export default defineContentScript({
           preferences,
           openLog,
           fixtureBuild ? 'fixtures' : 'verified',
+          (layout) => {
+            // The page keeps the new layout even if it can't be stored.
+            keepLayout(layout).catch(() => undefined)
+          },
         )
       },
       onRemove: (dispose) => dispose?.(),
@@ -41,6 +46,8 @@ export default defineContentScript({
     const refresh = async () => {
       const token = ++revision
       const next = await getView().catch(() => inactive)
+      // Without it the page still works, in a typeface of the system.
+      if (next.enabled) await loadTypeface().catch(() => undefined)
       if (ctx.isInvalid || token !== revision) return
       ui.remove()
       preferences = next

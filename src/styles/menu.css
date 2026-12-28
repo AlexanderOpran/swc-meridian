@@ -1,0 +1,445 @@
+/* The game's own menu, in the panel beside the rail. Its links, counters and clocks are the
+ * originals. Only their dress is Meridian's: who the player is, where they are, what they own. */
+[data-meridian-shell] > .swc-content-rightmenu {
+  /* Four menus in one place. The game draws their names as pictures. */
+  & > .menuswapper:has(> li[data-menu-target]) {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: stretch;
+    gap: 2px;
+    padding: 8px 6px;
+    border-block: 0 1px solid var(--m-hull-line);
+  }
+
+  & > .menuswapper > li[data-menu-target] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    float: none;
+    width: auto;
+    min-width: 0;
+    min-height: 34px;
+    margin: 0;
+    padding: 0 3px;
+    border: 0;
+    border-radius: var(--m-key-round);
+    corner-shape: var(--m-cut);
+    background: transparent;
+    color: var(--m-hull-copy);
+    font: 530 12px/1.2 var(--m-font);
+    cursor: pointer;
+  }
+
+  & > .menuswapper > li[data-menu-target]:hover {
+    background: var(--m-hull-lit);
+  }
+
+  & > .menuswapper > li[data-menu-target].selected {
+    background: var(--m-hull-key);
+    color: var(--m-hull-on);
+  }
+
+  & > .menuswapper > li[data-menu-target] > img {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  & li[data-menu-target='community']::before {
+    content: 'Community' / '';
+  }
+
+  & li[data-menu-target='members']::before {
+    content: 'Player' / '';
+  }
+
+  & li[data-menu-target='technical']::before {
+    content: 'Technical' / '';
+  }
+
+  & li[data-menu-target='contacts']::before {
+    content: 'Contacts' / '';
+  }
+
+  /* A heading needs no picture, and no blue bar. */
+  & .rightmenuheader:not([data-meridian-stations]) > .header:has(> img + .menuheaderoffset) {
+    height: auto;
+    padding: 12px 14px 4px;
+    border: 0;
+  }
+
+  & .rightmenuheader > .header > img:has(+ .menuheaderoffset) {
+    display: none;
+
+    /* The game holds the picture's place with a margin and two spaces. */
+    & + .menuheaderoffset {
+      position: static;
+      display: block;
+      margin: 0;
+      padding: 0;
+      text-indent: -8px;
+    }
+  }
+
+  /* The picture and the name below say who this is. */
+  & .rightmenuheader > .header.header:has(+ ul.menu > li > span[title='General']) {
+    display: none;
+  }
+
+  & .rightmenuheader .menucell {
+    text-align: start;
+
+    /* The game sets 3px of padding on the element itself. */
+    margin-inline: 11px;
+    border: 0;
+    background: transparent;
+    color: var(--m-hull-copy);
+    font: 480 14px/1.45 var(--m-font);
+
+    & a {
+      color: #fff;
+      text-decoration-color: color-mix(in srgb, currentcolor 34%, transparent);
+      text-underline-offset: 3px;
+    }
+
+    & > div {
+      text-align: start;
+      font-size: 16px;
+      font-weight: 560;
+    }
+
+    & p {
+      font-weight: 500;
+    }
+  }
+
+  & .menucontentarea :is(ul.menu, ul.menudark) > li > ul > li > [href] {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 30px;
+    padding: 3px 10px 3px 58px;
+    background: transparent;
+    color: var(--m-hull-dim);
+    font: 480 13px/1.35 var(--m-font);
+    text-decoration: none;
+  }
+
+  & .menucontentarea :is(ul.menu, ul.menudark) > li > ul > li > [href]:is(:hover, :focus-visible) {
+    background: var(--m-hull-lit);
+    color: #fff;
+  }
+
+  /* The player: a picture, a name, and four numbers under them. */
+  & .rightmenuheader .menucell > div:has(> [class~='blockImage']) {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+
+    & > [class~='blockImage'] {
+      grid-row: 1 / 3;
+      width: 60px;
+      height: 60px;
+      border: 0;
+      border-radius: var(--m-key-round);
+    }
+
+    & > span {
+      align-self: end;
+      font-size: 17px;
+      letter-spacing: -0.012em;
+    }
+
+    & > div {
+      align-self: start;
+      color: var(--m-hull-dim);
+      font-size: 13px;
+    }
+
+    & > div > strong {
+      font-weight: 480;
+    }
+
+    & > table {
+      display: block;
+      grid-column: 1 / -1;
+      width: auto;
+      margin-block-start: 10px;
+      border-spacing: 0;
+    }
+
+    & tbody {
+      display: grid;
+    }
+
+    & tr {
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: 12px;
+      padding: 5px 0;
+      border-block-start: 1px solid var(--m-hull-line);
+    }
+
+    & td {
+      width: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--m-hull-copy);
+      font: 540 14px/20px var(--m-font);
+      font-variant-numeric: tabular-nums;
+    }
+
+    & td br {
+      display: none;
+    }
+
+    & td > strong {
+      color: var(--m-hull-dim);
+      font-size: 13px;
+      font-weight: 480;
+    }
+
+    & td a {
+      text-decoration: none;
+    }
+
+    & td a:is(:hover, :focus-visible) {
+      text-decoration: underline;
+    }
+
+    & [id='menu_HPStatus'] {
+      margin-inline-start: 8px;
+      font-size: 13px;
+      font-weight: 480;
+    }
+
+    & [class~='hp_unharmed'] {
+      color: var(--m-hull-ring);
+    }
+  }
+
+  /* The game sizes and colors its bar on the element itself. A picture covers those colors. */
+  & .menucell coloured-status-bar3 {
+    display: block;
+    min-width: 100%;
+    min-height: 20px;
+    margin-block: 3px 2px;
+    overflow: hidden;
+    border-radius: 3px;
+
+    & .csb3-bararea {
+      background-image: linear-gradient(var(--m-hull-lit) 0 0);
+    }
+
+    & .csb3-bar {
+      background-image: linear-gradient(var(--m-hull-ring) 0 0);
+      opacity: 0.55;
+    }
+
+    & .csb3-text-overlay {
+      font-family: var(--m-font);
+      font-weight: 560;
+      zoom: 1.2;
+    }
+  }
+
+  & .menucontentarea :is(ul.menu, ul.menudark) > li {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    text-indent: 0;
+  }
+
+  /* The game opens these beside its menu. Here that would be behind the rail, so they stay in
+   * the list, one step in. */
+  & .menucontentarea :is(ul.menu, ul.menudark) > li > ul {
+    position: static;
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0 0 6px;
+    border: 0;
+    list-style: none;
+  }
+
+  & .menucontentarea :is(ul.menu, ul.menudark) > li > ul > li {
+    height: auto;
+    border: 0;
+    background: transparent;
+    text-align: start;
+  }
+
+  & .menucontentarea .rightmenuheader > ul.menu > li:has(> span:only-child[title]) {
+    padding: 10px 14px 0;
+    color: var(--m-hull-dim);
+    font: 500 13px/18px var(--m-font);
+
+    & > span {
+      margin: 0;
+      padding: 0;
+      font: inherit;
+    }
+  }
+
+  /* Personal or faction: the same kind of switch as the four menus above. */
+  & :is(#innerinventory-personal, #innerinventory-faction) {
+    padding-inline: 14px;
+  }
+
+  & :is(#innerinventory-personal, #innerinventory-faction) > .rightmenuitem {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: auto;
+    padding: 2px 0 6px;
+    border: 0;
+    background: transparent;
+    justify-content: flex-start;
+
+    & > div {
+      display: none;
+    }
+
+    & > span {
+      float: none;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 5px 10px;
+      border: 0;
+      border-radius: var(--m-key-round);
+      corner-shape: var(--m-cut);
+      background: transparent;
+      color: var(--m-hull-copy);
+      font: 530 13px/1.3 var(--m-font);
+      cursor: pointer;
+    }
+
+    & > span:hover {
+      background: var(--m-hull-lit);
+    }
+
+    & > span[class~='invSelected'] {
+      background: var(--m-hull-key);
+      color: var(--m-hull-on);
+    }
+  }
+
+  & :is(#inventorypersonal, #inventoryfaction) .inventory-data-area > div {
+    border: 0;
+  }
+
+  & #inventorypersonal .inventory-data-area:has([data-meridian-route]) > div:last-child {
+    padding-inline-end: 6px;
+  }
+
+  & :is(#inventorypersonal, #inventoryfaction) .inventory-item:not(:has([data-meridian-route])) {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+
+    /* It leads where the word beside it leads. */
+    & > [class~='inventoryIcon'] {
+      display: none;
+    }
+
+    & > .inventory-data-area {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: auto;
+      height: auto;
+      min-height: 36px;
+      padding: 0 11px 0 44px;
+    }
+
+    & > .inventory-data-area > div {
+      width: auto;
+      height: auto;
+      background: transparent;
+    }
+
+    & > .inventory-data-area > div > a {
+      padding: 0;
+      background: transparent;
+      color: var(--m-hull-copy);
+      font: 500 14px/1.35 var(--m-font);
+      text-decoration: none;
+    }
+
+    & > .inventory-data-area > div + div > a {
+      color: var(--m-hull-dim);
+      font-size: 13px;
+    }
+  }
+
+  /* Links that Meridian has no mark for stand in line with the others. */
+  & .menucontentarea :is(ul.menu, ul.menudark) {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    list-style: none;
+  }
+
+  & .menucontentarea :is(ul.menu > li > a:not([data-meridian-route]), ul.menudark > li > a) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 5px 10px 5px 44px;
+    background: transparent;
+    color: var(--m-hull-copy);
+    font: 500 14px/1.35 var(--m-font);
+    text-decoration: none;
+  }
+
+  &
+    .menucontentarea
+    :is(ul.menu > li > a:not([data-meridian-route]), ul.menudark > li > a):is(
+      :hover,
+      :focus-visible
+    ) {
+    background: var(--m-hull-lit);
+    color: #fff;
+  }
+
+  & .menucontentarea .rightmenuheader > ul.menu:has(> li > span[title='General']) {
+    display: none;
+  }
+}
+
+@media (pointer: coarse), (width <= 600px) {
+  [data-meridian-shell] > .swc-content-rightmenu {
+    & > .menuswapper > li[data-menu-target] {
+      min-height: 44px;
+      font-size: 13px;
+    }
+
+    & .menucontentarea :is(ul.menu > li > a:not([data-meridian-route]), ul.menudark > li > a),
+    & .menucontentarea .inventory-item:not(:has([data-meridian-route])) > .inventory-data-area,
+    & :is(#innerinventory-personal, #innerinventory-faction) > .rightmenuitem > span {
+      min-height: 44px;
+    }
+
+    & :is(#innerinventory-personal, #innerinventory-faction) > .rightmenuitem > span {
+      display: grid;
+      place-items: center;
+    }
+  }
+}

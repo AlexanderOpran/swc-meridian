@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
-import { placeMarks } from './faces'
+import WorldMark from './WorldMark.vue'
 import type { LocationGroup } from './locations'
 
-defineProps<{ places: LocationGroup[]; face: (label: string) => number }>()
+const props = defineProps<{
+  places: LocationGroup[]
+  face: (label: string) => number
+  /** The places in view when the index opens. The one in use comes first. */
+  here: () => string[]
+  /** False in the plain list, where one place has gear in several spots. */
+  mapped: boolean
+}>()
 const emit = defineEmits<{ jump: [label: string] }>()
+const seen = ref<string[]>([])
 const panel = useTemplateRef<HTMLElement>('panel')
 const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 
@@ -17,6 +25,11 @@ function close() {
 function choose(place: LocationGroup) {
   panel.value?.hidePopover()
   emit('jump', place.label)
+}
+
+// Read the position before the popover takes the focus.
+function approach(event: ToggleEvent) {
+  if (event.newState === 'open') seen.value = props.here()
 }
 
 function enter() {
@@ -66,9 +79,9 @@ function move(event: KeyboardEvent) {
     :aria-label="'Jump to location, ' + places.length + ' locations'"
     title="Jump to location"
   >
-    <UiIcon name="places" :size="19" />
+    <UiIcon name="places" :size="18" />
     <span>{{ places.length }} locations</span>
-    <UiIcon name="down" :size="15" />
+    <UiIcon name="down" :size="14" />
   </button>
   <div
     id="places"
@@ -77,6 +90,7 @@ function move(event: KeyboardEvent) {
     role="dialog"
     aria-labelledby="place-title"
     popover="auto"
+    @beforetoggle="approach"
     @toggle="enter"
   >
     <div class="place-title">
@@ -93,37 +107,33 @@ function move(event: KeyboardEvent) {
     </div>
     <ul>
       <li v-for="place in places" :key="place.label">
-        <button type="button" @keydown="move" @click="choose(place)">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-            class="location-emblem"
-            v-bind="{
-              'data-face': face(place.label) % placeMarks.length,
-              'data-orbit': face(place.label) % 4,
-            }"
-          >
-            <path
-              v-for="line in placeMarks[face(place.label) % placeMarks.length]"
-              :key="line"
-              :d="line"
-            />
-          </svg>
-          <span>
+        <button
+          type="button"
+          :aria-current="place.label === seen[0] ? 'location' : undefined"
+          @keydown="move"
+          @click="choose(place)"
+        >
+          <WorldMark :place="face(place.label)" :size="28" />
+          <span class="place-name">
             {{ place.label || 'Location unavailable' }}
-            <small v-if="place.warnings">
-              <UiIcon name="warning" :size="15" /> {{ place.warnings }} with warnings
-            </small>
+            <small
+              ><span>{{ place.keys.length }} {{ place.keys.length === 1 ? 'item' : 'items' }}</span
+              ><span v-if="seen.includes(place.label)"> · In view</span></small
+            >
           </span>
-          <span class="place-count"
-            >{{ place.keys.length }} {{ place.keys.length === 1 ? 'item' : 'items' }}</span
-          >
-          <UiIcon name="right" :size="16" />
+          <span v-if="place.warnings" class="place-warnings">
+            <UiIcon name="warning" :size="14" /> {{ place.warnings
+            }}<span class="spoken"> with warnings</span>
+          </span>
+          <span v-if="place.checked" class="place-checks">
+            <UiIcon name="check" :size="14" /> {{ place.checked
+            }}<span class="spoken"> selected</span>
+          </span>
         </button>
       </li>
     </ul>
+    <p v-if="!mapped" class="place-note">
+      The list keeps the game’s order. A location you choose here is picked out in it.
+    </p>
   </div>
 </template>

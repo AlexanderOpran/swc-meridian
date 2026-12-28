@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { neighbor } from '../../src/features/items/wayfinding'
 import { matchingItems, type Item } from '../../src/features/items/model'
+import { place } from './gear'
 
 function slot(left: number, top: number, width = 120, height = 80) {
   return { box: { left, top, right: left + width, bottom: top + height } }
@@ -42,14 +43,16 @@ describe('Following an inventory shelf', () => {
       key: 7,
       name: 'Deepwell',
       type: 'Rebreather',
+      notes: [{ label: 'Info', value: 'Engineering' }],
       status: [{ warning: true, text: 'Replace filter' }],
-      location: ['Dock 3', 'Ember Quay'],
+      location: place('Dock 3', 'Ember Quay'),
       artwork: false,
       selected: false,
     }
     expect(matchingItems([item], '  eMbEr   FILTER    dock 3 ')).toEqual([item])
     expect(matchingItems([item], 'Deepwell motor')).toEqual([])
     expect(matchingItems([item], 'filter rebr')).toEqual([item])
+    expect(matchingItems([item], 'engineering quay')).toEqual([item])
     expect(item.selected).toBe(false)
   })
 })

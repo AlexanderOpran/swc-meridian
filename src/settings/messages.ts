@@ -1,11 +1,19 @@
 import { browser } from 'wxt/browser'
 import { fixtureBuild } from '../build-mode'
 import { fixtureOrigin } from '../fixture-origin'
-import { inactive, readPreferences, type Preferences } from './model'
+import { inactive, readPreferences, type Layout, type Preferences } from './model'
 
 export const signalKey = 'session:interfaceChanged'
 
-export type Request = { type: 'meridian:preferences' } | { type: 'meridian:log' }
+const commands = [
+  'meridian:preferences',
+  'meridian:log',
+  'meridian:layout-places',
+  'meridian:layout-list',
+] as const
+
+/** A command has a name and nothing else, so no page data can travel with it. */
+export type Request = { type: (typeof commands)[number] }
 
 export function isRequest(input: unknown): input is Request {
   return (
@@ -13,7 +21,7 @@ export function isRequest(input: unknown): input is Request {
     input !== null &&
     Object.keys(input).length === 1 &&
     'type' in input &&
-    (input.type === 'meridian:preferences' || input.type === 'meridian:log')
+    commands.some((name) => name === input.type)
   )
 }
 
@@ -42,4 +50,8 @@ export async function getView(): Promise<Preferences> {
 export async function openLog(): Promise<void> {
   const opened = await send({ type: 'meridian:log' })
   if (opened !== true) throw new Error('The log could not be opened.')
+}
+
+export async function keepLayout(layout: Layout): Promise<void> {
+  await send({ type: `meridian:layout-${layout}` })
 }

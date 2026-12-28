@@ -1,0 +1,68 @@
+/* Nightwatch: moulded lockers under a warm lamp. Geometry never changes with the
+ * theme: a player who switches finds every item in the same spot. */
+html[data-meridian-ui]:not([data-meridian-theme='daywatch'], [data-meridian-theme='eclipse']) {
+  --m-lamp: linear-gradient(rgb(255 210 142 / 11%), transparent 58%);
+  --m-lamp-edge: inset 0 1px 0 rgb(255 226 178 / 42%), inset 0 0 0 1px #3c5768;
+
+  /* The list is one recessed track. Its rows are tiles that sit in it. */
+  & [data-meridian-item-list]:not([data-meridian-bays]) {
+    &::before {
+      border-radius: 0 0 22px 22px;
+      background: var(--m-well);
+      box-shadow:
+        inset 0 0 0 1px var(--m-hull-line),
+        inset 0 38px 12px -4px rgb(0 5 10 / 50%);
+    }
+
+    /* The lip of the track. The rows slide under it. */
+    & tr.header {
+      border-color: var(--m-hull-line);
+      box-shadow:
+        -6px 0 0 var(--m-ink),
+        6px 0 0 var(--m-ink);
+    }
+
+    & [data-meridian-item] {
+      border-color: transparent;
+    }
+
+    & > tbody:has(> [data-meridian-item])::before {
+      inset: 1px 0 2px;
+      border-radius: var(--m-round-part);
+      background: linear-gradient(var(--m-plate-top), var(--m-plate) 62%);
+      box-shadow: inset 0 0 0 1px var(--m-plate-edge);
+    }
+
+    & > tbody:has(> [data-meridian-item]:is(:hover, [data-meridian-sighted]))::before {
+      background: var(--m-lamp), linear-gradient(var(--m-plate-crest), var(--m-plate-lit) 70%);
+      box-shadow: var(--m-lamp-edge);
+    }
+
+    & > tbody:has(> [data-meridian-item][data-meridian-match])::before {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-soft) 62%, transparent);
+    }
+
+    & > tbody:has(input[data-meridian-check]:checked)::before {
+      background: linear-gradient(#17444a, var(--m-plate-on) 70%);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 60%, transparent);
+    }
+
+    & > tbody:has(> tr[data-meridian-item][data-meridian-sighted])::before {
+      box-shadow: inset 0 0 0 1px var(--m-accent);
+    }
+  }
+
+  & [data-meridian-item-list][data-meridian-bays] {
+    & [data-meridian-item] {
+      background: linear-gradient(var(--m-plate-top), var(--m-plate) 52%);
+    }
+
+    & [data-meridian-item]:is(:hover, [data-meridian-sighted]) {
+      background: var(--m-lamp), linear-gradient(var(--m-plate-crest), var(--m-plate-lit) 66%);
+    }
+
+    & [data-meridian-item]:has(> td > input[data-meridian-check]:checked) {
+      background: linear-gradient(#1a4b50, var(--m-plate-on) 68%);
+    }
+  }
+}

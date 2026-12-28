@@ -1,9 +1,9 @@
-import { expect } from '@playwright/test'
-import { audit, button, capture, compact, select, test } from './fixture'
+import { expect, type Locator } from '@playwright/test'
+import { audit, button, capture, compact, select, test, tally } from './fixture'
 
 for (const { theme, zoom } of [
-  { theme: 'Sounding', zoom: false },
-  { theme: 'Sounding', zoom: true },
+  { theme: 'Nightwatch', zoom: false },
+  { theme: 'Nightwatch', zoom: true },
   { theme: 'Daywatch', zoom: true },
 ]) {
   test(`${theme} warning controls stay under a repeated tap at ${zoom ? '200% browser zoom' : 'phone width'}`, async ({
@@ -11,9 +11,7 @@ for (const { theme, zoom } of [
     extension,
   }) => {
     if (theme === 'Daywatch') {
-      const popup = await extension.open('popup')
-      await popup.getByRole('radio', { name: theme }).check()
-      await page.bringToFront()
+      await extension.theme(theme, page)
     }
     if (!zoom) await page.setViewportSize(compact)
     await page.goto('/native-items.html')
@@ -36,14 +34,16 @@ for (const { theme, zoom } of [
     const warnings = button(page, '4 with warnings')
     await warnings.click()
     const detail = page.getByRole('dialog', { name: 'Item details' })
-    const next = button(page, 'Next item')
+    // A phone turns its sheet. A wider window turns the reading from the deck.
+    const next = button(page, zoom ? 'Next warning' : 'Next item')
     await expect(next).toBeInViewport({ ratio: 1 })
     const target = await next.boundingBox()
     if (!target) throw Error('Expected the paging controls')
     const checkWarning = async (position: number, warning: string) => {
       if (position > 1)
         await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2)
-      await expect(detail.getByText(position + ' of 4')).toBeVisible()
+      const steps = zoom ? page.getByRole('group', { name: 'Items with warnings' }) : detail
+      await expect(steps.getByText(position + ' of 4')).toBeVisible()
       await expect(detail.getByText(warning, { exact: true })).toBeInViewport({ ratio: 1 })
       expect(await next.boundingBox()).toEqual(target)
     }
@@ -62,13 +62,26 @@ for (const { theme, zoom } of [
     } else {
       await capture(page, zoom ? 'warnings-zoom-200' : 'warnings-compact')
     }
+    // Two sound field cases stand under the warning. Each is a stop of its own.
+    await detail.getByRole('button', { name: /^Hearthlight/ }).focus()
+    await page.keyboard.press('Tab')
+    await expect(detail.getByRole('button', { name: /^Field notes/ })).toBeFocused()
+    // The way back is the first stop, so one step before it leaves the reading.
     await button(page, 'Back to items').press('Shift+Tab')
     await expect(warnings).toBeFocused()
     await expect(detail).toHaveCount(0)
     await expect(select(page, 'Northline 4')).toBeChecked()
     await expect(select(page, 'Deepwell')).toBeChecked()
     await gear.press('Enter')
-    await detail.getByRole('button', { name: 'Open Captain’s Log' }).press('Tab')
+    // On a phone these facts fit, so they are no stop of their own. At 200% zoom the name keeps its
+    // full height, and the last line scrolls.
+    const facts = detail.getByRole('group', { name: 'Facts' })
+    await expect(facts).toHaveCount(zoom ? 1 : 0)
+    await expect(detail.getByRole('heading', { name: 'Northline 4' })).toBeInViewport({ ratio: 1 })
+    // The places are links, and the widest one is the last stop.
+    const last = detail.getByRole('link', { name: 'Tarn Reach' })
+    await expect(last).toHaveCount(1)
+    await last.press('Tab')
     await expect(gear).toBeFocused()
     await expect(gear).toBeInViewport()
     await expect(detail).toHaveCount(0)
@@ -81,9 +94,7 @@ for (const width of [845, 1024, 1166, 1366, 1680]) {
     page,
     extension,
   }) => {
-    const settings = await extension.open('popup')
-    await settings.getByRole('radio', { name: 'Eclipse' }).check()
-    await page.bringToFront()
+    await extension.theme('Eclipse', page)
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/native-items.html')
     const first = select(page, 'Northline 4')
@@ -99,10 +110,10 @@ for (const width of [845, 1024, 1166, 1366, 1680]) {
       })
     const start = await position()
     await first.check()
-    await expect(page.getByText('1 selected here', { exact: true })).toBeVisible()
+    await expect(tally(page, '1 selected')).toBeVisible()
     expect(await position()).toEqual(start)
     await select(page, 'Deepwell').check()
-    await expect(button(page, 'Compare 2 selected here')).toBeVisible()
+    await expect(button(page, 'Compare 2 items')).toBeVisible()
     expect(await position()).toEqual(start)
     await expect(jump).toBeVisible()
     if (width !== 1166) await expect(jump.getByText('4 locations')).toBeVisible()
@@ -113,16 +124,14 @@ test('Eclipse differentiates inventory routes, every game menu and one-character
   page,
   extension,
 }) => {
-  const settings = await extension.open('popup')
-  await settings.getByRole('radio', { name: 'Eclipse' }).check()
-  await page.bringToFront()
+  await extension.theme('Eclipse', page)
   await page.goto('/native-items.html')
   const inventory = button(page, 'Personal inventory')
   const menu = button(page, 'Game menu')
   await inventory.press('ArrowDown')
   const routes = page.getByRole('navigation', { name: 'Game activities' })
   const ships = routes.getByRole('link', { name: 'Ships', exact: true })
-  await expect(ships).toBeFocused()
+  await expect(routes.getByRole('link', { name: 'Items', exact: true })).toBeFocused()
   await expect(routes.getByRole('link')).toHaveCount(9)
   await expect(routes.getByRole('link', { name: 'Equipment' })).toHaveCount(0)
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
@@ -143,8 +152,9 @@ test('Eclipse differentiates inventory routes, every game menu and one-character
   const query = page.getByRole('searchbox', { name: 'Find a destination or item' })
   await query.fill('4')
   const results = page.getByRole('region', { name: 'Items on this page' })
-  await expect(results.getByRole('button')).toHaveCount(2)
-  await expect(results.getByRole('button', { name: /Northline 4/ })).toBeVisible()
+  // The digit is in a few places and coordinates as well. The name that holds it comes first.
+  await expect(results.getByRole('button').first()).toContainText('Northline 4')
+  await expect(results.getByRole('button', { name: /Gannet/ })).toHaveCount(0)
   await query.press('Escape')
   await expect(menu).toBeFocused()
 })
@@ -159,60 +169,61 @@ test('the picker carries place marks over from their shelves', async ({ page, ex
       'data-meridian-theme',
       name.toLowerCase(),
     )
-    const headings = page.locator('h2[data-meridian-bay]')
-    const images = await headings.evaluateAll((elements) =>
-      elements.map(
-        (el) =>
-          el.querySelector('svg[data-meridian-face] path')?.getAttribute('d') ??
-          getComputedStyle(el, '::before').backgroundImage,
-      ),
-    )
-    expect(new Set(images).size).toBe(4)
+    // One mark is its silhouette and its painted color, in this theme.
+    const marks = (scope: Locator) =>
+      scope
+        .locator('svg[data-meridian-tone]:not([data-meridian-horizon])')
+        .evaluateAll((elements) =>
+          elements.map((mark) => {
+            const base = mark.querySelector('path')
+            return base && [base.getAttribute('d'), getComputedStyle(base).fill].join(' ')
+          }),
+        )
+    // The large view behind a heading is scenery. The mark beside the name is what counts.
+    const shelves = [...new Set(await marks(page.locator('h2[data-meridian-bay]')))]
+    expect(shelves).toHaveLength(4)
     await button(page, 'Jump to location, 4 locations').click()
     const picker = page.getByRole('dialog', { name: 'Jump to location' })
     await expect(picker).toBeInViewport({ ratio: 1 })
-    await expect(picker.locator('.location-emblem')).toHaveCount(4)
-    const choices = await picker.locator('.location-emblem').evaluateAll((elements) =>
-      elements.map((el) => {
-        const background = getComputedStyle(el).backgroundImage
-        return background === 'none' ? el.querySelector('path')?.getAttribute('d') : background
-      }),
-    )
-    expect(choices).toEqual(images)
+    expect(await marks(picker.getByRole('listitem'))).toEqual(shelves)
     await page.keyboard.press('Escape')
   }
-  await checkTheme('Sounding')
+  await checkTheme('Nightwatch')
   await checkTheme('Daywatch')
   await checkTheme('Eclipse')
 })
 
-test('signal color belongs to the link and yields to original live counts', async ({
+test('a lamp follows the words of the game’s own icon and goes out with them', async ({
   page,
   extension,
 }) => {
-  const settings = await extension.open('popup')
-  await settings.getByRole('radio', { name: 'Eclipse' }).check()
-  await page.bringToFront()
+  const settings = await extension.theme('Eclipse', page)
   await page.goto('/native-items.html')
-  const alerts = page.locator('.header_alertcontainer')
-  const message = alerts.getByRole('link', { name: 'Messages' })
-  await expect(message).toHaveAttribute('data-meridian-signal', 'messages')
-  const colors = await alerts
-    .locator('[data-meridian-signal]')
-    .evaluateAll((links) => links.map((el) => getComputedStyle(el, '::before').backgroundColor))
-  expect(colors).toEqual(['rgb(78, 167, 252)', 'rgb(0, 184, 204)', 'rgb(169, 174, 255)'])
-  const original = await message.elementHandle()
-  await message.evaluate((el) => {
-    const badge = document.createElement('span')
-    badge.textContent = ' 2'
-    el.append(badge)
-  })
-  await expect(message).not.toHaveAttribute('data-meridian-signal', 'messages')
-  await expect(message).toHaveAccessibleName('Messages 2')
-  await message.locator('span').evaluate((node) => node.remove())
-  await expect(message).toHaveAttribute('data-meridian-signal', 'messages')
+  const strip = page.locator('.header_alertcontainer')
+  const icon = strip.getByRole('img', { name: 'No New Messages', includeHidden: true })
+  const original = await icon.elementHandle()
+  if (!original) throw new Error('Missing original icon')
+  const say = (words: string) =>
+    original.evaluate((node, text) => {
+      node.setAttribute('alt', text)
+      node.setAttribute('title', text)
+    }, words)
+  const lamp = page
+    .getByRole('navigation', { name: 'News and messages' })
+    .getByRole('link', { name: /^Messages/ })
+  // The bar shows all of it, so the original strip waits out of sight.
+  await expect(strip).toHaveCSS('clip-path', 'inset(50%)')
+  await expect(lamp).toHaveAccessibleName('Messages')
+  await expect(lamp).toHaveAttribute('title', 'No New Messages')
+  await say('2 New Messages')
+  await expect(lamp).toHaveAccessibleName('Messages, 2 New Messages')
+  await expect(lamp).toContainText('Messages')
+  await say('No New Messages')
+  await expect(lamp).toHaveAccessibleName('Messages')
+  await expect(lamp).toHaveText('')
   await settings.getByRole('switch', { name: 'Meridian enabled' }).click()
   await expect(page.locator('meridian-bridge')).toHaveCount(0)
-  await expect(alerts.locator('[data-meridian-signal]')).toHaveCount(0)
-  expect(await message.evaluate((node, initial) => node === initial, original)).toBe(true)
+  await expect(strip).toHaveCSS('clip-path', 'none')
+  await expect(strip).toBeInViewport()
+  expect(await icon.evaluate((node, initial) => node === initial, original)).toBe(true)
 })

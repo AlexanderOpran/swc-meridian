@@ -1,26 +1,36 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
-import { brand } from '../../brand'
-import StationTabs from './StationTabs.vue'
 import type { DockMode } from '../../integration/dock'
+import type { ItemsController } from '../../integration/items'
 import BrandMark from '../../ui/BrandMark.vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import ActivityMenu from './ActivityMenu.vue'
 import StationMark from './StationMark.vue'
-import { directory, quickLinks, type Destination } from './directory'
+import StatusStrip from './StatusStrip.vue'
+import type { GameStrip } from '../../adapters/game-strip'
+import { activityName, best, directory, quickLinks, type Destination } from './directory'
+import ItemPortrait from '../items/ItemPortrait.vue'
+import WorldMark from '../items/WorldMark.vue'
 import { matchingItems, type Item } from '../items/model'
-import { needsAttention } from '../items/locations'
+import { locations, placeOf } from '../items/locations'
 
 const props = defineProps<{
   links: Destination[]
+  strip?: GameStrip | null
   items?: readonly Item[]
+  gear?: Pick<ItemsController, 'paint' | 'placeFace'>
   tools: boolean
   opening: boolean
   failed: boolean
   mode?: DockMode
-  eclipse?: boolean
   menuFirst?: boolean
 }>()
-const emit = defineEmits<{ log: [event: MouseEvent]; menu: []; locate: [key: number] }>()
+const emit = defineEmits<{
+  log: [event: Event]
+  menu: []
+  locate: [key: number]
+  jump: [place: string]
+}>()
 
 const expanded = ref(false)
 const query = ref('')
@@ -31,37 +41,123 @@ const results = useTemplateRef<HTMLElement>('results')
 const quick = computed(() => quickLinks(props.links))
 const matches = computed(() => directory(props.links, query.value))
 const count = computed(() => matches.value.reduce((sum, group) => sum + group.matches.length, 0))
+/** 2 for the whole name, 1 for the starts of words in it, 0 for a match anywhere else. */
+function named({ name }: Pick<Item, 'name'>, needle: string) {
+  const words = name.toLowerCase().split(/\s+/)
+  if (words.join(' ') === needle) return 2
+  return Number(needle.split(/\s+/).every((term) => words.some((word) => word.startsWith(term))))
+}
 const equipment = computed(() => {
   const needle = query.value.trim().toLowerCase()
   if (!needle || !props.items?.length) return []
-  const hits = matchingItems(props.items, needle)
-  // An exact name wins even if an earlier item has that text in its room or type.
-  const exact = hits.findIndex((item) => item.name.toLowerCase() === needle)
-  if (exact > 0) hits.unshift(...hits.splice(exact, 1))
-  return hits
+  // A name wins even if an earlier item has those words in its room or type.
+  return matchingItems(props.items, needle).sort((a, b) => named(b, needle) - named(a, needle))
+})
+const grounds = computed(() => {
+  const needle = query.value.trim().toLowerCase()
+  if (!needle || !props.items?.length) return []
+  return locations(props.items).filter(({ label }) => named({ name: label }, needle))
+})
+/** The log is not a page of the game, but a player looks for it here as well. */
+const noted = computed(() => {
+  const needle = query.value.trim().toLowerCase()
+  const words = ['captain’s', "captain's", 'log', 'notes', 'notebook']
+  return (
+    props.tools &&
+    needle.length > 2 &&
+    needle.split(/\s+/).every((term) => words.some((word) => word.startsWith(term)))
+  )
+})
+/** “Ember” starts a name on this page. That beats the middle of a word in the menus. */
+const parts = computed(() => {
+  const needle = query.value.trim().toLowerCase()
+  const item = equipment.value[0]
+  const called = grounds.value.length || (item && named(item, needle))
+  // A name that starts with these words comes before a place, and a place before a mention.
+  const page =
+    item && named(item, needle) ? (['items', 'places'] as const) : (['places', 'items'] as const)
+  const found =
+    called && best(props.links, needle) > 2 * needle.split(/\s+/).length
+      ? ([...page, 'routes'] as const)
+      : (['routes', ...page] as const)
+  return noted.value ? (['log', ...found] as const) : found
+})
+/** The result that Enter opens straight from the field. */
+const first = computed(() => {
+  if (!query.value.trim()) return ''
+  const leads = {
+    routes: matches.value[0]?.matches[0]?.label,
+    places: grounds.value[0] && 'place:' + grounds.value[0].label,
+    items: equipment.value[0]?.key,
+    log: 'tool:log',
+  }
+  return parts.value.map((part) => leads[part]).find((lead) => lead !== undefined)
+})
+const tally = computed(() =>
+  (
+    [
+      [count.value, 'destination'],
+      [Number(noted.value), 'tool'],
+      [grounds.value.length, 'location'],
+      [equipment.value.length, 'item'],
+    ] as const
+  )
+    .flatMap(([number, name]) => (number ? `${number} ${name}${number === 1 ? '' : 's'}` : []))
+    .join(' · '),
+)
+const verb = computed(() => {
+  if (result.value) return result.value
+  if (first.value === '') return 'Focus'
+  if (typeof first.value === 'number') return 'Inspect'
+  return first.value?.startsWith('place:') ? 'Go there' : 'Open'
 })
 const searchLabel = computed(() =>
   props.items?.length ? 'Find a destination or item' : 'Find a destination',
 )
 const inSpine = computed(() => props.mode === 'spine')
 const activity = computed(() => props.links.find((link) => link.current))
-const inResults = ref(false)
+const settings = computed(() => props.links.find(({ label }) => label === 'Settings')?.href)
+/** What Enter does to the result in focus. Empty while the field itself has it. */
+const result = ref('')
 let origin: HTMLElement | null = null
 
 function close() {
   if (!expanded.value) return
   expanded.value = false
-  inResults.value = false
+  result.value = ''
   query.value = ''
   surface.value?.close?.()
-  const back = origin?.isConnected ? origin : toggle.value
-  back?.focus({ preventScroll: true })
+  // The opener can be gone by now, or inside a game menu that has closed in the meantime.
+  for (const back of [origin, toggle.value]) {
+    back?.focus({ preventScroll: true })
+    if (back?.matches(':focus')) break
+  }
   origin = null
 }
 
 function locate(key: number) {
   close()
   emit('locate', key)
+}
+
+function openLog(event: Event) {
+  close()
+  emit('log', event)
+}
+
+function jump(place: string) {
+  close()
+  emit('jump', place)
+}
+
+function clear() {
+  query.value = ''
+  field.value?.focus()
+}
+
+function describe(event: FocusEvent) {
+  result.value =
+    event.target instanceof HTMLButtonElement ? (event.target.dataset.verb ?? 'Inspect') : 'Open'
 }
 
 async function unfold(from?: HTMLElement) {
@@ -94,9 +190,11 @@ function routeKeys(event: KeyboardEvent) {
       !toggle.value ||
       (!expanded.value &&
         (source.isContentEditable ||
-          source.closest(
-            'input, textarea, select, [role="textbox"], [role="combobox"], [contenteditable]',
-          ) ||
+          (source.closest(
+            'input:not([type="checkbox"], [type="radio"]), textarea, [role="textbox"], [role="combobox"], [contenteditable]',
+          ) &&
+            // Meridian's own search fields have no use for this key.
+            !source.closest('[data-meridian-finder]')) ||
           document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')))
     )
       return
@@ -119,17 +217,28 @@ function routeKeys(event: KeyboardEvent) {
   if (inSearch && !['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return
   // Follow the rendered columns, including a one-column directory at high zoom.
   // Read geometry only for a navigation key, never for a search keystroke.
-  const links = Array.from(
-    results.value?.querySelectorAll<HTMLElement>('a, button') ?? [],
-    (link) => {
-      const { left, top } = link.getBoundingClientRect()
-      return { link, left, top, inventory: Number(link instanceof HTMLButtonElement) }
-    },
-  ).sort((a, b) => a.inventory - b.inventory || a.left - b.left || a.top - b.top)
+  const sections = Array.from(results.value?.children ?? [])
+  const links = sections
+    .flatMap((section, part) =>
+      Array.from(section.querySelectorAll<HTMLElement>('a, button'), (link) => {
+        const { left, top } = link.getBoundingClientRect()
+        return { link, left, top, part }
+      }),
+    )
+    .sort((a, b) => a.part - b.part || a.left - b.left || a.top - b.top)
   const anchors = links.map(({ link }) => link)
   const index = anchors.findIndex((link) => link === source)
   if (!inSearch && index === -1) return
-  // Enter in the field selects a result. Only an ordinary link may navigate.
+  // Enter opens the result that is lit. Without a search it only steps into the list.
+  if (event.key === 'Enter' && inSearch && first.value !== '') {
+    event.preventDefault()
+    event.stopPropagation()
+    const lit = results.value?.querySelector<HTMLElement>('.lit-result')
+    if (first.value === 'tool:log') openLog(event)
+    else if (lit?.matches('[aria-current]')) close()
+    else lit?.click()
+    return
+  }
   let target: HTMLElement | undefined | null
   if (event.key === 'ArrowDown' || (event.key === 'Enter' && inSearch))
     target = anchors[index + 1] ?? field.value
@@ -157,15 +266,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="game-header" :class="{ 'has-spine': inSpine, compact: mode === 'compact' }">
-    <div class="game-bar">
-      <div v-if="inSpine" class="world-location">
-        <span>{{ brand.name }}</span>
-        <span v-if="activity" class="divider" aria-hidden="true"></span>
-        <StationTabs v-if="activity" :links="links" :context="activity" />
-      </div>
-      <BrandMark v-else />
-      <StationTabs v-if="mode === 'strip' && links.length" :links="links" />
+  <div class="game-header" :class="inSpine ? 'docked' : 'compact'">
+    <div class="game-bar hull">
+      <ActivityMenu v-if="inSpine && activity" :links="links" :activity="activity" />
+      <BrandMark v-else>
+        <span v-if="activity" class="activity">{{ activityName(activity) }}</span>
+      </BrandMark>
       <nav
         v-if="mode === 'compact' && quick.length"
         class="compact-quick"
@@ -177,7 +283,7 @@ onBeforeUnmount(() => {
           :href="link.href"
           :aria-current="link.current ? 'page' : undefined"
         >
-          <StationMark :solid="eclipse" :label="link.label" :size="19" />
+          <StationMark :label="link.label" :size="20" />
           <span>{{ link.label }}</span>
         </a>
       </nav>
@@ -193,7 +299,7 @@ onBeforeUnmount(() => {
         :aria-controls="expanded ? 'directory' : undefined"
         @click="unfold()"
       >
-        <StationMark :solid="eclipse" :label="eclipse ? 'Search' : 'Navigate'" :size="19" />
+        <StationMark label="Navigate" :size="20" />
         <span>Navigate</span><kbd aria-hidden="true"></kbd>
       </button>
       <button
@@ -201,12 +307,11 @@ onBeforeUnmount(() => {
         class="game-menu"
         type="button"
         :aria-expanded="menuFirst"
-        :aria-pressed="menuFirst"
         aria-label="Game menu"
         title="Toggle the game's original menus"
         @click="$emit('menu')"
       >
-        <UiIcon name="stations" :size="19" />
+        <StationMark label="Menu" :size="20" />
         <span>Menu</span>
       </button>
       <button
@@ -217,38 +322,13 @@ onBeforeUnmount(() => {
         :aria-busy="opening"
         @click="$emit('log', $event)"
       >
-        <StationMark label="Log" :solid="eclipse" :size="19" />
+        <StationMark label="Log" :size="20" />
         <span v-if="opening" role="status">Opening…</span>
         <span v-else><span class="captain">Captain’s </span>Log</span>
       </button>
-      <div class="orbit" aria-hidden="true">
-        <svg
-          v-if="expanded"
-          class="horizon"
-          viewBox="0 0 360 96"
-          aria-hidden="true"
-          fill="currentColor"
-        >
-          <path
-            class="sweep"
-            d="M2 62Q168 48 358 82"
-            fill="none"
-            stroke="currentColor"
-            pathLength="1"
-          />
-          <g class="stars">
-            <circle cx="23" cy="50" r="1.2" />
-            <circle cx="48" cy="29" r="1" />
-            <circle cx="67" cy="61" r="1.6" />
-            <circle cx="122" cy="48" r="1.1" />
-            <circle cx="163" cy="72" r="1.2" />
-            <circle cx="214" cy="26" r="1.5" />
-            <circle cx="258" cy="55" r="1.2" />
-            <circle cx="321" cy="38" r="1.4" />
-          </g>
-        </svg>
-      </div>
+      <StatusStrip v-if="strip && inSpine" :strip="strip" :settings="settings" :compact="false" />
     </div>
+    <StatusStrip v-if="strip && !inSpine" :strip="strip" compact />
     <p v-if="failed" class="error" role="alert">
       Couldn’t open Captain’s Log. Try the Meridian button in the browser toolbar.
     </p>
@@ -264,7 +344,7 @@ onBeforeUnmount(() => {
       <nav aria-label="Game destinations">
         <div class="directory-search">
           <label class="text-field">
-            <StationMark :solid="eclipse" label="Navigate" :size="24" />
+            <StationMark class="lit" label="Navigate" />
             <input
               ref="field"
               v-model="query"
@@ -275,91 +355,186 @@ onBeforeUnmount(() => {
               autocomplete="off"
               spellcheck="false"
             />
+            <button
+              v-if="query"
+              type="button"
+              class="clear-search"
+              aria-label="Clear search"
+              title="Clear search"
+              @click="clear"
+            >
+              <UiIcon name="close" :size="15" />
+            </button>
           </label>
           <button type="button" class="quiet directory-close" @click="close">
             <UiIcon name="close" :size="18" /> Close
           </button>
         </div>
         <div
-          v-if="count || equipment.length"
+          v-if="tally"
           ref="results"
           class="directory-body"
-          @focusin="inResults = true"
-          @focusout="inResults = false"
+          @focusin="describe"
+          @focusout="result = ''"
         >
-          <div v-if="count" class="directory-groups">
-            <div v-for="{ group, matches: routes } in matches" :key="group">
-              <h2>{{ group }}</h2>
-              <ul :class="{ 'long-list': routes.length > 6 }">
-                <li v-for="link in routes" :key="link.label">
-                  <a :href="link.href" :aria-current="link.current ? 'page' : undefined">
-                    <StationMark :solid="eclipse" :label="link.label" :size="21" />
-                    {{ link.label }}
-                    <UiIcon v-if="link.current" name="bearing" :size="17" />
-                    <UiIcon v-else class="route-arrow" name="right" :size="16" />
-                  </a>
+          <template v-for="part in parts" :key="part">
+            <div v-if="part === 'routes' && count" class="directory-groups">
+              <div v-for="{ group, matches: routes } in matches" :key="group">
+                <h2>{{ group }}</h2>
+                <ul>
+                  <li v-for="link in routes" :key="link.label">
+                    <a
+                      :href="link.href"
+                      :class="{ 'lit-result': first === link.label }"
+                      :aria-current="link.current ? 'page' : undefined"
+                    >
+                      <StationMark :label="link.label" />
+                      {{ link.label }}
+                      <UiIcon v-if="link.current" name="bearing" :size="17" />
+                      <UiIcon v-else class="route-arrow" name="right" :size="16" />
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <section
+              v-else-if="part === 'log'"
+              class="directory-items directory-places"
+              aria-label="Your tools"
+            >
+              <ul>
+                <li>
+                  <button
+                    type="button"
+                    data-verb="Open"
+                    :class="{ 'lit-result': first === 'tool:log' }"
+                    @click="openLog"
+                  >
+                    <StationMark label="Log" :size="28" />
+                    <span>
+                      <span class="found">Captain’s Log</span>
+                      <small>Your notes on this device</small>
+                    </span>
+                    <span class="item-end">
+                      <span class="item-go">Open <UiIcon name="right" :size="16" /></span>
+                    </span>
+                  </button>
                 </li>
               </ul>
-            </div>
-          </div>
-          <section v-if="equipment.length" class="directory-items" aria-label="Items on this page">
-            <h2>
-              Items on this page
-              <span v-if="equipment.length > 8">First 8 of {{ equipment.length }}</span>
-            </h2>
-            <ul>
-              <li v-for="item in equipment.slice(0, 8)" :key="item.key">
-                <button type="button" @click="locate(item.key)">
-                  <StationMark :solid="eclipse" label="Items" :size="23" />
-                  <span>
-                    {{ item.name }}
-                    <small>{{ [item.type, ...item.location].join(' · ') }}</small>
-                  </span>
-                  <span v-if="needsAttention(item)" class="item-warning">
-                    <UiIcon name="warning" :size="17" /> <span class="key-name">Warning</span>
-                  </span>
-                  <span class="item-go">Locate <UiIcon name="right" :size="16" /></span>
-                </button>
-              </li>
-            </ul>
-          </section>
+            </section>
+            <section
+              v-else-if="part === 'places' && grounds.length"
+              class="directory-items directory-places"
+              aria-label="Locations on this page"
+            >
+              <h2>Locations on this page</h2>
+              <ul>
+                <li v-for="place in grounds" :key="place.label">
+                  <button
+                    type="button"
+                    data-verb="Go there"
+                    :class="{ 'lit-result': first === 'place:' + place.label }"
+                    @click="jump(place.label)"
+                  >
+                    <WorldMark v-if="gear" :place="gear.placeFace(place.label)" :size="28" />
+                    <span>
+                      <span class="found">{{ place.label }}</span>
+                      <small>
+                        {{ place.keys.length }} {{ place.keys.length === 1 ? 'item' : 'items' }}
+                        <span v-if="place.warnings" class="item-warning">
+                          <UiIcon name="warning" :size="15" />{{ place.warnings }}
+                          {{ place.warnings === 1 ? 'warning' : 'warnings' }}
+                        </span>
+                      </small>
+                    </span>
+                    <span class="item-end">
+                      <span class="item-go">Go there <UiIcon name="right" :size="16" /></span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </section>
+            <section
+              v-else-if="part === 'items' && equipment.length"
+              class="directory-items"
+              aria-label="Items on this page"
+            >
+              <h2>
+                Items on this page
+                <span v-if="equipment.length > 8">First 8 of {{ equipment.length }}</span>
+              </h2>
+              <ul>
+                <li v-for="item in equipment.slice(0, 8)" :key="item.key">
+                  <button
+                    type="button"
+                    :class="{ 'lit-result': first === item.key }"
+                    @click="locate(item.key)"
+                  >
+                    <span class="thumb">
+                      <ItemPortrait
+                        v-if="gear && item.artwork"
+                        :item="item"
+                        :paint="gear.paint"
+                        thumbnail
+                      />
+                      <StationMark v-else label="Items" />
+                    </span>
+                    <span>
+                      <span class="found">{{ item.name }}</span>
+                      <small>
+                        {{ item.type }}
+                        <span v-if="placeOf(item)" class="item-place">
+                          <WorldMark
+                            v-if="gear"
+                            :place="gear.placeFace(placeOf(item))"
+                            :size="15"
+                          />
+                          <span>{{
+                            item.location
+                              .flatMap(({ name }) => name || [])
+                              .slice(0, 3)
+                              .join(', ')
+                          }}</span>
+                        </span>
+                        <span
+                          v-for="line in item.status.filter((status) => status.warning)"
+                          :key="line.text"
+                          class="item-warning"
+                        >
+                          <UiIcon name="warning" :size="15" />
+                          <span class="key-name">Warning</span>{{ line.text }}
+                        </span>
+                      </small>
+                    </span>
+                    <span class="item-end">
+                      <span v-if="item.selected" class="item-selected">
+                        <UiIcon name="check" :size="15" /> Selected
+                      </span>
+                      <span class="item-go">Inspect <UiIcon name="right" :size="16" /></span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </section>
+          </template>
         </div>
         <p v-else-if="query" class="directory-empty" role="status">
           {{ items?.length ? 'No matching destinations or items.' : 'No matching destinations.' }}
-          <button
-            type="button"
-            class="quiet"
-            @click="
-              query = '';
-              field?.focus()
-            "
-          >
-            Clear search
-          </button>
+          <button type="button" class="quiet" @click="clear">Clear search</button>
         </p>
         <p v-else class="directory-empty" role="status">
           No shortcuts available. Use the game menu.
         </p>
 
         <div class="directory-hint">
-          <span v-if="count || equipment.length" role="status">
-            <template v-if="count"
-              >{{ count }} {{ count === 1 ? 'destination' : 'destinations' }}</template
-            >
-            <template v-if="count && equipment.length"> · </template>
-            <template v-if="equipment.length"
-              >{{ equipment.length }} {{ equipment.length === 1 ? 'item' : 'items' }}</template
-            >
-          </span>
-          <span v-if="count || equipment.length"
+          <span v-if="tally" role="status">{{ tally }}</span>
+          <span v-if="tally"
             ><kbd
               ><UiIcon name="down" :size="13" class="up-key" /><span class="key-name">Up</span></kbd
             ><kbd><UiIcon name="down" :size="13" /><span class="key-name">Down</span></kbd>
             Move</span
           >
-          <span v-if="count || equipment.length"
-            ><kbd>Enter</kbd> {{ inResults ? 'Open' : 'Focus' }}</span
-          >
+          <span v-if="tally"><kbd>Enter</kbd> {{ verb }}</span>
           <span><kbd>Esc</kbd> Close</span>
         </div>
       </nav>

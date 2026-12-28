@@ -1,0 +1,74 @@
+/* Eclipse: graphite plates with two cut corners and one precise edge of light. Geometry never
+ * changes with the theme: a player who switches finds every item in the same spot. */
+html[data-meridian-theme='eclipse'] {
+  --m-edge-light: linear-gradient(90deg, rgb(255 255 255 / 24%), rgb(255 255 255 / 3%) 72%) 6px 0 /
+    calc(100% - 18px) 1px no-repeat;
+  --m-edge-lit: linear-gradient(90deg, rgb(203 205 255 / 62%), rgb(169 174 255 / 8%) 82%) 6px 0 /
+    calc(100% - 18px) 1px no-repeat;
+  --m-edge-on: linear-gradient(90deg, #dfe0ff, rgb(169 174 255 / 26%) 82%) 6px 0 / calc(100% - 18px)
+    1px no-repeat;
+
+  /* The list is a stack of cut tiles. A checked one catches the light along its upper edge. */
+  & [data-meridian-item-list]:not([data-meridian-bays]) {
+    /* The tiles lie on one plate. Without it the corona would flicker in the gaps between them. */
+    &::before {
+      background: var(--m-ink);
+    }
+
+    & [data-meridian-item] {
+      border-color: transparent;
+    }
+
+    & [data-meridian-item] > td:nth-child(2) > a {
+      border-radius: var(--m-lens-round);
+    }
+
+    & [data-meridian-item] button[data-meridian-owned] {
+      border-radius: var(--m-key-round);
+    }
+
+    & > tbody:has(> [data-meridian-item])::before {
+      inset: 0 0 2px;
+      border-radius: 0 8px 0 13px;
+      background: var(--m-plate);
+      box-shadow: inset 0 0 0 1px var(--m-plate-edge);
+    }
+
+    & > tbody:has(> [data-meridian-item]:is(:hover, [data-meridian-sighted]))::before {
+      background: var(--m-plate-lit);
+      box-shadow: inset 0 0 0 1px var(--m-edge);
+    }
+
+    & > tbody:has(> [data-meridian-item][data-meridian-match])::before {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-soft) 62%, transparent);
+    }
+
+    & > tbody:has(input[data-meridian-check]:checked)::before {
+      background: var(--m-edge-on), linear-gradient(100deg, #2d2d4b, var(--m-plate-on) 34%);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 42%, transparent);
+    }
+
+    & > tbody:has(> tr[data-meridian-item][data-meridian-sighted])::before {
+      box-shadow: inset 0 0 0 1px var(--m-accent);
+    }
+  }
+
+  & [data-meridian-item-list][data-meridian-bays] {
+    & [data-meridian-item] {
+      background: var(--m-edge-light), linear-gradient(112deg, #1d1e22, var(--m-plate) 46%);
+    }
+
+    & [data-meridian-item]:is(:hover, [data-meridian-sighted]) {
+      background: var(--m-edge-lit), linear-gradient(112deg, #2a2b31, var(--m-plate-lit) 52%);
+    }
+
+    & [data-meridian-item]:has(> td > input[data-meridian-check]:checked) {
+      background: var(--m-edge-on), linear-gradient(112deg, #333357, var(--m-plate-on) 58%);
+    }
+  }
+
+  & [data-meridian-item] > td:nth-child(3) > strong {
+    font-weight: 550;
+    letter-spacing: -0.014em;
+  }
+}

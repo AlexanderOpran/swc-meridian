@@ -2,7 +2,7 @@
 version: 1
 slug: "src-features-items-itemsdeck-vue"
 primary_target: "src/features/items/ItemsDeck.vue"
-related_targets: ["src/adapters/items.ts","src/integration/items.ts","src/integration/bays.ts","src/styles/item-deck.css","src/styles/items.css","src/styles/bays.css","src/styles/checks.css","src/integration/floating.ts"]
+related_targets: ["src/adapters/items.ts","src/integration/items.ts","src/integration/bays.ts","src/integration/item-dock.ts","src/integration/floating.ts","src/features/items/stowage.ts","src/styles/item-deck.css","src/styles/items.css","src/styles/stowage.css","src/styles/plan.css","src/styles/manifest.css","src/styles/tray.css","src/styles/reading.css"]
 ---
 
 # Personal inventory
@@ -11,14 +11,14 @@ Operate. Find the equipment requiring attention across places on this page. Keep
 
 ## Direction contract
 
-**THESIS** Identify a place and choose a piece of gear without rereading a table. Looking and selecting are separate decisions.
+**THESIS** A stowage plan you can put your hands on. Places stand side by side and every item keeps its berth. Looking and selecting are separate decisions.
 
-**OWN-WORLD** An orbital horizon over graphite, soft violet registration and specific amber warnings. Engraved place symbols locate the player. Sounding and Daywatch use the same discipline with sea-glass and ink.
+**OWN-WORLD** Nightwatch stows gear in moulded lockers under a warm lamp. Daywatch prints it on a manifest per place. Eclipse cuts it from graphite and catches one edge of violet light. The geometry is the same in all three.
 
-**STORY** Find a room, check two items, inspect a third at its edge, step through warnings or compare the checked set and return to the same place.
+**STORY** Find a place, check two items, see the dock rise with both, inspect a third beside its berth, find a sound one of the same type, look at another place and return to the exact row.
 
-**FIRST VIEWPORT** Items and tools share the horizon. Eclipse puts places in columns when space allows. The other watches run their shelves horizontally. Native order is available under List. A brief bearing locks onto a pinned portrait. A small screen uses a bottom sheet.
+**FIRST VIEWPORT** One deck row, then the places. At 1366 × 768 all four fictional places are in view. A small screen stacks them under a heading that stays, and readings come up from the lower edge.
 
-**FORM** Folded astronomical charts, grounded direction 4, seed:fdd8944d7107306f. Observatory, direction 1 from this roll, sets the horizontal sibling treatment.
+**FORM** Stowage plan of a ship’s hold. List keeps the game’s order for scanning and sorting.
 
 **FINISH** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

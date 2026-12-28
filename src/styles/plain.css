@@ -1,0 +1,339 @@
+/* Pages without a screen of their own, and the original of a page that has one. Nothing moves and
+ * nothing is hidden: the game's blue plates, bars and buttons take the colors of the hull. The
+ * ground stays dark in every theme, because players write in light colors on these pages. */
+[data-meridian-shell]
+  > .swc-content-left:not(:has(> [data-meridian-items], > [data-meridian-behind])) {
+  --p-plate: color-mix(in srgb, var(--m-hull-lit) 46%, var(--m-hull));
+  --p-band: color-mix(in srgb, var(--m-hull-lit) 84%, var(--m-hull));
+  --p-well: color-mix(in srgb, #000 24%, var(--m-hull));
+  --p-line: var(--m-hull-line);
+  --p-key: color-mix(in srgb, #fff 9%, var(--m-hull-lit));
+  --p-key-lit: color-mix(in srgb, #fff 17%, var(--m-hull-lit));
+  --p-rim: inset 0 1px 0 rgb(255 255 255 / 11%), 0 1px 2px rgb(0 0 0 / 40%);
+
+  color-scheme: dark;
+  background: var(--m-hull);
+  color: var(--m-hull-copy);
+  font-family: var(--m-font);
+  scrollbar-color: var(--m-hull-dim) transparent;
+
+  &::before {
+    content: none;
+  }
+
+  & > meridian-screen {
+    display: block;
+    background: var(--m-ink);
+  }
+
+  & :is(a, .link) {
+    color: #fff;
+    text-decoration-color: color-mix(in srgb, currentcolor 34%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  & :is(a, .link):hover {
+    color: var(--m-hull-ring);
+  }
+
+  & :is(h1, h2, h3, h4) {
+    color: #fff;
+    font-family: var(--m-font);
+    letter-spacing: -0.012em;
+  }
+
+  /* A plate holds things. */
+  &
+    :is(
+      .tablecell,
+      .tablecellp,
+      .tablecellpm,
+      .tablecellm,
+      .menucell,
+      .contentwrap,
+      .heading,
+      .lateralmenu,
+      .faction-links-menu,
+      .custom-requests-card,
+      .custom-requests-pagination,
+      .custom-requests-share-modal-body,
+      [class~='questLog'],
+      [class~='cockpit_main_data'],
+      [class~='item_box'],
+      [class~='item_box_large'],
+      [class~='item_box_large_extra'],
+      [class~='training_action'],
+      [class~='squad_box'],
+      [class~='stats_panel'],
+      [class~='buildings_panel'],
+      [class~='faction_requests'],
+      [class~='factionModulesContainer'],
+      [class~='vendorPanel'],
+      .showdown-arena-card,
+      .showdown-team-panel,
+      .subfaction-notifier-details,
+      .force-train-card,
+      .force-skill-card,
+      .force-slot-card,
+      .messageavatar,
+      .messagecontent,
+      .messagecontrols
+    ) {
+    border-color: var(--p-line);
+    background: var(--p-plate);
+    color: var(--m-hull-copy);
+  }
+
+  & :is([class*='item_box'], [class~='training_action']):hover {
+    background: var(--p-band);
+  }
+
+  /* A band names what is on the plate below it. */
+  &
+    :is(
+      .tableheader,
+      .tableheaderp,
+      .tableheaderm,
+      .tableheaderpm,
+      .menuheader,
+      .swc-table-header,
+      [class~='contentHeading'],
+      [class~='cockpit_nav_bar'],
+      [class~='cockpit_card'],
+      [class~='cockpit_room_map'],
+      [class~='room_map_compass'],
+      [class~='click_handler_title'],
+      .faction-links-menu .category,
+      .position-dialog-header,
+      [class~='action_wrap'],
+      .messagedate,
+      .eventheader
+    ) {
+    border-color: var(--p-line);
+    background: var(--p-band);
+    color: #fff;
+  }
+
+  & :is(tr.tablecell, tr.tableheader, tr.tablehighlight) td {
+    border-color: var(--p-line);
+    color: inherit;
+  }
+
+  & :is(.tablehighlight, .background, .background1, .background-body, .statusbar) {
+    border-color: var(--p-line);
+    background-color: var(--p-well);
+  }
+
+  & :is(.background2, .background-alert, .background-clock) {
+    background-color: var(--p-plate);
+  }
+
+  & :is(.background9, .background-highlight, .background-menu) {
+    background-color: var(--p-band);
+  }
+
+  & :is(.border1, .border2, [class*='_border']) {
+    border-color: var(--p-line);
+  }
+
+  & :is(.fancy h2, .fancy-h2, h2.fancy, h3.fancy, .gradient-bg) {
+    border-color: var(--p-line);
+    background: var(--p-band);
+  }
+
+  & hr {
+    border-color: var(--p-line);
+  }
+
+  & hr.fancy,
+  & [class~='cockpit_card_header']::after {
+    background: var(--p-line);
+  }
+
+  /* What opens over the page. */
+  &
+    :is(
+      [class~='expand_wrap'],
+      [class~='checkbox_dropdown_panel'],
+      .position-dialog,
+      [class~='click_handler_entries'] > div
+    ) {
+    border-color: color-mix(in srgb, #fff 12%, var(--p-line));
+    background: var(--p-band);
+    box-shadow: 0 14px 34px -12px rgb(0 0 0 / 78%);
+  }
+
+  & [class~='checkbox_dropdown_panel'] label:hover {
+    background: var(--p-key-lit);
+  }
+
+  /* Rows: a darker one, a lighter one, and the one under the pointer. */
+  &
+    :is(
+      table[class~='tiger_stripes'],
+      table[class~='inventory_list_table'],
+      table[class~='inventory_summary_table'],
+      table[class~='rulesTable'],
+      table[class~='rulesTableHorizontal'],
+      table.sortable,
+      table.staticzebra,
+      table.zebratablehighlight
+    )
+    :is(tr, td, th) {
+    border-color: var(--p-line);
+  }
+
+  &
+    :is(
+      table[class~='tiger_stripes'],
+      table[class~='rulesTable'],
+      table[class~='rulesTableHorizontal'],
+      table.sortable,
+      table.staticzebra
+    )
+    tr:nth-child(odd)
+    > :is(td, th),
+  &
+    :is(
+      table[class~='inventory_list_table'],
+      table[class~='inventory_summary_table'],
+      table.zebratablehighlight
+    )
+    tr.even
+    > td {
+    background: var(--p-well);
+  }
+
+  &
+    :is(
+      table[class~='tiger_stripes'],
+      table[class~='rulesTable'],
+      table[class~='rulesTableHorizontal'],
+      table.sortable,
+      table.staticzebra
+    )
+    tr:nth-child(even)
+    > :is(td, th),
+  &
+    :is(
+      table[class~='inventory_list_table'],
+      table[class~='inventory_summary_table'],
+      table.zebratablehighlight
+    )
+    tr:is(.odd, [class~='empty_row'], [class~='filter_row'])
+    > td {
+    background: var(--p-plate);
+  }
+
+  &
+    :is(table[class~='inventory_list_table'], table.zebratablehighlight)
+    tr:is(.header, .fancy, .fancyitalic)
+    > td {
+    background: var(--p-band);
+    color: #fff;
+  }
+
+  &
+    :is(
+      table[class~='tiger_stripes'],
+      table[class~='inventory_list_table'],
+      table[class~='inventory_summary_table'],
+      table.hoverhighlight
+    )
+    tr:hover
+    > td,
+  & :is(.eventmsg, .panelrow, [class~='faction_requests'] .request):hover {
+    background: var(--p-band);
+  }
+
+  & :is(.eventheader, .eventmsg),
+  & :is(.eventheader, .eventmsg) > * {
+    border-color: var(--p-line);
+  }
+
+  /* Pages of one place stand in a row of keys. The one that is open is lit. */
+  & .horizontal-menu a {
+    border: 1px solid transparent;
+    border-radius: var(--m-key-round);
+    corner-shape: var(--m-cut);
+    background: var(--p-key);
+    box-shadow: var(--p-rim);
+    color: #fff;
+    font-weight: 540;
+    text-decoration: none;
+  }
+
+  & .horizontal-menu a:hover {
+    background: var(--p-key-lit);
+  }
+
+  & .horizontal-menu a:is(.active, .selected) {
+    background: var(--m-hull-key);
+    color: var(--m-hull-on);
+  }
+
+  & .horizontal-menu .tippy-content a {
+    background: none;
+    box-shadow: none;
+  }
+
+  & :is(input:not([type='checkbox'], [type='radio'], [type='image']), select, textarea) {
+    border-color: color-mix(in srgb, var(--m-hull-dim) 52%, var(--m-hull));
+    border-radius: 6px;
+    background-color: var(--p-well);
+    color: #fff;
+    font-family: var(--m-font);
+  }
+
+  & :is(input[type='checkbox'], input[type='radio']) {
+    accent-color: var(--m-hull-ring);
+  }
+
+  & :is(button, input[type='button'], input[type='submit'], input[type='reset']) {
+    border-color: transparent;
+    border-radius: var(--m-key-round);
+    corner-shape: var(--m-cut);
+    background: var(--p-key);
+    box-shadow: var(--p-rim);
+    color: #fff;
+    font-family: var(--m-font);
+    font-weight: 560;
+    letter-spacing: 0;
+  }
+
+  & :is(button, input[type='button'], input[type='submit'], input[type='reset']):hover {
+    background: var(--p-key-lit);
+  }
+
+  & :is(button, input[type='button'], input[type='submit'], input[type='reset']):active {
+    box-shadow: inset 0 2px 5px rgb(0 0 0 / 55%);
+  }
+
+  & :is(button, input[type='button'], input[type='submit'], input[type='reset']):disabled {
+    background: var(--p-plate);
+    box-shadow: none;
+    color: var(--m-hull-dim);
+  }
+
+  &
+    :is(a, button, input, select, textarea, [tabindex]):focus-visible:not(
+      [type='checkbox'],
+      [type='radio']
+    ) {
+    outline: 2px solid var(--m-hull-ring);
+    outline-offset: 2px;
+  }
+
+  /* The game's own words of warning keep their colors, in a tone that can be read. */
+  & :is(.warning, .warning-nobold):not(button, input) {
+    color: #ff9c93;
+  }
+
+  & .success {
+    color: #8fe3a8;
+  }
+
+  & .caution {
+    color: #ffd27a;
+  }
+}

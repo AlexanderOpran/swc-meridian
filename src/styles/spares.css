@@ -1,0 +1,80 @@
+/* A warning ends in a choice. Each spare opens its own reading, and the way back stays open. */
+.spares {
+  display: grid;
+  gap: 5px;
+  padding-inline: 2px;
+}
+
+.spares > p {
+  color: var(--m-dim);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.spares > div {
+  display: grid;
+  gap: 4px;
+}
+
+.spare {
+  position: relative;
+  display: grid;
+  gap: 0;
+  justify-content: stretch;
+  min-height: 42px;
+  padding: 3px 28px 5px 10px;
+  border-radius: var(--m-key-round);
+  color: var(--m-soft);
+  font-weight: 450;
+  line-height: 17px;
+  text-align: start;
+}
+
+/* Only a pinned reading has keys. In a preview the same lines lie flat. */
+.spare:is(button) {
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+}
+
+.spare:not(button) {
+  background: var(--m-well);
+}
+
+/* A key that opens another reading ends in the arrow that says so. */
+.spare > svg {
+  position: absolute;
+  inset: 13px 9px auto auto;
+  color: var(--m-dim);
+}
+
+.spare:is(:hover, :focus-visible) > svg {
+  color: var(--m-accent);
+}
+
+.spare strong {
+  overflow: hidden;
+  color: var(--m-text);
+  font-size: 14px;
+  font-weight: 570;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spare span {
+  font-size: 13px;
+}
+
+.spare:is(button):is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+}
+
+.spare:is(button):active {
+  box-shadow: var(--m-key-down);
+}
+
+@media (pointer: coarse) {
+  .spare {
+    min-height: 44px;
+  }
+}

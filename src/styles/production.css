@@ -1,0 +1,1920 @@
+/* The hall from above. One slipway runs down the whole screen: the bay with the project in work,
+ * then the pallets that wait on the same rails. The glasses beside it empty project by project. */
+.works {
+  --slip: 264px;
+  --gap: 26px;
+  --head: 54px;
+  --state: 206px;
+  --key-pad: 13px;
+  --held-size: 19px;
+  --need-size: 15px;
+  --row: 73px;
+  --bay: 250px;
+  --work: 164px;
+  --rail: 13px;
+  --glass-col: 110px;
+  --tube: 40px;
+  --floor: #0c1822;
+  --dawn: #13293a;
+  --bed: linear-gradient(90deg, #050c13, #0a1822 12% 88%, #050c13);
+  --bed-edge: inset 0 14px 26px -12px rgb(0 4 8 / 90%), inset 0 0 0 1px #162733;
+  --tie: #132733;
+  --rail-off: #3b5667;
+  --rail-on: var(--m-accent);
+  --shoe: #56788a;
+  --work-light: rgb(255 214 150 / 34%);
+  --lamp-on: #ffe3ac;
+  --beam: #d9e7ea;
+  --drop: 0 9px 12px -6px rgb(0 5 10 / 75%);
+  --glass-ground: #07111a;
+  --glass-line: #294353;
+  --gloss: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 4%),
+    rgb(255 255 255 / 34%) 16%,
+    rgb(255 255 255 / 5%) 34%,
+    transparent 62%,
+    rgb(0 6 12 / 42%)
+  );
+  --fill-mix: 76%;
+  --part: 4px;
+  --shoe-round: 2px;
+  --glass-top: 10px 10px 0 0;
+  --glass-foot: 0 0 10px 10px;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--slip) minmax(0, 1fr) auto;
+  grid-template-rows: auto var(--head) auto auto 1fr auto;
+  column-gap: var(--gap);
+  min-height: calc(100dvh - 114px);
+  padding: 6px var(--pad) 0;
+}
+
+/* Nothing waits, so the line needs no head. */
+.works.bare {
+  --head: 0px;
+}
+
+:host([data-meridian-theme='daywatch']) .works {
+  --floor: #f6f9f7;
+  --dawn: #fff;
+  --bed: linear-gradient(90deg, #ccdbd7, #dbe7e3 10% 90%, #ccdbd7);
+  --bed-edge: inset 0 10px 18px -12px rgb(16 56 55 / 40%), inset 0 0 0 1px #b9ccc8;
+  --tie: #c3d4d0;
+  --rail-off: #8ba4a0;
+  --rail-on: #0b7a74;
+  --shoe: #6d8a86;
+  --work-light: rgb(255 246 214 / 95%);
+  --beam: #12383b;
+  --drop: 0 4px 6px -2px rgb(18 54 53 / 24%);
+  --glass-ground: #fff;
+  --glass-line: #a9bfba;
+  --gloss: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0%) 10%,
+    rgb(255 255 255 / 50%) 20% 26%,
+    transparent 34%
+  );
+  --fill-mix: 86%;
+  --part: 2px;
+  --shoe-round: 1px;
+  --glass-top: 3px 3px 0 0;
+  --glass-foot: 0 0 3px 3px;
+}
+
+:host([data-meridian-theme='eclipse']) .works {
+  --floor: #101115;
+  --dawn: #1d1d2a;
+  --bed: linear-gradient(90deg, #050506, #0b0b0e 12% 88%, #050506);
+  --bed-edge: inset 0 14px 26px -12px #000, inset 0 0 0 1px #22232b;
+  --tie: #1a1b22;
+  --rail-off: #484a57;
+  --shoe: #6a6c7e;
+  --work-light: rgb(169 174 255 / 30%);
+  --lamp-on: var(--m-accent);
+  --beam: #e4e5ff;
+  --drop: 0 9px 12px -6px #000;
+  --glass-ground: #070709;
+  --glass-line: #34353f;
+  --gloss: linear-gradient(90deg, rgb(255 255 255 / 30%) 0 2px, transparent 2px);
+  --part: 0;
+
+  /* The tape is torn off along its own stripes. */
+  --tape-cut: polygon(4.7px 0, 100% 0, calc(100% - 4.7px) 100%, 0 100%);
+  --shoe-round: 0;
+  --glass-top: 0 10px 0 0;
+  --glass-foot: 0 0 0 10px;
+}
+
+.works.many {
+  --key-pad: 11px;
+  --held-size: 16.5px;
+  --slip: 250px;
+  --glass-col: 78px;
+  --tube: 26px;
+}
+
+/* The floor of the hall stands before the open view. A short line leaves more of it to see. */
+.hall {
+  grid-area: 1 / 1 / 5 / -1;
+  z-index: -3;
+  margin-inline: calc(-0.62 * var(--pad));
+  border-radius: var(--m-round);
+  background:
+    linear-gradient(var(--dawn), transparent) 0 0 / 100% 300px no-repeat,
+    var(--floor);
+  box-shadow: var(--m-cast), var(--m-lift);
+}
+
+/* The slipway. Its ties show between the pallets, its rails beside them. */
+.slip {
+  position: relative;
+  grid-area: 1 / 1 / 5 / 2;
+  z-index: -2;
+  margin-block: 14px;
+  border-radius: var(--m-round);
+  background:
+    repeating-linear-gradient(180deg, var(--tie) 0 5px, transparent 5px 26px) center /
+      calc(100% - 2 * var(--rail) - 12px) 100% no-repeat,
+    var(--bed);
+  box-shadow: var(--bed-edge);
+}
+
+.slip::before,
+.slip::after,
+.bay::before,
+.bay::after,
+.rails i::before,
+.rails i::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--rail) - 3px);
+  width: 6px;
+  border-inline: 1.5px solid var(--rail-off);
+}
+
+.slip::after,
+.bay::after,
+.rails i::after {
+  inset-inline: auto calc(var(--rail) - 3px);
+}
+
+.slip::before,
+.slip::after {
+  inset-block: 16px;
+}
+
+/* The bay. */
+.bay {
+  position: relative;
+  isolation: isolate;
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: end center;
+  min-height: var(--bay);
+  margin-block-start: 14px;
+  padding: 0 34px 10px;
+}
+
+.bay::before,
+.bay::after {
+  inset-block: 16px 0;
+}
+
+.bay.running::before,
+.bay.running::after,
+.rails i::before,
+.rails i::after {
+  border-color: var(--rail-on);
+}
+
+.bay-light {
+  position: absolute;
+  inset: 0 0 -110px;
+  background: radial-gradient(
+    calc(var(--slip) * 0.62) 128px at 50% calc(100% - 120px - var(--work) * var(--share)),
+    var(--work-light),
+    transparent
+  );
+  opacity: 0;
+}
+
+.bay.running .bay-light {
+  opacity: 1;
+}
+
+.cradle {
+  position: relative;
+  display: grid;
+  width: var(--work);
+  height: calc(var(--work) + 12px);
+}
+
+.cradle .art {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: var(--work);
+}
+
+/* What is still to be built is only a drawing. */
+.plan {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.built {
+  position: relative;
+  clip-path: inset(calc(100% * (1 - var(--share))) 0 0);
+}
+
+/* Keel blocks carry the work. */
+.keel {
+  position: absolute;
+  inset: auto 6px 0;
+  height: 9px;
+  background: linear-gradient(90deg, transparent 17%, var(--rail-off) 0 83%, transparent 0) 0 0 /
+    33px 100% round;
+}
+
+.gantry {
+  position: absolute;
+  z-index: 1;
+  inset: auto 1px calc(22px + var(--work) * var(--share));
+  height: 22px;
+  color: var(--beam);
+}
+
+.bay.parked .gantry {
+  bottom: calc(100% - 48px);
+}
+
+/* The end carriages ride on the rails. */
+.gantry::before,
+.gantry::after {
+  content: '';
+  position: absolute;
+  inset-block: -5px;
+  inset-inline-start: 2px;
+  width: 20px;
+  border-radius: var(--part);
+  background: var(--beam);
+}
+
+.gantry::after {
+  inset-inline: auto 2px;
+}
+
+.gantry svg {
+  position: absolute;
+  inset: 0 20px;
+  width: calc(100% - 40px);
+  height: 100%;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.gantry svg path {
+  vector-effect: non-scaling-stroke;
+}
+
+.trolley {
+  position: absolute;
+  inset: 3px auto auto calc(50% - 15px);
+  width: 30px;
+  height: 16px;
+  border-radius: var(--part);
+  background: var(--beam);
+}
+
+.trolley::after {
+  content: '';
+  position: absolute;
+  inset: 100% 7px auto;
+  height: 5px;
+  background: var(--m-control);
+}
+
+.bay.running .trolley::after {
+  background: var(--lamp-on);
+}
+
+.gantry-share {
+  position: absolute;
+  inset: auto 28px calc(100% + 3px) auto;
+  color: var(--m-text);
+  font-size: 20px;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+/* What it is, whether it moves and when it is done. */
+.front {
+  grid-area: 1 / 2;
+  align-self: start;
+  min-width: 0;
+  padding-block: 18px 4px;
+}
+
+.front.idle {
+  align-self: center;
+}
+
+.front-title {
+  color: var(--m-text);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  width: fit-content;
+  max-width: 100%;
+  padding-block-end: 0.08em;
+  font-size: 40px;
+  font-weight: 620;
+  letter-spacing: -0.036em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.front-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  color: var(--m-soft);
+  font-size: 16px;
+}
+
+.front-title:focus {
+  outline: none;
+}
+
+.front-facts {
+  margin-block-start: 5px;
+  color: var(--m-soft);
+}
+
+.signal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-block-start: 8px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.signal svg {
+  align-self: start;
+  margin-block-start: 4px;
+}
+
+.when {
+  display: inline-block;
+}
+
+.signal b {
+  margin-inline-end: 9px;
+  font-weight: 620;
+}
+
+.running .signal-state {
+  color: var(--m-accent);
+}
+
+:is(.halted, .aborting) .signal-state {
+  color: var(--m-warn);
+}
+
+.signal-due {
+  grid-column: 2;
+  color: var(--m-soft);
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.front:not(.idle) :is(.front-reason, .front-facts) {
+  padding-inline-start: 30px;
+}
+
+.front-reason {
+  max-width: 56ch;
+  text-wrap: balance;
+  margin-block-start: 6px;
+  color: var(--m-soft);
+  font-size: 16px;
+}
+
+.halted .front-reason {
+  color: var(--m-text);
+}
+
+.front-moves,
+.front-form,
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 580px;
+  margin-block-start: 16px;
+}
+
+.front button {
+  min-height: 38px;
+  padding-inline: var(--key-pad);
+  font-size: 14px;
+}
+
+.front-moves {
+  row-gap: 12px;
+}
+
+/*
+ * What ends the work stands apart: at the far end of the row, or on a row of its own.
+ */
+.front-moves > :nth-last-child(2) {
+  margin-inline-end: auto;
+}
+
+.front-end {
+  display: flex;
+  gap: 8px;
+}
+
+/* The answer that can't be taken back keeps its distance from the safe one. */
+.ask {
+  column-gap: 28px;
+}
+
+.ask p {
+  flex-basis: 100%;
+  max-width: 54ch;
+  color: var(--m-text);
+  font-size: 16px;
+}
+
+/* Fields are sunk. The two steps on their ends are keys. */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.field {
+  position: relative;
+  display: inline-block;
+}
+
+.field label > span {
+  display: block;
+  margin-block-end: 3px;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.field :is(input, select) {
+  width: 134px;
+  height: 40px;
+  padding: 0 42px;
+  border: 0;
+  border-radius: var(--m-key-round);
+  background: var(--m-sunk);
+  box-shadow: var(--m-sunk-rim);
+  color: var(--m-text);
+  font-weight: 580;
+  text-align: center;
+}
+
+.field select {
+  appearance: none;
+  width: 100%;
+  padding: 0 34px 0 13px;
+  font-weight: 480;
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
+.field.choice {
+  flex: 1 1 100%;
+}
+
+.field-arrow {
+  position: absolute;
+  inset: auto 12px 13px auto;
+  color: var(--m-dim);
+  pointer-events: none;
+}
+
+.field :is(input, select):focus-visible {
+  outline-offset: 0;
+}
+
+.field .step {
+  position: absolute;
+  inset: auto auto 4px 4px;
+  width: 34px;
+  min-height: 32px;
+  padding: 0;
+}
+
+.field .step.more {
+  inset-inline: auto 4px;
+}
+
+.refusal {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--m-warn);
+  font-weight: 540;
+}
+
+/* The head of the line stays while a long line scrolls past it. */
+.line-head {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  grid-area: 2 / 2 / 5 / 3;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: var(--head);
+}
+
+.line-head h2 {
+  flex: none;
+  font-size: 18px;
+  font-weight: 610;
+}
+
+.aside {
+  margin-inline-start: 6px;
+  color: var(--m-dim);
+  font-size: 14px;
+  font-weight: 460;
+  letter-spacing: 0;
+}
+
+.line-word {
+  position: relative;
+  overflow: hidden;
+  color: var(--m-soft);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line-word svg {
+  margin: -2px 6px 0 0;
+  color: var(--sign, currentcolor);
+}
+
+.line-word.unlisted {
+  --sign: var(--m-soft);
+
+  color: var(--m-text);
+  font-weight: 540;
+}
+
+.line-word.dry {
+  color: var(--m-warn);
+  font-weight: 540;
+}
+
+.line-head .key {
+  margin-inline-start: auto;
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+/* Only a head that things scroll under needs ground of its own. */
+.line-head,
+.glass-heads {
+  container-type: scroll-state;
+}
+
+.line-head::before,
+.glass-heads::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -8px -14px;
+  background: linear-gradient(var(--floor) 78%, transparent);
+  opacity: 0;
+}
+
+@container scroll-state(stuck: top) {
+  .line-head::before,
+  .glass-heads::before {
+    opacity: 1;
+  }
+}
+
+/* Lit rails reach as far as the materials do. */
+.rails {
+  position: relative;
+  grid-area: 3 / 1;
+  z-index: -1;
+}
+
+.rails i {
+  position: absolute;
+  inset: calc(-1 * var(--head)) 0 auto;
+  height: calc(var(--row) * var(--reach) + var(--head));
+}
+
+.rails b {
+  position: absolute;
+  inset: calc(var(--row) * var(--stop) - 5px) 3px auto;
+  height: 10px;
+  border-radius: var(--part);
+  background: repeating-linear-gradient(115deg, var(--m-warn) 0 9px, var(--m-warning-bg) 9px 16px);
+  box-shadow: 0 2px 5px rgb(0 5 10 / 40%);
+  clip-path: var(--tape-cut, none);
+}
+
+/* From here on the page doesn't say what is held. That is no shortage, so it is not a warning. */
+.rails em {
+  position: absolute;
+  inset: calc(var(--row) * var(--reach) - 3px) 3px auto;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--m-control) 0 6px, transparent 6px 12px);
+  clip-path: inset(2px 0);
+}
+
+/* Pallets. Each one is a key, so it has the light and the lip of a key. */
+.queue {
+  grid-area: 3 / 1 / 4 / 3;
+  min-width: 0;
+}
+
+.queue ol {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue li {
+  height: var(--row);
+}
+
+.waiting {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--slip) minmax(0, 1fr) var(--state);
+  gap: 0 var(--gap);
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  scroll-margin-block: 70px 100px;
+  text-align: start;
+}
+
+.waiting:is(:focus-visible, :enabled:active) {
+  outline: none;
+  box-shadow: none;
+}
+
+.pallet {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 26px;
+  place-items: center center;
+  align-self: center;
+  height: calc(var(--row) - 11px);
+  margin-inline: calc(var(--rail) + 9px);
+  padding-inline: 6px 8px;
+  border-radius: var(--m-round-part);
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim), var(--drop);
+}
+
+/* Shoes grip the rails on both sides. */
+.pallet::before,
+.pallet::after {
+  content: '';
+  position: absolute;
+  inset-block: 14px;
+  inset-inline-start: -15px;
+  width: 11px;
+  border-radius: var(--shoe-round);
+  background: var(--shoe);
+}
+
+.pallet::after {
+  inset-inline: auto -15px;
+}
+
+.pallet-arrow {
+  color: var(--m-dim);
+}
+
+.waiting:is(:hover, :focus-visible, .chosen) .pallet-arrow {
+  color: var(--m-accent);
+}
+
+.pallet-number {
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 580;
+  text-align: center;
+}
+
+.pallet-art {
+  width: 54px;
+  height: 54px;
+}
+
+.pallet-time {
+  display: grid;
+  color: var(--m-soft);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.pallet-time b {
+  white-space: nowrap;
+  color: var(--m-text);
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+}
+
+.waiting-what,
+.waiting-state {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+}
+
+.waiting-name {
+  overflow: hidden;
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 610;
+  letter-spacing: -0.017em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.waiting-state b {
+  color: var(--m-text);
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+.waiting-facts {
+  overflow: hidden;
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 440;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.waiting-short {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-warn);
+  font-size: 14px;
+  font-weight: 580;
+}
+
+.waiting-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.waiting-open svg {
+  color: var(--m-soft);
+}
+
+.waiting:is(:hover, :focus-visible) .pallet {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit), var(--drop);
+}
+
+.waiting:focus-visible .pallet {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 2px;
+}
+
+.waiting.chosen .pallet {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+}
+
+.waiting.chosen .waiting-name {
+  color: var(--m-accent);
+}
+
+.waiting:enabled:active .pallet {
+  box-shadow: var(--m-key-down);
+}
+
+/* The glasses. */
+.stores {
+  grid-area: 1 / 3 / 5 / 4;
+  display: grid;
+  grid-template-rows: subgrid;
+  width: calc(var(--glasses) * var(--glass-col));
+}
+
+.works [data-tone='teal'] {
+  --tone: var(--g-teal);
+}
+
+.works [data-tone='blue'] {
+  --tone: var(--g-blue);
+}
+
+.works [data-tone='iris'] {
+  --tone: var(--g-iris);
+}
+
+.works [data-tone='mint'] {
+  --tone: var(--g-mint);
+}
+
+.works [data-tone='rose'] {
+  --tone: var(--g-rose);
+}
+
+.works [data-tone='slate'] {
+  --tone: var(--g-slate);
+}
+
+.glass-heads,
+.glass-run {
+  display: grid;
+  grid-template-columns: repeat(var(--glasses), minmax(0, 1fr));
+  grid-column: 1;
+}
+
+.glass-heads {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  grid-row: 1 / -1;
+  align-self: start;
+  height: 72px;
+  padding-block-start: 16px;
+}
+
+.glass-heads p {
+  display: grid;
+  align-content: start;
+  color: var(--m-soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.glass-heads b {
+  color: var(--m-text);
+  font-size: var(--held-size);
+  font-weight: 620;
+  letter-spacing: -0.022em;
+}
+
+.glass-heads small,
+.store-bars small {
+  color: var(--m-dim);
+  font-size: 13px;
+  font-weight: 460;
+  letter-spacing: 0;
+}
+
+.front-run {
+  grid-row: 1;
+  margin-block-start: 76px;
+}
+
+.head-run {
+  grid-row: 2;
+}
+
+.body-run {
+  grid-row: 3;
+}
+
+.tail-run {
+  position: relative;
+  grid-row: 4;
+  grid-template-rows: 1fr auto;
+  min-height: 92px;
+  margin-block-end: 12px;
+}
+
+.glass {
+  position: relative;
+}
+
+.glass::before,
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--tube);
+  pointer-events: none;
+}
+
+.glass::before {
+  background: var(--glass-ground);
+  box-shadow:
+    inset 1px 0 0 var(--glass-line),
+    inset -1px 0 0 var(--glass-line);
+}
+
+.glass::after {
+  background: var(--gloss);
+}
+
+.front-run .glass::before {
+  box-shadow:
+    inset 1px 0 0 var(--glass-line),
+    inset -1px 0 0 var(--glass-line),
+    inset 0 1px 0 var(--glass-line);
+}
+
+.tail-run .glass::before {
+  box-shadow:
+    inset 1px 0 0 var(--glass-line),
+    inset -1px 0 0 var(--glass-line),
+    inset 0 -1px 0 var(--glass-line);
+}
+
+.front-run .glass::before,
+.front-run .glass::after {
+  border-radius: var(--glass-top);
+}
+
+.tail-run .glass::before,
+.tail-run .glass::after {
+  border-radius: var(--glass-foot);
+}
+
+.glass-fill {
+  position: absolute;
+  inset: 0 auto auto 3px;
+  width: calc(var(--tube) - 6px);
+  height: 100%;
+  fill: color-mix(in oklab, var(--tone) var(--fill-mix), var(--m-ink));
+}
+
+/* Nobody knows how full it is, so it is only an outline. */
+.glass.unlisted::before {
+  border: 1.5px dashed var(--m-control);
+  border-block-width: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.front-run .glass.unlisted::before {
+  border-block-start-width: 1.5px;
+}
+
+.tail-run .glass.unlisted::before {
+  border-block-end-width: 1.5px;
+}
+
+.glass.unlisted::after {
+  display: none;
+}
+
+.glass-heads b.unlisted,
+.store-bars b.unlisted {
+  color: var(--m-soft);
+  font-size: 14px;
+  font-weight: 540;
+  letter-spacing: 0;
+}
+
+.front-run .glass-fill {
+  inset-block-start: 12px;
+  height: calc(100% - 12px);
+}
+
+.tail-run .glass-fill {
+  height: calc(100% - 5px);
+}
+
+.glass-ghost {
+  opacity: 0.34;
+}
+
+.glass-need,
+.glass-left {
+  position: absolute;
+  inset-inline-start: calc(var(--tube) + 9px);
+  display: grid;
+  align-content: center;
+  color: var(--m-soft);
+  font-size: var(--need-size);
+  font-weight: 520;
+  line-height: 1.25;
+}
+
+.glass-need {
+  inset-block-start: calc(var(--row) * var(--at, 0));
+  height: var(--row);
+}
+
+.front-run .glass-need {
+  inset-block: 0;
+  height: auto;
+}
+
+:is(.glass-need, .glass-left) small {
+  font-size: 13px;
+  font-weight: 540;
+  white-space: nowrap;
+}
+
+.glass-need.aimed {
+  font-weight: 680;
+}
+
+.glass-need.aimed:not(.dry) {
+  color: var(--m-accent);
+}
+
+.glass-need.dry,
+.glass-left.dry {
+  color: var(--m-warn);
+}
+
+.glass-left {
+  inset-block-start: 22px;
+}
+
+.glass-left b {
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 620;
+}
+
+.glass-left.dry b {
+  color: var(--m-warn);
+}
+
+.to-stores {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  min-height: 40px;
+  color: var(--m-soft);
+  font-weight: 540;
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+}
+
+.to-stores:hover {
+  color: var(--m-text);
+  text-decoration-color: currentcolor;
+}
+
+.tail-run .to-stores {
+  grid-column: 1 / -1;
+}
+
+.store-bars {
+  display: none;
+}
+
+/* The end of the line takes the next project. Its place is only painted on the floor. */
+.add {
+  grid-area: 4 / 1 / 5 / 3;
+  display: grid;
+  grid-template-columns: var(--slip) minmax(0, 1fr);
+  gap: var(--gap);
+  padding-block: 6px 26px;
+}
+
+.pallet.open {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  align-self: start;
+  border: 1.5px dashed var(--rail-off);
+  background: none;
+  box-shadow: none;
+}
+
+.pallet.open .pallet-number {
+  color: var(--m-dim);
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.pallet.open .pallet-time {
+  text-align: center;
+}
+
+.pallet.open.planned {
+  border-color: var(--m-accent);
+  background: color-mix(in srgb, var(--m-ink) 60%, transparent);
+}
+
+.pallet.open::before,
+.pallet.open::after {
+  display: none;
+}
+
+.add-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 12px;
+}
+
+.add h2 {
+  flex-basis: 100%;
+  padding-block: 8px 2px;
+  font-size: 18px;
+  font-weight: 610;
+}
+
+.add .fields {
+  display: contents;
+}
+
+.add .field.choice {
+  max-width: 424px;
+}
+
+.add-takes {
+  display: none;
+  flex-basis: 100%;
+  min-height: 1.5em;
+  color: var(--m-text);
+  font-weight: 560;
+}
+
+.full {
+  grid-area: 4 / 2;
+  padding-block: 22px 90px;
+  color: var(--m-soft);
+}
+
+/* The chosen pallet hangs on the lower edge with everything that can happen to it. */
+.dock-rail {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  grid-area: 6 / 1 / 7 / -1;
+  height: 0;
+  margin-inline: calc(-1 * var(--pad));
+}
+
+.dock {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px 18px;
+  min-height: 82px;
+  padding: 12px var(--pad);
+  background: var(--m-panel);
+  box-shadow: var(--m-dock-cast);
+}
+
+.dock:focus {
+  outline: none;
+}
+
+.dock-art {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+
+.dock-words {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.dock-words strong {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 610;
+  letter-spacing: -0.016em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-answer {
+  display: none;
+  flex: 1 1 0;
+  gap: 8px;
+  min-width: 0;
+  color: var(--m-text);
+  font-size: 14px;
+  font-weight: 540;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.dock-answer.warning {
+  --sign: currentcolor;
+
+  color: var(--m-warn);
+}
+
+.dock-answer svg {
+  flex: none;
+  color: var(--sign, var(--m-accent));
+}
+
+.dock-place {
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.dock-moves,
+.dock-form,
+.lift {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dock-moves .danger {
+  margin-inline-start: 22px;
+}
+
+.dock-form {
+  align-items: end;
+}
+
+.dock-form .refusal {
+  align-self: center;
+  margin-inline-end: 10px;
+}
+
+.answer {
+  position: absolute;
+  inset: auto auto 16px var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 2 * var(--pad));
+  padding: 10px 16px;
+  border-radius: var(--m-round-part);
+  background: var(--m-plate-on);
+  box-shadow: var(--m-lift);
+  font-weight: 540;
+  pointer-events: none;
+}
+
+.answer:has(+ .dock) {
+  bottom: 96px;
+}
+
+.answer svg {
+  color: var(--m-accent);
+}
+
+.answer.warning {
+  background: var(--m-warning-bg);
+}
+
+.answer.warning svg {
+  color: var(--m-warn);
+}
+
+/* Long enough to read. The line already shows the result. */
+:is(.answer, .dock-answer):not(.warning) {
+  animation: answer-leaves 1ms linear 6s forwards;
+}
+
+/* What changed shows where it went: pallets glide past each other, the glasses fill or fall and
+ * the lit rails reach as far as they now can. */
+@media (prefers-reduced-motion: no-preference) {
+  .pallet-move {
+    transition: transform 240ms var(--m-settle);
+  }
+
+  .pallet-enter-active {
+    transition:
+      opacity 200ms ease-out,
+      transform 240ms var(--m-settle);
+  }
+
+  .pallet-enter-from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  .pallet-leave-active {
+    position: absolute;
+    width: 100%;
+    transition:
+      opacity 160ms ease-out,
+      transform 200ms ease-in;
+  }
+
+  .pallet-leave-to {
+    opacity: 0;
+    transform: translateX(-46px);
+  }
+
+  .glass path {
+    transition: d 260ms var(--m-settle);
+  }
+
+  .rails i {
+    transition: height 260ms var(--m-settle);
+  }
+
+  .rails b {
+    transition: top 260ms var(--m-settle);
+  }
+
+  .gantry {
+    transition: bottom 260ms var(--m-settle);
+  }
+
+  .built {
+    transition: clip-path 260ms var(--m-settle);
+  }
+
+  .bay-light {
+    transition: opacity 220ms ease-out;
+  }
+
+  .dock {
+    animation: dock-arrives 180ms var(--m-settle);
+  }
+
+  .answer {
+    animation: answer-arrives 160ms ease-out;
+  }
+
+  .answer:not(.warning) {
+    animation:
+      answer-arrives 160ms ease-out,
+      answer-leaves 300ms ease-in 6s forwards;
+  }
+}
+
+@keyframes dock-arrives {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes answer-arrives {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes answer-leaves {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The dock has room for the answer, so it covers neither a project nor a key. */
+@container (width >= 1180px) {
+  .answer:has(+ .dock) {
+    display: none;
+  }
+
+  .dock-answer {
+    display: flex;
+  }
+
+  .dock-words {
+    flex: 0 1 230px;
+  }
+
+  .dock-moves,
+  .dock-form {
+    margin-inline-start: auto;
+  }
+}
+
+@container (width >= 1500px) {
+  .works.many {
+    --slip: 320px;
+    --glass-col: 112px;
+    --tube: 42px;
+  }
+
+  .add .field.choice {
+    flex-basis: 220px;
+  }
+
+  .works {
+    --slip: 348px;
+    --gap: 40px;
+    --row: 88px;
+    --bay: 330px;
+    --work: 244px;
+    --rail: 15px;
+    --state: 264px;
+    --key-pad: 16px;
+    --held-size: 22px;
+    --need-size: 17px;
+    --glass-col: 156px;
+    --tube: 60px;
+    --head: 66px;
+  }
+
+  .front {
+    padding-block-start: 40px;
+  }
+
+  .front-title {
+    font-size: 54px;
+  }
+
+  .front-name,
+  .front-facts,
+  .front-reason {
+    font-size: 18px;
+  }
+
+  .signal {
+    margin-block-start: 20px;
+    font-size: 26px;
+  }
+
+  .signal-due {
+    font-size: 18px;
+  }
+
+  .front-moves {
+    margin-block-start: 22px;
+  }
+
+  .front button {
+    min-height: 42px;
+    padding-inline: 16px;
+    font-size: 15px;
+  }
+
+  .gantry-share {
+    font-size: 26px;
+  }
+
+  .pallet {
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+  }
+
+  .pallet-art {
+    width: 68px;
+    height: 68px;
+  }
+
+  .waiting-name {
+    font-size: 20px;
+  }
+
+  .waiting-state b,
+  .waiting-short {
+    font-size: 16px;
+  }
+
+  .waiting-facts,
+  .pallet-time,
+  .line-word {
+    font-size: 15px;
+  }
+
+  .line-head h2,
+  .add h2 {
+    font-size: 22px;
+  }
+
+  .glass-heads p {
+    font-size: 15px;
+  }
+}
+
+@container (width < 1180px) {
+  .front-end {
+    flex-basis: 100%;
+  }
+
+  /* However the two answers wrap, the grave one stays beside or below the key just pressed. */
+  .ask {
+    row-gap: 14px;
+  }
+
+  .ask p {
+    align-content: end;
+    min-height: 72px;
+  }
+
+  .works,
+  .works.many {
+    --held-size: 14px;
+    --need-size: 14px;
+    --slip: 224px;
+    --gap: 20px;
+    --work: 148px;
+    --glass-col: 82px;
+    --tube: 26px;
+  }
+
+  .works.many {
+    --held-size: 13.5px;
+    --need-size: 13.5px;
+    --slip: 206px;
+    --glass-col: 53px;
+    --tube: 15px;
+  }
+
+  .front-title {
+    font-size: 30px;
+  }
+
+  .signal {
+    font-size: 18px;
+  }
+
+  .pallet {
+    grid-template-columns: 22px minmax(0, 1fr) 22px;
+  }
+
+  /* One under the other: what, its state, the rest. */
+  .waiting {
+    grid-template-columns: var(--slip) minmax(0, 1fr);
+    align-content: center;
+  }
+
+  .waiting .pallet {
+    grid-row: span 2;
+  }
+
+  .waiting-what {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    align-self: end;
+  }
+
+  .waiting-what .waiting-facts {
+    flex: none;
+  }
+
+  .waiting-state {
+    align-self: start;
+  }
+
+  .line-word {
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .waiting-name {
+    font-size: 16px;
+  }
+
+  .waiting-state b,
+  .waiting-short {
+    font-size: 14px;
+  }
+
+  .glass-heads small {
+    font-size: 12px;
+  }
+
+  :is(.glass-need, .glass-left) small {
+    font-size: 12px;
+  }
+
+  /* Five glasses and more leave room for the figures alone. */
+  .glass-heads:has(> :nth-child(5)) small,
+  .line-head .key {
+    display: none;
+  }
+
+  .glass-need,
+  .glass-left {
+    inset-inline-start: calc(var(--tube) + 6px);
+  }
+}
+
+/* No room to stand the glasses beside the line. They lie below it instead. */
+@container (width < 860px) {
+  .works {
+    grid-template-columns: var(--slip) minmax(0, 1fr);
+  }
+
+  .hall {
+    grid-row-end: 6;
+  }
+
+  .stores {
+    display: none;
+  }
+
+  .add,
+  .full {
+    grid-row: 5 / 6;
+    grid-column: 1 / -1;
+  }
+
+  .slip {
+    grid-row-end: 4;
+  }
+
+  .store-bars {
+    display: block;
+    grid-area: 4 / 1 / 5 / -1;
+    padding-block: 22px 4px;
+  }
+
+  .store-bars h2 {
+    margin-block-end: 8px;
+    font-size: 18px;
+    font-weight: 610;
+  }
+
+  .store-bars ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .store-bars li {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: baseline;
+    gap: 5px 8px;
+    font-size: 15px;
+  }
+
+  .store-bars li > span:first-child {
+    color: var(--m-soft);
+  }
+
+  .bar-left {
+    color: var(--m-soft);
+    text-align: end;
+  }
+
+  .bar-left.dry {
+    color: var(--m-warn);
+    font-weight: 560;
+  }
+
+  .bar {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 2px;
+    height: 24px;
+    padding: 3px;
+    border-radius: var(--m-key-round);
+    background: var(--glass-ground);
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+  }
+
+  .bar.unlisted {
+    background: none;
+    box-shadow: none;
+    outline: 1.5px dashed var(--m-control);
+    outline-offset: -1.5px;
+  }
+
+  .bar i {
+    display: grid;
+    place-items: center;
+    min-width: 3px;
+    border-radius: var(--part);
+    background: color-mix(in oklab, var(--tone) 30%, var(--m-ink));
+    color: var(--m-text);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  /* What the projects take, by their number in line, then what stays. */
+  .bar i.rest {
+    background: color-mix(in oklab, var(--tone) var(--fill-mix), var(--m-ink));
+  }
+
+  .dock {
+    flex-wrap: wrap;
+  }
+
+  .dock-words {
+    flex-basis: 40%;
+  }
+
+  .dock-moves,
+  .dock-form {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+
+  .waiting {
+    scroll-margin-block-end: 156px;
+  }
+}
+
+@container (width < 560px) {
+  .works,
+  .works.many {
+    --slip: 134px;
+    --gap: 14px;
+    --row: 84px;
+    --head: 72px;
+    --rail: 9px;
+    --bay: 226px;
+    --work: 100px;
+  }
+
+  /* One more line in the rows that can't be sure. */
+  .works:has(.waiting-open) {
+    --row: 98px;
+  }
+
+  .bay {
+    padding: 0 16px 12px;
+  }
+
+  .front-title {
+    font-size: 26px;
+  }
+
+  .signal {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: 10px;
+    font-size: 16px;
+  }
+
+  .signal svg {
+    display: none;
+  }
+
+  .signal-due {
+    grid-column: 1;
+    font-size: 14px;
+  }
+
+  .line-head {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .line-word {
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .front:not(.idle) :is(.front-reason, .front-facts) {
+    padding: 0;
+  }
+
+  .front-reason,
+  .ask p {
+    font-size: 15px;
+  }
+
+  .front-moves {
+    margin-block-start: 12px;
+  }
+
+  .ask {
+    row-gap: 20px;
+  }
+
+  .front button {
+    min-height: 44px;
+  }
+
+  .gantry {
+    height: 16px;
+  }
+
+  .gantry::before,
+  .gantry::after {
+    width: 14px;
+  }
+
+  .gantry svg {
+    inset-inline: 14px;
+    width: calc(100% - 28px);
+  }
+
+  .gantry-share {
+    inset-inline-end: 18px;
+    font-size: 16px;
+  }
+
+  .pallet {
+    grid-template-columns: 14px minmax(0, 1fr) 14px;
+    margin-inline: calc(var(--rail) + 7px);
+    padding: 0 5px;
+  }
+
+  .pallet::before,
+  .pallet::after {
+    inset-inline-start: -11px;
+    width: 8px;
+  }
+
+  .pallet::after {
+    inset-inline: auto -11px;
+  }
+
+  .waiting-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .add {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-end: 26px;
+  }
+
+  .add .pallet {
+    display: none;
+  }
+
+  .add-takes {
+    display: block;
+  }
+
+  .field.number {
+    flex: 1;
+  }
+
+  .dock-form .fields {
+    flex-basis: 100%;
+  }
+
+  .field input {
+    width: 100%;
+    height: 44px;
+  }
+
+  .field select {
+    height: 44px;
+  }
+
+  .field .step {
+    min-height: 36px;
+  }
+
+  .add .primary,
+  .dock-moves .lift {
+    flex: 1 1 100%;
+  }
+
+  .lift button {
+    flex: 1;
+  }
+
+  .dock-moves .danger {
+    margin-inline-start: auto;
+  }
+
+  .dock-art {
+    display: none;
+  }
+
+  .answer:has(+ .dock) {
+    bottom: 196px;
+  }
+
+  .waiting {
+    scroll-margin-block-end: 200px;
+  }
+}

@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
-import { audit, button, select, test } from './fixture'
+import { audit, button, infotext, receipt, select, tally, test } from './fixture'
 
-for (const theme of ['Sounding', 'Daywatch', 'Eclipse']) {
+for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse']) {
   test(
     theme + ' follows the rendered gear and preserves editor, check and focus',
     async ({ page, extension }) => {
@@ -11,21 +11,21 @@ for (const theme of ['Sounding', 'Daywatch', 'Eclipse']) {
       await page.goto('/native-items.html')
       const north = button(page, 'Inspect Northline 4')
       const checked = select(page, 'Blue forge')
-      const name = page.getByRole('textbox', { name: 'Group name' })
       await expect(north).toHaveAttribute('aria-keyshortcuts', /ArrowDown/)
       await checked.check()
-      await name.fill('Unsubmitted tools')
-      await name.press('Alt+k')
+      const note = await infotext(page)
+      await note.fill('Unsubmitted tools')
+      await note.press('Alt+k')
       await expect(page.getByRole('dialog')).toHaveCount(0)
-      await name.press('ArrowLeft')
-      await expect(name).toBeFocused()
+      await note.press('ArrowLeft')
+      await expect(note).toBeFocused()
       await page.evaluate(async () => {
         await document.fonts.ready
       })
       await north.press('ArrowRight')
-      const second = theme === 'Eclipse' ? 'Deepwell' : 'Hearthlight'
-      await expect(button(page, 'Inspect ' + second)).toBeFocused()
-      await expect(page.getByRole('tooltip').getByRole('heading')).toHaveText(second)
+      // The same plan in every theme, so an arrow key always leads to the same gear.
+      await expect(button(page, 'Inspect Deepwell')).toBeFocused()
+      await expect(page.getByRole('tooltip').getByRole('heading')).toHaveText('Deepwell')
       await page.keyboard.press('ArrowDown')
       await expect(button(page, 'Inspect Winter light')).toBeFocused()
       await page.keyboard.press('ArrowUp')
@@ -51,8 +51,8 @@ for (const theme of ['Sounding', 'Daywatch', 'Eclipse']) {
       await expect(checked).toBeChecked()
       await expect(select(page, 'Northline 4')).not.toBeChecked()
       await expect(select(page, 'Deepwell')).not.toBeChecked()
-      await expect(name).toHaveValue('Unsubmitted tools')
-      await expect(page.getByRole('status', { name: 'Inventory feedback' })).toBeEmpty()
+      await expect(note).toHaveValue('Unsubmitted tools')
+      await expect(receipt(page)).toBeEmpty()
     },
   )
 }
@@ -71,15 +71,20 @@ test('Alt+K finds current gear without navigating or clearing the separate highl
   const field = page.getByRole('searchbox', { name: 'Find a destination or item' })
   await expect(field).toBeFocused()
   await field.fill('dock 3 Ember')
-  const result = page.getByRole('button', { name: /Deepwell .*Locate/ })
+  const result = page.getByRole('button', { name: /Deepwell .*Inspect/ })
   await expect(result).toHaveCount(1)
-  await field.press('Enter')
+  await field.press('ArrowDown')
   await expect(result).toBeFocused()
   await result.press('Enter')
+  // The result says Inspect, so it ends at the pinned reading beside the card.
   const trigger = button(page, 'Inspect Deepwell')
-  await expect(trigger).toBeFocused()
-  await expect(trigger).toBeInViewport()
-  await expect(page.getByRole('tooltip')).toContainText('Replace filter')
+  const reading = page.getByRole('dialog', { name: 'Item details' })
+  await expect(reading.getByRole('heading')).toHaveText('Deepwell')
+  await expect(reading.getByText('Not selected. 1 other is selected')).toBeVisible()
+  await expect(button(page, 'Back to items')).toBeFocused()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(trigger).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
   await expect(inventory).toHaveValue('survey')
@@ -93,16 +98,16 @@ test('activity menus keep the current station and return to the opener', async (
   const tabs = page.getByRole('navigation', { name: 'Game activities' })
   const opener = tabs.getByRole('button', { name: 'Inventory' })
   await opener.press('ArrowDown')
+  const items = tabs.getByRole('link', { name: 'Items', exact: true })
   const ships = tabs.getByRole('link', { name: 'Ships', exact: true })
+  await expect(items).toBeFocused()
+  await expect(items).toHaveAttribute('aria-current', 'page')
+  await page.keyboard.press('ArrowDown')
   await expect(ships).toBeFocused()
-  await expect(tabs.getByRole('link', { name: 'Items', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
   await page.keyboard.press('End')
   await expect(tabs.getByRole('link', { name: 'Raw Materials' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
-  await expect(ships).toBeFocused()
+  await expect(items).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(opener).toBeFocused()
   await expect(ships).toBeHidden()
@@ -113,23 +118,31 @@ test('activity menus keep the current station and return to the opener', async (
   await expect(ships).toBeHidden()
 })
 
-test('a selection plays one bounded transit, with no animation under reduced motion', async ({
+test('a check sends one bounded glint along the dock, with no animation under reduced motion', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/native-items.html')
-  const sky = page.locator('meridian-deck .transit')
+  const glint = page.locator('meridian-tray .glint')
   await expect(button(page, 'Inspect Northline 4')).toBeVisible()
-  await expect(sky).toHaveCount(0)
+  await expect(glint).toHaveCount(0)
   await select(page, 'Northline 4').check()
-  await expect(sky).toHaveCSS('animation-name', 'cross-horizon')
-  await expect(sky).toHaveCSS('animation-iteration-count', '1')
-  await expect(sky).toHaveCSS('pointer-events', 'none')
-  await sky.evaluate(async (el) => {
+  await expect(glint).toHaveCSS('animation-name', 'run-horizon')
+  await expect(glint).toHaveCSS('animation-iteration-count', '1')
+  await expect(glint).toHaveCSS('pointer-events', 'none')
+  await glint.evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((anim) => anim.finished))
   })
-  await expect(sky).toHaveCSS('opacity', '0')
+  await expect(glint).toHaveCSS('opacity', '0')
+  // Clearing a check stays quiet: the finished glint is still the same element.
+  const last = await glint.elementHandle()
+  await select(page, 'Deepwell').check()
+  expect(await glint.evaluate((el, before) => el === before, last)).toBe(false)
+  const current = await glint.elementHandle()
+  await select(page, 'Deepwell').uncheck()
+  await expect(tally(page, '1 selected')).toBeVisible()
+  expect(await glint.evaluate((el, before) => el === before, current)).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await select(page, 'Deepwell').check()
-  await expect(sky).toHaveCSS('animation-name', 'none')
+  await expect(glint).toHaveCSS('animation-name', 'none')
 })

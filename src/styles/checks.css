@@ -1,4 +1,6 @@
-/* Keep the original form control, a 32px target and an optically smaller mark. */
+/* A choice is a push-button with a lamp in it. The original form control draws it, so its name,
+ * its keyboard and the game's own scripts stay as they are.
+ * The small form is a lens beside a label. The large form is a whole key, for gear and lists. */
 input[data-meridian-check][type='checkbox'] {
   appearance: none;
   display: inline-grid;
@@ -9,7 +11,8 @@ input[data-meridian-check][type='checkbox'] {
   min-width: 32px;
   vertical-align: middle;
   border: 0;
-  border-radius: var(--m-radius);
+  border-radius: var(--m-key-round);
+  corner-shape: var(--m-cut);
   margin: 0;
   padding: 0;
   background: transparent;
@@ -22,89 +25,175 @@ input[data-meridian-check][type='checkbox']::after {
   content: '';
   grid-area: 1 / 1;
   box-sizing: border-box;
-  transition:
-    background-color var(--m-ease),
-    border-color var(--m-ease),
-    transform var(--m-ease);
+  corner-shape: var(--m-cut);
 }
 
+/* The lens, dark until it is chosen. */
 input[data-meridian-check][type='checkbox']::before {
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--m-check-line);
-  border-radius: calc(var(--m-radius) - 1px);
-  background: var(--m-field);
-  box-shadow: var(--m-check-shade);
+  width: 18px;
+  height: 18px;
+  border-radius: var(--m-lens-round);
+  background: var(--m-lens);
+  box-shadow: var(--m-lens-rim);
 }
 
+/* The tick. It is drawn in place, from the short stroke to the long one. */
 input[data-meridian-check][type='checkbox']::after {
-  width: 11px;
-  height: 7px;
-  transform: translateY(-1px) rotate(-45deg) scale(0);
-  border: solid var(--m-check-ink);
-  border-width: 0 0 2.5px 2.5px;
+  width: 12px;
+  height: 12px;
+  background: var(--m-check-ink);
+  mask: url('../assets/tick.svg?inline') center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
 }
 
 input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate)::before {
-  background: var(--m-check-fill);
-  border-color: var(--m-check-fill);
-  box-shadow: var(--m-check-on);
+  background: var(--m-prime);
+  box-shadow: var(--m-lens-on);
 }
 
-input[data-meridian-check][type='checkbox']:checked::after {
-  transform: translateY(-1px) rotate(-45deg);
+input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate)::after {
+  clip-path: inset(0);
 }
 
 input[data-meridian-check][type='checkbox']:indeterminate::after {
-  width: 10px;
-  height: 2px;
-  transform: none;
-  border: 0;
-  background: var(--m-check-ink);
+  mask-image: url('../assets/part.svg?inline');
 }
 
 input[data-meridian-check][type='checkbox']:hover:where(:enabled)::before {
-  border-color: var(--m-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent) 15%, transparent);
+  box-shadow: var(--m-lens-lit);
+}
+
+input[data-meridian-check][type='checkbox']:active:where(:enabled)::before {
+  box-shadow: var(--m-key-down);
 }
 
 input[data-meridian-check][type='checkbox']:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
 }
 
-input[data-meridian-check][type='checkbox']:disabled::before {
-  border-style: dashed;
+/* The large form. The lens moves into a key of its own, and the whole key is the lamp. */
+input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *) {
+  width: 42px;
+  height: 36px;
 }
 
-@media (pointer: coarse), (width <= 760px) {
+input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *)::before {
+  width: 31px;
+  height: 26px;
+  border-radius: var(--m-key-round);
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+}
+
+input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *)::after {
+  width: 13px;
+  height: 13px;
+  translate: 0 -1px;
+  border-radius: var(--m-lens-round);
+  background: var(--m-lens);
+  box-shadow: var(--m-lens-rim);
+  mask: none;
+  clip-path: none;
+}
+
+input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate):hover:where(
+    :enabled
+  )::before {
+  background: var(--m-prime-lit);
+  box-shadow: var(--m-lens-on);
+}
+
+input[data-meridian-check][type='checkbox']:is(
+    .check-key,
+    [data-meridian-item] > td > *
+  ):hover:where(:enabled)::before {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+}
+
+input[data-meridian-check][type='checkbox']:is(
+    .check-key,
+    [data-meridian-item] > td > *
+  ):hover:where(:enabled:not(:checked, :indeterminate))::after {
+  box-shadow: var(--m-lens-lit);
+}
+
+input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *):is(
+    :checked,
+    :indeterminate
+  )::before {
+  background: var(--m-prime);
+  box-shadow: var(--m-lamp-down);
+}
+
+input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *):is(
+    :checked,
+    :indeterminate
+  )::after {
+  width: 17px;
+  height: 17px;
+  translate: none;
+  border-radius: 0;
+  background: var(--m-check-ink);
+  box-shadow: none;
+  mask: url('../assets/tick.svg?inline') center / contain no-repeat;
+}
+
+input[data-meridian-check][type='checkbox']:is(
+    .check-key,
+    [data-meridian-item] > td > *
+  ):indeterminate::after {
+  mask-image: url('../assets/part.svg?inline');
+}
+
+/* A press takes the height of the key, chosen or not. */
+input[data-meridian-check][type='checkbox']:is(
+    .check-key,
+    [data-meridian-item] > td > *
+  ):active:where(:enabled)::before {
+  box-shadow: var(--m-key-down);
+}
+
+input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *):is(
+    :checked,
+    :indeterminate
+  ):hover:where(:enabled)::before {
+  background: var(--m-prime-lit);
+}
+
+@media (pointer: coarse), (width <= 600px) {
   input[data-meridian-check][type='checkbox'] {
     width: 40px;
     height: 44px;
   }
+
+  input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *) {
+    width: 48px;
+    height: 46px;
+  }
+
+  input[data-meridian-check][type='checkbox']:is(
+      .check-key,
+      [data-meridian-item] > td > *
+    )::before {
+    width: 36px;
+    height: 34px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  input[data-meridian-check][type='checkbox']:enabled:active::before {
-    transform: scale(0.88);
-    transition-duration: 80ms;
+  input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate)::after {
+    animation: draw-tick 170ms var(--m-settle);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  input[data-meridian-check][type='checkbox']::before,
-  input[data-meridian-check][type='checkbox']::after {
-    transition: none;
-  }
-}
-
-@media (forced-colors: active) {
-  input[data-meridian-check][type='checkbox'] {
-    appearance: auto;
+@keyframes draw-tick {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
 
-  input[data-meridian-check][type='checkbox']::before,
-  input[data-meridian-check][type='checkbox']::after {
-    content: none;
+  to {
+    clip-path: inset(0);
   }
 }

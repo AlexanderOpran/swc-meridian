@@ -38,13 +38,13 @@ Players use a desktop browser, compact windows, touch or a keyboard. At narrow w
 
 Meridian should feel like a precise instrument on a working starship. Give the player a sense of handling real equipment. Recognizable artwork and the original bearing mark carry the game's identity. A selection should feel tactile, an inspection should bring the object into focus, and a successful local save should feel certain. Keep the name and emblem replaceable.
 
-The player chose Sounding for long dark sessions and Daywatch for a light workspace. Sounding is the default. The third theme, Eclipse, uses a graphite field, colored station symbols and an orbital horizon. Its wide view puts places next to each other. Sounding and Daywatch lay out a shelf for each location. Keep item and ship artwork from SWC in play. Use plain placeholders in the fictional preview.
+Three themes, three materials, one layout. Nightwatch is the default: ink blue, warm ivory and sea glass, tactile and calm for long sessions. Daywatch is for bright rooms: layered whites, crisp type, deep teal and clear warnings. Eclipse is the most technical: cut graphite, precise violet light and colored station glyphs. A player who switches finds every item in the same spot. Keep item and ship artwork from SWC in play. Use plain placeholders in the fictional preview.
 
 Keep details beside the object being examined. Let the player hover for a quick look, pin a reading, step through warnings or compare visible choices. Zoom and small screens need the same actions within reach. Search should orient the player across both activities and the gear on the current page.
 
 ## Evidence on Hand
 
-An approved review verified the shared frame on My Owned Items and Equipment. Items supplied evidence for the seven native columns, headers, checkboxes, action area and personal inventory destinations. Equipment confirmed that the bridge can change its shortcuts while leaving the underlying screen native. The [game map](docs/game-map.md) connects these activities to the broader game. Only fictional content appears in the preview and shared images. The ship adapter, other ownership modes and mutation behavior still need direct game evidence.
+The pages behind Items, Equipment, Ships, Character, Room Travel, Ground Travel, Scanner, Weapons Targeting, Weapons Overview, Cockpit, Travel Planner, Party, Messages, Personal Events and the first page of the Market were read in the player's own tab, with the player's permission. The adapters follow what was found there. The account was new, so full lists, damage, faction ownership and the game's answers to most actions remain unseen. Production has no evidence yet and stays in development builds. The [game map](docs/game-map.md) connects these activities to the broader game. Only fictional content appears in the preview and shared images.
 
 ## Product Principles
 

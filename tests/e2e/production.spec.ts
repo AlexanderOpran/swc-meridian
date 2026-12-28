@@ -15,7 +15,7 @@ test('release ignores the fixture host and keeps settings and the private Log ac
 
   const popup = await extension.open('popup')
   await expect(popup.getByRole('switch', { name: 'Meridian enabled' })).toBeChecked()
-  await expect(popup.getByRole('radio', { name: /Sounding/ })).toBeChecked()
+  await expect(popup.getByRole('radio', { name: /Nightwatch/ })).toBeChecked()
   const day = popup.getByRole('radio', { name: /Daywatch/ })
   await day.check()
   await expect(day).toBeEnabled()

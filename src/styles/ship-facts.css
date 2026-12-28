@@ -1,0 +1,516 @@
+/* What is said about one ship: a card of its own while there are only a few, and the reading that
+ * opens from a row. Both are made of the same parts, so an answer always has the same shape. */
+.fact-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-dim);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.fact-name svg {
+  flex: none;
+}
+
+.alarm > .fact-name {
+  color: var(--m-warn);
+  font-weight: 560;
+}
+
+.unsaid {
+  color: var(--m-dim);
+  font-size: 14px;
+}
+
+/* The picture lies on its own colors, blurred. Nothing here is drawn by Meridian. */
+.figure {
+  --art: 132px;
+
+  grid-area: figure;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 148px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--m-round-part);
+  corner-shape: var(--m-cut);
+  background: var(--m-well);
+  color: var(--m-text);
+}
+
+.figure:enabled {
+  cursor: zoom-in;
+}
+
+.figure:focus-visible {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 2px;
+}
+
+.figure-haze {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.5;
+}
+
+.figure-haze .art {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  filter: blur(26px) saturate(1.25);
+  object-fit: cover;
+  scale: 1.5;
+}
+
+.figure-art {
+  max-width: 100%;
+  max-height: var(--art);
+  border-radius: calc(var(--m-round-part) - 2px);
+  corner-shape: var(--m-cut);
+}
+
+.figure-more {
+  position: absolute;
+  inset: auto 9px 9px auto;
+  color: var(--m-soft);
+  opacity: 0;
+}
+
+.figure:is(:hover, :focus-visible) .figure-more {
+  opacity: 1;
+}
+
+/* How is it doing: a line for each value, with its own form between its name and its figures. */
+.condition {
+  grid-area: condition;
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.condition > div {
+  display: grid;
+  grid-template: 'name bar words' auto / 122px minmax(48px, 1fr) minmax(92px, auto);
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.condition .gauge {
+  display: contents;
+}
+
+.condition .gauge-words {
+  grid-area: words;
+}
+
+.condition .gauge-max {
+  min-width: 0;
+}
+
+.condition .gauge-bar {
+  grid-area: bar;
+}
+
+/* Where is it: the place, then every stretch of the way with the coordinates of the page. */
+.where {
+  grid-area: where;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.where:not(:has(> .where-mark)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.where-name {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 580;
+  letter-spacing: -0.015em;
+  line-height: 24px;
+}
+
+.where a,
+.card-tag a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+
+:is(.where, .card-tag) a:is(:hover, :focus-visible) {
+  color: var(--m-accent);
+  text-decoration-color: currentcolor;
+}
+
+.where-spots {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.where-spots > div {
+  display: flex;
+  gap: 10px;
+}
+
+.where-spots dt {
+  flex: 0 0 88px;
+  color: var(--m-dim);
+}
+
+.where-spots dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.where-spots .where-at {
+  color: var(--m-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Who has it. */
+.people {
+  grid-area: people;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.people dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.people dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 540;
+  line-height: 21px;
+}
+
+.people dd.vacant {
+  color: var(--m-dim);
+  font-weight: 450;
+}
+
+.says {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--m-soft);
+  font-size: 14px;
+  line-height: 20px;
+  list-style: none;
+}
+
+.says li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.says .warning {
+  color: var(--m-warn);
+}
+
+.card-info {
+  margin-block-start: 6px;
+  max-width: 60ch;
+  overflow-wrap: anywhere;
+  color: var(--m-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.card-tag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-inline-start: auto;
+  color: var(--m-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One to three ships, each in full. */
+.cards {
+  grid-area: board;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding-block: 4px 24px;
+}
+
+.ledger .vessel {
+  position: relative;
+  display: grid;
+  grid-template:
+    'figure lead lead check' auto
+    'figure condition where people' 1fr
+    'figure foot foot foot' auto
+    / 208px minmax(0, 1.15fr) minmax(0, 1fr) minmax(168px, 0.7fr);
+  gap: 16px 28px;
+  padding: 16px 20px 16px 16px;
+  border-radius: var(--m-round);
+  corner-shape: var(--m-cut);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+}
+
+.ledger .vessel.checked {
+  background: var(--m-plate-on);
+}
+
+.vessel .figure {
+  --art: 176px;
+
+  align-self: stretch;
+}
+
+.card-lead {
+  grid-area: lead;
+  min-width: 0;
+}
+
+.vessel h2 {
+  overflow-wrap: anywhere;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 28px;
+}
+
+.card-kind {
+  color: var(--m-soft);
+  font-size: 15px;
+}
+
+.card-check {
+  grid-area: check;
+  display: flex;
+  align-items: center;
+  place-self: start end;
+  gap: 4px;
+  color: var(--m-soft);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Room for the longer of its two words, so the press moves nothing. */
+.card-check > :first-child {
+  min-width: 68px;
+  text-align: end;
+}
+
+.vessel.checked .card-check {
+  color: var(--m-text);
+  font-weight: 560;
+}
+
+.card-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The only ship a player has fills the harbor. */
+.ledger .vessel.alone {
+  grid-template:
+    'figure lead check' auto
+    'figure condition condition' auto
+    'figure where people' 1fr
+    'figure foot foot' auto
+    / minmax(280px, 0.8fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 26px 36px;
+  max-width: 1440px;
+  min-height: clamp(440px, 100dvh - 310px, 560px);
+  padding: 18px 28px 24px 18px;
+}
+
+.alone .figure {
+  min-height: 400px;
+}
+
+/* The thumbnail of the game is small. It may grow here, and the haze takes over from its edges. */
+.alone .figure-art {
+  width: min(60%, 210px);
+  max-width: none;
+  height: auto;
+  max-height: none;
+}
+
+.alone h2 {
+  font-size: 30px;
+  line-height: 38px;
+}
+
+.alone .card-kind {
+  font-size: 18px;
+}
+
+.alone .card-info {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* It has the room to show them side by side. */
+.alone .condition {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px 28px;
+}
+
+.alone .condition > div {
+  grid-template: 'name words' auto 'bar bar' auto / auto minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.alone .gauge-words {
+  overflow: visible;
+  line-height: 28px;
+}
+
+.alone .gauge-words b {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.alone .gauge-bar {
+  height: 13px;
+}
+
+.alone .where-name {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.alone .where-spots {
+  gap: 5px;
+  margin-block-start: 4px;
+  font-size: 15px;
+}
+
+.alone .people dd {
+  font-size: 16px;
+}
+
+@container (width < 980px) {
+  .ledger .vessel {
+    grid-template:
+      'figure lead check' auto
+      'figure condition condition' auto
+      'where where people' auto
+      'foot foot foot' auto
+      / 168px minmax(0, 1fr) minmax(150px, 0.7fr);
+    gap: 16px 22px;
+  }
+
+  .ledger .vessel.alone {
+    grid-template:
+      'figure lead check' auto
+      'figure condition condition' auto
+      'figure where people' 1fr
+      'foot foot foot' auto
+      / 240px minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: 20px 24px;
+    padding: 16px 20px 20px 16px;
+  }
+
+  .alone .figure {
+    min-height: 300px;
+  }
+
+  .alone .condition {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .alone .condition > div {
+    grid-template: 'name' auto 'words' auto 'bar' auto / minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .alone .condition .gauge-words {
+    justify-content: flex-start;
+  }
+}
+
+@container (width < 640px) {
+  .ledger .vessel,
+  .ledger .vessel.alone {
+    grid-template:
+      'figure figure' auto
+      'lead check' auto
+      'condition condition' auto
+      'where where' auto
+      'people people' auto
+      'foot foot' auto
+      / minmax(0, 1fr) auto;
+    gap: 16px 12px;
+    padding: 14px;
+  }
+
+  .ledger .vessel .figure {
+    --art: 150px;
+
+    min-height: 168px;
+  }
+
+  .alone .figure-art {
+    width: 136px;
+  }
+
+  .alone h2 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .alone .gauge-words {
+    line-height: 24px;
+  }
+
+  .alone .gauge-words b {
+    font-size: 20px;
+  }
+
+  .people dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card-foot .step {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .card-tag {
+    flex: 1 1 100%;
+    margin: 2px 0 0;
+  }
+}

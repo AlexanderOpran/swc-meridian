@@ -1,6 +1,23 @@
 import { expect, type Page } from '@playwright/test'
 import { audit, button, capture, test, viewports } from './fixture'
 
+/** Where everything on the page sits, and how far it scrolls. */
+function geometry(page: Page) {
+  return page.evaluate(() => ({
+    scroll: [window.scrollX, window.scrollY, document.documentElement.scrollHeight],
+    boxes: Array.from(
+      document.querySelectorAll(
+        '.swc_header, .swc-content-left, meridian-stations, ' +
+          'meridian-bridge, meridian-deck, .inventory_entity_row, .preview-strip',
+      ),
+      (part) => {
+        const { x, y, width, height } = part.getBoundingClientRect()
+        return [x, y, width, height]
+      },
+    ),
+  }))
+}
+
 async function openDirectory(page: Page) {
   await button(page, 'Navigate').press('Enter')
   const directory = page.getByRole('navigation', { name: 'Game destinations' })
@@ -11,7 +28,7 @@ async function openDirectory(page: Page) {
 
 const items = '/native-items.html'
 
-for (const theme of ['Sounding', 'Daywatch']) {
+for (const theme of ['Nightwatch', 'Daywatch']) {
   test(`hovering Ships keeps Items distinct in ${theme}`, async ({ page, extension }) => {
     await page.setViewportSize({ width: 1366, height: 900 })
     if (theme === 'Daywatch') {
@@ -35,18 +52,12 @@ for (const theme of ['Sounding', 'Daywatch']) {
           .find((el) => el.textContent?.trim() === label)
           ?.closest('.inventory-item')
         if (!el) throw new Error('Missing fixture category')
-        return getComputedStyle(el)
+        return getComputedStyle(el).backgroundColor
       }
-      const selected = row('Items')
-      const hovered = row('Ships')
-      return {
-        separate: hovered.backgroundColor !== selected.backgroundColor,
-        divider: hovered.borderTopColor,
-        selected: selected.backgroundColor,
-      }
+      return [row('Items'), row('Ships'), row('Droids')]
     })
-    expect(states.separate).toBe(true)
-    expect(states.divider).toBe(states.selected)
+    // Current, under the pointer and at rest are three different surfaces.
+    expect(new Set(states).size).toBe(3)
     await rail.screenshot({
       path: test.info().outputPath('rail-hover-' + theme.toLowerCase() + '.png'),
       animations: 'disabled',
@@ -71,24 +82,29 @@ for (const viewport of viewports) {
     await expect(current).toHaveCSS('font-family', /Meridian Inter/)
     await expect(page.locator('.game-bar')).toHaveCSS('font-family', /Meridian Inter/)
     await expect(page.locator('#inventorypersonal [data-meridian-current]')).toHaveText('Items')
-    await expect(directory.getByRole('heading', { name: 'Control', exact: true })).toBeVisible()
+    await expect(directory.getByRole('heading', { name: 'You', exact: true })).toBeVisible()
     await expect(directory.getByRole('heading', { name: 'Personal inventory' })).toBeVisible()
     await capture(page, 'directory-' + viewport.width)
     if (viewport.width !== 1920) await audit(page, 'meridian-bridge')
     await field.fill('control')
-    await expect(directory.getByRole('link')).toHaveCount(3)
+    await expect(directory.getByRole('link')).toHaveText([
+      'Equipment',
+      'Party',
+      'Room Travel',
+      'Cockpit',
+    ])
     await field.fill('Ships')
     const single = directory.getByRole('link', { name: 'Ships', exact: true })
     await expect(single).toBeVisible()
     expect(await single.evaluate((el) => el.clientWidth)).toBeLessThan(400)
     await field.fill('inventory unknown')
     await expect(directory.getByRole('link')).toHaveCount(0)
-    await directory.getByRole('button', { name: 'Clear search' }).click()
+    await directory.getByRole('status').getByRole('button', { name: 'Clear search' }).click()
     await expect(field).toHaveValue('')
     await expect(field).toBeFocused()
     await field.fill('material RAW')
     await expect(directory.getByRole('link')).toHaveCount(1)
-    await field.press('Enter')
+    await field.press('ArrowDown')
     await expect(directory.getByRole('link', { name: 'Raw Materials' })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(button(page, 'Navigate')).toBeFocused()
@@ -208,23 +224,33 @@ test('preserves changing announcements and the original banner through disable',
   await expect(scenery).toBeHidden()
 })
 
-test('compact keyboard order follows alerts, navigation and inventory actions', async ({
+test('compact keyboard order follows navigation, new messages and inventory actions', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto(items)
+  await page.goto(items + '?case=news')
   const bridge = page.locator('meridian-bridge')
   await expect(bridge).toHaveCount(1)
-  const last = page.locator('.header_alertcontainer > a').last()
-  await last.focus()
+  await page.getByRole('button', { name: 'Skip to items' }).focus()
   await page.keyboard.press('Tab')
   await expect(bridge.getByRole('button', { name: 'Navigate' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(bridge.getByRole('button', { name: 'Game menu' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(bridge.getByRole('button', { name: 'Captain’s Log' })).toBeFocused()
+  // A phone has room for the lamps that are lit, and only for those.
+  await page.keyboard.press('Tab')
+  const lamps = bridge.getByRole('navigation', { name: 'News and messages' }).getByRole('link')
+  await expect(lamps).toHaveCount(1)
+  await expect(lamps).toHaveAccessibleName('Messages, 2 New Messages')
+  await expect(lamps).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: /4 with warnings/ })).toBeFocused()
+  // The arrangement shares the first line with the title. The search has the second one.
+  await page.keyboard.press('Tab')
+  await expect(button(page, 'By location')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(button(page, 'List')).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('searchbox', { name: 'Find an item' })).toBeFocused()
 })
@@ -235,35 +261,27 @@ test('the compass responds immediately, can be interrupted and honors reduced mo
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(items)
   const compass = page.locator('meridian-bridge .navigate')
-  const horizon = page.locator('meridian-bridge .horizon')
+  const panel = page.getByRole('dialog', { name: 'Navigate' })
   const initial = await compass.boundingBox()
   await compass.press('Enter')
   const search = page.getByRole('searchbox', { name: 'Find a destination' })
   await expect(search).toBeFocused()
-  await expect(horizon).toHaveCSS('animation-duration', '0.54s')
-  await expect(horizon.locator('.sweep')).toHaveCSS('animation-duration', '0.48s')
+  await expect(panel).toHaveCSS('animation-duration', '0.16s')
   await search.press('Escape')
   await expect(compass).toBeFocused()
-  await expect(horizon).toHaveCount(0)
+  await expect(panel).toHaveCount(0)
   await compass.press('Enter')
   await search.fill('droids')
   await expect(
     page.getByRole('navigation', { name: 'Game destinations' }).getByRole('link'),
   ).toHaveCount(1)
-  await horizon.evaluate(async (element) => {
-    await Promise.all(
-      element.getAnimations({ subtree: true }).map((animation) => animation.finished),
-    )
-  })
-  await expect(horizon).toHaveCSS('opacity', '0')
   expect(await compass.boundingBox()).toEqual(initial)
   await search.press('Escape')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await compass.press('Enter')
   await expect(search).toBeFocused()
-  await expect(horizon).toHaveCSS('animation-name', 'none')
-  await expect(horizon.locator('.stars')).toHaveCSS('animation-name', 'none')
-  await expect(compass.locator('.facet')).toHaveCSS('transition-duration', '0s')
+  await expect(panel).toHaveCSS('animation-name', 'none')
+  await expect(compass.locator('svg path').last()).toHaveCSS('transition-duration', '0s')
   await search.press('Tab')
   await expect(button(page, 'Close')).toBeFocused()
 })
@@ -288,4 +306,173 @@ test('directory and rail share symbols with the original links and respect extra
   await control.locator('span').evaluate((el) => el.remove())
   await expect(custom).toHaveCount(1)
   await expect(field).toBeFocused()
+})
+
+for (const viewport of [...viewports, { width: 1280, height: 641 }, { width: 683, height: 384 }]) {
+  test(`the game menu opens over the page at ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto(items)
+    const menu = button(page, 'Game menu')
+    const activities = page.locator('.swc-content-rightmenu')
+    const pages = page.locator('.header_topmenu')
+    await expect(button(page, 'Inspect Northline 4')).toBeVisible()
+    await menu.focus()
+    const before = await geometry(page)
+    await menu.press('Enter')
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    expect(await geometry(page)).toEqual(before)
+    // Both halves meet without a gap, and each is the topmost thing where it lies.
+    const [left, right] = [await activities.boundingBox(), await pages.boundingBox()]
+    if (!left || !right) throw new Error('Expected both game menus')
+    if (viewport.width < 600) expect(right.y).toBeCloseTo(left.y + left.height, 0)
+    else expect(right.x).toBeCloseTo(left.x + left.width, 0)
+    await activities.getByRole('link', { name: 'Ships', exact: true }).last().click({ trial: true })
+    await pages.getByRole('link', { name: 'Rules', exact: true }).click({ trial: true })
+    await audit(page, 'meridian-bridge')
+    await capture(page, 'game-menu-' + viewport.width)
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await expect(menu).toBeFocused()
+    expect(await geometry(page)).toEqual(before)
+
+    await menu.click()
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    const personal = activities.locator('#inventorypersonal')
+    await personal.getByText('Personal', { exact: true }).click()
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    // The end of the bar is free ground. A press there belongs to the page again.
+    await page.mouse.click(viewport.width - 3, 20)
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(await geometry(page)).toEqual(before)
+  })
+}
+
+test('Tab goes from the menu button through the game menu and out again', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto(items)
+  const menu = button(page, 'Game menu')
+  const activities = page.locator('.swc-content-rightmenu')
+  await menu.press('Enter')
+  await page.keyboard.press('Tab')
+  const first = activities.getByRole('link').first()
+  await expect(first).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(menu).toBeFocused()
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await activities.getByRole('link').last().focus()
+  await page.keyboard.press('Tab')
+  const pages = page.locator('.header_topmenu')
+  await expect(pages.getByRole('link').first()).toBeFocused()
+  await pages.getByRole('link').last().focus()
+  await page.keyboard.press('Tab')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  const rail = page.getByRole('navigation', { name: 'Quick access' })
+  await expect(rail.getByRole('button', { name: 'Captain’s Log' })).toBeFocused()
+})
+
+test('a pinned reading steps aside for the game menu and comes back', async ({ page }) => {
+  await page.goto(items)
+  await button(page, 'Inspect Deepwell').click()
+  const reading = page.getByRole('dialog', { name: 'Item details' })
+  await expect(reading).toBeVisible()
+  const menu = button(page, 'Game menu')
+  await menu.press('Enter')
+  await expect(reading).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+  await expect(reading).toBeVisible()
+})
+
+test('the rail, the activity menu and Navigate list destinations in one order', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto(items)
+  const assets = ['Items', 'Ships', 'Vehicles', 'Droids']
+  const others = ['NPCs', 'Creatures', 'Stations', 'Facilities', 'Raw Materials']
+  const you = ['Character', 'Equipment', 'Party']
+  const rail = page.getByRole('navigation', { name: 'Quick access' })
+  await expect(rail.getByRole('link')).toHaveText([...you, ...assets, 'Room Travel', 'Cockpit'])
+  await button(page, 'Personal inventory').click()
+  const routes = page.getByRole('navigation', { name: 'Game activities' })
+  await expect(routes.getByRole('link')).toHaveText([...assets, ...others])
+  await page.keyboard.press('Escape')
+  const { directory } = await openDirectory(page)
+  await expect(directory.getByRole('link')).toHaveText([
+    ...you,
+    'Journal',
+    ...assets,
+    ...others,
+    'Room Travel',
+    'Cockpit',
+    'Market',
+    'Vendors',
+    'Faction',
+    'Messages',
+    'Events',
+    'Inventory Events',
+    'Combat Events',
+    'Sim News',
+    'GNS',
+    'Members',
+    'Chat',
+    'Community',
+    'Rules',
+    'Settings',
+  ])
+})
+
+for (const height of [768, 641]) {
+  test(`the rail fits a window ${height}px high with full-size stations`, async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height })
+    await page.goto(items)
+    const rail = page.getByRole('navigation', { name: 'Quick access' })
+    await expect(rail.getByRole('link')).toHaveCount(9)
+    const heights = await rail
+      .locator('a, button')
+      .evaluateAll((stations) => stations.map((station) => station.getBoundingClientRect().height))
+    expect(heights).toHaveLength(11)
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44)
+    const host = page.locator('meridian-stations')
+    expect(await host.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0)
+  })
+}
+
+test('Navigate clears its search and tells which items are already selected', async ({ page }) => {
+  await page.goto(items)
+  await page.getByRole('checkbox', { name: 'Select Deepwell', exact: true }).check()
+  const { directory, field } = await openDirectory(page)
+  const clear = directory.getByRole('button', { name: 'Clear search' })
+  await expect(clear).toHaveCount(0)
+  await field.fill('ember')
+  const results = directory.getByRole('region', { name: 'Items on this page' })
+  await expect(results.getByRole('button', { name: /^Deepwell .*Selected Inspect$/ })).toBeVisible()
+  const winter = results.getByRole('button', { name: /^Winter light .*Inspect$/ })
+  await expect(winter).not.toContainText('Selected')
+  await winter.focus()
+  await expect(directory.getByText('Enter Inspect')).toBeVisible()
+  await clear.click()
+  await expect(field).toHaveValue('')
+  await expect(field).toBeFocused()
+  await expect(clear).toHaveCount(0)
+})
+
+test('a phone names the current activity and keeps its three keys on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto(items)
+  const place = page.locator('meridian-bridge .activity')
+  await expect(place).toHaveText('Personal inventory')
+  await expect(place).toBeInViewport({ ratio: 1 })
+  await Promise.all(
+    ['Navigate', 'Game menu', 'Captain’s Log'].map((name) =>
+      expect(button(page, name)).toBeInViewport({ ratio: 1 }),
+    ),
+  )
+  await capture(page, 'phone-activity')
+  const { directory } = await openDirectory(page)
+  await directory.getByRole('link', { name: 'Equipment', exact: true }).click()
+  await expect(place).toHaveText('Equipment')
+  await expect(place).toBeInViewport({ ratio: 1 })
 })

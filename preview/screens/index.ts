@@ -1,0 +1,31 @@
+import type { Component } from 'vue'
+import CharacterPage from './CharacterPage.vue'
+import CockpitPage from './CockpitPage.vue'
+import EquipmentPage from './EquipmentPage.vue'
+import GroundPage from './GroundPage.vue'
+import LocationPage from './LocationPage.vue'
+import MarketPage from './MarketPage.vue'
+import MessagesPage from './MessagesPage.vue'
+import PartyPage from './PartyPage.vue'
+import ProductionPage from './ProductionPage.vue'
+import ShipsPage from './ShipsPage.vue'
+import WeaponsPage from './WeaponsPage.vue'
+
+/** Fictional bodies by the name of their destination. */
+export const fixtureScreens: Readonly<Record<string, Component>> = {
+  Equipment: EquipmentPage,
+  'Room Travel': LocationPage,
+  'Ground Travel': GroundPage,
+  Scanner: GroundPage,
+  Ships: ShipsPage,
+  Cockpit: CockpitPage,
+  'Travel Planner': CockpitPage,
+  Character: CharacterPage,
+  Party: PartyPage,
+  Messages: MessagesPage,
+  Events: MessagesPage,
+  Market: MarketPage,
+  Production: ProductionPage,
+  'Weapons Targeting': WeaponsPage,
+  'Weapons Overview': WeaponsPage,
+}

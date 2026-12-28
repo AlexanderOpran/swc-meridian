@@ -132,17 +132,17 @@ test('Daywatch persists across new tabs and propagates to native, shadow and edi
   await body.fill('An unsaved note in the other tab')
   const selection = select(page, 'Aster Vale')
   await selection.check()
-  const sounding = popup.getByRole('radio', { name: 'Sounding' })
+  const nightwatch = popup.getByRole('radio', { name: 'Nightwatch' })
   const daywatch = popup.getByRole('radio', { name: 'Daywatch' })
-  await expect(sounding).toBeEnabled()
-  await expect(sounding).toBeChecked()
+  await expect(nightwatch).toBeEnabled()
+  await expect(nightwatch).toBeChecked()
   await expect(daywatch).not.toBeChecked()
   const background = () =>
     page.locator('html').evaluate((node) => getComputedStyle(node).backgroundColor)
   const foreground = () =>
     button(page, 'Captain’s Log').evaluate((node) => getComputedStyle(node).color)
   const night = { background: await background(), foreground: await foreground() }
-  await sounding.press('ArrowRight')
+  await nightwatch.press('ArrowRight')
   await expect(daywatch).toBeChecked()
   const theme = 'data-meridian-theme'
   await expect(popup.locator('html')).toHaveAttribute(theme, 'daywatch')
@@ -179,10 +179,10 @@ test('Daywatch persists across new tabs and propagates to native, shadow and edi
   await audit(items, 'meridian-deck')
 
   await daywatch.press('ArrowLeft')
-  await expect(sounding).toBeChecked()
-  await expect(items.locator('meridian-deck')).toHaveAttribute(theme, 'sounding')
-  await expect(log.locator('html')).toHaveAttribute(theme, 'sounding')
-  await expect(sounding).toBeFocused()
+  await expect(nightwatch).toBeChecked()
+  await expect(items.locator('meridian-deck')).toHaveAttribute(theme, 'nightwatch')
+  await expect(log.locator('html')).toHaveAttribute(theme, 'nightwatch')
+  await expect(nightwatch).toBeFocused()
   await expect.poll(background).toBe(night.background)
   await expect.poll(foreground).toBe(night.foreground)
 })

@@ -7,6 +7,12 @@ import { defaults, readPreferences } from '../../src/settings/model'
 
 // These tests follow fixture links. No canvas is needed for the sample images.
 vi.mock('../../preview/equipment', () => ({ illustration: () => 'sample.svg' }))
+vi.stubGlobal(
+  'URL',
+  class extends URL {
+    static override createObjectURL = () => 'blob:sample'
+  },
+)
 enableAutoUnmount(afterEach)
 afterEach(() => {
   history.replaceState(null, '', '/')
@@ -42,12 +48,15 @@ describe('Eclipse', () => {
     const { default: ItemFixture } = await import('../../preview/ItemFixture.vue')
     const page = mount(ItemFixture, { attachTo: document.body })
     const row = page.get('.inventory_entity_row')
-    const links = row.findAll<HTMLAnchorElement>('a').map(({ element }) => new URL(element.href))
+    const links = row
+      .findAll<HTMLAnchorElement>('a[href*="view="]')
+      .map(({ element }) => new URL(element.href))
     expect(links.map((url) => url.searchParams.get('view'))).toEqual([
       '70100',
-      'Survey scanner',
-      'Aster Vale',
-      '70100',
+      '88101',
+      'Tarn Reach',
+      'Bellshore',
+      'Bellshore Prime',
     ])
     for (const link of links) expect(link.searchParams.get('theme')).toBe(theme)
 
@@ -58,7 +67,9 @@ describe('Eclipse', () => {
     const route = equipment()
     if (!route) throw new Error('Missing Equipment link')
     expect(new URL(route.link.href).searchParams.get('theme')).toBe(theme)
-    expect(readDestinations(frame, 'verified', true)).toEqual([])
+    // On the real game none of these addresses would count as a screen of the player.
+    const known = readDestinations(frame, 'verified', true).map(({ link }) => link.group)
+    expect(known.filter((group) => group !== 'Community')).toEqual([])
     route.element.search = '?view=Equipment&theme=eclipse&theme=daywatch'
     expect(equipment()).toBeUndefined()
     route.element.search = '?view=Equipment&theme=unknown'

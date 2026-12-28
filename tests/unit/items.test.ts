@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { detectItems, readItemTable } from '../../src/adapters/items'
+import { detectItems, readFilter, readItemTable } from '../../src/adapters/items'
 
 const tab = `<div class="inventory_header"><div class="inventory_middle">
   <span><span class="active"><a>‹ My&nbsp; owned ITEMS (2) ›</a></span></span>
@@ -7,23 +7,26 @@ const tab = `<div class="inventory_header"><div class="inventory_middle">
 
 function item(key: string, name: string, parity: 'odd' | 'even') {
   return `<tbody><tr class="inventory_entity_row ${parity}"
-    data-id="${key}" data-name="Unrendered name" data-typename="Unrendered type">
+    data-id="${key}" data-name="Unrendered name" data-typename="Field kit">
     <td><input class="id-selector" type="checkbox" value="${key}"></td>
     <td class="inventory_image"><a><img class="blockImage" alt=""></a></td>
-    <td>
-      <a>Field <em>kit</em></a>
-      <strong><span class="textInlineEdit">${name}</span></strong>
-      <span class="textInlineEdit">Edit</span><input value="Draft">
+    <td>ID# <a href="/members/inventory2/jump.php?entity[]=12:${key}">${key}</a><br>
+      <strong><span><span class="textInlineEdit"> ${name} </span></span></strong><br>
+      Info: <span class="textInlineEdit"> ... </span><br>
+      Quartermaster: <span class="textInlineEdit"> None </span><br>
+      Carrier: <span class="textInlineEdit"> None </span>
     </td>
-    <td class="inventory_location" title="Extra details">
-      <a>Upper   deck</a><br><span hidden>Hidden metadata</span>
-      <span>Bay <b>Three</b></span><span style="display:none">Tooltip</span>
+    <td class="inventory_location" title="Extra details">Stored in: Light Freighter
+      <em>Upper   Reach</em> (<a href="/members/inventory2/jump.php?entity[]=2:881">#881</a>)<br>
+      Room: Bay <b>Three</b><br>Sector: <a href="/rules/?Galaxy_Map&sectorID=1" target="_blank">Low Meridian</a><br>
+      System: <a href="/rules/?Galaxy_Map&systemID=2" target="_blank">Farwater</a> (-31, 64)
+      <span style="display:none">Tooltip</span>
     </td>
-    <td>Ready<br><br> In <em>storage</em>
+    <td>Slot: Belt<br><br> In <em>storage</em>
       <span role="tooltip">Tooltip</span><span aria-hidden="true">Decoration</span>
     </td>
     <td class="inventoryStatusIcons"></td>
-    <td><button type="button">Options</button></td>
+    <td></td>
   </tr></tbody>`
 }
 
@@ -69,17 +72,76 @@ describe('owned Items adapter', () => {
     expect(row).toBe(document.querySelector('tr.odd'))
     expect(check).toBe(row.querySelector('input.id-selector'))
     expect(art).toBe(row.querySelector('img'))
-    expect(display).toEqual({
+    expect(display).toMatchObject({
       name: 'Rivet',
       type: 'Field kit',
-      location: ['Upper deck', 'Bay Three'],
+      notes: [],
       status: [
-        { text: 'Ready', warning: false },
+        { text: 'Slot: Belt', warning: false },
         { text: 'In storage', warning: false },
       ],
     })
+    // The game starts with the sector. The page of the ship and the nearest world come first here.
+    expect(
+      display.location.map(({ role, label, name, note }) => [role, label, name, note]),
+    ).toEqual([
+      ['craft', 'Stored in', 'Upper Reach', 'Light Freighter'],
+      ['room', 'Room', 'Bay Three', ''],
+      ['world', 'System', 'Farwater', '-31, 64'],
+      ['world', 'Sector', 'Low Meridian', ''],
+    ])
+    expect(display.location[0]?.href).toContain('jump.php?entity[]=2:881')
+    expect(display.location.map(({ fresh }) => fresh)).toEqual([false, false, true, true])
     expect(observer.takeRecords()).toEqual([])
     observer.disconnect()
+  })
+
+  it('reads what is written on an item, and nothing where the game says none', () => {
+    document.body.innerHTML = sample
+      .replace(
+        'Info: <span class="textInlineEdit"> ... ',
+        'Info: <span class="textInlineEdit"> Survey team ',
+      )
+      .replace(
+        'Quartermaster: <span class="textInlineEdit"> None ',
+        'Quartermaster: <span class="textInlineEdit"> Mira Fen ',
+      )
+    const binding = detectItems(document)
+    expect(binding?.rows[0]?.notes).toEqual([
+      { label: 'Info', value: 'Survey team' },
+      { label: 'Quartermaster', value: 'Mira Fen' },
+    ])
+    expect(binding?.rows[1]?.notes).toEqual([])
+  })
+
+  it('names the person who carries an item before the ship they are in', () => {
+    document.body.innerHTML = sample.replace(
+      'Stored in: Light',
+      'Carried by: <em>Mira Fen</em><br>Passenger in: Light',
+    )
+    const [first] = detectItems(document)?.rows ?? []
+    expect(first?.location.slice(0, 2).map(({ role, name }) => [role, name])).toEqual([
+      ['carrier', 'Mira Fen'],
+      ['craft', 'Upper Reach'],
+    ])
+  })
+
+  it('names an applied filter by the option the player chose', () => {
+    const filter = (fields: string) => {
+      document.body.innerHTML = sample.replace(
+        '<div class="inventory">',
+        `<div class="inventory"><form id="filter-form">${fields}</form>`,
+      )
+      const root = document.querySelector<HTMLElement>('.inventory')
+      return root && readFilter(root)
+    }
+    const place = '<select><option>Any place</option><option selected>Farwater</option></select>'
+    expect(filter('<select><option>Any place</option><option>Farwater</option></select>')).toBe('')
+    expect(filter(place)).toBe('Farwater')
+    expect(filter(place + '<input type="text" value="relay">')).toBe('Filter on')
+    document.body.innerHTML = sample
+    const root = document.querySelector<HTMLElement>('.inventory')
+    expect(root && readFilter(root)).toBe('')
   })
 
   it('accepts a verified empty inventory and an item without artwork or status text', () => {
@@ -87,7 +149,7 @@ describe('owned Items adapter', () => {
     expect(detectItems(document)?.rows).toEqual([])
     document.body.innerHTML = sample
       .replace('<img class="blockImage" alt="">', '')
-      .replace(/<td>Ready[\s\S]*?<\/td>/u, '<td></td>')
+      .replace(/<td>Slot[\s\S]*?<\/td>/u, '<td></td>')
       .replace('<div class="inventory_select"></div>', '')
     expect(detectItems(document)?.rows[0]).toMatchObject({ art: null, status: [] })
   })
@@ -163,13 +225,13 @@ describe('owned Items adapter', () => {
     ],
     ['wrong header order', sample.replace('<td>Assign To</td>', '<td>Location</td>')],
     ['extra footer', sample.replace('</table>', '<tfoot></tfoot></table>')],
-    ['extra body row', sample.replace('Options</button></td>', 'Options</button></td></tr><tr>')],
+    ['extra body row', sample.replace('</tr></tbody>\n    ', '</tr><tr></tr></tbody>')],
     ['duplicate identity', sample.replaceAll('"22"', '"11"')],
     ['mismatched checkbox', sample.replace('value="11"', 'value="88"')],
     ['extra checkbox', sample.replace('value="11">', 'value="11"><input type="checkbox">')],
-    ['merged cell', sample.replace('<td>Ready', '<td rowspan="2">Ready')],
+    ['merged cell', sample.replace('<td>Slot', '<td rowspan="2">Slot')],
     ['missing label', sample.replace('Rivet', '')],
-    ['ambiguous type', sample.replace('<a>Field', '<a>Another</a><a>Field')],
+    ['missing type', sample.replace('data-typename="Field kit"', '')],
     ['ambiguous image', sample.replace('alt="">', 'alt=""><img class="blockImage" alt="">')],
     ['unrecognized location', sample.replace('inventory_location', 'unknown')],
   ])('does not enhance a page with %s', (_reason, markup) => {

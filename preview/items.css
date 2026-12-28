@@ -165,17 +165,21 @@ body {
   margin: 0;
 }
 
-:where(.inventory) :where(form > div, form > div > div),
-.rename {
+:where(.inventory) :where(#inventory-form > div, #inventory-form > div > div:not(.hidden)) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 5px;
 }
 
-:where(.inventory) :where(form > div, form:not(#inventory-form, [hidden])) {
+:where(.inventory) :where(#inventory-form > div) {
   padding: 5px;
   background: #002444;
+}
+
+:where(.inventory) :where(.ui-draggable) {
+  background: #002444;
+  color: #ccc;
 }
 
 :where(.inventory) :where([class~='inventory_header']) {
@@ -239,10 +243,6 @@ body {
 
 :where(.inventory) output {
   overflow-wrap: anywhere;
-}
-
-.rename {
-  margin-top: 4px;
 }
 
 .destination {

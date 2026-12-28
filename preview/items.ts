@@ -1,4 +1,4 @@
 import './fixture-items'
 import { injectPreview } from './inject'
 
-injectPreview()
+injectPreview().catch(reportError)

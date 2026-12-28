@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { share } from '../../screens/load'
+import LedgerMark from './LedgerMark.vue'
+import type { Gauge } from './model'
+
+// Each value has a form of its own, so a glance tells the hull from the shields without a label.
+const props = defineProps<{
+  gauge: Gauge
+  /** The words beside it already say what is wrong. */
+  told?: boolean
+  /** Only the form, for a cell that says the rest in words. */
+  bare?: boolean
+}>()
+const figure = (value: number) => value.toLocaleString('en-US')
+const filled = computed(() => share(props.gauge.load.now, props.gauge.load.max) + '%')
+const spoken = computed(() => {
+  const { name, load, alarm } = props.gauge
+  return `${name} ${alarm ? alarm + ', ' : ''}${figure(load.now)} of ${figure(load.max)}. `
+})
+</script>
+
+<template>
+  <span class="gauge" :class="{ alarm: gauge.alarm }">
+    <span v-if="bare" class="spoken">{{ spoken }}</span>
+    <span v-else-if="gauge.load.max > 0" class="gauge-words"
+      ><LedgerMark v-if="gauge.alarm && !told" name="warning" :size="14" /><b>{{
+        figure(gauge.load.now)
+      }}</b>{{ ' ' }}<span>of</span> <span class="gauge-max">{{ figure(gauge.load.max) }}</span
+      ><span v-if="gauge.alarm && !told" class="spoken">, {{ gauge.alarm }}</span></span
+    >
+    <span v-else class="gauge-words">None</span>
+    <span
+      v-if="gauge.load.max > 0"
+      class="gauge-bar"
+      :class="gauge.form"
+      :style="{ '--filled': filled }"
+      aria-hidden="true"
+    >
+      <svg v-if="gauge.form === 'field'" viewBox="0 0 100 10" preserveAspectRatio="none">
+        <path class="gauge-rest" d="M1 9Q50-5.500 99 9" />
+        <path class="gauge-fill" d="M1 9Q50-5.500 99 9" />
+      </svg>
+      <span v-else class="gauge-fill"></span>
+    </span>
+  </span>
+</template>

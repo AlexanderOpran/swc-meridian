@@ -25,6 +25,7 @@ const layoutClasses = new Set([
   'inventory_select',
   'inventory_action_pane',
 ])
+const tabs = '#inventory-form > .inventory_header .inventory_middle'
 const anchors = frameParts + ', div.inventory, form#inventory-form, input[type="password"]'
 
 function identityChanged(target: Element, previous: string | null) {
@@ -39,10 +40,26 @@ function contains(node: Node, selector: string) {
   return node instanceof Element && (node.matches(selector) || !!node.querySelector(selector))
 }
 
+/**
+ * The range, such as “[ 1 - 15 ]”, stands beside the tabs and changes with every filter. New words
+ * in it say nothing about whose inventory this is.
+ */
+function onlyRange({ attributeName }: MutationRecord, target: Element, nodes: readonly Node[]) {
+  const part = target.closest(tabs + ' > *')
+  return (
+    !attributeName &&
+    !!part &&
+    !part.matches('a, :has(a)') &&
+    nodes.every((node) => node.nodeType === Node.TEXT_NODE)
+  )
+}
+
 export function needsRebuild(
   record: MutationRecord,
   table: HTMLTableElement | undefined,
   fleetExample: boolean,
+  /** Whether the inventory on the page can be read now. */
+  readable: () => boolean,
 ): boolean {
   const { attributeName, oldValue } = record
   const target = record.target instanceof Element ? record.target : record.target.parentElement
@@ -69,11 +86,12 @@ export function needsRebuild(
   )
     return true
 
-  // The adapter inside the table handles hot row changes. After an incomplete
-  // update releases the table, watch for the follow-up that makes it valid.
-  if (!table && target.closest('#inventory-form > table')) return true
+  // The adapter inside the table handles hot row changes. After an incomplete update releases the
+  // table, watch for the follow-up that makes it valid. Rows of another inventory never do.
+  if (!table && target.closest('#inventory-form > table')) return readable()
+  if (table && onlyRange(record, target, nodes)) return !readable()
   if (
-    target.closest('#inventory-form > .inventory_header .inventory_middle') ||
+    target.closest(tabs) ||
     (record.type === 'childList' && target.closest('#inventory-form > .inventory_header')) ||
     (target.matches('#inventory-form') && record.type === 'childList') ||
     (target.matches('#inventory-form > .inventory_action_pane') &&

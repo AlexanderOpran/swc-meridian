@@ -73,20 +73,6 @@ async function launch() {
         :disabled="pending"
         @toggle="toggle('enabled')"
       />
-      <PreferenceSwitch
-        label="Visual redesign"
-        hint="Navigation and inventory views."
-        :checked="view.redesign"
-        :disabled="pending || !view.enabled"
-        @toggle="toggle('redesign')"
-      />
-      <PreferenceSwitch
-        label="Personal tools"
-        hint="Private notes on this device."
-        :checked="view.tools"
-        :disabled="pending || !view.enabled"
-        @toggle="toggle('tools')"
-      />
     </div>
     <fieldset class="theme" :disabled="pending || !view.enabled" :aria-busy="pending">
       <legend>Theme</legend>
@@ -121,6 +107,22 @@ async function launch() {
       <span class="error" role="alert">{{ issue }}</span>
       <button class="quiet" type="button" @click="retry">Retry</button>
     </div>
+    <div class="switches parts" :aria-busy="pending">
+      <PreferenceSwitch
+        label="Visual redesign"
+        hint="Navigation and inventory views."
+        :checked="view.redesign"
+        :disabled="pending || !view.enabled"
+        @toggle="toggle('redesign')"
+      />
+      <PreferenceSwitch
+        label="Personal tools"
+        hint="Private notes on this device."
+        :checked="view.tools"
+        :disabled="pending || !view.enabled"
+        @toggle="toggle('tools')"
+      />
+    </div>
     <button
       class="secondary open"
       type="button"
@@ -135,38 +137,36 @@ async function launch() {
 
 <style scoped>
 .settings {
-  --inset: 22px;
+  --inset: 20px;
 
   width: 360px;
   max-width: 100vw;
-  padding: 0 var(--inset) 16px;
+  padding: 0 var(--inset) 18px;
   background: var(--m-ink);
 }
 
+/* The view the current theme gives the game. */
 h1 {
-  margin: 0 calc(-1 * var(--inset));
-  padding: 16px var(--inset);
   display: flex;
-  background: var(--m-panel);
-  border-bottom: 1px solid var(--m-rule);
-}
-
-.switches {
-  border-bottom: 1px solid var(--m-rule);
+  margin: 0 calc(-1 * var(--inset)) 4px;
+  padding: 18px var(--inset) 30px;
+  background:
+    linear-gradient(transparent 62%, var(--m-ink)),
+    var(--m-scene) 60% 47% / 620px auto no-repeat;
 }
 
 .theme {
-  border: 0;
   min-width: 0;
+  margin: 10px 0 12px;
   padding: 0;
-  margin: 16px 0;
+  border: 0;
 }
 
 legend {
-  padding: 0;
   margin-bottom: 8px;
+  padding: 0;
   font-size: 16px;
-  font-weight: 550;
+  font-weight: 560;
 }
 
 .theme-options {
@@ -175,36 +175,51 @@ legend {
   gap: 8px;
 }
 
+/* Each choice is a key with a window on its own world. The chosen one stays down and lit. */
 .theme-options label {
+  /* The three samples share the corners of the theme in use, like the keys that hold them. */
+  --sample-round: var(--m-lens-round);
+
+  position: relative;
   display: grid;
-  grid-template-columns: 16px 1fr;
-  align-items: center;
-  gap: 6px 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--m-control);
-  border-radius: var(--m-radius);
-  background: var(--m-field);
-  font-weight: 550;
-  line-height: 1.35;
+  gap: 7px;
+  padding: 6px 6px 9px;
+  border-radius: var(--m-round-part);
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 1.3;
   cursor: pointer;
 }
 
 .theme-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  width: 16px;
-  height: 16px;
+  opacity: 0;
   cursor: inherit;
 }
 
+.theme-options .theme-swatch {
+  height: 50px;
+  border: 0;
+  border-radius: var(--sample-round);
+  background: var(--m-ink) var(--m-scene) 62% 72% / 172px auto no-repeat;
+  corner-shape: inherit;
+}
+
 .theme-name {
-  grid-column: 1 / -1;
+  padding-inline: 4px;
 }
 
 .tone {
   display: block;
-  font-size: 14px;
-  font-weight: 400;
   color: var(--m-soft);
+  font-size: 13px;
+  font-weight: 430;
 }
 
 .theme:disabled label {
@@ -212,38 +227,29 @@ legend {
   cursor: default;
 }
 
-.theme-options label:has(input:checked) {
-  border-color: var(--m-accent);
-  color: var(--m-accent);
-  background: var(--m-selected);
-}
-
 .theme-options label:has(input:focus-visible) {
   outline: 2px solid var(--m-accent);
   outline-offset: 2px;
 }
 
-.theme-options input:focus-visible {
-  outline: none;
-}
-
 .theme:enabled label:hover {
-  border-color: var(--m-hover);
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .theme:enabled label:active {
-    transform: translateY(1px);
-  }
+.theme:enabled label:active {
+  box-shadow: var(--m-key-down);
+}
+
+.theme .theme-options label:has(input:checked) {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
 }
 
 @media (width < 352px) {
   .settings {
     --inset: 12px;
-  }
-
-  .theme-options label {
-    padding-inline: 8px;
   }
 }
 
@@ -253,21 +259,20 @@ legend {
   }
 
   .theme-options label {
-    grid-template-columns: 16px 1fr minmax(28px, 54px);
-    padding-block: 6px;
-  }
-
-  .theme-name {
-    grid-column: 2;
-    grid-row: 1;
+    grid-template-columns: 72px 1fr;
+    align-items: center;
+    padding: 6px;
   }
 }
 
+.parts {
+  margin-bottom: 10px;
+  border-top: 1px solid var(--m-rule);
+}
+
 .open {
-  width: 100%;
-  color: var(--m-accent);
-  background: var(--m-raised);
   justify-content: flex-start;
+  width: 100%;
 }
 
 .open svg:last-child {
@@ -276,9 +281,9 @@ legend {
 
 .issue {
   display: flex;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
   margin-bottom: 10px;
 }
 

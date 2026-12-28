@@ -6,6 +6,11 @@ import {
   closeLog,
   compact,
   expectAlignedColumns,
+  filterBy,
+  infotext,
+  receipt,
+  rename,
+  row,
   select,
   test,
   viewports,
@@ -27,7 +32,7 @@ async function openItems(page: Page) {
   await expect
     .poll(() =>
       page
-        .locator('img.blockImage')
+        .locator('td.inventory_image img.blockImage')
         .evaluateAll(
           (images) =>
             images.filter((image) => image instanceof HTMLImageElement && image.naturalWidth > 0)
@@ -38,17 +43,27 @@ async function openItems(page: Page) {
   return deck
 }
 
+test('the game’s list of actions has a name while Meridian is on', async ({ page, extension }) => {
+  await openItems(page)
+  const list = page.locator('#eActionType')
+  await expect(list).toHaveAccessibleName('Inventory Actions')
+  const settings = await extension.open('popup')
+  await settings.getByRole('switch', { name: 'Meridian enabled' }).click()
+  await expect(page.locator('meridian-deck')).toHaveCount(0)
+  await expect(list).not.toHaveAttribute('aria-label')
+})
+
 for (const viewport of viewports) {
-  test(`item comparison keeps the native list in flow at ${viewport.width}×${viewport.height}`, async ({
+  test(`comparing checked gear leaves the native list in place at ${viewport.width}×${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport)
-    const deck = await openItems(page)
-    const compare = button(page, 'Compare 2 selected here')
+    await openItems(page)
+    const compare = button(page, 'Compare 2 items')
     await select(page, 'Northline 4').check()
-    await expect(compare).toHaveCount(0)
+    await expect(button(page, 'Check one more to compare')).toBeDisabled()
     await select(page, 'Deepwell').check()
-    await expect(compare).toBeVisible()
+    await expect(compare).toBeInViewport({ ratio: 1 })
     await page.evaluate(() => window.scrollTo(0, 0))
     await capture(page, `items-${viewport.width}`)
     if (viewport.width > compact.width) {
@@ -59,28 +74,40 @@ for (const viewport of viewports) {
       await expect(button(page, 'By location')).toHaveAttribute('aria-pressed', 'true')
       await expect(select(page, 'Deepwell')).toBeChecked()
     }
-    if (viewport.width === 1366) await audit(page, 'meridian-deck')
+    if (viewport.width === 1366) await audit(page, 'meridian-deck', 'meridian-tray')
 
+    const position = () =>
+      page.locator('tr.inventory_entity_row').evaluateAll((rows) =>
+        rows.map((row) => {
+          const { top, height } = row.getBoundingClientRect()
+          return [top, height]
+        }),
+      )
+    const before = await position()
     await compare.press('Enter')
     await expect(itemDetails(page)).toHaveCount(0)
     await expect(button(page, 'Back to items')).toBeFocused()
-    await expect(deck.getByRole('rowheader', { name: /Northline 4/ })).toBeVisible()
-    await expect(deck.getByRole('rowheader', { name: /Deepwell/ })).toBeVisible()
-    const artwork = deck.getByRole('rowheader').locator('canvas')
+    const sheet = page.getByRole('dialog', { name: 'Comparing 2 items' })
+    await expect(sheet).toBeInViewport({ ratio: 1 })
+    await expect(sheet.getByRole('columnheader')).toHaveText([/Northline 4/, /Deepwell/])
+    const artwork = sheet.getByRole('columnheader').locator('canvas')
     await expect(artwork).toHaveCount(2)
     await expect(artwork.first()).toHaveJSProperty('width', 112)
     await expect(artwork.last()).toHaveAttribute('aria-hidden', 'true')
-    await expect(deck.getByText('Replace filter')).toBeVisible()
-    await expect(deck.getByText('Hearthlight')).toHaveCount(0)
-    const bottom = await deck.evaluate((node) => node.getBoundingClientRect().bottom)
-    const top = await page
-      .locator('.inventory')
+    await expect(sheet.getByText('Replace filter')).toBeVisible()
+    await expect(sheet.getByText('Hearthlight')).toHaveCount(0)
+    // The sheet stands on the dock. No row moved to make room for it.
+    expect(await position()).toEqual(before)
+    const bottom = await sheet.evaluate((node) => node.getBoundingClientRect().bottom)
+    const dock = await page
+      .locator('.inventory_action_pane')
       .evaluate((node) => node.getBoundingClientRect().top)
-    expect(bottom).toBeLessThanOrEqual(top + 1)
+    expect(Math.abs(bottom - dock)).toBeLessThanOrEqual(2)
     await capture(page, `compare-items-${viewport.width}`)
-    if (viewport.width === compact.width) await audit(page, 'meridian-deck')
+    if (viewport.width === compact.width) await audit(page, 'meridian-deck', 'meridian-tray')
     await button(page, 'Back to items').click()
     await expect(compare).toBeFocused()
+    expect(await position()).toEqual(before)
     await expect(select(page, 'Northline 4')).toBeChecked()
     await expect(select(page, 'Deepwell')).toBeChecked()
   })
@@ -92,13 +119,14 @@ test('inventory shortcuts preserve the local destinations and leave other catego
   await page.setViewportSize({ width: 1050, height: 768 })
   await openItems(page)
   const deck = page.locator('meridian-bridge')
+  const rail = page.getByRole('navigation', { name: 'Quick access' })
   const native = page.locator('#inventorypersonal')
   await Promise.all(
     ['Ships', 'Vehicles', 'Items', 'Droids'].map(async (name) => {
       const link = { name, exact: true }
       const source = await native.getByRole('link', link).getAttribute('href')
       expect(source).toBe(`?entityType=${name}`)
-      const shortcut = deck.getByRole('link', link)
+      const shortcut = rail.getByRole('link', link)
       await expect(shortcut).toBeVisible()
       await expect(shortcut).toHaveJSProperty(
         'href',
@@ -106,7 +134,7 @@ test('inventory shortcuts preserve the local destinations and leave other catego
       )
     }),
   )
-  await expect(deck.getByRole('link', { name: 'Items', exact: true })).toHaveAttribute(
+  await expect(rail.getByRole('link', { name: 'Items', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   )
@@ -119,9 +147,9 @@ test('inventory shortcuts preserve the local destinations and leave other catego
   await page.keyboard.press('Escape')
   await expect(navigate).toBeFocused()
   await expect(deck.getByRole('link', { name: 'Raw Materials' })).toHaveCount(0)
-  await deck.getByRole('link', { name: 'Vehicles', exact: true }).press('Enter')
+  await rail.getByRole('link', { name: 'Vehicles', exact: true }).press('Enter')
   await expect(page.getByRole('heading', { name: 'Vehicles' })).toBeVisible()
-  await expect(deck.getByRole('link', { name: 'Vehicles', exact: true })).toHaveAttribute(
+  await expect(rail.getByRole('link', { name: 'Vehicles', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   )
@@ -150,16 +178,23 @@ test('item search highlights without narrowing native actions, including at 200%
   await expect(detail.getByRole('heading', { name: 'Deepwell' })).toBeVisible()
   await expect(detail.getByText('Replace filter')).toBeVisible()
   await expect(detail.getByText('Dock 3')).toBeVisible()
-  await expect(button(page, 'Previous item')).toBeDisabled()
-  await button(page, 'Next item').press('Enter')
+  // Enter walks on from the field. The words that led here are never lost.
+  await expect(search).toBeFocused()
+  await search.press('Enter')
   await expect(detail.getByRole('heading', { name: 'Gannet' })).toBeVisible()
-  await expect(button(page, 'Next item')).toBeFocused()
-  await page.keyboard.press('Enter')
+  await expect(button(page, '2 of 3. Open the next match')).toBeVisible()
+  await search.press('Enter')
   await expect(detail.getByRole('heading', { name: 'Sounding bell' })).toBeVisible()
-  await expect(button(page, 'Previous item')).toBeFocused()
-  await page.keyboard.press('Escape')
+  await search.press('Enter')
+  await expect(detail.getByRole('heading', { name: 'Deepwell' })).toBeVisible()
+  await search.press('Shift+Enter')
+  await expect(detail.getByRole('heading', { name: 'Sounding bell' })).toBeVisible()
+  await search.press('Escape')
   await expect(detail).toHaveCount(0)
   await expect(search).toBeFocused()
+  await expect(search).toHaveValue('REBREATHER')
+  await search.press('Escape')
+  await expect(search).toHaveValue('')
   await search.fill('No matches')
   await expect(hits).toHaveCount(0)
   await expect(page.locator('tr.inventory_entity_row:visible')).toHaveCount(15)
@@ -217,21 +252,18 @@ test('inspecting a deep item and using the log preserves focus, selection and sc
   await expect(selection).toBeChecked()
 })
 
-test('native item rename, group values and original checkboxes survive switching Meridian off and on', async ({
+test('an open editor, unsent words and original checkboxes survive switching Meridian off and on', async ({
   page,
   extension,
 }) => {
   await openItems(page)
   const check = select(page, 'Northline 4')
   const original = await check.elementHandle()
-  const group = page.getByRole('textbox', { name: 'Group name' })
-  const assign = button(page, 'Assign group to selection')
-  await expect(assign).toBeDisabled()
   await check.check()
   await select(page, 'Deepwell').check()
-  await group.fill('Survey reserve')
-  await button(page, 'Rename Deepwell').click()
-  const name = page.getByRole('textbox', { name: 'Item name' })
+  const note = await infotext(page)
+  await note.fill('Survey reserve')
+  const name = await rename(page, 'Deepwell')
   await name.fill('Deepwell II')
   const popup = await extension.open('popup')
   const master = popup.getByRole('switch', { name: 'Meridian enabled' })
@@ -240,7 +272,7 @@ test('native item rename, group values and original checkboxes survive switching
     page.locator('meridian-deck, [data-meridian-items], [data-meridian-owned]'),
   ).toHaveCount(0)
   await expect(name).toHaveValue('Deepwell II')
-  await expect(group).toHaveValue('Survey reserve')
+  await expect(note).toHaveValue('Survey reserve')
   // A native checkbox without a name should gain one only while enhanced.
   const native = page.locator('input.id-selector').first()
   await native.evaluate((input) => {
@@ -248,16 +280,15 @@ test('native item rename, group values and original checkboxes survive switching
     input.removeAttribute('title')
   })
   await master.click()
-  await expect(button(page, 'Compare 2 selected here')).toHaveCount(1)
+  await expect(button(page, 'Compare 2 items')).toHaveCount(1)
   expect(await check.evaluate((node, old) => node === old, original)).toBe(true)
   await expect(check).toBeChecked()
   await name.press('Enter')
   await expect(button(page, 'Inspect Deepwell II')).toBeVisible()
   await expect(select(page, 'Deepwell II')).toBeChecked()
-  await assign.click()
-  await expect(page.getByRole('status', { name: 'Inventory feedback' })).toHaveText(
-    'Updated 2 selected · Survey reserve',
-  )
+  await button(page, 'Process').click()
+  await expect(receipt(page)).toHaveText('Updated 2 selected')
+  await expect(page.getByText('Info Survey reserve')).toHaveCount(2)
   await master.click()
   await expect(page.locator('meridian-deck')).toHaveCount(0)
   await expect(native).not.toHaveAttribute('aria-label')
@@ -271,7 +302,8 @@ test('native updates and filters refresh item details without duplicating contro
   const untouched = button(page, 'Inspect Deepwell')
   const before = await untouched.elementHandle()
   await button(page, 'Inspect Northline 4').click()
-  await expect(detail.getByText('Ready')).toBeVisible()
+  await expect(detail.getByRole('heading', { name: 'Northline 4' })).toBeVisible()
+  await expect(detail.getByText('Low charge')).toHaveCount(0)
   // Model an arriving native update without a pointer press outside the popup.
   await button(page, 'Simulate update').dispatchEvent('click')
   await expect(detail.getByText('Low charge')).toBeVisible()
@@ -279,27 +311,36 @@ test('native updates and filters refresh item details without duplicating contro
   expect(await untouched.evaluate((node, old) => node === old, before)).toBe(true)
   await capture(page, 'items-updated')
   await button(page, 'Back to items').click()
-  await button(page, 'Filter').first().click()
-  const filter = page.getByRole('form', { name: 'Filter items' })
-  await filter.getByRole('combobox').selectOption({ label: 'Needs attention' })
-  await button(page, 'Done').click()
+  await filterBy(page, 'Needs attention')
   await expect(page.getByRole('button', { name: /^Inspect / })).toHaveCount(5)
   await expect(button(page, 'Inspect Hearthlight')).toHaveCount(0)
   await expect(untouched).toHaveCount(1)
 })
 
-test('empty and malformed item inventories keep native content usable', async ({ page }) => {
+test('empty and malformed item inventories keep native content and the shell usable', async ({
+  page,
+}) => {
   await page.goto(`${path}?case=empty`)
   await expect(page.getByText('No items to display.')).toBeVisible()
+  // Meridian says why, and puts away the tools that would choose from nothing.
+  await expect(page.getByText(/^Gear that you own/)).toBeVisible()
+  await expect(page.locator('meridian-tools').getByRole('link', { name: 'Assigned' })).toBeVisible()
+  await expect(button(page, 'Select')).toHaveCount(0)
+  await expect(page.locator('#actions')).toBeHidden()
   await expect(button(page, 'Captain’s Log')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Inspect / })).toHaveCount(0)
   await capture(page, 'items-empty')
-  await page.goto(`${path}?case=missing`)
+  await page.goto(`${path}?entityType=Items&case=missing`)
   await expect(page.locator('input.id-selector')).toHaveCount(15)
-  await button(page, 'Rename Northline 4').click()
+  // The game's own bar and its editors are back, because Meridian doesn't know this list.
+  await expect(page.locator('.inventory_options').first()).toBeVisible()
+  const words = row(page, 'Northline 4').getByText('Northline 4', { exact: true })
+  await words.click()
   await page.getByRole('textbox', { name: 'Item name' }).press('Escape')
-  await expect(button(page, 'Rename Northline 4')).toBeFocused()
+  await expect(words).toBeVisible()
+  await expect(page.locator('[data-meridian-items], [data-meridian-item]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Inspect / })).toHaveCount(0)
   await expect(
-    page.locator('meridian-deck, [data-meridian-items], [data-meridian-owned]'),
-  ).toHaveCount(0)
+    page.locator('meridian-stations').getByRole('link', { name: 'Items', exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
 })

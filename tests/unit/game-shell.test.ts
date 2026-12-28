@@ -82,10 +82,10 @@ describe('separate shell and activity evidence', () => {
       { group: 'Control', label: 'Equipment', href: location.origin + equipment, current: true },
     ])
     expect(quickLinks(links).map((link) => link.label)).toEqual([
-      'Room Travel',
       'Equipment',
       'Party',
       'Items',
+      'Room Travel',
     ])
     expect(JSON.stringify(links)).not.toMatch(/private|logout|assigned/i)
     expect(directory(links, 'position equip')[0]?.matches).toHaveLength(1)
@@ -96,10 +96,10 @@ describe('separate shell and activity evidence', () => {
   it('promotes a secondary destination into quick access', () => {
     history.replaceState(null, '', inventory + '?entityType=9#native')
     expect(quickLinks(routes()).map((link) => link.label)).toEqual([
+      'Items',
       'Ships',
       'Vehicles',
       'Raw Materials',
-      'Droids',
     ])
     expect(
       routes(true)
@@ -120,22 +120,46 @@ describe('separate shell and activity evidence', () => {
     expect(detectFrame(document)).toBeNull()
   })
 
-  it('leaves unrecognized routes and incomplete ownership evidence alone', () => {
+  it.each(['/members/market/', '/members/market/index.php?entity_type=12'])(
+    'knows %s as the market',
+    (address) => {
+      history.replaceState(null, '', address)
+      expect(
+        routes()
+          .filter((link) => link.current)
+          .map((link) => link.label),
+      ).toEqual(['Market'])
+    },
+  )
+
+  it('follows the player outside, where the menu names the same address otherwise', () => {
+    const walk = [...document.querySelectorAll('.menu a')].find(
+      (link) => link.textContent === 'Room Travel',
+    )
+    if (!walk) throw new Error('Expected the way to walk')
+    walk.textContent = 'Ground Travel'
+    find('.swc-content-left').innerHTML = `<div class="cockpit_nav_bar">
+      <a href="/members/position/index.php?action=Scanner"><input type="button" value="Scanner"></a>
+      <a href="/members/position/index.php?action=Attack"><input type="button" value="Attack"></a>
+    </div>`
+    history.replaceState(null, '', '/members/position/?action=Travel')
+    const links = routes()
+    expect(links.filter(({ current }) => current).map(({ label }) => label)).toEqual([
+      'Ground Travel',
+    ])
+    expect(quickLinks(links).map(({ label }) => label)).toContain('Ground Travel')
+    expect(links.map(({ label }) => label)).toContain('Scanner')
+    expect(links.map(({ label }) => label)).not.toContain('Room Travel')
+    // A page that acts is never a destination.
+    expect(JSON.stringify(links)).not.toContain('Attack')
+  })
+
+  it('keeps the navigation on a page of the game that it does not know', () => {
     history.replaceState(null, '', '/members/unknown/')
-    expect(acceptsFrame(frame(), 'verified', false)).toBe(false)
-    history.replaceState(null, '', inventory + '?entityType=92')
-    expect(acceptsFrame(frame(), 'verified', false)).toBe(false)
-    expect(acceptsFrame(frame(), 'verified', true)).toBe(true)
-    history.replaceState(null, '', inventory + '?entityType=17')
-    const form = find('form')
-    form.id = 'inventory-form'
-    const tab =
-      '<div class="inventory_header"><div class="inventory_middle"><span><span class="active"><a>[My Owned Vehicles]</a></span></span></div></div>'
-    form.innerHTML = tab
-    expect(acceptsFrame(frame(), 'verified', false)).toBe(false)
-    form.innerHTML = tab + tab
     expect(acceptsFrame(frame(), 'verified', false)).toBe(true)
-    find('form .active > a').textContent = 'Other Vehicles'
+    expect(routes().some(({ current }) => current)).toBe(false)
+    // Without the menus of a signed-in player there is nothing to navigate with.
+    find('.menucontentarea').replaceChildren()
     expect(acceptsFrame(frame(), 'verified', false)).toBe(false)
   })
 
@@ -150,7 +174,6 @@ describe('separate shell and activity evidence', () => {
   ])('drops a mismatched Equipment anchor for %s', (href) => {
     find('.menu a').setAttribute('href', href)
     expect(routes().some((link) => link.label === 'Equipment')).toBe(false)
-    expect(acceptsFrame(frame(), 'verified', false)).toBe(false)
   })
 
   it('requires a visible personal menu and matching, unambiguous icon and label', () => {
@@ -168,6 +191,15 @@ describe('separate shell and activity evidence', () => {
     expect(routes().some((link) => link.group === 'Personal inventory')).toBe(false)
   })
 
+  it('keeps the way to the player’s own gear while the menu shows the gear of the faction', () => {
+    const personal = find('#inventorypersonal')
+    personal.insertAdjacentHTML('afterend', '<div id="inventoryfaction"><a>Ships</a></div>')
+    personal.style.display = 'none'
+    expect(routes().some((link) => link.group === 'Personal inventory')).toBe(true)
+    find('#inventoryfaction').hidden = true
+    expect(routes().some((link) => link.group === 'Personal inventory')).toBe(false)
+  })
+
   it('withdraws conflicting routes and refuses any extra inventory parameter', () => {
     const first = find('.inventory-item')
     for (const link of first.querySelectorAll('a')) link.href = inventory + '?entityType=17'
@@ -181,7 +213,8 @@ describe('separate shell and activity evidence', () => {
   it('updates replaced anchors by identity and releases all marks and observers', async () => {
     const changes = new Changes()
     const bridge = changes.own(document.createElement('meridian-bridge'))
-    const shell = enhanceFrame(frame(), changes, 'verified', false, bridge)
+    const spine = changes.own(document.createElement('meridian-stations'))
+    const shell = enhanceFrame(frame(), changes, 'verified', false, bridge, spine)
     const links = shell.links.value
     const before = find('.menu a')
     before.replaceWith(before.cloneNode(true))
@@ -201,4 +234,144 @@ describe('separate shell and activity evidence', () => {
       ),
     ).toBeNull()
   })
+})
+
+describe('the game menu over the page', () => {
+  let changes: Changes
+  let button: HTMLButtonElement
+
+  function open() {
+    button.click()
+    expect(find('.swc-grid').hasAttribute('data-meridian-menu-open')).toBe(true)
+  }
+
+  function closed() {
+    return !find('.swc-grid').hasAttribute('data-meridian-menu-open')
+  }
+
+  function press(target: Element, key: string, init: KeyboardEventInit = {}) {
+    const event = new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      ...init,
+    })
+    target.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+
+  beforeEach(() => {
+    changes = new Changes()
+    const spine = changes.own(document.createElement('meridian-stations'))
+    button = document.createElement('button')
+    button.className = 'game-menu'
+    spine.attachShadow({ mode: 'open' }).append(button)
+    const bridge = changes.own(document.createElement('meridian-bridge'))
+    const { dock } = enhanceFrame(frame(), changes, 'verified', false, bridge, spine)
+    button.addEventListener('click', () => {
+      dock.toggleMenu()
+    })
+  })
+
+  afterEach(() => {
+    changes.close()
+  })
+
+  it('opens and closes from one button without touching the native menus', () => {
+    const menus = ['.swc-content-rightmenu', '.header_topmenu']
+    const before = menus.map((menu) => find(menu).outerHTML)
+    const parents = menus.map((menu) => find(menu).parentElement)
+    open()
+    expect(menus.map((menu) => find(menu).outerHTML)).toEqual(before)
+    expect(menus.map((menu) => find(menu).parentElement)).toEqual(parents)
+    button.click()
+    expect(closed()).toBe(true)
+  })
+
+  it('closes with Escape from the page, the button or a link and returns the focus', () => {
+    for (const source of [document.body, button, find('.menu a')]) {
+      open()
+      expect(press(source, 'Escape')).toBe(true)
+      expect(closed()).toBe(true)
+      expect(button.matches(':focus')).toBe(true)
+    }
+    expect(press(find('.menu a'), 'Escape')).toBe(false)
+  })
+
+  it('leaves Escape to a text composition and to a field of the game', () => {
+    open()
+    const field = document.createElement('input')
+    find('.menu').append(field)
+    expect(press(field, 'Escape')).toBe(false)
+    expect(press(button, 'Escape', { isComposing: true })).toBe(false)
+    expect(closed()).toBe(false)
+  })
+
+  it('stays open for a press or focus inside and closes for one outside', () => {
+    const down = (target: Element) =>
+      target.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    open()
+    down(find('.menuswapper'))
+    down(find('.header_topmenu'))
+    down(button)
+    find('.menu a').focus()
+    find('.header_topmenu a').focus()
+    expect(closed()).toBe(false)
+    down(find('.swc-content-left'))
+    expect(closed()).toBe(true)
+    open()
+    find('form input').focus()
+    expect(closed()).toBe(true)
+    expect(document.activeElement).toBe(find('form input'))
+  })
+
+  it('walks from the button through both menus in the order they are seen', () => {
+    const stops = [
+      ...find('.swc-content-rightmenu').querySelectorAll('a'),
+      ...find('.header_topmenu').querySelectorAll('a'),
+    ]
+    open()
+    expect(press(button, 'Tab')).toBe(true)
+    for (const [index, stop] of stops.entries()) {
+      expect(document.activeElement).toBe(stop)
+      expect(press(stop, 'Tab')).toBe(index < stops.length - 1)
+    }
+    // The browser moves on from the button after the last link.
+    expect(closed()).toBe(true)
+    expect(button.matches(':focus')).toBe(true)
+    open()
+    press(button, 'Tab')
+    expect(press(find('.menu a'), 'Tab', { shiftKey: true })).toBe(true)
+    expect(button.matches(':focus')).toBe(true)
+    expect(closed()).toBe(false)
+    expect(press(button, 'Tab', { shiftKey: true })).toBe(false)
+    expect(closed()).toBe(true)
+  })
+
+  it('is closed when the player comes back to the page or turns Meridian off', () => {
+    open()
+    window.dispatchEvent(new Event('pagehide'))
+    expect(closed()).toBe(true)
+    open()
+    changes.close()
+    expect(closed()).toBe(true)
+    expect(press(find('.menu a'), 'Escape')).toBe(false)
+  })
+})
+
+it('offers a screen without a verified route on a fictional page only', () => {
+  const entry = find('.menucontentarea a[href*="Equipment"]').closest('ul')
+  const production = entry?.cloneNode(true)
+  if (!(production instanceof HTMLElement)) throw new Error('Missing fixture entry')
+  const link = production.querySelector('a')
+  if (!link) throw new Error('Missing fixture link')
+  link.textContent = 'Production'
+  link.setAttribute('href', '/members/position/?view=Production')
+  entry?.after(production)
+  history.replaceState(null, '', '/members/position/?view=Production')
+  const offered = (scope: 'verified' | 'fixtures') =>
+    readDestinations(frame(), scope, false).some(({ link }) => link.label === 'Production')
+  expect(offered('verified')).toBe(false)
+  expect(offered('fixtures')).toBe(true)
 })

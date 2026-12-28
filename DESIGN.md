@@ -1,6 +1,6 @@
 ---
 name: 'Meridian'
-description: 'Three watches for the game bridge, personal inventory and private Captain’s Log.'
+description: 'Three watches for the game bridge, the player’s holdings and the private Captain’s Log.'
 colors:
   ink: '#0b151e'
   deep: '#08111a'
@@ -29,9 +29,38 @@ colors:
   nav-sub: '#9eb4c2'
   nav-button: '#16343b'
   nav-line: '#417474'
-  check-line: '#849dab'
-  check-fill: '#86dfc7'
   check-ink: '#102b26'
+  hull: '#070e16'
+  hull-lit: '#13242f'
+  hull-key: '#17353c'
+  hull-line: '#1c2e3a'
+  hull-copy: '#c0d0d8'
+  hull-dim: '#92a8b5'
+  hull-on: '#b9f5e3'
+  hull-ring: '#86dfc7'
+  plate: '#112130'
+  plate-top: '#1b3141'
+  plate-crest: '#234052'
+  plate-lit: '#192f3e'
+  plate-on: '#12343a'
+  plate-edge: '#263d4d'
+  well: '#08131d'
+  well-lit: '#10313a'
+  latch: '#182c3a'
+  latch-lit: '#1b3f48'
+  warn-line: '#a27242'
+  glow: '#1f4c53'
+  gauge: '#5fb7a4'
+  gauge-track: '#0b1a24'
+  meter: '#192d3c'
+  needle: '#f3f5e9'
+  facet: '#235555'
+  pin: '#0b1720'
+  find: '#2f5f92'
+  find-ink: '#fff'
+  sunk: '#08131c'
+  lens: '#091722'
+  deck-ground: '#0d1b26'
   daywatch-ink: '#f8f9f6'
   daywatch-deep: '#e9efec'
   daywatch-panel: '#fff'
@@ -59,9 +88,36 @@ colors:
   daywatch-nav-sub: '#c3d4d2'
   daywatch-nav-button: '#224748'
   daywatch-nav-line: '#5e8682'
-  daywatch-check-line: '#6d8784'
-  daywatch-check-fill: '#096b66'
   daywatch-check-ink: '#fff'
+  daywatch-hull: '#0f3436'
+  daywatch-hull-lit: '#1f4b4c'
+  daywatch-hull-key: '#f8f9f6'
+  daywatch-hull-line: '#2a5354'
+  daywatch-hull-copy: '#d5e5e2'
+  daywatch-hull-dim: '#abc4c0'
+  daywatch-hull-on: '#07514d'
+  daywatch-hull-ring: '#a7f2dc'
+  daywatch-plate: '#fff'
+  daywatch-plate-lit: '#edf5f3'
+  daywatch-plate-on: '#def0ec'
+  daywatch-plate-edge: '#ccd9d5'
+  daywatch-well: '#e9f0ed'
+  daywatch-well-lit: '#d5e9e5'
+  daywatch-latch: '#f4f8f6'
+  daywatch-latch-lit: '#ddf0ec'
+  daywatch-warn-line: '#d78a4c'
+  daywatch-glow: '#b9e4dc'
+  daywatch-gauge: '#1f7f79'
+  daywatch-gauge-track: '#dbe6e3'
+  daywatch-meter: '#587078'
+  daywatch-needle: '#12383b'
+  daywatch-facet: '#7fb3ac'
+  daywatch-pin: '#fff'
+  daywatch-find: '#bcd8fb'
+  daywatch-find-ink: '#0d2b4c'
+  daywatch-sunk: '#fff'
+  daywatch-lens: '#fff'
+  daywatch-deck-ground: '#eef4f2'
   eclipse-ink: '#0f1011'
   eclipse-deep: '#08090a'
   eclipse-panel: '#161718'
@@ -89,110 +145,176 @@ colors:
   eclipse-nav-sub: '#969aa3'
   eclipse-nav-button: '#242439'
   eclipse-nav-line: '#434454'
-  eclipse-check-line: '#85869a'
-  eclipse-check-fill: '#a9aeff'
   eclipse-check-ink: '#191531'
-  eclipse-blue: '#4ea7fc'
-  eclipse-teal: '#00b8cc'
+  eclipse-hull: '#08090a'
+  eclipse-hull-lit: '#18191c'
+  eclipse-hull-key: '#26263b'
+  eclipse-hull-line: '#1e1f23'
+  eclipse-hull-copy: '#c3c6cd'
+  eclipse-hull-dim: '#8f949d'
+  eclipse-hull-on: '#dcdcff'
+  eclipse-hull-ring: '#a9aeff'
+  eclipse-plate: '#151618'
+  eclipse-plate-lit: '#1e1f23'
+  eclipse-plate-on: '#242439'
+  eclipse-plate-edge: '#292a2f'
+  eclipse-well: '#0a0b0c'
+  eclipse-well-lit: '#1b1b2b'
+  eclipse-latch: '#1e1f24'
+  eclipse-latch-lit: '#2b2b45'
+  eclipse-warn-line: '#a0704d'
+  eclipse-glow: '#383863'
+  eclipse-gauge: '#8f94d8'
+  eclipse-gauge-track: '#0a0b0c'
+  eclipse-meter: '#2b2d33'
+  eclipse-needle: '#f7f8f8'
+  eclipse-facet: '#41417c'
+  eclipse-pin: '#08090a'
+  eclipse-find: '#24598f'
+  eclipse-find-ink: '#fff'
+  eclipse-sunk: '#090a0b'
+  eclipse-lens: '#08080b'
+  eclipse-deck-ground: '#101115'
 typography:
-  bridge-wordmark:
+  deck-title:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '22px'
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: '-0.028em'
+  reading-title:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
     fontSize: '18px'
-    fontWeight: 610
-    lineHeight: 1.2
-    letterSpacing: '-0.035em'
-  quick-link:
+    fontWeight: 580
+    lineHeight: 1.22
+    letterSpacing: '-0.018em'
+  place-name:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '13px'
-    fontWeight: 480
-    lineHeight: 1.35
-    letterSpacing: '-0.014em'
-  spine-link:
-    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '12px'
-    fontWeight: 475
-    lineHeight: 1.26
-    letterSpacing: '-0.015em'
-  directory-link:
-    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '15px'
-    fontWeight: 450
-    lineHeight: 1.45
-  item-heading:
-    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: 'clamp(26px, 2.25cqi, 32px)'
-    fontWeight: 605
-    lineHeight: 1.2
-    letterSpacing: '-0.035em'
-  inspector-title:
-    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '21px'
-    fontWeight: 550
-    lineHeight: 1.2
-    letterSpacing: '-0.024em'
-  shelf-name:
-    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '16px'
+    fontSize: '18px'
     fontWeight: 590
-    lineHeight: 1.32
-    letterSpacing: '-0.02em'
-  eclipse-name:
+    lineHeight: 1.25
+    letterSpacing: '-0.018em'
+  place-name-daywatch:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '16px'
-    fontWeight: 555
-    lineHeight: 1.4
+    fontSize: '18px'
+    fontWeight: 640
+    lineHeight: 1.25
+    letterSpacing: '-0.018em'
+  place-name-eclipse:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '18px'
+    fontWeight: 560
+    lineHeight: 1.25
     letterSpacing: '-0.018em'
   item-name:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '17px'
-    fontWeight: 600
-    lineHeight: 1.45
-  ship-name:
+    fontSize: '15px'
+    fontWeight: 580
+    lineHeight: 1.33
+    letterSpacing: '-0.008em'
+  item-fact:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '16px'
-    fontWeight: 550
-    lineHeight: 1.4
-  body:
+    fontSize: '13px'
+    fontWeight: 430
+    lineHeight: 1.54
+  reading-fact:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
     fontSize: '15px'
-    fontWeight: 400
-    lineHeight: 1.45
-  item-data:
+    fontWeight: 490
+    lineHeight: 1.38
+  tally:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '26px'
+    fontWeight: 560
+    lineHeight: 1.23
+    letterSpacing: '-0.03em'
+  station-link:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '12px'
+    fontWeight: 500
+    lineHeight: 1.2
+  hull-link:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
     fontSize: '14px'
-    fontWeight: 400
-    lineHeight: 1.45
+    fontWeight: 510
+    lineHeight: 1.35
+  control:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '13px'
+    fontWeight: 510
+    lineHeight: 1.35
   button:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
     fontSize: '15px'
-    fontWeight: 500
+    fontWeight: 510
     lineHeight: 1.35
   button-primary:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
     fontSize: '15px'
     fontWeight: 600
     lineHeight: 1.35
+  body:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '15px'
+    fontWeight: 400
+    lineHeight: 1.45
   note:
     fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
-    fontSize: '17px'
+    fontSize: '18px'
     fontWeight: 400
-    lineHeight: 1.7
+    lineHeight: 1.65
+  body-large:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '16px'
+    fontWeight: 560
+    lineHeight: 1.4
+  group-title:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '20px'
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: '-0.018em'
+  headline:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '30px'
+    fontWeight: 620
+    lineHeight: 1.15
+    letterSpacing: '-0.03em'
+  answer:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '34px'
+    fontWeight: 640
+    lineHeight: 1.12
+    letterSpacing: '-0.035em'
+  answer-wide:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '40px'
+    fontWeight: 640
+    lineHeight: 1.08
+    letterSpacing: '-0.04em'
+  answer-largest:
+    fontFamily: "'Meridian Inter', 'Segoe UI', sans-serif"
+    fontSize: '54px'
+    fontWeight: 640
+    lineHeight: 1.02
+    letterSpacing: '-0.045em'
 rounded:
-  control: '6px'
+  control: '11px'
   daywatch-control: '5px'
-  eclipse-control: '7px'
-  search: '9px'
-  panel: '10px'
-  reading: '12px'
-  directory: '14px'
-  track: '18px'
+  eclipse-control: '0 7px'
+  part: '14px'
+  daywatch-part: '4px'
+  eclipse-part: '0 6px 0 9px'
+  plate: '20px'
+  daywatch-plate: '5px'
+  eclipse-plate: '0 10px 0 18px'
+  hull: '14px'
 spacing:
   tight: '4px'
   icon: '8px'
   controls: '12px'
-  columns: '16px'
-  inset: '18px'
-  gutter: '22px'
+  columns: '12px'
+  inset: '20px'
   sections: '24px'
 components:
   button-primary:
@@ -216,14 +338,14 @@ components:
     padding: '6px 8px'
     textColor: '{colors.soft}'
     typography: '{typography.button}'
+  button-quiet-hover:
+    backgroundColor: '{colors.raised}'
+    textColor: '{colors.accent}'
   button-icon:
     rounded: '{rounded.control}'
     size: '36px'
     padding: '6px 8px'
     textColor: '{colors.soft}'
-  button-quiet-hover:
-    backgroundColor: '{colors.raised}'
-    textColor: '{colors.accent}'
   button-danger:
     rounded: '{rounded.control}'
     padding: '8px 14px'
@@ -232,39 +354,36 @@ components:
     typography: '{typography.button-primary}'
   button-danger-hover:
     backgroundColor: '{colors.danger-hover}'
+  station-link:
+    textColor: '{colors.hull-copy}'
+    typography: '{typography.station-link}'
+    rounded: '10px'
+    width: '76px'
+    height: '52px'
+  station-link-current:
+    backgroundColor: '{colors.hull-key}'
+    textColor: '{colors.hull-on}'
+  item-plate:
+    backgroundColor: '{colors.plate}'
+    textColor: '{colors.text}'
+    rounded: '{rounded.plate}'
+    padding: '6px'
+  item-plate-hover:
+    backgroundColor: '{colors.plate-lit}'
+  item-plate-checked:
+    backgroundColor: '{colors.plate-on}'
+  latch:
+    backgroundColor: '{colors.latch}'
+    textColor: '{colors.soft}'
+    typography: '{typography.control}'
+  latch-hover:
+    backgroundColor: '{colors.latch-lit}'
   search:
     textColor: '{colors.text}'
-    typography: '{typography.item-data}'
-    rounded: '{rounded.search}'
-    height: '40px'
+    typography: '{typography.hull-link}'
+    rounded: '9px'
+    height: '36px'
     padding: '0 12px 0 38px'
-  navigation:
-    textColor: '{colors.nav-copy}'
-    typography: '{typography.quick-link}'
-    padding: '6px 9px'
-  navigation-current:
-    textColor: '{colors.nav-current}'
-    backgroundColor: '{colors.nav-button}'
-  spine-link:
-    textColor: '{colors.eclipse-nav-copy}'
-    typography: '{typography.spine-link}'
-    padding: '9px 2px'
-    rounded: '{rounded.panel}'
-  directory:
-    backgroundColor: '{colors.panel}'
-    textColor: '{colors.soft}'
-    rounded: '{rounded.directory}'
-  directory-link:
-    textColor: '{colors.soft}'
-    typography: '{typography.directory-link}'
-    padding: '5px 8px'
-    rounded: '{rounded.control}'
-  directory-link-current:
-    backgroundColor: '{colors.selected}'
-    textColor: '{colors.accent}'
-  directory-link-hover:
-    backgroundColor: '{colors.raised}'
-    textColor: '{colors.accent}'
   checkbox:
     size: '32px'
     rounded: '{rounded.control}'
@@ -273,108 +392,231 @@ components:
     backgroundColor: '{colors.check-fill}'
     textColor: '{colors.check-ink}'
     size: '20px'
-  preference-switch:
-    width: '100%'
-    padding: '18px 0'
-    textColor: '{colors.text}'
-  inspector:
+  reading:
     backgroundColor: '{colors.panel}'
     textColor: '{colors.text}'
-    rounded: '{rounded.reading}'
-    width: 'min(360px, calc(100vw - 24px))'
+    rounded: '{rounded.plate}'
+  dock:
+    backgroundColor: '{colors.panel}'
+    textColor: '{colors.text}'
+    rounded: '14px 14px 0 0'
+    height: '65px'
 ---
 
 # Design System: Meridian
 
 ## Overview
 
-**Creative North Star** “A working starship manifest”
+**Creative North Star** “A stowage plan you can put your hands on”
 
-The dark bridge keeps time, alerts and navigation together. On Items, the horizon holds the title, counts and tools so a player can check two items and inspect a third.
+A dark hull holds the stations, the clock and the alerts. Inside it is the deck, with a view of a world beyond the glass. What the player works on lies on surfaces in front of that view. On Items it is a plan of the holds: every place is a column, every piece of gear has a berth in it, and it stays there while the player checks, inspects, filters and comes back.
 
-Follow a place emblem from the picker to the same group in the inventory. Identify gear by its art and read warnings beside its status.
+Each theme is a material, not a palette. The geometry is the same in all three, so a player who changes theme finds every item in the same spot.
 
 **Key Characteristics**
 
-- Labeled stations and a searchable directory.
-- Places in columns or on horizontal shelves.
-- A bearing for inspection and a checkbox for action.
+- One plan. Places stand side by side, and gear keeps its berth.
+- What can be pressed looks pressable. Everything else lies flat.
+- One order everywhere: what is it, is it all right, where is it, whose is it, what can I do.
+- Looking and choosing are separate. A bearing marks what is inspected, a lit key marks what an action will affect.
+- A way back to exactly the row that the player left.
+- Controls stand still. Light moves instead.
+
+## Three watches
+
+| Theme          | Material                                                      | View                                                | A surface                                    | Corners                       | A place                                   |
+| -------------- | ------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------- | ----------------------------- | ----------------------------------------- |
+| **Nightwatch** | Moulded lockers under a warm lamp. Ink blue, ivory, sea glass | The night side of a planet with the lights of towns | Lit from above. A warm lamp follows the hand | Soft, continuous curves       | Its light rises behind its name           |
+| **Daywatch**   | Printed manifests on a desk. Layered white, deep teal         | A chart of the same planet with bearings and a sun  | A white sheet with shared rules              | Small and crisp               | A tab in the color of the place           |
+| **Eclipse**    | Cut graphite with one edge of violet light                    | A dark world in front of its star                   | Graphite. The upper edge catches the light   | Square and cut, never a curve | A badge with cut corners in its own color |
+
+Nightwatch is the default. The old name `sounding` in links and saved settings still opens it.
+
+**The Quiet View Rule.** The view stays in the window while the surfaces scroll over it, and it never moves by itself. Running text never stands on it. Where a heading does, the view steps back behind it.
 
 ## Colors
 
-[Theme tokens](src/styles/tokens.css) share roles. Unprefixed names describe Sounding, the default.
+[Theme tokens](src/styles/tokens.css) share roles. Unprefixed names describe Nightwatch.
 
 ### Primary
 
-Use sea glass on ink blue in Sounding, deep teal on porcelain in Daywatch and ice violet on graphite in Eclipse. Accents mark focus and actions. Station colors identify routes.
+Use sea glass on ink blue in Nightwatch, deep teal on porcelain in Daywatch and ice violet on graphite in Eclipse. The accent means on, chosen, current or in focus. It never decorates.
 
-**The Bearing Rule.** Point to the current route and the inspected item. A native checkbox marks gear for action. Keep its tick visible when the same object is under inspection.
+**The Bearing Rule.** Four corner brackets point at the inspected item. A lit plate and a lit key mark gear for action. Both can be on one item, and neither hides the other.
 
 ### Secondary
 
-Amber and Daywatch’s burnt orange flag warnings, hidden checks and write conflicts. Preserve the wording beside the affected object or action.
+Amber, and burnt orange in Daywatch, means “look here”: warnings, checks that are out of view and write conflicts. It never means that a key destroys something. The words stay beside the thing they are about. A search match is blue, so it never looks like a check.
 
 ### Tertiary
 
-Reserve coral or brick for errors and destructive actions.
+Reserve coral or brick for errors, losses and destructive actions.
 
 ### Neutral
 
-Use `ink` for pages, `panel` for details and `field` for inputs. Names lead in `text`, facts follow in `soft` and labels recede in `dim`. Daywatch gives status art a dark backing.
+`hull` is the frame around the deck and stays dark in every theme. `ink` is the deck, `plate` an item on it, `panel` a larger surface, `well` and `sunk` a recess for art, a value or typing. Names lead in `text`, facts follow in `soft`, labels recede in `dim`.
+
+### Stations and places
+
+Each station and each place has its own silhouette and one of eight tones. The silhouette carries the meaning and the tone helps the eye. A place gets its mark from its name, so it looks the same on every visit.
+
+## Controls and surfaces
+
+The role decides the material. Nothing else does.
+
+| Role                                                                                        | Material                                                                             |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Key**: anything to press                                                                  | Raised. Light on its upper edge and a lip of 2px below. The main one is filled       |
+| **Key that is on**: a toggle, an open menu                                                  | Stays pressed in and is lit, also under the pointer                                  |
+| **Key that destroys**: abort, kick, drop all                                                | Tinted red, last in its group and apart. Filled red only where it answers a question |
+| **Key that warns**: the way to what needs care, or a press that gives something up for good | Amber. The reason stands right above it or beside it                                 |
+| **Quiet control**: an icon in a card, a way back                                            | An icon with a label or a title. The key rises under the hand                        |
+| **Field**: search, text, number                                                             | Sunk, with an inner shadow at the top                                                |
+| **Surface**: card, panel, sheet, dock                                                       | Flat. One step of fill and a soft cast shadow. No outline, no lip                    |
+| **Link** in a line of text                                                                  | A faint underline that turns full on hover                                           |
+| **Status**: ready, damaged, locked                                                          | An icon and colored words. No box, so it never looks like a button                   |
+
+- A row that opens something ends in an arrow and becomes a key once a hand is on it.
+- An empty position is a socket. What sits in it is a key, because it can be taken out.
+- A control that can't be used lies flat: no light, no lip and no fill. Its outline, its label and its place stay. This holds for the main action too, until it can act. It goes by what is visibly missing. What the game would refuse is for the game to say.
+- An icon that deletes stays quiet and turns red under the hand.
+
+**The Way Out Rule.** What opens is closed by the same cross in its upper right corner, and by Escape. The name of the cross says where it leads. In a dock the way out stands right after what is held. A key that destroys never stands in between.
+
+**The Honest Key Rule.** The bright key is for a press that gives the player what they came for. A bid below the high bid, a load that is too heavy and a point for a skill without an effect never get it, and the reason stands beside the key before the press. The key still works, because the game decides. After a question the way back takes the place of the key that opened it.
+
+**The One Meaning Rule.** A press means one thing. The lens is for gear that an action will take together. A single goal gets a mark of its own, such as the pin of a destination. A filter simply lights up. A key that acts at once carries its verb and an arrow.
+
+**The One Family Rule.** A theme has one family of corners, and one component never mixes two. `--m-cut` sets it for everything: squircle, round or bevel. Sizes come from `--m-round` for a large surface, `--m-round-part` inside one, `--m-round-top` where a surface rests on an edge and `--m-key-round` for keys and fields. True circles are only worlds, dials and lamps.
+
+**The Lit Key Rule.** A choice is a push-button that lights up: raised with a dark lens at rest, pressed in and ticked when chosen. The control below it is still the game's own checkbox. It stands in the corner of its card and has a target of 32px, 44px for touch. The whole card takes on the light, and the same light arrives on its token in the dock.
+
+## Order
+
+A player asks the same questions about everything, and the answers always come in the same order.
+
+1. **What is it?** The name is the loudest text, then the type and group.
+2. **Is it all right?** Condition, warning, charge, time left. Straight below the name on every card.
+3. **Where is it?** The room, then the wider place.
+4. **Whose is it?** Owner, crew, faction.
+5. **The rest.** Slots, dates, notes.
+6. **What can I do?** Last in the row, or at the foot.
+
+A table is the card on its side, so columns follow the card. A comparison and a reading do too. A page that answers one question lets that answer lead: the way out in Room Travel, the next arrival in the Cockpit, what is new in Messages, the total in the Market.
+
+- **A toolbar** holds the title and count, then search, then what narrows (warnings, places, filter), then sort, then the view, then the set (select, page). Links to other lists come after the tools for this one.
+- **A dock** holds the count, then the chosen things as lit tokens, each with its own way out, then the main action, then the game's own, then what destroys.
+- **A list that is not whole** says so in its count. Where Meridian narrowed it, a key beside the count leads back to all of it. Where the game did, its own filter does.
+- The main action comes first in its group. Rare tools share one quiet place at the end. A destructive action stands last and apart.
+- **Destinations** go from near to far: **You** (Character, Equipment, Party), **Personal inventory** (Items first, then what flies, drives and walks, then buildings and materials), **Travel**, **Business**, **Community**. The rail, the activity menu, Navigate and the game's own menu all keep this order. A category without anything in it is dimmed and keeps its place.
+- **Groups** go from near to far as well: this room, this station, elsewhere. The game's own order of rows stays, and what needs attention is marked in place.
+- Source order, Tab order and what the eye sees are the same.
 
 ## Typography
 
-Bundle Inter Variable locally as Meridian Inter. Use tabular figures for counts, time, coordinates and capacities. Let names wrap.
+Bundle Inter Variable locally as Meridian Inter. Use tabular figures for counts, time, coordinates and capacities. Numbers that are compared stand in one right-aligned column. Item names may take three lines before they are cut.
+
+**The One Ramp Rule.** Text uses the same few steps on every screen: 12, 13, 14, 15, 16, 18, 20, 22, 26 and 30px, and 34, 40 or 54px for the one sentence or figure that answers a screen's question. No half steps. Where two things need telling apart, change weight or color before size.
+
+| Step         | Carries                                                 |
+| ------------ | ------------------------------------------------------- |
+| 12           | Column heads, units, the names under the stations       |
+| 13           | Facts, labels, hints                                    |
+| 14           | Secondary text, keys in a toolbar, names in a dense row |
+| 15, 16       | Names, keys, running text                               |
+| 18, 20       | Headings of a group or a place                          |
+| 22           | The title of a screen                                   |
+| 26 and above | The answer: a total, an arrival, the tally of an action |
 
 ### Hierarchy
 
-- **Items** leads the horizon, stepping down to 25px below 1050px of deck width.
-- **Names** lead each record. Pinned titles grow from 17px previews.
+- **Item names** lead at 15px and weight 580. Facts follow at 13px. Weight and color separate them, not size alone.
+- **Places** are the headings of the plan, at 18px.
+- **The tally** in the dock is the largest figure on Items at 26px. It answers what an action will affect. On other screens the largest figure is the answer to their question.
 - **Notes** use the loosest leading for sustained reading.
 
-**The Label Placement Rule.** Repeat Location and Status above their values in comparison and when List reflows. In pinned details, align labels left and values right.
+**The Label Placement Rule.** A label stands above or before its value, or it is left out where the value explains itself. Never set small capitals above a heading.
 
 ## Layout
 
 Use 4–8px within controls, 10–12px between related controls and 16–24px between working areas.
 
-- **Bridge.** Sounding and Daywatch use a 61px bar from 1170px of viewport width. Eclipse pairs a 55px bar with an 80px rail from 980px. Narrower windows use shortcuts where space permits. Compact headers retain Navigate, Menu and the optional Log.
-- **By location.** Group by the last location line, keeping places and items in first appearance order. Sounding and Daywatch fit one to five items across a shelf. Eclipse puts two to six places side by side when the inventory can spare 304px per place plus 11px on each outer edge. Otherwise stack the groups.
-- **Inventory.** Wrap tools below 1050px of deck width. List preserves native order and reflows its seven columns below 810px of inventory width. Comparison stays inline with aligned columns, stacking below 310px of deck width.
-- **Inspection.** Allow an 8px gap and 12px viewport clearance. Match the preview and pinned widths so details stay on the same side when space permits. At 600px of viewport width or less, use bottom sheets for details and places.
+- **Hull.** From 980px of width an 88px rail holds the stations and a 50px bar holds the current activity, Navigate, the clock and the alerts. Below that the bar carries shortcuts, Navigate and Menu. In a short window the bar scrolls away.
+- **Deck.** One row holds title, count, warnings, search, places and layout. It sticks to the top of the work surface. The headings of the places stick below it.
+- **By location.** Places stand side by side in first appearance order. A larger place takes more columns. On a phone they stack, and the heading of the current place stays on screen.
+- **List.** The game's own order of rows, one line per item, for scanning and sorting. The columns read name, type, status, location, group.
+- **Phone.** The deck keeps search, places and one key for the game's own tools. Filter, sort and select unfold from it. While the search holds words, it takes the whole row. A short window, such as a laptop at 200% zoom, folds the same tools behind the same key.
+- **Dock.** It rises from the lower edge with the first check and leaves with the last. It holds the tally, the checked gear, Compare and the game's own actions. In a small window the game's actions fold behind one key that stays in place while they open above it.
+- **Reading.** A reading opens beside the item, never over its name, and a point on its edge leads back to its card. It covers the heading of the place next door, so the item never seems to be there. The preview and the pinned reading have the same size and the same side. At 600px or less it is a sheet from below.
 
 ## Elevation & Depth
 
-Fine seams separate equipment. Give temporary layers soft shadows. Dim the page behind the directory and confirmations.
+Four levels: hull, view, surface, key. A reading, a menu and the dock lift off with an offset shadow. A pressed control sinks with an inner shadow. Nothing glows.
 
-### Shadow Vocabulary
+**The Stillness Rule.** A control keeps its position, its size and its label position on hover, focus, press and release. State shows in color, light, borders and shadow. A changing number has room reserved for it. Renaming opens over the item's own card, and nothing around it moves. [A browser test](tests/e2e/stationary.spec.ts) measures every kind of button.
 
-- **Location picker** uses `0 14px 40px -9px rgb(1 7 11 / 53%)`.
-- **Directory** uses `0 20px 70px -12px rgb(1 8 13 / 62%)` with deeper shade in Eclipse.
+## Motion
 
-**The Stillness Rule.** A selection can send one glint across the horizon. Pinning a portrait settles the bearing once. Count changes leave the portrait still. Reduced motion keeps the final marks and messages.
+Motion answers three questions: what did I touch, what did it change, where did it go.
 
-Controls ease over 150ms. A checkbox compresses to 88% in 80ms. Details open in 180ms and the log draws its receipt in 240ms.
+- **Touch.** Light arrives with the pointer in the same frame and fades in 160ms.
+- **Change.** A check sends one band of light through its plate and its token. When the game changes a fact, that line fills with light and lets it go, and the token of the item answers with it. Rows that differ in a comparison light up once.
+- **Place.** Panels are uncovered from the edge they belong to, opaque from the first frame, in 150 to 240ms. The bearing closes on an item when it is pinned. A return lands on the named item and marks it for a moment.
+- **Reward.** Only an act that matters gets more: a level that lights its lamp, a bid whose stub tears off, a jump that stretches the stars. The longest is 900ms, and none of it delays the next press.
+
+Leaving is instant on purpose, so a closing panel never stands in the way. All motion can be interrupted, and nothing moves at rest. With reduced motion the final marks and messages appear at once.
 
 ## Shapes
 
-Keep List square. Round controls by theme and sheet tops by 18px. Preserve the 40-unit [emblem](src/assets/mark.svg).
+Where a browser doesn't know `corner-shape`, the corners are plain curves. Preserve the 40-unit [emblem](src/assets/mark.svg).
 
-Draw symbols on a 24-unit grid. [Outlined stations](src/features/shell/stations.ts) pair a 1.55-unit outline with a seam and a lit facet. [Eclipse stations](src/features/shell/eclipse-glyphs.ts) cut a 1.35-unit line through a filled silhouette. [Actions](src/ui/icons.ts) use rounded 1.75-unit strokes. Label unfamiliar symbols and hide decorative paths from assistive technology.
+Draw symbols on a 24-unit grid. [Stations](src/features/shell/stations.ts) and [places](src/features/items/worlds.ts) are solid shapes with a body, a shaded side, a lit side and one lamp. [Actions](src/ui/icons.ts) are 1.75-unit lines. A solid shape is somewhere to go, a line is something to do.
 
 ## Components
 
-**Navigation.** Menu reveals the original game menus. Navigate or Alt+K searches routes and gear on this page. Enter in the search field focuses a result. Locate moves to Inspect. Escape returns focus to the opener. Respect native editors.
+**Navigation.** Navigate or Alt+K searches destinations and the gear on this page. The first result is lit and Enter opens it. Menu reveals the original game menus. Escape returns focus to the opener. Respect native editors.
 
-**Inspection.** “Find an item” underlines matches in place. Enter opens the first. Use arrows to move between Inspect buttons. Above 600px, keyboard focus or a 240ms hover previews details. Allow the pointer to cross into the preview. Activate Inspect to pin. Left and Right step through matches or warnings. Back to items restores focus and scroll.
+**The game's menu.** It stays the game's own: every link, counter and clock is the original. Meridian dresses it. The four menus are tabs with words where the game shows pictures. The player leads with picture, name, health and experience, then where they are, then where they can go. All text shares one left edge, also where a link has no glyph. Personal and Faction are a switch, and the rail keeps the player's own gear while the menu shows that of the faction.
 
-**Selection.** Center a 20px face in a 32px target. Use a dash for mixed state, a dashed outline for disabled checks and native controls in forced colors. Enlarge to 40 × 44px on coarse pointers or at 760px and below. Offer Compare for two or more visible checked items. Report hidden checks separately beside game actions.
+**Pages without a screen.** Their tables, bars, buttons and fields take the hull's colors, the typeface and the shape of a key. Nothing moves and nothing is hidden. The ground stays dark in every theme, because players write in light colors on these pages. **Original page** shows a page of Meridian's in the same dress.
 
-**Actions.** Fill primary buttons, outline secondary actions and keep return controls quiet. Brighten on hover and dim disabled controls. Pair Delete note with Cancel.
+**Item card.** Art on the left with its Inspect key below: the art opens the game's own page, the key opens the reading. Then name, type and group, status with slot and charge, room and place. The check stands in the upper corner. Info and rename share the last corner. A warning replaces the plain status word and warms the art.
 
-**Personal tools.** Pair switches with hints and theme radios with labeled swatches. Keep the private log on the extension page. The index scrolls beside the editor. At 760px and below, show one pane and a way back to drafts. Put Save note beside its receipt. Offer reload or save a copy on conflict.
+**Reading.** Hover rests for 240ms and opens a preview. Focus on Inspect does the same. Move into it to keep it. Inspect pins it. A warning leads, followed by other gear of the same type without a warning. Left and Right step through matches or warnings, and the step controls stay under the pointer.
 
-**Fictional fleet.** Align ship names and classes past the thumbnail. Right-align Cargo and Hull in the table and label both inside compact rows. Keep the hidden selection warning when filtering. The ship layout and its separate navigation stay in the preview.
+**Return.** A jump to a place, a warning or a checked item offers “Return to …”. It restores the scroll position and puts the focus back on the item. Escape does the same.
+
+**Dock.** The tally counts every check, also the ones that a filter hides. A hidden check keeps its token with a dashed edge and says that it is out of view. A token leads to its item, and the small cross on it takes the item out through the game's own check. No key clears them all at once, because that would be many presses on the original page. Actions stay the game's own controls.
+
+**Comparison.** It opens above the dock and leaves the plan usable. Its rows follow the order above. What is equal is dimmed, and what differs keeps the light. When more items are checked than fit, half of the next column shows at the edge. It never adds a total that the game doesn't show.
+
+**Actions.** Fill the primary key, raise the others and keep the way back quiet. Name what will be affected. Pair Delete note with Cancel.
+
+**Empty, late and failed.** An empty inventory keeps the game's own words and says why it is empty. The tools for a choice step out. A page that changes under the player updates only what changed and marks it. If the structure can't be read, the game's own layout stays.
+
+**Personal tools.** The settings are switches in sunk slots and three keys with a small view of each theme. The private log stays on the extension page: an index and one open note, with Save first and Delete last and apart. At 760px and below, show one pane and a way back to drafts. Offer reload or save a copy on conflict.
+
+## Screens
+
+Every screen shares the hull, the tokens, the glyphs and the rules above. Each one has the layout that its question needs. [The screen map](docs/screen-map.md) says why. All except Production have been fitted to the real pages. That one remains a development study.
+
+- **Character.** The player leads: picture, name, level, the way to the next level and health on one plate. Free skill points stand at its end, beside the key that leads to the game's own page for them. Skills keep fixed seats in five groups. A trained skill is bright and carries one bar for each level, an untrained one is dim, so strengths are seen before a number is read. Resetting skills and dropping the character stay on the original page, and a line says so.
+- **Equipment.** All fifteen places the game knows, around a drawn body, with the reason beside a locked one. Press gear to take it in hand and the places that accept it light up. The tray says what is held, what the load would be, and what the game answered. Each piece of gear carries a small map of the body that shows where it fits. Weight and volume stay under the figure. Checked gear has a dock of its own with the game's actions.
+- **Party.** Seats like in a transport. Whoever sits in one leaves with the player, and every free slot is an empty seat. A member's card puts health first, then what is missing from the fitout, then the owner, with Kick last and in red. Pointing at someone nearby lights the seats they would take. Orders for several people stand in one bar. It names who an order reaches and who it misses, and one press on an order is one Process.
+- **Ships.** One to three ships get a full card: the ship large, its condition, where it is, who flies it and what comes next. More of them stand in a ledger: places are quays with their ships moored to them, and the columns read condition, position, pilot, commander, course, in four views of the same rows. Every fault has its own line. Hull is plated, shields are an arc and ionic capacity is cells, so they are told apart without reading.
+- **Room Travel.** A deck plan leads, with each room where the game's own map puts it. The player's room is lit, the rooms next door are bright, and pointing at any room lights the way there. One press walks. Beside it stand the room, the compass and the rooms with a name. Below are the people in this room and the people aboard, with their standing, health and owner. Kick Passenger is last, red and apart.
+- **Ground Travel.** The ground is the screen: the game's own terrain in the light of the theme, bright as far as the sensors reach and dusk beyond. Everybody stands on it in a round, square or eight-sided plate, so a side is known by shape before color. A press on a square, an arrow key, the keys beside a number and the list of who is near all set the same goal. The key names it: **Go to 9, 4**. During a walk the card tells where it leads and how long it still takes, the map shows its way, and the game's own **Abort** stands apart below.
+- **Scanner.** The same map, with everyone in sight beside it. Enemies come first and the nearest square group before the others. A row lights its square and a square lights its row. Health and Attack end each line.
+- **A fight** plays on both maps. Bolts cross in the color of whoever fires, a muzzle flashes, and a ring and sparks mark where they arrive. It tells who fires at whom and nothing more, because the page says nothing about damage. It rests while nobody can see it, one key holds it still, and with reduced motion a dashed line and a burst tell the same story. It is the one thing that moves without being touched, because it is news.
+- **Weapons Targeting.** One line runs from the player to the farthest target, and each target has its mark on it, because range decides what a shot is worth. Below stand the targets as cards: picture with the range under it, side, health, square, owner. A pack shows the health of the whole and of each member. A check locks a target, and a bar names everyone who is locked, those out of view included, before Attack Selected is pressed. A friend in that bar is named in words.
+- **Weapons Overview.** Who can fire now comes first. Each fighter stands beside their weapons, and somebody in fire delay is hatched. Six columns carry the game's own figures. The marks below a figure compare it with the best in the squad.
+- **Cockpit.** What the craft does now is the headline, in the page's own words, with the time below it. A course line leads from the sector to where the craft is and on to its destination. The view through the window sits behind it. A craft that travels on the ground has no such view. It gets the map of Ground Travel instead, with its way and everybody in range. Condition, cargo, weapons and crew follow as instruments.
+- **Travel Planner.** The current voyage stays on top. A map stands beside the form, with keys for galaxy, sector, system, planet and surface. The numbers at the map's edge fill the matching field. On the ground a press on the map fills both, as long as the plan stays on the ground where the craft is. The lists keep their full width. The map takes what is left. Set Destination is lit once every field that is shown has a value.
+- **Market.** Every kind of goods is a key with its number of listings, so an empty market is known before it is opened. A warning about where the player stands comes once, above the goods. One card for each type: picture, name, kind and how many are listed. Search, kind and the two orders use only what is on the page. The offers themselves, and bids, stay on the original page until one has been seen.
+- **Production.** The running project stands on a slipway and fills with its progress. Each material is a glass that every waiting project draws from, so the project where it runs out is seen before it halts. A material that the page doesn't list is dashed. The glasses keep the page's order, so nothing trades places when the line changes.
+- **Messages and Events.** A letter is read beside its list, as plain text in the reader's own type. Its sender's decoration is one press away under Original letter. Reply leads, Delete stands last and apart. On a phone the list or the letter has the screen. Events start with what is new since the last visit, then run by day. What happened leads each line and what it earned stands at its end.
+
+**The One Press Rule.** A press in a new view is exactly one press on the original page. Meridian never chains two actions and never builds a request. **Original page** is one press away on every screen.
 
 ## Do's and Don'ts
 
@@ -383,8 +625,12 @@ Draw symbols on a 24-unit grid. [Outlined stations](src/features/shell/stations.
 - **Do** keep the 2px focus outline visible through reflow and zoom.
 - **Do** preserve original controls, notices, costs, disabled states and active edits.
 - **Do** reuse existing game art at its original proportions. Omit missing artwork. Keep neutral placeholders in the fictional preview.
+- **Do** say in words what a color or a shape says.
 
 ### Don't:
 
-- **Don't** change checkboxes during inspection or infer totals beyond this page.
+- **Don't** move, lift or scale a control to show its state.
+- **Don't** give a surface or a status the edge of a key.
+- **Don't** change checkboxes during inspection or count what lies beyond this page. A sum of figures that the page states says how it was made.
 - **Don't** replace unfamiliar game icons, fetch extra artwork or simulate confirmations.
+- **Don't** let one theme place an item where another theme doesn't.

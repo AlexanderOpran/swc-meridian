@@ -20,7 +20,7 @@ for (const inventory of ['ships', 'items']) {
     const native = ships ? '/native.html' : '/native-items.html'
     const theme = 'data-meridian-theme'
     await page.goto(path)
-    await expect(page.locator('meridian-deck')).toHaveAttribute(theme, 'sounding')
+    await expect(page.locator('meridian-deck')).toHaveAttribute(theme, 'nightwatch')
     if (!ships) {
       await expect(page.locator('meridian-bridge')).toHaveCount(1)
       await expect(button(page, 'Inspect Northline 4')).toBeVisible()
@@ -43,7 +43,8 @@ for (const inventory of ['ships', 'items']) {
     await link(page, 'Preview').click()
     await expect(page.locator('meridian-deck')).toHaveAttribute(theme, 'daywatch')
     await link(page, 'Full inventory').click()
-    await link(page, ships ? 'Item inventory' : 'Ship inventory').click()
+    await link(page, 'All screens').click()
+    await link(page, ships ? 'Items in Daywatch' : 'Older ship study').click()
     await expect(page.locator('meridian-deck')).toHaveAttribute(theme, 'daywatch')
     await link(page, 'Component gallery').click()
     await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveValue('daywatch')
@@ -73,13 +74,23 @@ test('Daywatch stays selected through the activity directory and inventory rail'
   await expect(button(page, 'Inspect Northline 4')).toBeVisible()
 })
 
+test('a preview link with the former theme name still opens the game activities', async ({
+  page,
+}) => {
+  await page.goto('/items.html?view=Equipment&theme=sounding')
+  await expect(page.locator('meridian-bridge')).toHaveAttribute('data-meridian-theme', 'nightwatch')
+  await expect(
+    page.locator('.swc-content-rightmenu').getByRole('link', { name: 'Equipment', exact: true }),
+  ).toHaveAttribute('data-meridian-current', '')
+})
+
 test('gallery controls drive the sample states and preserve comparison across theme changes', async ({
   page,
 }) => {
   await page.setViewportSize(compact)
   await page.goto('/gallery.html?theme=unknown')
   const theme = page.getByRole('combobox', { name: 'Theme' })
-  await expect(theme).toHaveValue('sounding')
+  await expect(theme).toHaveValue('nightwatch')
   const personal = page.getByRole('switch', { name: 'Personal tools' })
   await expect(personal).toBeDisabled()
   await expect(button(page, 'Saving…')).toBeDisabled()

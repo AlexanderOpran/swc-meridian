@@ -32,10 +32,10 @@ test('an unrelated announcement preserves a typed search, focus and inspected it
   const search = page.getByRole('searchbox', { name: 'Find an item' })
   await search.fill('filter')
   await page
-    .locator('.inventory_header input[type=checkbox]')
+    .locator('.inventory_header img')
     .first()
     .evaluate((el) => {
-      el.style.caretColor = 'transparent'
+      el.style.outlineColor = 'transparent'
     })
   await page.locator('.header_alertcontainer').evaluate((el) => {
     const table = document.createElement('table')
@@ -91,11 +91,14 @@ test('inventory reattaches after a native update arrives over two different turn
 }) => {
   await page.goto(items)
   const rows = page.locator('tr.inventory_entity_row')
-  const form = page.getByRole('form', { name: 'Item inventory' })
-  const deck = page.locator('meridian-deck')
+  const form = page.locator('form[name="inventory"]')
+  // The bar around the page may stay. The search belongs to the inventory alone.
+  const deck = page.locator('meridian-deck').getByRole('searchbox', { name: 'Find an item' })
+  const marks = page.locator('[data-meridian-item], .inventory [data-meridian-owned]')
   await expect(deck).toHaveCount(1)
   await rows.first().evaluate((el) => el.setAttribute('data-id', 'new-item'))
   await expect(deck).toHaveCount(0)
+  await expect(marks).toHaveCount(0)
   await rows
     .first()
     .locator('.id-selector')
@@ -103,6 +106,7 @@ test('inventory reattaches after a native update arrives over two different turn
   await expect(deck).toHaveCount(1)
   await form.evaluate((el) => el.setAttribute('id', 'another-form'))
   await expect(deck).toHaveCount(0)
+  await expect(marks).toHaveCount(0)
   await form.evaluate((el) => el.setAttribute('id', 'inventory-form'))
   await expect(deck).toHaveCount(1)
   await expect(button(page, 'Inspect Northline 4')).toHaveCount(1)

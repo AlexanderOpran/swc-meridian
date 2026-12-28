@@ -47,8 +47,12 @@ function open(role: 'dialog' | 'tooltip' = 'dialog') {
   return { anchor, panel, root, show, hide, dismiss, bounds }
 }
 
+/** A mouse that crosses an edge reports the move that carried it there as well. */
 function pointer(target: Element, type: string, pointerType = 'mouse') {
-  target.dispatchEvent(new PointerEvent(type, { pointerType, bubbles: true, composed: true }))
+  const options = { pointerType, bubbles: true, composed: true }
+  target.dispatchEvent(new PointerEvent(type, options))
+  if (type === 'pointerenter')
+    target.dispatchEvent(new PointerEvent('pointermove', { ...options, movementX: 1 }))
 }
 
 function escape(target: EventTarget, options: KeyboardEventInit = {}) {
@@ -64,6 +68,19 @@ function escape(target: EventTarget, options: KeyboardEventInit = {}) {
 }
 
 describe('anchored inspection', () => {
+  it('starts above its card, over the heading next door, and still points at the card', async () => {
+    const { anchor, panel, dismiss } = open()
+    dispose?.()
+    dispose = floatBeside(anchor, panel, dismiss, anchor, { align: 'start', gap: 12, lift: 44 })
+    await flushPromises()
+    expect(panel.style.left).toBe('152px')
+    expect(panel.style.top).toBe('256px')
+    expect(panel.style.getPropertyValue('--m-point-x')).toBe('152px')
+    expect(panel.style.getPropertyValue('--m-point-y')).toBe('318px')
+    dispose()
+    expect(panel.style.getPropertyValue('--m-point-y')).toBe('')
+  })
+
   it('centers beside the opener, flips and stays visible when the row scrolls away', async () => {
     const { bounds, panel, dismiss, show, hide } = open()
     await flushPromises()
@@ -234,7 +251,7 @@ function preview() {
   const show = vi.fn()
   const hide = vi.fn()
   dispose = previewIntent(button, show, hide)
-  return { button, show, hide }
+  return { button, show, hide, release: dispose }
 }
 
 describe('inspection preview', () => {
@@ -291,6 +308,39 @@ describe('inspection preview', () => {
     expect(hide).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
     expect(hide).toHaveBeenCalledOnce()
+  })
+
+  it('swaps sooner while a player browses from card to card', () => {
+    const first = preview()
+    const second = preview()
+    pointer(first.button, 'pointerenter')
+    vi.advanceTimersByTime(240)
+    pointer(first.button, 'pointerleave')
+    vi.advanceTimersByTime(40)
+    pointer(second.button, 'pointerenter')
+    vi.advanceTimersByTime(150)
+    expect(second.show).toHaveBeenCalledOnce()
+    // The first one stays until the second has taken its place, so nothing blinks.
+    expect(first.hide).not.toHaveBeenCalled()
+    first.release()
+  })
+
+  it('leaves a resting pointer alone while the page moves under it', () => {
+    const { button, show } = preview()
+    const send = (type: string, movementY = 0) =>
+      button.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', movementY }))
+    // A jump or a wheel brings the control here. The hand has not moved.
+    send('pointerenter')
+    send('pointermove')
+    vi.advanceTimersByTime(800)
+    expect(show).not.toHaveBeenCalled()
+    send('pointermove', 2)
+    vi.advanceTimersByTime(240)
+    expect(show).toHaveBeenCalledOnce()
+    // More movement on the same control never asks twice.
+    send('pointermove', 5)
+    vi.advanceTimersByTime(400)
+    expect(show).toHaveBeenCalledOnce()
   })
 
   it('shows on visible focus, stays during hover and cancels pending hides on return', () => {

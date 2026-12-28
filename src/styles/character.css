@@ -1,0 +1,861 @@
+@import url('./floating.css');
+
+/* The sheet of a character. Who they are and how far they have come, what they can do, then what
+ * they wrote about themselves. */
+.character {
+  --row: clamp(40px, calc((100dvh - 458px) / 6), 54px);
+  --lamp-on: var(--m-gauge);
+  --beam: color-mix(in srgb, var(--m-gauge) 30%, transparent);
+  --lamp: 4px;
+  --step: 30px;
+  --edge: 6px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 2px var(--pad) 20px;
+}
+
+.record,
+.bay,
+.profile {
+  border-radius: var(--m-round);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+}
+
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.2fr);
+  align-items: center;
+}
+
+.record.spending {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.2fr) minmax(212px, 0.5fr);
+}
+
+.record > * {
+  padding: 14px 22px;
+}
+
+.who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.record > .who {
+  padding: 12px;
+}
+
+.portrait {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: var(--portrait, 124px);
+  height: var(--portrait, 124px);
+  border-radius: var(--m-round-part);
+  background: var(--m-well);
+
+  & .art {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* The picture leads to its own page. The key in its corner says so and takes the light. */
+.portrait-edit {
+  position: absolute;
+  inset: auto 6px 6px auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--m-key-round);
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+  color: var(--m-text);
+}
+
+.portrait:is(:hover, :focus-visible) .portrait-edit {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+}
+
+.portrait:active .portrait-edit {
+  box-shadow: var(--m-key-down);
+}
+
+.who h2 {
+  font-size: var(--name, 34px);
+  font-weight: 630;
+  letter-spacing: -0.038em;
+  line-height: 1.08;
+
+  &.long {
+    font-size: var(--name-long, 22px);
+    letter-spacing: -0.028em;
+  }
+}
+
+.kind {
+  margin-block-start: 3px;
+  color: var(--m-soft);
+}
+
+.faction {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 5px;
+  font-weight: 540;
+
+  & .art {
+    width: 24px;
+    height: 24px;
+  }
+
+  & a {
+    color: inherit;
+  }
+
+  & small {
+    margin-inline-start: 8px;
+    color: var(--m-dim);
+    font-size: 13px;
+    font-weight: 430;
+  }
+}
+
+.papers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-block-start: 7px;
+  font-size: 13px;
+
+  & div {
+    display: flex;
+    gap: 5px;
+  }
+
+  & dt {
+    color: var(--m-dim);
+  }
+
+  & dd {
+    color: var(--m-soft);
+  }
+}
+
+:is(.papers, .faction) a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentcolor 36%, transparent);
+
+  &:hover {
+    color: var(--m-accent);
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* How far, then how well. Both bars share one scale of space, so they read as a pair. */
+.standing {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 20px;
+}
+
+.rank {
+  display: grid;
+  grid-row: span 2;
+  align-content: center;
+  justify-items: center;
+  min-width: 84px;
+  height: 100px;
+  padding-inline: 12px;
+  border-radius: var(--m-round-part);
+  background: var(--m-well);
+
+  & small {
+    color: var(--m-dim);
+    font-size: 13px;
+    line-height: 1.2;
+  }
+
+  & b {
+    font-size: var(--figure, 54px);
+    font-weight: 640;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+}
+
+.climb,
+.health {
+  grid-column: 2;
+}
+
+.rank:only-child {
+  grid-row: auto;
+}
+
+.climb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0 10px;
+}
+
+.vital {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 14px;
+  margin-block-end: 6px;
+  color: var(--m-dim);
+  font-size: 13px;
+
+  & strong {
+    color: var(--m-text);
+    font-size: 15px;
+    font-weight: 580;
+    letter-spacing: -0.008em;
+  }
+
+  & strong.warning {
+    color: var(--m-warn);
+  }
+
+  & svg {
+    margin-inline-end: 6px;
+    color: var(--m-accent);
+    vertical-align: -3px;
+  }
+
+  & .warning svg {
+    color: inherit;
+  }
+
+  & b {
+    color: var(--m-text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+}
+
+.bar {
+  grid-column: 1;
+  display: block;
+  overflow: hidden;
+  height: 10px;
+  border-radius: var(--bar-round, 5px);
+  background: var(--m-gauge-track);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-control) 60%, transparent);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--lamp-on);
+}
+
+.hurt .bar-fill {
+  background: var(--m-warn);
+}
+
+/* Where the bar leads. A socket, because nobody is there yet. */
+.rank-next {
+  grid-area: 1 / 2 / span 2;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  margin-block-end: -11px;
+  padding-inline: 6px;
+  border-radius: var(--m-key-round);
+  background: var(--m-well);
+  color: var(--m-soft);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.note {
+  grid-column: 1 / -1;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+/* Unspent points are the next thing to do, so they carry the only bright key. */
+.purse {
+  display: grid;
+  gap: 8px;
+}
+
+.purse-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--m-soft);
+
+  & b {
+    color: var(--m-dim);
+    font-size: 26px;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+}
+
+.full .purse-count {
+  color: var(--m-text);
+  font-weight: 540;
+
+  & b {
+    color: var(--m-text);
+    font-size: 34px;
+    font-weight: 640;
+  }
+}
+
+.purse button {
+  width: 100%;
+}
+
+.spare {
+  display: flex;
+  justify-content: space-between;
+  color: var(--m-soft);
+  font-size: 13px;
+
+  & span {
+    color: var(--m-dim);
+  }
+}
+
+/* The skills, in the game's own groups and order. */
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+}
+
+.bay {
+  display: grid;
+  grid-auto-rows: var(--row);
+  grid-template-rows: 36px;
+  align-content: start;
+  padding: 2px var(--edge) 8px;
+}
+
+.bay h2 {
+  align-self: center;
+  padding-inline: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* A line of the sheet at rest, and a key once a hand is on it. */
+.skill {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  padding: 0 10px;
+  text-align: start;
+  scroll-margin-block: 60px 250px;
+}
+
+/* The line under a skill lights up, one lamp for each level. The page names no highest level, so
+ * nothing stands for the levels that are missing. */
+.skill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 10px 0;
+  height: 1px;
+  background: var(--m-rule);
+}
+
+.lamps {
+  position: absolute;
+  z-index: -1;
+  inset: auto auto 0 10px;
+  display: flex;
+  gap: var(--lamp-gap, 3px);
+  width: calc(min(100% - 20px, var(--best) * var(--step)) * var(--level) / var(--best));
+  height: var(--lamp);
+
+  /* Their light falls on the line above them and runs out before the number. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: auto -44px 0 -10px;
+    height: var(--row);
+    background: linear-gradient(to top, var(--beam), transparent 92%);
+    mask-image: linear-gradient(90deg, #000 36%, transparent);
+  }
+}
+
+.lamp {
+  position: relative;
+  flex: 1;
+  border-radius: var(--lamp-round, 2px);
+  background: var(--lamp-on);
+}
+
+.skill-name {
+  font-size: 14px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.skill-level {
+  min-width: 1ch;
+  font-size: 20px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  text-align: end;
+}
+
+.blank {
+  color: var(--m-dim);
+
+  & .skill-name {
+    font-weight: 450;
+  }
+
+  & .skill-level {
+    font-weight: 430;
+  }
+}
+
+button.skill:is(:hover, :focus-visible, .shown) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
+
+  &::before {
+    background: transparent;
+  }
+}
+
+button.skill:focus-visible {
+  outline-offset: -2px;
+}
+
+button.skill[aria-expanded='true'] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+}
+
+button.skill:active {
+  box-shadow: var(--m-key-down);
+}
+
+/* What the skill does, in the game's words. */
+.skill-reading {
+  width: min(340px, calc(100vw - 24px));
+  padding: 14px 18px 16px;
+  color: var(--m-soft);
+
+  & h2 {
+    padding-inline-end: 30px;
+    color: var(--m-text);
+    font-size: 18px;
+  }
+
+  & .skill-place {
+    margin-block: 1px 8px;
+    color: var(--m-dim);
+    font-size: 13px;
+
+    & span {
+      margin-inline-start: 8px;
+      color: var(--m-text);
+      font-weight: 560;
+    }
+  }
+
+  & .icon-button {
+    position: absolute;
+    inset: 8px 8px auto auto;
+    padding: 0;
+  }
+}
+
+/* From the lower edge of a phone. */
+.skill-reading[data-sheet] {
+  padding-block-end: calc(20px + env(safe-area-inset-bottom));
+}
+
+/* What the player wrote. Nothing written takes one line, not three empty boxes. */
+.profile {
+  padding: 8px 10px 8px 16px;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 36px;
+
+  & h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  & p {
+    color: var(--m-dim);
+    font-size: 14px;
+  }
+
+  & a {
+    flex: none;
+    margin-inline-start: auto;
+    padding: 7px 14px;
+    border-radius: var(--m-key-round);
+    font-size: 14px;
+    font-weight: 510;
+    text-decoration: none;
+  }
+
+  & a:active {
+    box-shadow: var(--m-key-down);
+  }
+}
+
+.texts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  align-items: start;
+  gap: 16px 34px;
+  padding: 6px 6px 10px 0;
+}
+
+.text {
+  max-width: 74ch;
+
+  & header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 34px;
+  }
+
+  & h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 580;
+  }
+
+  & button {
+    min-width: 96px;
+    min-height: 30px;
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+}
+
+.text-body {
+  display: grid;
+  gap: 0.55em;
+  overflow: hidden;
+  max-height: 11.6lh;
+  color: var(--m-soft);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  &.open {
+    max-height: none;
+  }
+
+  &.cut {
+    mask-image: linear-gradient(#000 64%, transparent);
+  }
+}
+
+.beyond {
+  margin-block-start: 6px;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.elsewhere {
+  justify-self: start;
+  padding: 5px 16px;
+  border-radius: var(--m-round-part);
+  background: var(--m-ink);
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+/* Nightwatch: moulded plates under one lamp. */
+:host([data-meridian-theme='nightwatch']) .character {
+  --lamp-on: linear-gradient(#b4f1e0, #74cdb8 40%, #4aa391);
+  --beam: rgb(95 183 164 / 26%);
+
+  & :is(.record, .bay, .profile) {
+    background: linear-gradient(var(--m-plate-top), var(--m-plate) 86px);
+  }
+}
+
+/* Daywatch: a printed form. One band carries the names of the groups. */
+:host([data-meridian-theme='daywatch']) .character {
+  --bar-round: 1px;
+  --lamp-round: 0;
+  --lamp-gap: 2px;
+  --beam: rgb(31 127 121 / 17%);
+
+  & .record > * + * {
+    align-self: stretch;
+    align-content: center;
+    border-inline-start: var(--divider, 1px) solid var(--m-rule);
+  }
+
+  & .bay {
+    overflow: hidden;
+    padding-block-start: 0;
+  }
+
+  & .bay h2 {
+    align-self: stretch;
+    align-content: center;
+    margin-inline: calc(-1 * var(--edge));
+    padding-inline: calc(10px + var(--edge));
+    background: var(--m-hull);
+    color: #fff;
+  }
+}
+
+/* Eclipse: cut graphite, and levels as blades of violet light. */
+:host([data-meridian-theme='eclipse']) .character {
+  --bar-round: 0;
+  --lamp-round: 0;
+  --lamp-gap: 0;
+  --lamp: 5px;
+  --lamp-on: linear-gradient(#dcdeff, #a3a8ee 45%, #7f85d0);
+  --beam: rgb(143 148 216 / 25%);
+
+  & :is(.record, .bay, .profile) {
+    background: linear-gradient(104deg, #1d1e22, var(--m-plate) 46%);
+  }
+
+  & .lamp {
+    margin-inline-end: -1px;
+    clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar-fill {
+    transition: inline-size 240ms var(--m-settle);
+  }
+
+  .portrait-edit {
+    transition:
+      background-color var(--m-ease),
+      box-shadow var(--m-ease);
+  }
+}
+
+/* A wall of a window. */
+@container (width >= 1500px) {
+  .character {
+    --row: clamp(48px, calc((100dvh - 520px) / 6), 68px);
+    --step: 40px;
+    --edge: 8px;
+    --lamp: 5px;
+    --portrait: 148px;
+    --name: 40px;
+    --name-long: 30px;
+
+    gap: 16px;
+    padding-block-start: 8px;
+  }
+
+  .record > * {
+    padding: 18px 30px;
+  }
+
+  .record > .who {
+    gap: 26px;
+    padding: 16px;
+  }
+
+  .rank {
+    min-width: 104px;
+    height: 116px;
+  }
+
+  .standing {
+    gap: 18px 26px;
+  }
+
+  .bar {
+    height: 12px;
+  }
+
+  .bay {
+    grid-template-rows: 44px;
+  }
+
+  .bay h2 {
+    font-size: 18px;
+  }
+
+  .skill-name {
+    font-size: 16px;
+  }
+
+  .skill-level {
+    font-size: 22px;
+  }
+
+  .profile {
+    padding: 12px 14px 12px 20px;
+  }
+}
+
+@container (width < 1180px) {
+  .character {
+    --name: 26px;
+    --name-long: 20px;
+    --portrait: 104px;
+    --step: 24px;
+    --edge: 4px;
+  }
+
+  .record > * {
+    padding-inline: 14px;
+  }
+
+  .who,
+  .record > .who {
+    gap: 14px;
+  }
+
+  .bay h2,
+  .skill {
+    padding-inline: 8px;
+  }
+
+  .skill-name {
+    font-size: 13px;
+  }
+}
+
+/* The sheet folds: every group keeps its own block and the order inside it. */
+@container (width < 880px) {
+  .character {
+    --row: 46px;
+  }
+
+  .record,
+  .record.spending {
+    grid-template-columns: minmax(0, 1fr) minmax(196px, 0.42fr);
+    padding-block-end: 6px;
+  }
+
+  .record > .who {
+    grid-column: 1 / -1;
+  }
+
+  .standing {
+    --divider: 0;
+  }
+
+  .record:not(.spending) > .standing {
+    grid-column: 1 / -1;
+  }
+
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bay {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+
+  .bay h2 {
+    grid-column: 1 / -1;
+  }
+
+  .skill-name {
+    font-size: 14px;
+  }
+}
+
+@container (width < 620px) {
+  .record,
+  .record.spending {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .record > * {
+    --divider: 0;
+
+    padding: 8px 12px;
+  }
+
+  .record > .who {
+    align-items: start;
+    padding: 10px;
+  }
+
+  .character {
+    --row: 50px;
+    --portrait: 96px;
+    --figure: 40px;
+  }
+
+  .standing {
+    column-gap: 14px;
+  }
+
+  .rank {
+    min-width: 66px;
+  }
+
+  .bay {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-head {
+    flex-wrap: wrap;
+
+    & p {
+      order: 1;
+      flex-basis: 100%;
+      padding-block-end: 6px;
+    }
+  }
+}
+
+@media (pointer: coarse), (width <= 600px) {
+  .profile-head a,
+  .text button {
+    min-height: 44px;
+  }
+
+  .text header:has(button) {
+    margin-block-end: 6px;
+  }
+
+  .profile-head a {
+    display: grid;
+    place-items: center;
+  }
+}

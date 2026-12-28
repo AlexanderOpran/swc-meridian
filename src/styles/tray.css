@@ -1,0 +1,471 @@
+:host(meridian-tray[hidden]) {
+  display: none;
+}
+
+/* Checked gear on the rim of the dock. One row, and nothing on it moves when a check arrives. */
+.tray {
+  position: relative;
+  display: grid;
+  grid-template:
+    'tally tokens actions' auto
+    'notice notice notice' auto
+    / auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  color: var(--m-text);
+}
+
+.tally {
+  grid-area: tally;
+  min-width: 92px;
+  max-width: 132px;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.tally strong {
+  display: grid;
+  grid-template-columns: auto minmax(min-content, max-content);
+  align-items: center;
+  justify-content: start;
+  gap: 8px;
+  color: var(--m-soft);
+  font-weight: 500;
+  line-height: 15px;
+}
+
+.tally b {
+  color: var(--m-text);
+  font-size: 26px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 32px;
+}
+
+.tally .hidden-checks {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px;
+  color: var(--m-warn);
+  font-weight: 540;
+}
+
+.tokens {
+  grid-area: tokens;
+  display: flex;
+  gap: 7px;
+  margin: -4px;
+  padding: 4px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+  container-type: scroll-state;
+}
+
+/* More gear lies past a soft edge. */
+.tokens::before,
+.tokens::after {
+  content: '';
+  position: sticky;
+  z-index: 1;
+  flex: none;
+  width: 22px;
+  margin-block: -4px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tokens::before {
+  left: -4px;
+  margin-inline: -4px -25px;
+  background: linear-gradient(90deg, var(--m-plate) 15%, transparent);
+}
+
+.tokens::after {
+  right: -4px;
+  margin-inline: -25px -4px;
+  background: linear-gradient(-90deg, var(--m-plate) 15%, transparent);
+}
+
+@container scroll-state(scrollable: left) {
+  .tokens::before {
+    opacity: 1;
+  }
+}
+
+@container scroll-state(scrollable: right) {
+  .tokens::after {
+    opacity: 1;
+  }
+}
+
+.tokens li {
+  position: relative;
+  flex: 0 1 176px;
+  min-width: 148px;
+}
+
+/* The way out of the selection sits in the corner of the token, as the check does on the card. */
+.drop {
+  position: absolute;
+  inset: 1px 1px auto auto;
+  width: 25px;
+  height: 25px;
+  min-height: 0;
+  padding: 0;
+  color: var(--m-dim);
+}
+
+.drop:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
+}
+
+.drop:active {
+  box-shadow: var(--m-key-down);
+}
+
+.drop:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A card in the hand shows its face only. It goes back through the card it stands for. */
+.slot .drop {
+  display: none;
+}
+
+/* Older checks step back to their art, so all of the gear stays in view. */
+.tokens li.slot {
+  flex: none;
+  width: 46px;
+  min-width: 0;
+  margin-inline-end: -23px;
+}
+
+/* A hand of cards. The one under the pointer comes to the front, where it already is. */
+.tokens li.slot:is(:hover, :focus-within) {
+  z-index: 1;
+}
+
+.token {
+  display: grid;
+  grid-template: 'art name' 17px 'art place' 16px / 40px minmax(0, 1fr);
+  justify-items: start;
+  align-content: center;
+  gap: 1px 9px;
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 3px 8px 3px 3px;
+  background: var(--m-key-on);
+  box-shadow: var(--m-token-rim);
+  text-align: start;
+}
+
+.slot .token {
+  grid-template-columns: 40px;
+  gap: 0;
+  padding: 3px;
+}
+
+/* Out of view, still part of what an action changes. */
+.token.away {
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--m-warn-line);
+  color: var(--m-soft);
+}
+
+.slot :is(.token-name, .token-place) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.token-art {
+  grid-area: art;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--m-lens-round);
+  background: var(--m-well);
+}
+
+.token-art canvas {
+  max-width: 36px;
+  max-height: 36px;
+}
+
+.token.attention .token-art {
+  background: var(--m-bay-warn), var(--m-well);
+}
+
+.token-name,
+.token-place > span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.token-name {
+  grid-area: name;
+  box-sizing: border-box;
+  padding-inline-end: 18px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 17px;
+}
+
+.token-place {
+  grid-area: place;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  color: var(--m-dim);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 16px;
+}
+
+.token.away .token-place {
+  color: var(--m-warn);
+}
+
+.tokens li:not(.held) > .away .token-name {
+  padding-inline-end: 0;
+}
+
+.token:focus-visible {
+  outline-offset: 1px;
+}
+
+.token:enabled:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+}
+
+.token:enabled:active {
+  box-shadow: var(--m-key-down);
+}
+
+.tray-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* One width for every number of checks. Nothing beside it moves when one arrives. */
+.tray .compare {
+  width: 182px;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px 10px 9px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tray .compare kbd {
+  margin-inline-start: auto;
+}
+
+.tray .compare:disabled {
+  white-space: nowrap;
+  background: var(--m-sunk);
+  box-shadow: none;
+  color: var(--m-dim);
+  opacity: 1;
+}
+
+.tray .compare[aria-expanded='true'] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+}
+
+.tray .compare[aria-expanded='true']:enabled:is(:hover, :focus-visible) {
+  background: var(--m-key-on-lit);
+}
+
+.tray .to-actions {
+  gap: 5px;
+  padding-inline: 12px 8px;
+  font-size: 14px;
+}
+
+.tray .to-actions[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+.notice {
+  grid-area: notice;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  padding-top: 6px;
+  color: var(--m-warn);
+  font-size: 13px;
+  font-weight: 520;
+}
+
+.notice .quiet {
+  min-height: 28px;
+  padding: 3px 7px;
+  color: var(--m-warn);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* One glint crosses the rim for each new check. */
+.glint {
+  position: absolute;
+  top: -10px;
+  left: -30px;
+  width: 120px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--m-accent) 80%, #fff);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glint {
+    animation: run-horizon 380ms cubic-bezier(0.3, 0.6, 0.3, 1) 60ms;
+  }
+
+  .token {
+    animation: seat-token 220ms ease-out;
+  }
+}
+
+@keyframes run-horizon {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  20%,
+  55% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(min(60vw, 720px));
+  }
+}
+
+@keyframes seat-token {
+  from {
+    opacity: 0;
+    clip-path: inset(0 40% 0 0);
+  }
+}
+
+@media (pointer: coarse) {
+  .drop {
+    inset: 0 0 2px auto;
+    width: 40px;
+    height: auto;
+  }
+
+  .token-name {
+    padding-inline-end: 0;
+  }
+
+  .token {
+    padding-inline-end: 40px;
+  }
+
+  .slot .token {
+    padding: 3px;
+  }
+
+  .tokens li:not(.slot) {
+    flex-basis: 196px;
+    min-width: 164px;
+  }
+}
+
+/* A phone keeps the number and both actions on one line, and names the gear under them. */
+@media (width < 650px) {
+  .tray {
+    grid-template:
+      'tally actions' auto
+      'tokens tokens' auto
+      'notice notice' auto
+      / minmax(0, 1fr) auto;
+    gap: 8px 10px;
+  }
+
+  .tally {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .tally strong {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .tally b {
+    font-size: 20px;
+    line-height: 22px;
+  }
+
+  .tray .compare {
+    width: 140px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+
+  .tray .compare kbd {
+    display: none;
+  }
+
+  .notice {
+    padding-top: 0;
+  }
+
+  /* The name of the place needs the width of its glyph here. */
+  .token-place > svg {
+    display: none;
+  }
+}
+
+/* The narrowest phones keep both actions on one line with the tally. */
+@media (width < 360px) {
+  .tray {
+    column-gap: 6px;
+  }
+
+  .tray-actions {
+    gap: 5px;
+  }
+
+  .tray .compare {
+    width: 116px;
+    padding-inline: 6px;
+  }
+
+  .tray .compare svg {
+    display: none;
+  }
+
+  .tray .to-actions {
+    gap: 3px;
+    padding-inline: 8px 5px;
+  }
+}

@@ -1,0 +1,1529 @@
+@import url('./checks.css');
+
+/* Two pages for a fight: whom to shoot at, and what with. The theme brings the glass, its frame and
+ * the tones for friend and foe. The geometry is the same in all three. */
+:host {
+  container-name: deck;
+
+  --iff-friend: #55cf86;
+  --iff-enemy: #f0716c;
+  --iff-neutral: #b594ee;
+  --sky:
+    radial-gradient(90% 130% at 0 100%, rgb(70 128 140 / 26%), transparent 60%),
+    linear-gradient(#0e202c, #0a1722);
+  --bay: linear-gradient(#040b12, #0a1a25);
+  --bay-line: inset 0 5px 12px -5px rgb(0 3 7 / 78%), inset 0 0 0 1px rgb(2 8 13 / 72%);
+  --sill: #0b1d28;
+  --cross: rgb(222 244 246 / 86%);
+  --lost: rgb(240 113 108 / 62%);
+  --veil: rgb(48 30 12 / 44%);
+  --veil-line: rgb(255 193 122 / 38%);
+  --unlit: var(--m-meter);
+}
+
+:host([data-meridian-theme='daywatch']) {
+  --iff-friend: #1d9a53;
+  --iff-enemy: #cf3b36;
+  --iff-neutral: #7c55c4;
+  --sky: linear-gradient(#fff, #eaf2ef);
+  --bay: linear-gradient(#dfe9e6, #eff5f3);
+  --bay-line: inset 0 0 0 1px rgb(36 88 84 / 18%);
+  --sill: #f1f6f4;
+  --cross: rgb(255 255 255 / 92%);
+  --lost: rgb(190 62 56 / 52%);
+  --veil: rgb(255 244 232 / 22%);
+  --veil-line: rgb(255 196 140 / 52%);
+  --unlit: #d3e0dd;
+}
+
+:host([data-meridian-theme='eclipse']) {
+  --sky:
+    linear-gradient(100deg, rgb(92 90 178 / 26%), transparent 46%),
+    linear-gradient(#141419, #0d0d10);
+  --bay: linear-gradient(#050506, #101014);
+  --bay-line: inset 0 5px 12px -6px rgb(0 0 0 / 88%), inset 0 0 0 1px #24242c;
+  --sill: #101014;
+  --cross: rgb(226 227 255 / 88%);
+  --lost: rgb(240 113 108 / 58%);
+  --veil: rgb(40 24 16 / 44%);
+  --bar-round: 0;
+}
+
+.arms {
+  --bar: 4px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 114px);
+}
+
+/* Words stand on the open view here, so the view steps back behind them. */
+.arms::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--m-ink) 72%, transparent);
+  pointer-events: none;
+}
+
+:where(.arms) :is(h3, h4) {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+
+:where(.arms) :is(ul, dl) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.arms) small {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px var(--pad);
+  background: var(--m-plate);
+  font-weight: 540;
+}
+
+.answer:not(.warning) svg {
+  color: var(--m-accent);
+}
+
+.targeting {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* What the page answers first: how many, how far, and who of them is chosen. */
+.sights {
+  padding: 8px var(--pad) 12px;
+  background: var(--sky);
+  box-shadow: inset 0 -1px 0 var(--m-edge);
+}
+
+.sights-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  min-height: 46px;
+}
+
+.figure {
+  color: var(--m-soft);
+  font-size: 15px;
+  font-weight: 480;
+  letter-spacing: 0;
+}
+
+/* Room for “3 of 16”, so a search moves none of the tools beside it. */
+.targeting .figure {
+  min-width: 158px;
+}
+
+.figure-value {
+  display: inline-block;
+  min-width: 1ch;
+  margin-inline-end: 3px;
+  color: var(--m-text);
+  font-size: 26px;
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  line-height: 32px;
+}
+
+.sights-head .text-field {
+  flex: 0 1 260px;
+  height: 36px;
+}
+
+.sights-head button {
+  min-height: 34px;
+  padding: 5px 13px 6px;
+  font-size: 14px;
+}
+
+.friendlies {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.order {
+  display: flex;
+  gap: 5px;
+  margin-inline-start: auto;
+}
+
+/* Everyone on one line that starts at the player. A mark stands where its range is. */
+.range-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 18px;
+  padding-block-start: 4px;
+}
+
+.range-name {
+  color: var(--m-dim);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.range-scale {
+  position: relative;
+  display: block;
+  height: calc(var(--tall) * 22px + 28px);
+  margin-inline: 12px 6px;
+  background: linear-gradient(
+      90deg,
+      var(--m-accent),
+      color-mix(in srgb, var(--m-accent) 26%, var(--m-edge))
+    )
+    0 calc(100% - 22px) / 100% 2px no-repeat;
+}
+
+.tick {
+  position: absolute;
+  inset-block-end: 0;
+  left: calc(var(--at) * 100%);
+  color: var(--m-dim);
+  font-size: 12px;
+  line-height: 16px;
+  translate: -50% 0;
+}
+
+.tick::before {
+  content: '';
+  position: absolute;
+  inset: -6px auto auto 50%;
+  width: 1px;
+  height: 6px;
+  background: var(--m-control);
+}
+
+.tick.here {
+  color: var(--m-text);
+  font-weight: 560;
+}
+
+.stop {
+  position: absolute;
+  inset-block-end: 26px;
+  left: calc(var(--at) * 100%);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  align-items: center;
+  translate: -50% 0;
+}
+
+.blip {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+}
+
+.more {
+  color: var(--m-soft);
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 19px;
+}
+
+.stance-mark {
+  --tone: var(--m-dim);
+
+  fill: var(--tone);
+}
+
+.stance-mark.friend {
+  --tone: var(--iff-friend);
+}
+
+.stance-mark.enemy {
+  --tone: var(--iff-enemy);
+}
+
+.stance-mark.neutral {
+  --tone: var(--iff-neutral);
+}
+
+.blip.aimed .stance-mark {
+  stroke: var(--m-text);
+  stroke-width: 2.4;
+  overflow: visible;
+}
+
+/* The same four corners that point at a pinned item. Here they close on whoever is chosen. */
+.blip.locked,
+.target::after {
+  background:
+    linear-gradient(var(--m-accent) 0 0) 0 0 / var(--arm) var(--stroke),
+    linear-gradient(var(--m-accent) 0 0) 0 0 / var(--stroke) var(--arm),
+    linear-gradient(var(--m-accent) 0 0) 100% 0 / var(--arm) var(--stroke),
+    linear-gradient(var(--m-accent) 0 0) 100% 0 / var(--stroke) var(--arm),
+    linear-gradient(var(--m-accent) 0 0) 0 100% / var(--arm) var(--stroke),
+    linear-gradient(var(--m-accent) 0 0) 0 100% / var(--stroke) var(--arm),
+    linear-gradient(var(--m-accent) 0 0) 100% 100% / var(--arm) var(--stroke),
+    linear-gradient(var(--m-accent) 0 0) 100% 100% / var(--stroke) var(--arm);
+  background-repeat: no-repeat;
+}
+
+.blip.locked {
+  --arm: 6px;
+  --stroke: 1.5px;
+}
+
+.aside {
+  padding: 10px var(--pad) 0;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+/* Short rows and cards that span as many as they need, so a large squad leaves no hole beside it.
+ * The order on the page, for the eye and for the Tab key is the same. */
+.targets {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 368px), 1fr));
+  grid-auto-rows: minmax(14px, auto);
+  align-content: start;
+  gap: 12px;
+  padding: 16px var(--pad) 28px;
+}
+
+.target {
+  --arm: 22px;
+  --stroke: 2.5px;
+
+  position: relative;
+  grid-row: span calc(7 + var(--more));
+  container: target / inline-size;
+  scroll-margin-block: 12px 90px;
+}
+
+.target::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.target.locked::after {
+  opacity: 1;
+}
+
+.target-panel {
+  display: grid;
+  grid-template:
+    'scope name name choice' auto
+    'scope health health health' auto
+    'scope facts keys keys' minmax(34px, 1fr)
+    / 122px minmax(0, 1fr) auto 42px;
+  column-gap: 14px;
+  height: 100%;
+  padding: 7px 12px 10px 7px;
+  border-radius: var(--m-round-part);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+}
+
+.several .target-panel {
+  grid-template-rows: auto auto minmax(34px, auto) minmax(0, 1fr);
+  grid-template-areas:
+    'scope name name choice'
+    'scope health health health'
+    'scope facts keys keys'
+    'squad squad squad squad';
+}
+
+.locked .target-panel {
+  background: var(--m-plate-on);
+}
+
+/* What the player looks through. The rail below it says how far away that is. */
+.scope {
+  --tone: var(--m-control);
+
+  grid-area: scope;
+  display: grid;
+  grid-template-rows: auto minmax(28px, 1fr);
+  overflow: hidden;
+  border-radius: var(--m-round-part);
+  background: var(--bay);
+  box-shadow: var(--bay-line);
+  cursor: pointer;
+}
+
+.friend .scope {
+  --tone: var(--iff-friend);
+}
+
+.enemy .scope {
+  --tone: var(--iff-enemy);
+}
+
+.neutral .scope {
+  --tone: var(--iff-neutral);
+}
+
+.scope-glass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+
+.scope-glass .art {
+  width: 100%;
+  height: 100%;
+}
+
+/* Four short marks lead the eye to the middle. They light up under a hand and stay lit on a target. */
+.reticle {
+  position: absolute;
+  inset: 7px;
+  color: var(--cross);
+  background:
+    linear-gradient(currentcolor 0 0) 50% 0 / 2px 11px,
+    linear-gradient(currentcolor 0 0) 50% 100% / 2px 11px,
+    linear-gradient(currentcolor 0 0) 0 50% / 11px 2px,
+    linear-gradient(currentcolor 0 0) 100% 50% / 11px 2px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 1px rgb(0 8 14 / 90%));
+}
+
+.empty .reticle {
+  color: var(--m-control);
+  filter: none;
+}
+
+:is(.scope:hover, .locked .scope) .reticle {
+  color: var(--m-accent);
+}
+
+.scope-rail {
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--sill);
+  box-shadow: 0 -2px 0 var(--tone);
+  color: var(--m-soft);
+  font-size: 13px;
+  line-height: 25px;
+}
+
+.scope-rail b {
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 620;
+}
+
+.target-name {
+  grid-area: name;
+  min-width: 0;
+  padding-block-start: 3px;
+}
+
+.target-name h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.28;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.target-name a {
+  color: var(--m-text);
+  text-decoration-color: transparent;
+}
+
+.target-name a:is(:hover, :focus-visible) {
+  text-decoration-color: currentcolor;
+}
+
+.target-name p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-text);
+  font-weight: 540;
+}
+
+.choice {
+  grid-area: choice;
+  margin-inline: -4px 0;
+}
+
+.target-health {
+  grid-area: health;
+  display: grid;
+  gap: 5px;
+  padding-block: 7px 6px;
+}
+
+/* The figures come first and are exact. What is lost is hatched, so a wound shows at a glance. */
+.gauge {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.gauge-name {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.gauge-words {
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 20px;
+  text-align: end;
+}
+
+.gauge-bar {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  height: 9px;
+  border-radius: var(--bar-round, 4px);
+  background: repeating-linear-gradient(115deg, var(--lost) 0 2px, var(--m-gauge-track) 2px 6px);
+  box-shadow: inset 0 0 0 1px var(--m-plate-edge);
+}
+
+.gauge-fill {
+  display: block;
+  width: var(--full);
+  height: 100%;
+  background: color-mix(
+    in oklab,
+    var(--m-gauge) clamp(0%, (var(--full) - 50%) * 2, 100%),
+    color-mix(in oklab, var(--m-warn) clamp(0%, var(--full) * 2, 100%), var(--m-danger))
+  );
+}
+
+.hurt .gauge-words {
+  color: var(--m-warn);
+}
+
+.grave .gauge-words {
+  color: var(--m-danger);
+}
+
+.target-facts {
+  grid-area: facts;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-width: 0;
+  color: var(--m-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.target-facts b {
+  color: var(--m-text);
+  font-weight: 560;
+}
+
+.target-line {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
+.target-keys {
+  grid-area: keys;
+  place-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 6px;
+}
+
+.target-keys :is(button, a),
+.fighter-keys :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 10px 6px 14px;
+  border-radius: var(--m-key-round);
+  font-size: 14px;
+  font-weight: 540;
+  text-decoration: none;
+}
+
+/* Everyone in a group on a line of their own. The bars stand below each other, so the one who is
+ * worst off is found without reading. */
+.squad {
+  grid-area: squad;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding-block-start: 11px;
+}
+
+.soldier {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 1px 10px;
+  min-height: 26px;
+}
+
+.face {
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  border-radius: var(--m-lens-round);
+  background: var(--bay);
+  box-shadow: var(--bay-line);
+}
+
+.face .art {
+  width: 100%;
+  height: 100%;
+}
+
+.soldier-name {
+  overflow: hidden;
+  color: var(--m-soft);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.soldier .gauge {
+  grid-column: 3;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  align-items: center;
+  gap: 0 8px;
+}
+
+.soldier .gauge-words {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.soldier .gauge-bar {
+  grid-area: 1 / 1;
+  height: 7px;
+}
+
+/* A single bar explains itself. Hull and shield need their names. */
+.soldier .gauge-name {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.soldier:has(.gauge + .gauge) .gauge {
+  grid-template-columns: 38px minmax(0, 1fr) 88px;
+}
+
+.soldier:has(.gauge + .gauge) .gauge-bar {
+  grid-column: 2;
+}
+
+.soldier:has(.gauge + .gauge) .gauge-name {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: 12px;
+}
+
+.nobody {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 32px var(--pad) 48px;
+  color: var(--m-soft);
+}
+
+.scope-glass.empty {
+  width: 132px;
+  height: 132px;
+  border-radius: var(--m-round-part);
+  background: var(--bay);
+  box-shadow: var(--bay-line);
+}
+
+/* One or two groups get the room of the whole deck. Their pictures are large, and a squad stands
+ * beside its leader. */
+.few {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  grid-auto-rows: auto;
+}
+
+.few .target {
+  grid-row: auto;
+}
+
+.few .target:only-child:not(.several) {
+  max-width: 760px;
+}
+
+@container target (width >= 500px) {
+  .few .target-panel {
+    grid-template-columns: 176px minmax(0, 1fr) auto 42px;
+    padding: 9px 14px 12px 9px;
+  }
+
+  .few .target-name h3 {
+    font-size: 20px;
+  }
+
+  .few .target-name {
+    padding-block-start: 5px;
+  }
+
+  .few .target-health {
+    padding-block: 12px;
+  }
+
+  .few .target-health .gauge-words {
+    font-size: 20px;
+    line-height: 25px;
+  }
+
+  .few .target-health .gauge-bar {
+    height: 12px;
+  }
+
+  .few .scope-rail {
+    padding-block: 2px;
+  }
+
+  .few .face {
+    width: 40px;
+    height: 40px;
+  }
+
+  .few .soldier {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.5fr);
+    min-height: 40px;
+  }
+
+  .few .soldier:not(:has(.gauge + .gauge)) .face {
+    grid-row: 1;
+  }
+
+  .few .squad {
+    gap: 5px;
+  }
+}
+
+@container target (width >= 860px) {
+  .few .several .target-panel {
+    grid-template:
+      'scope name squad choice' auto
+      'scope health squad .' auto
+      'scope facts squad .' auto
+      'scope keys squad .' minmax(44px, 1fr)
+      / 208px minmax(240px, 1fr) minmax(0, 1.5fr) 42px;
+    column-gap: 20px;
+  }
+
+  .few .several .target-keys {
+    justify-self: start;
+  }
+
+  .few .several .squad {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    align-content: center;
+    gap: 10px 20px;
+    margin-block: -9px -12px;
+    padding: 9px 0 12px 20px;
+    box-shadow: -1px 0 0 var(--m-rule);
+  }
+
+  /* Two of them stand below each other, so their bars can be compared. */
+  .few .several .squad:not(:has(.soldier:nth-child(3))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .few .several .soldier {
+    grid-template: 1fr auto auto auto 1fr / 100px minmax(0, 1fr);
+    gap: 2px 14px;
+    min-height: 100px;
+  }
+
+  .few .several .squad:has(.soldier:nth-child(3)) .soldier {
+    grid-template-columns: 64px minmax(0, 1fr);
+    min-height: 64px;
+  }
+
+  .few .several .soldier:is(*, :not(:has(.gauge + .gauge))) .face {
+    grid-area: 1 / 1 / -1;
+    align-self: center;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .few .several .soldier-name {
+    grid-area: 2 / 2;
+    color: var(--m-text);
+    font-size: 15px;
+    font-weight: 560;
+  }
+
+  .few .several .soldier .gauge {
+    grid-area: 3 / 2;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 8px;
+  }
+
+  .few .several .soldier .gauge + .gauge {
+    grid-row: 4;
+  }
+
+  .few .several .soldier .gauge-name {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: 13px;
+  }
+
+  .few .several .soldier .gauge-words {
+    font-size: 15px;
+  }
+
+  .few .several .soldier .gauge-bar {
+    grid-area: 2 / 1 / auto / -1;
+    height: 9px;
+  }
+}
+
+/* The chosen ones, and the two keys of the page for all of them. */
+.lock-bar {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  padding: 9px var(--pad) 11px;
+  border-radius: var(--m-round-top);
+  background: var(--m-plate);
+  box-shadow: var(--m-dock-cast);
+}
+
+.tally {
+  flex: none;
+  color: var(--m-soft);
+  font-size: 13px;
+}
+
+.tally-value {
+  display: inline-block;
+  min-width: 1ch;
+  margin-inline-end: 3px;
+  color: var(--m-text);
+  font-size: 26px;
+  font-weight: 580;
+  letter-spacing: -0.03em;
+}
+
+.arms .tokens {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 7px;
+  min-width: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.tokens li {
+  position: relative;
+  flex: none;
+}
+
+.token {
+  gap: 9px;
+  min-height: 40px;
+  max-width: 250px;
+  padding: 3px 36px 3px 4px;
+  background: var(--m-key-on);
+  box-shadow: var(--m-token-rim);
+  color: var(--m-text);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.token-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.token small {
+  flex: none;
+  color: var(--m-soft);
+}
+
+.token .art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--m-lens-round);
+}
+
+.token:is(:hover, :focus-visible) {
+  background: var(--m-key-on-lit);
+}
+
+.token:focus-visible {
+  outline-offset: 1px;
+}
+
+/* A target all the same, but the search leaves it out. */
+.out .token {
+  background: transparent;
+  box-shadow: none;
+  outline: 1px dashed var(--m-warn-line);
+  outline-offset: -1px;
+}
+
+.release {
+  position: absolute;
+  inset: 6px 4px auto auto;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  color: var(--m-dim);
+}
+
+.release:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
+}
+
+.clear {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.briefing {
+  flex: 1 1 180px;
+  min-width: 0;
+  color: var(--m-soft);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: end;
+}
+
+.briefing .warning {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 6px;
+  font-weight: 560;
+}
+
+.fire {
+  flex: none;
+  min-width: 186px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 620;
+}
+
+/* What the squad fires with. Every weapon has the same instruments on the same scales. */
+.overview .sights-head {
+  gap: 4px 26px;
+}
+
+.figure.ready .figure-value {
+  color: var(--m-accent);
+}
+
+.figure.none .figure-value {
+  color: var(--m-dim);
+}
+
+.arsenal {
+  --who: 272px;
+  --art: 84px;
+
+  display: grid;
+  gap: 10px;
+  padding: 0 var(--pad) 28px;
+}
+
+.heads,
+.weapon {
+  display: grid;
+  grid-template-columns: var(--art) minmax(140px, 1.15fr) minmax(0, 4fr);
+  column-gap: 16px;
+}
+
+/* The names of the instruments stay in sight. They stand right above their columns. */
+.heads {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  min-height: 36px;
+  margin-inline: calc(-1 * var(--pad));
+  padding: 10px calc(var(--pad) + 18px) 0 calc(var(--pad) + var(--who) + 8px);
+  background: var(--m-ink);
+  color: var(--m-dim);
+  font-size: 12px;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(var(--instruments), minmax(0, 1fr));
+  gap: 0 20px;
+}
+
+.heads .readouts {
+  grid-column: 3;
+}
+
+.fighter {
+  display: grid;
+  grid-template-columns: var(--who) minmax(0, 1fr);
+  border-radius: var(--m-round-part);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+}
+
+.fighter-who {
+  display: grid;
+  grid-template: 'face name' auto 'face state' auto 'face health' 1fr 'keys keys' auto / 92px minmax(
+      0,
+      1fr
+    );
+  align-content: start;
+  gap: 0 14px;
+  padding: 7px 18px 10px 7px;
+}
+
+.fighter-face {
+  position: relative;
+  grid-area: face;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  overflow: hidden;
+  border-radius: var(--m-round-part);
+  background: var(--bay);
+  box-shadow: var(--bay-line);
+}
+
+.fighter-face .art {
+  width: 100%;
+  height: 100%;
+}
+
+/* The page lays a red pane over whoever has to wait. Here a grille comes down. */
+.waiting .veil {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(115deg, var(--veil-line) 0 2px, var(--veil) 2px 9px);
+}
+
+.fighter h3 {
+  grid-area: name;
+  padding-block-start: 3px;
+  font-size: 16px;
+}
+
+.fighter-state {
+  grid-area: state;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-dim);
+  font-size: 14px;
+  font-weight: 560;
+}
+
+.ready .fighter-state {
+  color: var(--m-accent);
+}
+
+.waiting .fighter-state {
+  color: var(--m-warn);
+}
+
+.fighter-health {
+  grid-area: health;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding-block-start: 5px;
+}
+
+.fighter-keys {
+  grid-area: keys;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-block-start: 9px;
+}
+
+.fighter-keys :is(button, a) {
+  padding-inline: 13px;
+}
+
+.weapon {
+  align-items: center;
+  min-height: 92px;
+  padding: 8px 18px 8px 8px;
+}
+
+.weapon + .weapon {
+  box-shadow: 0 -1px 0 var(--m-rule);
+}
+
+.weapon-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--art);
+  height: 76px;
+  overflow: hidden;
+  border-radius: var(--m-lens-round);
+  background: var(--bay);
+  box-shadow: var(--bay-line);
+}
+
+.weapon-art .art {
+  width: 100%;
+  height: 100%;
+}
+
+.weapon-art.pair {
+  grid-template-columns: 1fr 1fr;
+}
+
+.weapon h4 {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.weapon-given {
+  color: var(--m-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.weapon-facts {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.weapon-facts span:not(:last-child)::after {
+  content: ', ';
+}
+
+.readout {
+  display: grid;
+  gap: 5px;
+}
+
+.readout dt {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.readout dd {
+  font-size: 18px;
+  font-weight: 620;
+  line-height: 22px;
+}
+
+.unread dd {
+  color: var(--m-dim);
+}
+
+.readout-bar {
+  height: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--unlit) calc(var(--from) * 100%),
+    var(--m-gauge) 0 calc(var(--to) * 100%),
+    var(--unlit) 0
+  );
+}
+
+/* A short scale is cut into points, so every figure can be counted. */
+.cells .readout-bar {
+  mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(100% / var(--max) - 2px),
+    transparent 0 calc(100% / var(--max))
+  );
+}
+
+.unarmed-words {
+  align-self: center;
+  padding: 18px;
+  color: var(--m-dim);
+}
+
+/* Less room: the instruments move below the weapon and carry their own names. */
+@container deck (width < 1040px) {
+  .arsenal {
+    --who: 232px;
+    --art: 64px;
+
+    padding-block-start: 12px;
+  }
+
+  .heads {
+    display: none;
+  }
+
+  .weapon {
+    grid-template: 'art name' auto 'read read' auto / var(--art) minmax(0, 1fr);
+    align-content: center;
+    gap: 9px 14px;
+    padding: 9px 14px 12px 9px;
+  }
+
+  .weapon-art {
+    height: 56px;
+  }
+
+  .weapon > .readouts {
+    grid-area: read;
+    gap: 9px 14px;
+  }
+
+  .readout {
+    grid-template-rows: 1fr auto auto;
+    gap: 2px;
+  }
+
+  .readout dt {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    align-self: end;
+    color: var(--m-dim);
+    font-size: 12px;
+  }
+
+  .readout-bar {
+    margin-block-start: 2px;
+  }
+}
+
+@container deck (width < 780px) {
+  .targets {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    padding-block: 14px 24px;
+  }
+
+  .target {
+    grid-row: auto;
+  }
+
+  .fighter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fighter-who {
+    grid-template: 'face name state' auto 'face health health' auto 'keys keys keys' auto / 72px minmax(
+        0,
+        1fr
+      ) auto;
+    padding: 8px 14px 10px 8px;
+  }
+
+  .fighter-face {
+    width: 72px;
+    height: 72px;
+  }
+
+  .fighter-state {
+    padding-block-start: 3px;
+  }
+
+  .weapons {
+    box-shadow: 0 -1px 0 var(--m-rule);
+  }
+
+  .lock-bar {
+    gap: 10px;
+  }
+
+  .briefing {
+    flex: 0 1 auto;
+    max-width: 200px;
+    font-size: 13px;
+  }
+
+  .fire {
+    min-width: 164px;
+  }
+
+  .arms .tokens {
+    flex: 1 1 100px;
+  }
+
+  .token small {
+    display: none;
+  }
+}
+
+@container deck (width < 620px) {
+  .sights-head {
+    gap: 8px 12px;
+  }
+
+  .sights-head .text-field {
+    order: 3;
+    flex: 1 1 100%;
+    height: 44px;
+  }
+
+  .friendlies {
+    margin-inline-start: auto;
+  }
+
+  .show-all {
+    display: none;
+  }
+
+  .targeting .figure {
+    min-width: 0;
+  }
+
+  .friendlies > span {
+    order: -1;
+  }
+
+  .order {
+    order: 4;
+    flex: 1 1 100%;
+  }
+
+  .order button {
+    flex: 1;
+    padding-inline: 6px;
+  }
+
+  :is(.sights-head, .target-keys, .fighter-keys) :is(button, a) {
+    min-height: 44px;
+  }
+
+  .range-line {
+    gap: 12px;
+  }
+
+  .readouts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* How many, who, then the two keys within reach of a thumb. */
+  .lock-bar {
+    display: grid;
+    grid-template: 'tally tokens' auto 'brief brief' auto 'clear fire' auto / auto minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  .arms .tokens {
+    grid-area: tokens;
+  }
+
+  .briefing {
+    grid-area: brief;
+    max-width: none;
+    text-align: start;
+  }
+
+  .briefing .warning {
+    justify-content: start;
+  }
+
+  .briefing:empty {
+    display: none;
+  }
+
+  .clear {
+    grid-area: clear;
+    min-height: 46px;
+  }
+
+  .fire {
+    grid-area: fire;
+    min-height: 46px;
+  }
+
+  .target {
+    scroll-margin-block: 12px 190px;
+  }
+}
+
+/* A low window, or one that is zoomed in: the cards come first. */
+@media (height < 480px) {
+  .sights {
+    padding-block: 2px 6px;
+  }
+
+  .range-line {
+    margin-block-start: -4px;
+  }
+
+  .few .target-panel {
+    grid-template-columns: 122px minmax(0, 1fr) auto 42px;
+  }
+
+  .few .target-health {
+    padding-block: 7px 6px;
+  }
+
+  .lock-bar {
+    min-height: 54px;
+    padding-block: 5px 7px;
+  }
+
+  .fire {
+    min-height: 40px;
+  }
+
+  .nobody {
+    padding-block: 14px;
+  }
+
+  .scope-glass.empty {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reticle {
+    transition: color 160ms ease-out;
+  }
+
+  .scope:hover .reticle {
+    transition-duration: 0s;
+  }
+
+  .gauge-fill {
+    transition: width 240ms var(--m-settle);
+  }
+
+  /* The corners close on whoever was just chosen, and one band of light crosses the card. */
+  .target.fresh::after {
+    animation: lock-on 260ms var(--m-settle);
+  }
+
+  .fresh .target-panel {
+    animation: sweep 420ms ease-out;
+  }
+
+  .blip.fresh {
+    animation: blip-lock 260ms var(--m-settle);
+  }
+
+  .lock-bar.rising {
+    animation: rise 200ms var(--m-settle);
+  }
+}
+
+@keyframes lock-on {
+  from {
+    inset: -20px;
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-image: linear-gradient(
+      100deg,
+      transparent 40%,
+      color-mix(in srgb, var(--m-accent) 30%, transparent) 50%,
+      transparent 60%
+    );
+    background-position: 140% 0;
+    background-size: 260% 100%;
+  }
+
+  to {
+    background-image: linear-gradient(
+      100deg,
+      transparent 40%,
+      color-mix(in srgb, var(--m-accent) 30%, transparent) 50%,
+      transparent 60%
+    );
+    background-position: -40% 0;
+    background-size: 260% 100%;
+  }
+}
+
+@keyframes blip-lock {
+  from {
+    background-color: var(--m-accent);
+  }
+}
+
+@keyframes rise {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(-30px 0 0);
+  }
+}

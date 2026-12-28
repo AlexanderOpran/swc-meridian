@@ -5,8 +5,26 @@ const svgNamespace = 'http://www.w3.org/2000/svg'
 // cloneNode(true) carries decoration but drops listeners. Identity tells a
 // sorted/moved native row from a new copy that needs a fresh attachment.
 const originals = new WeakSet<Element>()
-const annotations = ['aria-label', 'role'] as const
-const marks = new Set(['owned', 'inspecting', 'filtered', 'match', 'browsing', 'detail'])
+const annotations = ['aria-label', 'role', 'title'] as const
+const marks = new Set([
+  'owned',
+  'item',
+  'inspecting',
+  'sighted',
+  'filtered',
+  'match',
+  'browsing',
+  'searching',
+  'recall',
+  'held',
+  // Grid lines on the stowage plan
+  'column',
+  'columns',
+  'row',
+  'span',
+  'width',
+  'order',
+])
 let markedSelector = ''
 
 function discardCopy(element: Element) {
@@ -136,6 +154,32 @@ export function restorePosition(saved: ReturnPoint, target: HTMLElement | null) 
     }
   }
   window.scrollTo({ top, left: saved.left, behavior: 'instant' })
+}
+
+/**
+ * What the player was reading stays at the same height while Meridian mounts or leaves.
+ * The browser can't anchor that itself: for a moment the page is much shorter.
+ */
+export function holdView(): () => void {
+  const { scrollX: left, scrollY: top } = window
+  if (!top) return () => {}
+  let landmark: { row: HTMLElement; offset: number } | undefined
+  for (const row of document.querySelectorAll<HTMLElement>('tr.inventory_entity_row')) {
+    const box = row.getBoundingClientRect()
+    if (!box.height || box.bottom <= 0 || box.top >= innerHeight) continue
+    const better =
+      !landmark ||
+      (landmark.offset < 0 ? box.top > landmark.offset : box.top >= 0 && box.top < landmark.offset)
+    if (better) landmark = { row, offset: box.top }
+  }
+  return () => {
+    const now = landmark?.row.getBoundingClientRect()
+    window.scrollTo({
+      left,
+      top: now?.height && landmark ? window.scrollY + now.top - landmark.offset : top,
+      behavior: 'instant',
+    })
+  }
 }
 
 export function createSurface(tag: string, css: string): Surface {

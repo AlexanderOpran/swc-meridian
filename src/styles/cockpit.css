@@ -1,0 +1,1378 @@
+@import url('./field.css');
+
+.cockpit {
+  --glass-edge:
+    inset 0 2px 8px rgb(0 4 9 / 72%), inset 0 0 0 1px rgb(190 236 230 / 16%), var(--m-lift);
+  --mood: 0.62;
+  --mood-tone: saturate(1.1) brightness(0.72);
+  --cowl: #10212d;
+  --cowl-edge: inset 0 1px 0 rgb(170 222 216 / 34%), 0 -14px 26px -14px rgb(0 5 10 / 85%);
+  --sky:
+    radial-gradient(46% 78% at 100% 66%, rgb(94 190 176 / 22%), transparent),
+    radial-gradient(58% 90% at 56% 74%, rgb(28 92 104 / 42%), transparent),
+    linear-gradient(180deg, #0d1c28, #0a1620 70%, var(--m-ink));
+  --ink: var(--m-ink);
+  --bead: round;
+  --map-line: rgb(4 12 18 / 34%);
+  --map-tone: saturate(0.74) brightness(0.92);
+  --aim: #a6f5e0;
+
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 114px);
+}
+
+:host([data-meridian-theme='daywatch']) .cockpit {
+  --glass-edge: 0 0 0 5px #fff, 0 0 0 6px var(--m-plate-edge), var(--m-lift);
+  --mood: 0.5;
+  --mood-tone: saturate(0.8) brightness(1.35);
+  --cowl: #fff;
+  --cowl-edge: inset 0 1px 0 #fff, 0 -12px 22px -14px rgb(18 54 53 / 45%);
+  --sky:
+    radial-gradient(44% 76% at 100% 66%, #fffdf2, transparent),
+    radial-gradient(60% 92% at 60% 74%, #cbe7e0, transparent),
+    linear-gradient(180deg, #e9f2ee, #dcebe7 72%, var(--m-ink));
+  --map-line: rgb(255 255 255 / 34%);
+  --map-tone: saturate(0.66) brightness(1.32);
+  --aim: #fff;
+}
+
+:host([data-meridian-theme='eclipse']) .cockpit {
+  --glass-edge:
+    inset 0 2px 8px rgb(0 0 0 / 80%), inset 0 0 0 1px rgb(214 210 255 / 20%), var(--m-lift);
+  --mood: 0.5;
+  --mood-tone: saturate(0.55) brightness(0.62);
+  --cowl: #17171d;
+  --cowl-edge: inset 0 1px 0 rgb(184 178 255 / 34%), 0 -14px 26px -14px rgb(0 0 0 / 90%);
+  --sky:
+    radial-gradient(34% 62% at 100% 66%, rgb(176 160 255 / 30%), transparent),
+    linear-gradient(180deg, #131219, #0d0c14 70%, var(--m-ink));
+  --bead: bevel;
+  --map-tone: saturate(0.42) brightness(0.86);
+  --aim: #c9ccff;
+}
+
+.way {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentcolor 34%, transparent);
+  text-decoration-thickness: 1px;
+}
+
+.way:is(:hover, :focus-visible) {
+  color: var(--m-accent);
+  text-decoration-color: currentcolor;
+}
+
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px var(--pad);
+  background: var(--m-panel);
+  font-weight: 540;
+}
+
+.answer svg {
+  color: var(--tone, var(--m-accent));
+}
+
+.answer.warning {
+  --tone: currentcolor;
+
+  background: var(--m-warning-bg);
+  color: var(--m-warn);
+}
+
+.elsewhere {
+  padding: 0 var(--pad) 24px;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+/* The bridge: the view with the answer in front of it, and the desk below. */
+.bridge {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  gap: 18px 36px;
+  padding: 22px var(--pad) 36px;
+  background: var(--sky);
+}
+
+/* The light of the view falls into the cockpit. It steps back behind the words. */
+.mood {
+  position: absolute;
+  z-index: -1;
+  inset: -80px;
+  width: calc(100% + 160px);
+  max-width: none;
+  height: calc(100% + 160px);
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: blur(54px) var(--mood-tone);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 40%), rgb(0 0 0 / 62%) 46%, #000 84%);
+  opacity: var(--mood);
+}
+
+.headline {
+  text-wrap: balance;
+  font-size: 40px;
+  font-weight: 620;
+  letter-spacing: -0.036em;
+  line-height: 1.1;
+}
+
+.time {
+  margin-block-start: 6px;
+  color: var(--m-text);
+  font-size: 26px;
+  font-weight: 480;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.word {
+  margin-block-start: 6px;
+  color: var(--m-soft);
+}
+
+.window {
+  position: relative;
+  overflow: hidden;
+  grid-area: 1 / 2 / span 2;
+  width: 272px;
+  aspect-ratio: 1;
+  border-radius: var(--m-round);
+  background: var(--m-well);
+}
+
+.window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--glass-edge);
+}
+
+:host([data-meridian-theme='daywatch']) .window {
+  overflow: visible;
+}
+
+.window .art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.scope {
+  grid-area: 1 / 2 / span 2;
+  width: 320px;
+}
+
+.scope.below {
+  width: clamp(320px, min(38cqi, 100dvh - 340px), 560px);
+}
+
+.survey .ground-field {
+  justify-content: start;
+}
+
+.scope.below .ground-field {
+  overflow: clip;
+  border-radius: var(--m-round);
+  background: var(--m-plate, var(--m-panel));
+}
+
+.scope .ground-map {
+  width: 100%;
+}
+
+.survey .ground-map {
+  width: calc(var(--side) + 56px);
+}
+
+.scope.below .ground-map {
+  padding-block-start: 6px;
+}
+
+.scope-off {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  color: var(--m-dim);
+}
+
+/* From the widest place to the craft, then on to where it is bound. */
+.line {
+  align-self: end;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  max-width: 1040px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+  padding-block-start: 38px;
+  padding-inline-end: 14px;
+}
+
+/* The stretch to the next stop. What lies around the craft is drawn through, the way is not. */
+.stop:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset: 14px 0 auto 6px;
+  height: 2px;
+  background: color-mix(in srgb, var(--m-accent) 62%, var(--ink));
+}
+
+.stop.craft::before {
+  margin-inline: 36px 4px;
+  background: repeating-linear-gradient(90deg, var(--m-accent) 0 9px, transparent 9px 16px);
+}
+
+.stop-mark {
+  position: absolute;
+  inset: 9px auto auto 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--m-accent);
+  border-radius: 50%;
+  corner-shape: var(--bead);
+  background: var(--ink);
+}
+
+.stop:is(.craft, .goal) .stop-mark {
+  inset-block-start: 5px;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+}
+
+.stop.goal .stop-mark {
+  inset: 2px auto auto -2px;
+}
+
+.stop-label {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.stop-name {
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 590;
+  letter-spacing: -0.018em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.stop-at {
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.goal .stop-name {
+  color: var(--m-accent);
+}
+
+.craft-mark {
+  display: block;
+}
+
+.mark-body {
+  fill: var(--m-needle);
+}
+
+.mark-shade {
+  fill: color-mix(in srgb, var(--m-needle) 45%, var(--m-accent));
+}
+
+/* Below lies the desk. Its front edge curves like a cowl in front of the view. */
+.desk {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 22px clamp(24px, 3cqi, 56px);
+  margin-block-start: -12px;
+  padding: 22px var(--pad) 40px;
+  border-radius: 50% 50% 0 0 / 14px;
+  background: linear-gradient(180deg, var(--cowl), var(--m-ink) 150px);
+  box-shadow: var(--cowl-edge);
+}
+
+:host([data-meridian-theme='eclipse']) .desk {
+  border-radius: var(--m-round-top);
+}
+
+.cockpit h2:where(:not(.headline)) {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.condition,
+.cargo,
+.arms,
+.other,
+.ship {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.condition {
+  grid-area: 1 / 1;
+}
+
+.cargo {
+  grid-area: 1 / 2 / span 2;
+}
+
+.ship {
+  grid-area: 1 / 3 / span 2;
+}
+
+.arms {
+  grid-area: 2 / 1;
+}
+
+.guards,
+.motion {
+  display: grid;
+  gap: 14px clamp(12px, 1.2cqi, 28px);
+}
+
+.guards {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+
+.motion {
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+}
+
+.gauge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-content: start;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.gauge-name {
+  color: var(--m-soft);
+}
+
+.gauge-value {
+  color: var(--m-dim);
+  white-space: nowrap;
+}
+
+.gauge-now {
+  color: var(--m-text);
+  font-weight: 600;
+}
+
+.guards .gauge-now {
+  font-size: 18px;
+  letter-spacing: -0.018em;
+}
+
+.motion .gauge-name {
+  white-space: nowrap;
+}
+
+.motion .gauge {
+  grid-template-columns: 1fr;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.motion .gauge-now {
+  font-size: 15px;
+}
+
+.gauge-bar {
+  --mark: var(--m-control);
+
+  position: relative;
+  grid-column: 1 / -1;
+  height: 13px;
+  opacity: 0.999;
+}
+
+/* A scale. What is there is lit, and the needle stands at its end. */
+.gauge-bar::before,
+.gauge-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-block-end: 1.5px solid var(--mark);
+  background:
+    linear-gradient(90deg, var(--mark) 1.5px, transparent 0) 0 100% / 30px 100% repeat-x,
+    linear-gradient(90deg, var(--mark) 1.5px, transparent 0) 0 100% / 6px 52% repeat-x;
+  opacity: 0.55;
+}
+
+.gauge-fill::before {
+  border-block-end-width: 2.5px;
+  opacity: 1;
+}
+
+.motion .gauge-bar {
+  height: 7px;
+}
+
+.motion .gauge-bar::before,
+.motion .gauge-fill::before {
+  background: linear-gradient(90deg, var(--mark) 1.5px, transparent 0) 0 100% / 6px 100% repeat-x;
+}
+
+:host([data-meridian-theme='daywatch']) .gauge-bar::before,
+:host([data-meridian-theme='daywatch']) .gauge-fill::before {
+  rotate: x 180deg;
+}
+
+:host([data-meridian-theme='eclipse']) .gauge-bar {
+  transform: skewX(-24deg);
+}
+
+.gauge-fill {
+  --mark: var(--m-gauge);
+
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.gauge-fill::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0 0 auto;
+  width: 2px;
+  background: var(--m-needle);
+}
+
+.gauge.low .gauge-now {
+  color: var(--m-warn);
+}
+
+.gauge.low .gauge-fill {
+  --mark: var(--m-warn);
+}
+
+.gauge-left {
+  grid-column: 1 / -1;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.gauge-left b {
+  color: var(--m-soft);
+  font-weight: 560;
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  color: var(--m-soft);
+  font-size: 13px;
+  list-style: none;
+}
+
+/* A word and its value on one line, for what has no scale. */
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(84px, 0.7fr) minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: baseline;
+  padding-block: 6px;
+  border-block-start: 1px solid var(--m-rule);
+}
+
+.facts dt {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.facts dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.ship header {
+  display: flex;
+  gap: 14px;
+}
+
+.ship header > div {
+  min-width: 0;
+}
+
+.ship-type {
+  margin-block-start: 2px;
+  color: var(--m-soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.ship .ship-id {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.ship-art {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--m-round-part);
+  background: var(--m-well);
+}
+
+.arms ul {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weapon {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.weapon b {
+  font-weight: 580;
+}
+
+.weapon-art {
+  width: 28px;
+  height: 28px;
+  border-radius: calc(var(--m-round-part) / 2);
+}
+
+.weapon-count {
+  color: var(--m-accent);
+  font-size: 16px;
+  font-weight: 620;
+}
+
+.arms li dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 6px 14px;
+  margin-block-start: 8px;
+}
+
+.arms li dt {
+  color: var(--m-dim);
+  font-size: 12px;
+}
+
+.arms li dd {
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+/* The planner: the map and the plan side by side, the present course above both. */
+
+/* The plan always has room for its lists. The map takes what is left. */
+.planner {
+  --side: round(
+    down,
+    min(100cqi - 2 * var(--pad) - 672px, clamp(320px, 100dvh - 320px, 640px)),
+    var(--columns, 1) * 1px
+  );
+
+  display: grid;
+  grid-template-columns: fit-content(calc(100% - 588px)) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 12px;
+  padding: 4px var(--pad) 40px;
+}
+
+.answer + .planner {
+  padding-block-start: 12px;
+}
+
+.present {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  padding: 9px 16px;
+  border-radius: var(--m-round-part);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.present b {
+  color: var(--m-text);
+  font-weight: 590;
+}
+
+.present-goal b {
+  color: var(--m-accent);
+}
+
+.present .craft-mark {
+  margin-inline-end: -10px;
+}
+
+.present-way {
+  font-size: 15px;
+}
+
+.present-spot {
+  margin-inline-start: auto;
+}
+
+.present-spot.alone {
+  margin-inline-start: 0;
+}
+
+.survey,
+.plan,
+.setting {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--m-round);
+  background: var(--m-plate);
+  box-shadow: var(--m-cast);
+}
+
+.survey {
+  grid-row: 2 / span 2;
+  gap: 10px;
+}
+
+.survey > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  min-height: 34px;
+}
+
+/* Three keys in one row. Only one of them is on. */
+.travel {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.travel .key {
+  min-height: 46px;
+  gap: 10px;
+}
+
+.views {
+  display: flex;
+  gap: 4px;
+}
+
+.views .key {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+
+.chart {
+  display: grid;
+  justify-content: start;
+}
+
+.chart.numbered {
+  grid-template-columns: 28px auto;
+  grid-template-rows: 28px auto;
+}
+
+.scope .chart {
+  --side: round(down, 292px, var(--columns) * 1px);
+}
+
+.sheet {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  grid-area: 2 / 2;
+  width: var(--side);
+  aspect-ratio: var(--columns) / var(--rows);
+  border-radius: 0 0 var(--m-key-round);
+  background: var(--m-well);
+}
+
+.edge {
+  display: grid;
+  color: var(--m-dim);
+  font-size: 12px;
+}
+
+.edge-x {
+  grid-area: 1 / 2;
+  grid-template-columns: repeat(var(--columns), 1fr);
+}
+
+.edge-y {
+  grid-area: 2 / 1;
+  grid-template-rows: repeat(var(--rows), 1fr);
+}
+
+.edge > span {
+  display: grid;
+  place-items: center;
+}
+
+.edge .near {
+  color: var(--m-text);
+}
+
+.edge .key {
+  min-height: 0;
+  margin: 1px;
+  padding: 0;
+  border-radius: min(var(--m-lens-round), 6px);
+  font-size: 12px;
+}
+
+.edge-x .key {
+  margin-block: 0 4px;
+}
+
+.edge-y .key {
+  margin-inline: 0 4px;
+}
+
+.tile {
+  position: absolute;
+}
+
+/* The game's own ground, in the light of the watch. */
+:is(.tile-ground, .tile-site) {
+  filter: var(--map-tone);
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--map-line) 1px, transparent 0) 0 0 / 100% calc(100% / var(--rows)),
+    linear-gradient(90deg, var(--map-line) 1px, transparent 0) 0 0 / calc(100% / var(--columns))
+      100%;
+}
+
+.reach {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.reach path {
+  fill: none;
+  stroke: rgb(255 255 255 / 86%);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.reach .reach-under {
+  stroke: rgb(0 5 10 / 60%);
+  stroke-width: 4;
+}
+
+.square {
+  position: absolute;
+}
+
+.look {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 62%);
+}
+
+/* The pin sits on the corner of its square, so it never covers a ship that is there. */
+.aim {
+  box-shadow:
+    0 0 0 1px rgb(0 5 10 / 70%),
+    inset 0 0 0 2px var(--aim);
+}
+
+.aim .pin {
+  position: absolute;
+  z-index: 1;
+  inset: -10px -10px auto auto;
+}
+
+.cross {
+  position: absolute;
+  background: linear-gradient(var(--aim), var(--aim));
+  opacity: 0.5;
+}
+
+.across {
+  inset: 50% 100% auto auto;
+  width: var(--side);
+  height: 1px;
+}
+
+.down {
+  inset: auto auto 100% 50%;
+  width: 1px;
+  height: var(--side);
+}
+
+.legend {
+  display: flex;
+  grid-area: 3 / 2;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  min-height: 30px;
+  padding-block-start: 6px;
+  color: var(--m-soft);
+  font-size: 13px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend .craft-mark {
+  width: 22px;
+  height: 13px;
+}
+
+.legend .legend-look {
+  margin-inline-start: auto;
+  color: var(--m-text);
+  font-weight: 560;
+}
+
+.map-off {
+  display: grid;
+  place-items: center;
+  width: min(100%, 420px);
+  min-height: 260px;
+  padding: 20px;
+  border-radius: var(--m-round-part);
+  background: var(--m-well);
+  color: var(--m-dim);
+}
+
+.map-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--m-warn);
+  font-size: 13px;
+}
+
+.busy .sheet {
+  opacity: 0.5;
+}
+
+.plan {
+  gap: 14px;
+  padding-inline: 20px;
+}
+
+.plan > h2 {
+  align-content: center;
+  min-height: 34px;
+}
+
+.travel-mark path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.travel-mark .travel-air {
+  stroke-dasharray: 0.1 3.6;
+}
+
+.travel-mark .travel-end {
+  fill: currentcolor;
+  stroke: none;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: fit-content(180px) 92px 92px auto minmax(0, 1fr);
+  gap: 8px 10px;
+}
+
+.level {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.level-name {
+  padding-inline-end: 6px;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.or {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.number,
+.list {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+
+.number > span {
+  position: absolute;
+  inset-inline-start: 11px;
+  color: var(--m-dim);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.list {
+  grid-column: 5;
+}
+
+.level-name + .list {
+  grid-column: 2 / -1;
+}
+
+.list svg {
+  position: absolute;
+  inset-inline-end: 11px;
+  color: var(--m-dim);
+  pointer-events: none;
+}
+
+.cockpit :is(input, select) {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--m-key-round);
+  background: var(--m-sunk);
+  box-shadow: var(--m-sunk-rim);
+  color: var(--m-text);
+}
+
+.cockpit input {
+  appearance: textfield;
+  padding-inline-start: 28px;
+  font-weight: 560;
+}
+
+.cockpit input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.cockpit input[aria-invalid] {
+  box-shadow: inset 0 0 0 1.5px var(--m-warn-line);
+}
+
+.cockpit select {
+  appearance: none;
+  padding-inline-end: 34px;
+  text-overflow: ellipsis;
+}
+
+.cockpit :is(input, select):disabled {
+  opacity: 0.58;
+}
+
+/* What will be sent stands right above the key that sends it. */
+.decide {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 2px;
+  margin-inline: -20px;
+  padding: 16px 20px 6px;
+  border-block-start: 1px solid var(--m-rule);
+}
+
+.target {
+  display: flex;
+  gap: 12px;
+}
+
+.target p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 18px;
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.target-kind {
+  flex-basis: 100%;
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+
+.target.ready .target-kind {
+  color: var(--m-accent);
+}
+
+.target span b {
+  color: var(--m-text);
+  font-weight: 580;
+}
+
+.gaps {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--m-warn);
+  font-size: 14px;
+  font-weight: 540;
+}
+
+.keys {
+  display: flex;
+  gap: 10px;
+}
+
+.setting {
+  grid-column: 2;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 270px);
+  gap: 8px 16px;
+  align-items: center;
+  align-self: start;
+  padding: 14px 20px 16px;
+}
+
+.setting .list {
+  grid-column: auto;
+}
+
+.setting p {
+  grid-column: 1 / -1;
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+@container (width >= 1500px) {
+  .scene {
+    padding-block: 30px 44px;
+  }
+
+  .headline {
+    font-size: 54px;
+  }
+
+  .window {
+    width: 380px;
+  }
+
+  .stop-name {
+    font-size: 20px;
+  }
+
+  .line {
+    max-width: 1240px;
+  }
+}
+
+/* Two columns: how the ship is and what it carries, then its weapons and its people. */
+@container (width < 1250px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .condition {
+    grid-column: 1 / -1;
+  }
+
+  .cargo,
+  .ship,
+  .arms {
+    grid-area: auto;
+  }
+
+  .cargo {
+    grid-row: 2 / span 2;
+  }
+}
+
+@container (width < 1040px) {
+  .planner {
+    --side: round(
+      down,
+      min(100cqi - 2 * var(--pad) - 84px, clamp(320px, 100dvh - 320px, 640px)),
+      1px
+    );
+
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .planner > * {
+    grid-area: auto;
+  }
+
+  .chart,
+  .survey .ground-field {
+    justify-content: center;
+  }
+}
+
+@container (width < 720px) {
+  .scene {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    gap: 18px 16px;
+    padding-block: 16px 34px;
+  }
+
+  .statement {
+    grid-column: 1 / -1;
+  }
+
+  .headline {
+    font-size: 30px;
+  }
+
+  .time {
+    margin-block-start: 3px;
+    font-size: 20px;
+  }
+
+  .window {
+    grid-area: 2 / 2;
+    align-self: start;
+    width: 152px;
+  }
+
+  .scope,
+  .scope.below {
+    grid-area: 3 / 1 / auto / -1;
+    width: auto;
+  }
+
+  /* The line runs down, and the craft with it. */
+  .line {
+    align-self: start;
+    grid-auto-flow: row;
+  }
+
+  .stop {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 10px;
+    align-items: baseline;
+    padding: 0 0 14px 34px;
+  }
+
+  .stop-label {
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+
+  .stop:not(:last-child)::before {
+    inset: 14px auto -8px 12px;
+    width: 2px;
+    height: auto;
+  }
+
+  .stop.craft::before {
+    margin: 22px 0 6px;
+    background: repeating-linear-gradient(var(--m-accent) 0 6px, transparent 6px 11px);
+  }
+
+  .stop-mark {
+    inset: 5px auto auto 7px;
+  }
+
+  .stop.craft .stop-mark {
+    inset: 7px auto auto -4px;
+    rotate: 90deg;
+  }
+
+  .stop.goal .stop-mark {
+    inset: 5px auto auto 0;
+  }
+
+  .stop.goal {
+    padding-block-end: 0;
+  }
+
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .desk > * {
+    grid-area: auto;
+  }
+
+  .guards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .guards .gauge {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+
+  .motion {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 12px;
+  }
+
+  .marks {
+    align-items: center;
+    gap: 0 20px;
+  }
+
+  .marks .way {
+    display: inline-block;
+    padding-block: 12px;
+  }
+
+  .planner {
+    --side: round(down, min(100cqi - 52px, max(320px, 100dvh - 130px)), var(--columns, 1) * 1px);
+
+    gap: 10px;
+    padding-inline: 0;
+  }
+
+  .survey .ground-map {
+    width: calc(var(--side) + 28px);
+  }
+
+  .planner > * {
+    border-radius: 0;
+  }
+
+  .survey,
+  .plan,
+  .setting {
+    padding-inline: var(--pad);
+  }
+
+  .views {
+    flex: 1;
+  }
+
+  .views .key {
+    flex: 1;
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+
+  .present {
+    position: relative;
+    gap: 2px 18px;
+    padding: 10px var(--pad) 10px calc(var(--pad) + 44px);
+  }
+
+  .present .craft-mark {
+    position: absolute;
+    inset: 12px auto auto var(--pad);
+  }
+
+  .present-way {
+    flex-basis: 100%;
+  }
+
+  .present-spot {
+    margin-inline-start: 0;
+  }
+
+  .travel .key {
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 4px 8px;
+  }
+
+  .levels {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1.7fr);
+    gap: 4px 8px;
+  }
+
+  .level {
+    row-gap: 4px;
+  }
+
+  .level + .level {
+    margin-block-start: 8px;
+  }
+
+  .level-name {
+    grid-column: 1 / -1;
+  }
+
+  .list {
+    grid-column: 4;
+  }
+
+  .level-name + .list {
+    grid-column: 1 / -1;
+  }
+
+  .cockpit :is(input, select) {
+    height: 44px;
+  }
+
+  .cockpit input {
+    padding-inline: 24px 4px;
+  }
+
+  .decide {
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+  }
+
+  .keys .primary {
+    flex: 1;
+  }
+
+  .setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

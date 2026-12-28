@@ -89,15 +89,19 @@ for (const name of files) {
       !/fixture|Back to ships|meridian-(?:ship-scope|filters|inspector)|Northline 4/i.test(text),
       'Keep the unverified ship study and sample data out of play',
     )
-    // The horizons must travel with the extension. Never ship preview item pictures.
+    assert(
+      !/production-page/.test(text),
+      'Keep the screen that never met its real page out of play',
+    )
+    // The scenes must travel with the extension. Never ship preview item pictures.
     const vectors = Array.from(
       text.matchAll(/data:image\/svg\+xml,([^"]*?%3c\/svg%3e)/gi),
       ([data]) => decodeURIComponent(data),
     )
-    for (const id of ['flash', 'glint', 'dawn']) {
+    for (const id of ['air', 'halo', 'sea']) {
       assert(
         vectors.some((image) => image.includes(`id='${id}'`)),
-        'Missing bundled horizon: ' + id,
+        'Missing bundled scene: ' + id,
       )
     }
     assert(!/data:image\/(?:webp|jpe?g|png)/i.test(text), 'Unreviewed raster in content script')

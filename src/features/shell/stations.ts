@@ -1,126 +1,340 @@
-// Three layers on a 24-unit plate. A broad hull reads at 18px, a single seam
-// distinguishes the variant and a small lit facet catches the eye on focus.
-export type Station = {
-  outline: string
-  seam: string
-  light: string
-}
+import type { Glyph } from '../../ui/glyph'
 
-const insignia = {
-  Ships: {
-    outline: 'M2 14l5-4 5-7 2 6 6 1 2 4-2 2-7 1-3 3H5l2-4H3z',
-    seam: 'M7 10l5 2 2-3M7 16l5-4 7 1M9 16h4',
-    light: 'M18 10h3l2 4h-3zM6 17l-3 3h2l2-3z',
-  },
-  Vehicles: {
-    outline: 'M2 15v-4l5-2 2-4h7l3 5 3 2v3l-3 2H5z M3 20h5m8 0h5',
-    seam: 'M7 9l12 1M2 12l5 2h10l4-2M6 17v2m12-2v2',
-    light: 'M9 6h6l1 3H8zM3 11h3v2H3zm15 0h3v2h-3z',
-  },
-  Items: {
-    outline: 'M3 6l3-2h12l3 2v12l-3 2H6l-3-2zM3 10h6m6 0h6M9 8h6v5H9z',
-    seam: 'M7 4v4M17 4v4M7 12v5m10-5v5M3 16l4 4m14-4-4 4',
-    light: 'M11 9h2v3h-2zM3 6h3v2H3zm15 0h3v2h-3z',
-  },
-  Droids: {
-    outline: 'M5 10V7l3-4h8l3 4v3l-3 2H8z M7 12l-2 6 4 3h6l4-3-2-6 M4 13l-2 2v3m18-5 2 2v3',
-    seam: 'M5 7h3m8 0h3M10 15h4l-1 3h-2z',
-    light: 'M14 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M3 3h2v4H3z',
-  },
-  Stations: {
-    outline: 'M10 3h4l1 5 6 2v3l-6 2-2 6h-2l-2-6-6-2v-3l6-2z',
-    seam: 'M3 10l7 2h4l7-2M10 8l2-2 2 2M8 15h8',
-    light: 'M11 8h2v4h-2zM1 10h2v3H1zm20 0h2v3h-2z',
-  },
-  Facilities: {
-    outline: 'M2 20h20M4 20V9l4-2v9m0 4V4h8v16m0-10 4 2v8M10 4V2',
-    seam: 'M11 8h2m-2 4h2M4 14h2m12 1h2',
-    light: 'M11 16h2v4h-2zM4 9l4-2v3l-4 2z',
-  },
-  NPCs: {
-    outline: 'M8 4h8l2 4-1 4-5 3-5-3-1-4z M3 21v-3l4-3 5 4 5-4 4 3v3',
-    seam: 'M6 8h12M9 11h6M6 19l2 2m10-2-2 2',
-    light: 'M8 8h8v2H8zM4 7h2v4H4zm14 0h2v4h-2z',
-  },
-  Creatures: {
-    outline: 'M3 16l2-4 4-2 3-4 3 4 4 2 2 4-2 4-7-2-7 2z M3 4l3 4M21 4l-3 4',
-    seam: 'M9 14l3-2 3 2M12 12v3',
-    light: 'M7 2l3 3-2 2zM17 2l-3 3 2 2zM2 8l3 2-2 1zM22 8l-3 2 2 1z',
-  },
-  'Raw Materials': {
-    outline: 'M3 10l6-6 8-1 5 8-5 9-9 1-6-5z',
-    seam: 'M3 10l6 1 6-4 2-4M7 20l2-9m6-4 2 7-1 6m1-6 5-3',
-    light: 'M4 10l5-6 6-1-2 4-4 3z',
-  },
+// Each activity keeps one silhouette in every theme. Read it at 18px first, then add detail.
+const stations = {
   'Room Travel': {
-    outline: 'M3 20V8l5-5h8l5 5v12h-5V9l-2-2h-4L8 9v11z',
-    seam: 'M3 10h5m8 0h5M4 16h3m10 0h3M12 21v-8',
-    light: 'M12 10l-3 6 3-1 3 1z',
+    tone: 'teal',
+    flare: true,
+    base: 'M3 22V6.5L6.8 2h9.4L19 5.2V8h-3V6.6L14.8 5.2H8.4L6.2 7.8V22z',
+    shade: 'M16 16h3v6h-3z M3 19h3.2v3H3z',
+    light: 'M8 8.4l4.4-2.2V22L8 20.2z',
+    lamp: 'M13.6 11h3.6V8.2l5.3 3.8-5.3 3.8V13h-3.6z',
   },
   Equipment: {
-    outline: 'M3 9l4-5h3l2 4 2-4h3l4 5-3 4v7H6v-7z',
-    seam: 'M6 13l2-6m10 6-2-6M6 16h12m-6-8v8',
-    light: 'M8 9l3 2v3l-3-1zm8 0-3 2v3l3-1zM10 17h4v2h-4z',
+    tone: 'mint',
+    base: 'M8.8 3.4L12 6l3.2-2.6 2.4 1.4v6.4l-1.2 2.4v3H7.6v-3L6.4 11.2V4.8z M5.2 3.6v5.8l-3.6.8V6.4L3.4 4z M18.8 3.6v5.8l3.6.8V6.4L20.6 4z M7.6 17.8h8.8l1.4 4.4H6.2z',
+    shade:
+      'M12 6l3.2-2.6 2.4 1.4v6.4l-1.2 2.4v3H12z M18.8 3.6v5.8l3.6.8V6.4L20.6 4z M12 17.8h4.4l1.4 4.4H12z M8.6 13.6H12v1.5H8.6z',
+    light:
+      'M8.8 3.4L12 6v2.4L9 6.4 8 7v4.6L6.4 11.2V4.8z M5.2 3.6v2.6L1.6 8.4v-2L3.4 4z M7.6 17.8H9l-1.4 4.4H6.2z',
+    lamp: 'M13.2 8.4h2.8v2.8h-2.8z',
   },
   Party: {
-    outline: 'M12 2l4 10-4-2-4 2zM5 10l4 10-4-2-4 2zm14 0 4 10-4-2-4 2z',
-    seam: 'M5 5l2-2m10 0 2 2',
-    light: 'M12 4l2 6-2-1-2 1zM11 14h2v6h-2z',
+    tone: 'rose',
+    base: 'M15.4 6.6a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0M5.6 22v-5.4l3-4.4h6.8l3 4.4V22z M6.6 8.6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M1 20v-5.2l1.6-2.6h4.2l-2.4 3.6V20z M22.4 8.6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M23 20v-5.2l-1.6-2.6h-4.2l2.4 3.6V20z',
+    shade:
+      'M12 12.2h3.4l3 4.4V22H12z M12 3.2a3.4 3.4 0 0 1 0 6.8z M23 20v-5.2l-1.6-2.6h-4.2l2.4 3.6V20z M19.9 6.1a2.5 2.5 0 0 1 0 5z',
+    light: 'M8.6 12.2h1.7l-2.9 4.9V22H5.6v-5.4z M1 20v-5.2l1.6-2.6h1.5l-1.5 3V20z',
+    lamp: 'M12 13.8l1.6 1.8L12 19l-1.6-3.4z',
+  },
+  Items: {
+    tone: 'iris',
+    base: 'M8.2 5.2V3L9.7 1.5h4.6L15.8 3v2.2H14V3.7l-.4-.4h-3.2l-.4.4v1.5z M4.6 5.2h14.8L22 7.8v11.3l-2.6 2.6H4.6L2 19.1V7.8z',
+    shade:
+      'M2 11.2h3.4V9h2.7v2.2h7.8V9h2.7v2.2H22v7.9l-2.6 2.6h-2.6v-7.3h-.9v-1.6H8.1v1.6H5.4v-1.6H2z',
+    light: 'M4.6 5.2h11.2L14.2 7H5.4L3.8 8.6v2.6H2V7.8z M2 12.8h1.8v6.9L2 19.1z',
+    lamp: 'M10.3 8.7h3.4v5L12 15.4l-1.7-1.7z',
+  },
+  Ships: {
+    tone: 'blue',
+    flare: true,
+    base: 'M18.3 4.9L16.2 9.9L13.1 14L9.6 17.6L7.5 17.9L5.3 15.7L5.6 13.6L9.2 10.1L13.3 7z M10.6 8.7L2.1 8.6L-0.1 10.8L2.6 12L5.5 13.7z',
+    shade:
+      'M14.5 12.6L14.6 21.1L12.4 23.3L11.2 20.6L9.5 17.7z M18.3 4.9L16.2 9.9L13.1 14L9.6 17.6L7.5 17.9L6.4 16.8z',
+    light: 'M18.3 4.9L13.3 7L9.2 10.1L7.5 11.8L10.7 12.5z M2.1 8.6L10.6 8.7L9.1 10.2L1 9.7z',
+    lamp: 'M4.5 16L7.2 18.7L3.8 19.4z M14.6 8.6L13.6 10.8L11.5 11.7L12.4 9.6z',
+  },
+  Vehicles: {
+    tone: 'copper',
+    base: 'M1.8 15.4V11L4 8.6h4.6L11 5h6.4l3.2 4.2 2 1v5.2z',
+    shade:
+      'M8.2 18.2a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0M15.4 18.2a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0M22.6 18.2a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0 M11.8 6.7h2.3v2.9H9.8z M15.4 6.7h1.2l2.2 2.9h-3.4z M1.8 12.6h20.8V14H1.8z',
+    light:
+      'M4 8.6h4.6L11 5h6.4l1 1.3h-6.8L9.2 9.9H2.8z M6 18.2a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 1 1 2.2 0m7.2 0a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 1 1 2.2 0m7.2 0a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 1 1 2.2 0',
+    lamp: 'M20 10.2h2.6v1.7h-2z',
+  },
+  Droids: {
+    tone: 'rose',
+    base: 'M11.1 1h1.8v2.6h3.1L19.4 7v8.4L16.2 19H7.8l-3.2-3.6V7L8 3.6h3.1z M8.6 20.2h6.8l1.8 2.6H6.8z M1.8 8.4h1.8v5.4H1.8z',
+    shade:
+      'M16 3.6L19.4 7v8.4L16.2 19h-3.4l3-3.4v-2.2h1.6V8h-1.6V6z M20.4 8.4h1.8v5.4h-1.8z M6.6 8h9.2v5.4H6.6z M9.2 15h5.2v1.5H9.2z M12 20.2h3.4l1.8 2.6H12z',
+    light: 'M8 3.6h5.2L11 6H8L6 8v7.2l2 2.2-1 .7-2.4-2.7V7z',
+    lamp: 'M10.9 10.7a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0m5.4 0a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0',
+  },
+  Stations: {
+    tone: 'teal',
+    base: 'M11.3.8h1.4v3h2.5l2.4 3.4h2.8l2.8 3.2-2.8 3.2h-4.6l-1.9 5.2-1.1 4.4h-1.6l-1.1-4.4-1.9-5.2H3.6L.8 10.4l2.8-3.2h2.8l2.4-3.4h2.5z',
+    shade:
+      'M12.7 3.8h2.5l2.4 3.4h-3.8z M3.6 13.6l-1.4-1.6h19.6l-1.4 1.6h-4.6l-1.9 5.2-1.1 4.4H12v-9.6z M6 7.2h12v1.2H6z',
+    light: 'M11.3.8h.9v3h-1.4L9 7.2H6.4l2.4-3.4h2.5z M3.6 7.2H6v1.2H4.8L3 10.4H.8z',
+    lamp: 'M4.4 9.4h2.6v1.5H4.4zm4.2 0h2.6v1.5H8.6zm4.2 0h2.6v1.5h-2.6zm4.2 0h2.6v1.5H17z',
+  },
+  Facilities: {
+    tone: 'mint',
+    base: 'M1.8 22V11.4L7.4 8v14z M8.6 22V4.6L11.6 1.6h4.8V22z',
+    shade: 'M13.6 1.6h2.8V22h-2.8z M17.6 22V9.6l4.6 2.6V22z',
+    light: 'M1.8 11.4L7.4 8v2.6l-5.6 3.4z M8.6 4.6l3-3h2v2.6h-1.2L10.2 6.4V22H8.6z',
+    lamp: 'M11.4 8h1.5v2h-1.5zm0 4h1.5v2h-1.5zm0 4h1.5v2h-1.5z M3.8 16h1.7v2H3.8z M19 14.4h1.6v2H19z',
+  },
+  NPCs: {
+    tone: 'rose',
+    base: 'M8.6 1.8h6.8L19 5.4v5.4l-3.2 3.8H8.2L5 10.8V5.4z M1.8 22.2v-3.6l5.4-3.4 4.8 2.6 4.8-2.6 5.4 3.4v3.6z',
+    shade: 'M15.4 1.8L19 5.4v5.4l-3.2 3.8H12L15.2 11V5z M12 17.8l4.8-2.6 5.4 3.4v3.6H12z',
+    light:
+      'M8.6 1.8h5L11.2 4.6H7.4L6.8 5.2v5.6l1 1.2-1.4 1L5 10.8V5.4z M1.8 18.6l5.4-3.4 1.8 1-5.4 3.4v2.6H1.8z',
+    lamp: 'M6.6 6.8h10.8v2.8l-1.4 1.2H8L6.6 9.6z',
+  },
+  Creatures: {
+    tone: 'mint',
+    base: 'M2.4 1.6L8 6.2h8l5.6-4.6.8 5.6-3.6 4 .4 3.4-4 3.4-.8 3.8H9.6l-.8-3.8-4-3.4.4-3.4-3.6-4z',
+    shade: 'M16 6.2l5.6-4.6.8 5.6-3.6 4 .4 3.4-4 3.4-.8 3.8H12V12z',
+    light: 'M2.4 1.6L8 6.2h3.4L8.4 9.6 5.2 11.2l-3.6-4z',
+    lamp: 'M6.6 11.4l3.6 1.4-.6 1.8-2.4-.8zM17.4 11.4l-3.6 1.4.6 1.8 2.4-.8z',
+  },
+  'Raw Materials': {
+    tone: 'slate',
+    flare: true,
+    base: 'M8 8.2L12.6 1.2l4.6 5.6-2.6 15.4H9.4z M1.4 12.6l4.2-3 2.4 12.6H4.4z M18.4 10.8l3.8 2.6-1.4 6.4-4.6 2.4z',
+    shade: 'M12.6 1.2l4.6 5.6-2.6 15.4H12l1-13.6z M18.4 10.8l3.8 2.6-1.4 6.4-4.6 2.4 2.6-8.4z',
+    light: 'M8 8.2L12.6 1.2l.4 7.4L9.2 11z M1.4 12.6l4.2-3 .6 3.4-3.6 2.4z',
+    lamp: 'M20 2.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z',
   },
   Character: {
-    outline: 'M7 12V8l3-4h4l3 4v4l-3 4h-4zM3 21v-2l5-3m8 0 5 3v2',
-    seam: 'M4 6v5h3m13-5v5h-3M8 17l4 4 4-4',
-    light: 'M7 8h10l-2 3H9z',
+    tone: 'sand',
+    base: 'M12 1.6a5.8 5.8 0 0 1 5.8 5.8v1.8a5.8 5.8 0 0 1-11.6 0V7.4A5.8 5.8 0 0 1 12 1.6z M1.8 22.4v-3.8l5.8-3.6 4.4 3 4.4-3 5.8 3.6v3.8z',
+    shade:
+      'M12 1.6a5.8 5.8 0 0 1 5.8 5.8v1.8a5.8 5.8 0 0 1-3 5.1q1.4-2.4 1-7L14 5.4H9.6L6.2 8.4v-1A5.8 5.8 0 0 1 12 1.6z M12 18l4.4-3 5.8 3.6v3.8H12z',
+    light:
+      'M6.2 8.4l2-1.7q-.6 4.7 1.4 7.9A5.8 5.8 0 0 1 6.2 9.2z M1.8 18.6L7.6 15l1.8 1.2-5.6 3.6v2.6h-2z',
+    lamp: 'M14.6 19h3.8v1.7h-3.8z',
   },
   Faction: {
-    outline: 'M5 3v18M6 4h14l-3 5 3 5H6',
-    seam: 'M2 21h7M8 5v8',
-    light: 'M13 5l1 3 2 1-2 1-1 3-1-3-2-1 2-1z',
+    tone: 'blue',
+    base: 'M3 1.4h2.6v21.2H3z M6.8 3.2h15l-3.4 5.6 3.4 5.6h-15z',
+    shade: 'M14.6 3.2h7.2l-3.4 5.6 3.4 5.6h-7.2z M3 16h2.6v6.6H3z',
+    light: 'M3 1.4h2.6v5H3z M6.8 3.2h7.8L6.8 9z',
+    lamp: 'M11.6 5.4l2.2 3.4-2.2 3.4-2.2-3.4z',
   },
   Credits: {
-    outline: 'M12 2l8 5v10l-8 5-8-5V7z M15 8H9v8h6',
-    seam: 'M7 12h6',
-    light: 'M16 11h2v2h-2zM11 5h2v3h-2zm0 11h2v3h-2z',
+    tone: 'sand',
+    base: 'M8 1.8h8L22.2 8v8L16 22.2H8L1.8 16V8z',
+    shade: 'M22.2 8v8L16 22.2H8l3-3h3.8l4.4-4.4V9.2z M8.4 6h7.2L18 8.4v7.2L15.6 18H8.4L6 15.6V8.4z',
+    light: 'M8 1.8h8l-2.6 2.8H9.2L4.6 9.2v5.4L1.8 16V8z',
+    lamp: 'M15.4 8.2v2h-4.6l-.8.8v2l.8.8h4.6v2H10l-2-2v-3.6l2-2z',
   },
   Market: {
-    outline: 'M4 4h16l2 6v2h-3v8H5v-8H2v-2z',
-    seam: 'M8 5l-1 7m9-7 1 7M5 12h14M9 20v-5h6v5',
-    light: 'M11 4h2v7h-2z',
+    tone: 'sand',
+    base: 'M4.6 2h14.8l2.8 7v2.4h-2.4V22H4.2V11.4H1.8V9z',
+    shade:
+      'M8.6 2h3.4v9.4H7.2V9z M15.4 2h4l2.8 7v2.4h-5V9z M4.2 11.4h15.6v1.8H4.2z M14.2 14.6h3.6V22h-3.6z',
+    light: 'M4.6 2h4L7.2 9v2.4H1.8V9z M12 2h3.4l1.8 7v2.4H12z',
+    lamp: 'M6.2 14.6h6v4.2h-6z',
   },
   Members: {
-    outline: 'M9 3h6l2 4-2 5H9L7 7zM1 21v-4l5-3 6 4 6-4 5 3v4',
-    seam: 'M4 6l-2 2 2 4m16-6 2 2-2 4',
-    light: 'M8 7h8l-1 2H9z',
+    tone: 'slate',
+    base: 'M12 3.4a4 4 0 0 1 4 4v1.8a4 4 0 0 1-8 0V7.4a4 4 0 0 1 4-4z M5 21.6v-4l4.2-3 2.8 2 2.8-2 4.2 3v4z',
+    shade:
+      'M5.8 5.6a3 3 0 0 1 1 .2V11l.6 1.4L4 14.6v4.6H1V15l3-2q-1.6-1-1.6-3V9q0-3.2 3.4-3.4z M18.2 5.6q3.4.2 3.4 3.4v1q0 2-1.6 3l3 2v4.2h-3v-4.6l-3.4-2.2.6-1.4V5.8a3 3 0 0 1 1-.2z M12 16.6l2.8-2 4.2 3v4h-7z',
+    light: 'M12 3.4Q9.8 4.8 9.8 8L8 9V7.4a4 4 0 0 1 4-4z M5 17.6l4.2-3 1.4 1-3.8 3v3H5z',
+    lamp: 'M13.6 18.2h3v1.5h-3z',
   },
   Rules: {
-    outline: 'M5 3h12l2 2v16H5l-2-2V5zM7 3v18M3 17h16',
-    seam: 'M10 8h5m-5 4h3',
-    light: 'M14 3h3v6l-1.5-1L14 9z',
+    tone: 'slate',
+    flare: true,
+    base: 'M1.8 4.2h6.4L11.3 6v15.8l-3.1-1.6H1.8z M22.2 4.2h-6.4L12.7 6v15.8l3.1-1.6h6.4z',
+    shade: 'M22.2 4.2h-6.4L12.7 6v15.8l3.1-1.6h6.4z M4 8.4h4.6v1.5H4zm0 3.6h4.6v1.5H4z',
+    light: 'M1.8 4.2h6.4L11.3 6v2.2L8.2 6.6H4.2V20.2H1.8z',
+    lamp: 'M15.6 2h4v9.4l-2-1.8-2 1.8z',
   },
+  // A camp fire, where everyone meets. Places already own the planets.
   Community: {
-    outline: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M5 7l13 11 M6 18 18 6',
-    seam: 'M3 12h18',
-    light: 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+    tone: 'copper',
+    base: 'M13 .8l.2 4 4.6 4.4 1.8 4-1.8 3.8-3 1.2H9.2L6 16.8l-1.8-3.8.8-4 2.6-3 1.6 2.4L10 5z M1.6 17.4L22.4 21 22 23.4 1.2 19.8z M22.4 17.4l.4 2.4-3.7.6L12 19.2z M4.9 20.4l-3.7.7.4 2.4L12 21.7z',
+    shade:
+      'M13 .8l.2 4 4.6 4.4 1.8 4-1.8 3.8-3 1.2h-2l3-4.4-1.2-4.4-2.6-4z M22.8 19.8l-3.7.6-3.2-.5 6.7-1.2z M4.9 20.4l-3.7.7.4 2.4L12 21.7z',
+    light:
+      'M7.6 6L5 9l-.8 4 2.2 1 .4-3.8L8.6 7.6z M13 .8L10 5l-.6 3L12 5z M1.6 17.4L11 19l-.2 1-9.4-1.6z',
+    lamp: 'M11.6 9.8l2 3-.6 3-1.8 1.2-2-1.2-.4-2.2 1.4-1.2z',
   },
   Chat: {
-    outline: 'M5 4h14l3 4v6l-3 3h-6l-6 4v-4H5l-3-3V8z',
-    seam: 'M6 10v2m12-2v2M9 8v6m6-6v6',
-    light: 'M11 6h2v10h-2z',
+    tone: 'teal',
+    base: 'M5.4 2.8h13.2L22.2 6.4v7.2l-3.6 3.6h-6.4L6.6 22v-4.8H5.4l-3.6-3.6V6.4z',
+    shade: 'M18.6 2.8l3.6 3.6v7.2l-3.6 3.6h-6.4L6.6 22v-2.4l4.8-4.6h6l2.4-2.4V4z',
+    light: 'M5.4 2.8h9L12.2 5H6.4L4 7.4v5.2L1.8 13.6V6.4z',
+    lamp: 'M6.6 8.8h1.7v2.6H6.6zm3 -1.8h1.7v6.2H9.6zm3 1h1.7v4.2h-1.7zm3 1h1.7v2.2h-1.7z',
+  },
+  Cockpit: {
+    tone: 'blue',
+    base: 'M6.2 3h11.6L22.4 11v6.2L19 21.6H5L1.6 17.2V11z',
+    shade: 'M7.4 5.2H11v6H4.2z M13 5.2h3.6l3.2 6H13z M1.6 13.4h20.8v3.8L19 21.6H5L1.6 17.2z',
+    light: 'M6.2 3h11.6l-.8 1.2H6.9L2.8 11.4v2H1.6V11z M7.4 5.2h1.9L6.2 11.2h-2z',
+    lamp: 'M8.6 15.2h6.8v1.7H8.6z M10.8 18.2h2.4v1.5h-2.4z',
+  },
+  Scanner: {
+    tone: 'blue',
+    base: 'M22.6 12a10.6 10.6 0 1 1-21.2 0 10.6 10.6 0 1 1 21.2 0',
+    shade: 'M12 12L19.5 4.5A10.6 10.6 0 0 1 12 22.6z',
+    light:
+      'M12 1.4v2.2A8.4 8.4 0 0 0 3.6 12H1.4A10.6 10.6 0 0 1 12 1.4z M11.2 5.6h1.6V12h-1.6z M12 11.1L18.6 4.4l1 1L12.9 12z',
+    lamp: 'M9.4 8.2a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 1 1 3.8 0 M17.4 15.6a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0',
+  },
+  'Ground Travel': {
+    tone: 'teal',
+    base: 'M12 1.2A6.8 6.8 0 0 1 18.8 8q0 4.4-6.8 11.2Q5.2 12.4 5.2 8A6.8 6.8 0 0 1 12 1.2z M5.4 15.2l2 2.3-2.6 1.6L12 22l7.2-2.9-2.6-1.6 2-2.3 4.6 3.5v1.1L12 23.6 .8 19.8v-1.1z',
+    shade:
+      'M12 1.2A6.8 6.8 0 0 1 18.8 8q0 4.4-6.8 11.2z M18.6 15.2l4.6 3.5v1.1L12 23.6V22l7.2-2.9-2.6-1.6z',
+    light: 'M12 1.2A6.8 6.8 0 0 0 5.2 8q0 1.2.6 2.6l2-1Q6.8 5 12 3z',
+    lamp: 'M14.9 8a2.9 2.9 0 1 1-5.8 0 2.9 2.9 0 1 1 5.8 0',
+  },
+  'Travel Planner': {
+    tone: 'blue',
+    flare: true,
+    base: 'M10.4 17.6a4.6 4.6 0 1 1-9.2 0 4.6 4.6 0 1 1 9.2 0 M23 8.4a5.4 5.4 0 1 1-10.8 0 5.4 5.4 0 1 1 10.8 0',
+    shade:
+      'M9.2 14.4a4.6 4.6 0 0 1-6.6 6.4q6-.6 6.6-6.4z M21.4 4.6a5.4 5.4 0 0 1-7.6 7.6q6.8-.8 7.6-7.6z',
+    light:
+      'M5.8 13a4.6 4.6 0 0 0-4.5 5.4q1-4 4.5-5.4z M17.6 3a5.4 5.4 0 0 0-5.3 6.3q1.2-4.8 5.3-6.3z',
+    lamp: 'M2.9 11Q3.6 5.2 8.4 3.4L7.8 1.6l4.8 1.2-2.5 4.2-.7-1.7Q5.7 6.8 5.1 11z',
+  },
+  Messages: {
+    tone: 'blue',
+    base: 'M2.4 4.4h19.2L23 5.8v12.8l-1.8 1.8H2.8L1 18.6V5.8z',
+    shade: 'M1 18.6l7.8-6.4L12 14.6l3.2-2.4L23 18.6l-1.8 1.8H2.8z M23 7.2v9.6l-6.6-5.4z',
+    light: 'M2.4 4.4h19.2L23 5.8 12 13.6 1 5.8z',
+    lamp: 'M14.6 11.2a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 1 1 5.2 0',
+  },
+  Events: {
+    tone: 'teal',
+    base: 'M22.4 12a10.4 10.4 0 1 1-20.8 0 10.4 10.4 0 1 1 20.8 0',
+    shade: 'M19.6 12a7.6 7.6 0 1 1-15.2 0 7.6 7.6 0 1 1 15.2 0',
+    light: 'M12 1.6A10.4 10.4 0 0 0 1.6 12h2.8A7.6 7.6 0 0 1 12 4.4z',
+    lamp: 'M10.9 6.2h2.2v5.2l4 2.4-1.1 1.9-5.1-3.1z',
+  },
+  Production: {
+    tone: 'copper',
+    base: 'M1.6 2.6h20.8v4.6h-2.6V22h-3.6V7.2H7.8V22H4.2V7.2H1.6z M10.6 7.2h2.8v3.4h2.2v2.2H8.4v-2.2h2.2z M9 15h6v7H9z',
+    shade: 'M12 2.6h10.4v4.6h-2.6V22H18V7.2h-6z M12 10.6h3.6v2.2H12z M12 15h3v7h-3z',
+    light: 'M1.6 2.6h20.8v1.5H1.6z M4.2 7.2h1.5V22H4.2z',
+    lamp: 'M10.2 16.2h3.6v4.6h-3.6z',
   },
   Navigate: {
-    outline: 'M4 9a9 9 0 0 1 12-5m4 11a9 9 0 0 1-12 5M1.5 12H5m14 0h3.5M12 1.5V5m0 14v3.5',
-    seam: 'M4 5l1 1m14 12 1 1',
-    light: 'M20 4l-6 10-10 6 6-10zM12 10l-2 2 2 2 2-2z',
+    tone: 'iris',
+    flare: true,
+    base: 'M12 1.6a10.4 10.4 0 1 0 0 20.8 10.4 10.4 0 1 0 0-20.8M12 4.4a7.6 7.6 0 1 1 0 15.2 7.6 7.6 0 1 1 0-15.2',
+    shade:
+      'M19.4 4.6a10.4 10.4 0 0 1-14.8 14.8l2-2A7.6 7.6 0 0 0 17.4 6.6z M10.4 10.4l3.2 3.2-6.4 3.2z',
+    light: 'M4.6 19.4A10.4 10.4 0 0 1 19.4 4.6l-2 2A7.6 7.6 0 0 0 6.6 17.4z',
+    lamp: 'M18.2 5.8l-4.6 7.8-3.2-3.2z',
   },
   Log: {
-    outline: 'M6 2h13l2 2v17H6a3 3 0 0 1-3-3V5z M3 18q0-3 3-3h15M7 2v13',
-    seam: 'M7 18h10M3 6h3m-3 5h3',
-    light: 'M14 4l1 3 3 1-3 1-1 4-1-4-3-1 3-1z',
+    tone: 'blue',
+    base: 'M5.6 1.6h12.8L21 4.2v18.2H5.6L3 19.8V4.2z',
+    shade: 'M3 19.8q0-2.2 2.6-2.2H21v1.6H6v1.6h15v1.6H5.6z M18.4 1.6L21 4.2v13.4h-2.6z',
+    light: 'M5.6 1.6h1.9v16H5.6Q3 17.6 3 19.8V4.2z',
+    lamp: 'M13 4.6l1.4 3.6L18 9.6l-3.6 1.4L13 14.6 11.6 11 8 9.6l3.6-1.4z',
   },
-} as const satisfies Record<string, Station>
+  'Sim News': {
+    tone: 'sand',
+    base: 'M1.8 3.4h16.4v17.2H4.2l-2.4-2.4z M18.2 8h4v10.2l-2.2 2.4h-1.8z',
+    shade: 'M10 3.4h8.2v17.2H10z M18.2 8h4v10.2l-2.2 2.4h-1.8z',
+    light: 'M1.8 3.4h16.4v2H1.8z',
+    lamp: 'M4.6 7.8h10.8v3.6H4.6z M4.6 13.6h10.8v1.7H4.6z',
+  },
+  GNS: {
+    tone: 'mint',
+    flare: true,
+    base: 'M20.2 14.2a8.2 8.2 0 1 1-16.4 0 8.2 8.2 0 1 1 16.4 0',
+    shade: 'M17.4 8a8.2 8.2 0 0 1-11.2 11.8q11.4-.6 11.2-11.8z M3.8 13.4h16.4V15H3.8z',
+    light: 'M12 6a8.2 8.2 0 0 0-8.2 7.4h3Q7.6 8.6 12 6z',
+    lamp: 'M11 1h2v5.8h-2z M7.2 1.6l1.4 1.2a4.4 4.4 0 0 0 0 3.6L7 7.2a6.4 6.4 0 0 1 .2-5.6z M16.8 1.6a6.4 6.4 0 0 1 .2 5.6l-1.6-.8a4.4 4.4 0 0 0 0-3.6z',
+  },
+  'Inventory Events': {
+    tone: 'iris',
+    base: 'M12 1.6l9.4 4.8v11.2L12 22.4l-9.4-4.8V6.4z',
+    shade: 'M12 11.4l9.4-5v11.2L12 22.4z',
+    light: 'M12 1.6l9.4 4.8-9.4 5-9.4-5z',
+    lamp: 'M5.2 11.2l4 2.1v2.6l-4-2.1z',
+  },
+  'Combat Events': {
+    tone: 'rose',
+    base: 'M2.6 1.8h3.6L20 15.6l1.8 6.2-6.2-1.8L2.6 6.4z M21.4 1.8h-3.6L4 15.6l-1.8 6.2L8.4 20 21.4 6.4z',
+    shade: 'M21.4 1.8v4.6L8.4 20l-6.2 1.8z',
+    light: 'M2.6 1.8h3.6l7.2 7.2-1.6 1.6z',
+    lamp: 'M3.2 13.6l7.2 7.2-1.8 1.8-7.2-7.2z M20.8 13.6l1.8 1.8-7.2 7.2-1.8-1.8z',
+    flare: true,
+  },
+  Journal: {
+    tone: 'copper',
+    base: 'M1.4 4.2q5.4-1.4 10.6 1.6 5.2-3 10.6-1.6v15q-5.4-1.4-10.6 1.4-5.2-2.8-10.6-1.4z',
+    shade: 'M12 5.8q5.2-3 10.6-1.6v15q-5.4-1.4-10.6 1.4z',
+    light: 'M1.4 4.2q5.4-1.4 10.6 1.6v1.8Q6.8 4.6 1.4 6z',
+    lamp: 'M4 9.4q3.2-.4 5.6.8V12Q7.2 10.8 4 11.2z M14.4 10.2Q16.8 9 20 9.4v1.8q-3.2-.4-5.6.8z',
+  },
+  Cities: {
+    tone: 'blue',
+    base: 'M2 22V10h5V3.4h5V22z M12 22V7h5v5h5v10z',
+    shade: 'M9.6 3.4H12V22H9.6z M17 12h5v10h-5z',
+    light: 'M7 3.4h5V5H7z M2 10h5v1.6H2z M12 7h5v1.6h-5z M17 12h5v1.6h-5z',
+    lamp: 'M4 13.6h1.6v2.2H4z M8.4 7.6h1.8v2.2H8.4z M13.6 11h1.8v2.2h-1.8z M18.6 15.4h1.8v2.2h-1.8z',
+  },
+  Planets: {
+    tone: 'teal',
+    flare: true,
+    base: 'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
+    shade: 'M16.2 6.4a7 7 0 0 1-9.4 10.3A9.4 9.4 0 0 0 16.2 6.4z',
+    light: 'M12.6 5a7 7 0 0 0-7.5 5.8q1.9.8 3.9.4Q9 7.2 12.6 5z',
+    lamp: 'M5.4 9.2Q.4 13.6 1.5 15.7q2 3 10.8-1.2 9.6-4.7 10.3-8 .4-3.3-6.2-1.7 4.5-.7 4 .9-.7 2.5-8.6 6.4-7.6 3.5-8.9 2-.7-1.6 2.1-4.2z',
+  },
+  'NPC Control': {
+    tone: 'rose',
+    base: 'M12.4 6.4a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M1.6 21v-4.4L5 12.4h7l3.4 4.2V21z',
+    shade: 'M10.6 3a4 4 0 0 1-5.4 6q5-.6 5.4-6z M8.5 12.4H12l3.4 4.2V21H8.5z',
+    light: 'M8.4 2.4a4 4 0 0 0-4 4.4q1.2-3 4-4.4z M1.6 16.6L5 12.4h3.2q-3.6 1.2-4.4 4.2z',
+    lamp: 'M17 4.6l1.4 1.2a5 5 0 0 1 0 5.8L17 10.4a3.4 3.4 0 0 0 0-3.6z M20 2.4l1.4 1.2a8.4 8.4 0 0 1 0 10.2L20 12.6a6.8 6.8 0 0 0 0-7.8z',
+    flare: true,
+  },
+  Vendors: {
+    tone: 'sand',
+    base: 'M3.4 2.6h17.2L23 9.4H1z M3 9.4h18V21H3z',
+    shade: 'M12 2.6h2.8L16 9.4h-4z M8 2.6h1.2L8 9.4H5z M12 9.4h9V21h-9z',
+    light: 'M3.4 2.6h17.2l.7 1.9H2.7z',
+    lamp: 'M5.6 12.6h6v4.2h-6z M14.6 12.6h4V21h-4z',
+  },
+  Settings: {
+    tone: 'slate',
+    flare: true,
+    base: 'M2 4h20v3.2H2z M2 10.4h20v3.2H2z M2 16.8h20V20H2z',
+    shade: 'M12 4h10v3.2H12z M12 10.4h10v3.2H12z M12 16.8h10V20H12z',
+    light: 'M2 4h20v1.2H2z M2 10.4h20v1.2H2z M2 16.8h20V18H2z',
+    lamp: 'M5.6 2.4h3.8v6.4H5.6z M14.4 8.8h3.8v6.4h-3.8z M8 15.2h3.8v6.4H8z',
+  },
+  'Log out': {
+    tone: 'slate',
+    flare: true,
+    base: 'M2.6 2h11.6v20H2.6z',
+    shade: 'M8.4 2h5.8v20H8.4z',
+    light: 'M2.6 2h11.6v1.8H2.6z',
+    lamp: 'M11.6 10.4h6V7l5.4 5-5.4 5v-3.4h-6z',
+  },
+  /* Any page of the game without a mark of its own. */
+  Page: {
+    tone: 'slate',
+    base: 'M4.4 1.6h10L19.6 7v15.4H4.4z',
+    shade: 'M14.4 1.6L19.6 7h-5.2z M12 9h7.6v13.4H12z',
+    light: 'M4.4 1.6h2v20.8h-2z',
+    lamp: 'M8.4 11h7.4v1.8H8.4zm0 3.8h7.4v1.8H8.4z',
+  },
+  Menu: {
+    tone: 'slate',
+    base: 'M4.4 2h15.2L22 4.4v15.2L19.6 22H4.4L2 19.6V4.4z',
+    shade: 'M5.4 9.4h13.2v3.2H5.4zm0 5h13.2v3.2H5.4z',
+    light: 'M4.4 2h15.2L22 4.4v2.8H2V4.4z',
+    lamp: 'M5.4 9.4h3.2v3.2H5.4z',
+  },
+} satisfies Record<string, Glyph>
 
-const catalog = new Map<string, Station>(Object.entries(insignia))
+const catalog = new Map<string, Glyph>(Object.entries(stations))
 
-export function station(label: string): Station | undefined {
+export function station(label: string): Glyph | undefined {
   return catalog.get(label)
 }

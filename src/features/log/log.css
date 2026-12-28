@@ -1,90 +1,70 @@
 .journal {
-  --log-gutter: max(clamp(20px, 5vw, 72px), 50% - 600px);
-  --editor-gutter: clamp(22px, 3vw, 48px);
+  --log-gutter: max(clamp(20px, 4vw, 56px), 50% - 640px);
 
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: var(--m-ink);
+  background: var(--m-ink) var(--m-scene) 50% 100% / cover no-repeat fixed;
 }
 
-.journal-head,
-.log-heading,
-.privacy,
-.editor-head,
-.note-meta,
-.note-label,
-.index-actions,
-.editor-foot,
-.label-input,
-.confirm-actions,
-.problem {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
+/* Where the player is, then the rare tool, then the way out. */
 .journal-head {
-  min-height: 68px;
-  padding: 10px var(--log-gutter);
-  background: var(--m-panel);
-  border-bottom: 1px solid var(--m-rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 14px var(--log-gutter);
+}
+
+h1 {
+  font-size: 26px;
 }
 
 .privacy {
-  margin-left: auto;
-  margin-right: 12px;
+  display: flex;
+  align-items: center;
   gap: 7px;
+  margin-inline-end: auto;
+  color: var(--m-soft);
   font-size: 14px;
-  color: var(--m-dim);
-}
-
-.log-main,
-.unavailable {
-  padding: 32px var(--log-gutter);
 }
 
 .log-main {
   display: flex;
-  flex-direction: column;
   flex: 1;
+  flex-direction: column;
+  padding: 6px var(--log-gutter) 26px;
 }
 
-.log-heading,
-.editor-foot {
-  justify-content: space-between;
+.unavailable {
+  max-width: 62ch;
+  margin: 10px var(--log-gutter);
+  padding: 22px;
+  border-radius: var(--m-round);
+  background: var(--m-panel);
+  box-shadow: var(--m-cast);
 }
 
-.log-heading {
-  margin-bottom: 26px;
+.unavailable button {
+  margin-top: 16px;
 }
 
-h1 {
-  font-size: 30px;
-}
-
-.unavailable p {
-  margin: 24px 0;
-  max-width: 55ch;
-}
-
+/* Two surfaces: the notes, and the page that is open. */
 .book {
   display: grid;
-  grid-template-columns: minmax(290px, 31%) minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  flex: 1 0 520px;
-  border-radius: 10px;
-  background: var(--m-panel);
-  border: 1px solid var(--m-edge);
+  flex: 1 0 480px;
+  grid-template: 1fr auto / minmax(290px, 30%) minmax(0, 1fr);
+  column-gap: 14px;
 }
 
 .index {
   grid-row: 1 / -1;
   overflow-y: auto;
-  border-right: 1px solid var(--m-edge);
-  border-radius: 9px 0 0 9px;
   min-width: 0;
   max-height: 100%;
+  border-radius: var(--m-round);
+  background: var(--m-panel);
+  box-shadow: var(--m-cast);
 }
 
 @media (width > 760px) {
@@ -95,64 +75,77 @@ h1 {
 }
 
 .index-actions {
-  flex-wrap: wrap;
   position: sticky;
   top: 0;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 14px 10px;
   background: var(--m-panel);
-  padding: 18px;
-  border-bottom: 1px solid var(--m-rule);
 }
 
 .index-actions label {
-  flex: 1 1 145px;
+  flex: 1 1 130px;
 }
 
 .index-actions button {
   flex: 1 0 auto;
-  color: var(--m-accent);
 }
 
 .no-notes {
-  color: var(--m-dim);
-  padding: 28px 20px;
   max-width: 42ch;
+  padding: 14px 18px 28px;
+  color: var(--m-soft);
   line-height: 1.65;
 }
 
 ul {
-  list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0 8px 8px;
+  list-style: none;
 }
 
+li + li {
+  border-top: 1px solid var(--m-rule);
+}
+
+li:has(.note:is(:hover, [aria-current])),
+li:has(.note:is(:hover, [aria-current])) + li {
+  border-top-color: transparent;
+}
+
+/* What it is, what it says, then what it is about and when. */
 .note {
   display: grid;
-  width: 100%;
+  gap: 2px;
   grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  padding: 11px 12px 12px;
+  border-radius: var(--m-round-part);
   text-align: left;
-  border-radius: 0;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--m-rule);
-  scroll-margin-top: 136px;
+  scroll-margin-top: 80px;
 }
 
 .note:focus-visible {
   outline-offset: -3px;
 }
 
-.note:hover {
-  background: var(--m-raised);
+.note:enabled:hover {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
 }
 
-.note[aria-current] {
-  background: var(--m-selected);
+.note[aria-current],
+.note[aria-current]:enabled:hover {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
 }
 
 .note-title {
   color: var(--m-text);
   font-size: 16px;
-  font-weight: 550;
+  font-weight: 580;
   overflow-wrap: anywhere;
 }
 
@@ -161,38 +154,59 @@ ul {
 }
 
 .note-preview {
-  color: var(--m-soft);
-  font-weight: 400;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   overflow: hidden;
+  color: var(--m-soft);
+  font-weight: 430;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.note-meta,
-.editor-head,
-.editor-foot span {
-  color: var(--m-dim);
-  font-size: 14px;
-  font-weight: 400;
+.note-meta {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin-top: 3px;
+  color: var(--m-dim);
+  font-size: 13px;
+  font-weight: 430;
+}
+
+.note[aria-current] .note-meta {
+  color: var(--m-soft);
+}
+
+.note-meta time:last-child {
+  margin-inline-start: auto;
 }
 
 .note-label {
-  min-width: 0;
+  display: flex;
+  align-items: center;
   gap: 6px;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
+/* The open page. Every part of it that takes text is sunk into it. */
 .editor {
-  min-width: 0;
-  padding: 20px var(--editor-gutter) 18px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px 12px;
+  border-radius: var(--m-round-top);
+  background: var(--m-panel);
+  box-shadow: var(--m-cast);
 }
 
 .editor-head {
-  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--m-soft);
+  font-size: 14px;
 }
 
 .to-list,
@@ -200,58 +214,78 @@ ul {
   display: none;
 }
 
-.delete {
-  margin-left: auto;
+.titles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 34%);
+  gap: 10px;
 }
 
-.delete:enabled:hover {
-  color: var(--m-danger);
-}
-
-.editor input,
-.editor textarea {
+.editor :is(.note-heading, textarea) {
   width: 100%;
-  padding: 4px 0;
-  background: transparent;
-  border-radius: 3px;
-  border: none;
+  border: 0;
+  border-radius: var(--m-key-round);
+  background: var(--m-sunk);
+  box-shadow: var(--m-sunk-rim);
+  color: var(--m-text);
+}
+
+.editor :is(.note-heading, textarea):focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--m-accent),
+    0 0 0 1px var(--m-accent);
 }
 
 .editor .note-heading {
-  font-size: 26px;
-  letter-spacing: -0.02em;
-  font-weight: 550;
+  height: 46px;
+  padding: 0 14px;
+  font-size: 20px;
+  font-weight: 580;
+  letter-spacing: -0.014em;
 }
 
 .label-input {
-  gap: 10px;
-  color: var(--m-soft);
+  height: 46px;
 }
 
 .editor textarea {
   flex: 1;
   min-height: 144px;
+  padding: 14px;
   resize: none;
-  line-height: 1.7;
-  font-size: 17px;
-  border-top: 1px solid var(--m-rule);
-  padding-block: 20px;
+  font-size: 16px;
+  line-height: 1.65;
 }
 
+/* Keep it first, then hear about it. Taking it away stands last and apart. */
 .editor-foot {
   grid-column: 2;
-  margin: 0 var(--editor-gutter) 28px;
-  padding-top: 16px;
-  border-top: 1px solid var(--m-rule);
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 0 16px 16px;
+  border-radius: 0 0 var(--m-round) var(--m-round);
+  background: var(--m-panel);
+  box-shadow: var(--m-cast);
+  clip-path: inset(0 -30px -40px);
 }
 
-.editor-foot .saved-state {
+.editor-foot > span {
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.editor-foot .delete {
+  margin-inline-start: auto;
+}
+
+.saved-state {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--m-accent);
-  font-weight: 500;
+  font-weight: 540;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -273,20 +307,22 @@ ul {
 
 .problem,
 .conflict {
-  color: var(--m-warn);
+  padding: 12px 14px;
+  border-radius: var(--m-round-part);
   background: var(--m-warning-bg);
-  border: 1px solid color-mix(in srgb, var(--m-warn) 55%, var(--m-panel));
-  padding: 14px;
-  border-radius: var(--m-radius);
+  color: var(--m-warn);
 }
 
 .problem {
-  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .conflict p {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .conflict button {
@@ -295,11 +331,12 @@ ul {
 
 dialog {
   width: min(415px, calc(100vw - 32px));
-  border: 1px solid var(--m-control);
-  border-radius: 10px;
-  color: var(--m-text);
+  padding: 24px;
+  border: 0;
+  border-radius: var(--m-round);
   background: var(--m-panel);
-  padding: 26px;
+  box-shadow: var(--m-lift);
+  color: var(--m-text);
 }
 
 dialog::backdrop {
@@ -307,93 +344,98 @@ dialog::backdrop {
 }
 
 .journal dialog p {
-  line-height: 1.6;
-  margin-block: 14px 26px;
+  margin-block: 12px 22px;
   color: var(--m-soft);
+  line-height: 1.6;
 }
 
 .confirm-actions {
-  justify-content: flex-end;
+  display: flex;
   flex-wrap: wrap;
-}
-
-.danger {
-  background: var(--m-danger);
-  color: var(--m-danger-ink);
-}
-
-.danger:enabled:hover {
-  background: var(--m-danger-hover);
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 @media (width <= 760px) {
   .journal {
-    --log-gutter: 14px;
-    --editor-gutter: 18px;
+    --log-gutter: 12px;
   }
 
   .journal-head {
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px;
+    padding-block: 10px 6px;
   }
 
+  .journal-head h1 {
+    margin-inline-end: auto;
+    font-size: 20px;
+  }
+
+  /* The way out stays in the corner. The rare tool shares the second line. */
   .journal-head .privacy {
     order: 1;
-    flex: 100%;
-    margin: 4px 0;
+    flex: 1;
   }
 
-  .log-main,
-  .unavailable {
-    padding-block: 20px;
+  .journal-head .export {
+    order: 2;
   }
 
-  .log-heading {
-    margin-bottom: 18px;
-    flex-wrap: wrap;
-  }
-
-  .log-heading h1 {
-    font-size: 23px;
-  }
-
-  .export {
-    font-size: 14px;
-    padding: 8px;
+  .log-main {
+    padding-bottom: 14px;
   }
 
   .book {
-    grid-template-columns: minmax(0, 1fr);
     flex-basis: auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .log-main:not(.editing) .book {
-    grid-template-rows: auto auto;
     flex-grow: 0;
+    grid-template-rows: auto auto;
   }
 
   .index {
     grid-row: 2;
-    border: 0;
-    border-radius: 9px;
+  }
+
+  .index-actions .resume-draft {
+    display: flex;
+    flex-basis: 100%;
   }
 
   .editor {
-    padding-block: 12px;
-    gap: 12px;
+    padding: 8px 12px 10px;
   }
 
+  .titles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The state of a note has a line of its own, so no word that appears can move a key. */
   .editor-foot {
+    display: grid;
+    grid-template: auto minmax(20px, auto) / auto 1fr;
     grid-column: 1;
-    margin-bottom: 20px;
+    padding: 0 12px 12px;
+  }
+
+  .editor-foot > span {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .editor-foot .primary {
+    min-width: 46vw;
+  }
+
+  .editor-foot .delete {
+    justify-self: end;
   }
 
   .log-main:not(.editing) .editor-foot {
     grid-row: 1;
-    border-top: 0;
-    padding-block: 12px 0;
-    margin-bottom: 0;
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    border-radius: var(--m-round-part);
   }
 
   .log-main:not(.editing) .editor,
@@ -405,32 +447,12 @@ dialog::backdrop {
 
   .to-list {
     display: flex;
-    padding-left: 0;
-  }
-
-  .index-actions .resume-draft {
-    display: flex;
-    flex-basis: 100%;
-  }
-
-  .editor .note-heading {
-    font-size: 22px;
-  }
-
-  .editor-foot .primary {
-    flex-grow: 1;
+    margin-inline-start: -6px;
   }
 }
 
-html[data-meridian-theme='eclipse'] .journal-head {
-  background:
-    linear-gradient(90deg, var(--m-nav), transparent 58%, var(--m-nav) 96%),
-    var(--m-nav) url('../../assets/eclipse.svg?inline') calc(50% - 58px) 57% / auto 240% no-repeat;
-}
-
-@media (width <= 760px) {
-  html[data-meridian-theme='eclipse'] .journal-head {
-    background-position: center, center;
-    background-size: auto, 0;
+@media (pointer: coarse) {
+  .journal :is(.primary, .secondary, .quiet, .index-actions .text-field) {
+    min-height: 44px;
   }
 }

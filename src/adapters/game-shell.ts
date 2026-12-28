@@ -1,6 +1,7 @@
 import { includeStudies } from '../build-mode'
 import type { Destination, Group } from '../features/shell/directory'
-import { isTheme } from '../settings/model'
+import { readTheme } from '../settings/model'
+import { readStrip } from './game-strip'
 import { safeDestination } from './navigation'
 
 export interface GameFrame {
@@ -16,19 +17,6 @@ export type PageScope = 'verified' | 'fixtures'
 function unique(root: ParentNode, selector: string) {
   const matches = root.querySelectorAll<HTMLElement>(selector)
   return matches.length === 1 ? matches[0] : undefined
-}
-
-/** Only simple text gets a decorative signal. Native badges and counts keep their space. */
-export function alertSignals(container: Element) {
-  return Array.from(container.querySelectorAll<HTMLAnchorElement>(':scope > a[href]')).flatMap(
-    (element) => {
-      if (element.children.length) return []
-      const label = element.textContent.trim()
-      return label === 'Messages' || label === 'Events' || label === 'Reports'
-        ? [{ element, name: label.toLowerCase() }]
-        : []
-    },
-  )
 }
 
 /** The frame is independent of the screen adapter. Never bind a nested copy. */
@@ -55,33 +43,14 @@ export function detectFrame(doc: Document): GameFrame | null {
   return { grid, column, header, rail, scenery }
 }
 
-// Collapse only the exact empty background stack observed on the game screen.
-// Text, interactive attributes, artwork nodes or a late insertion keep it intact.
-export function decorationOnly(scenery: HTMLElement): boolean {
-  const layers = Array.from(scenery.children)
-  return (
-    layers.length === 3 &&
-    !scenery.textContent?.trim() &&
-    layers.every((layer) => layer instanceof HTMLDivElement && !layer.children.length) &&
-    [scenery, ...layers].every(
-      (layer) =>
-        layer instanceof HTMLElement &&
-        !layer.onclick &&
-        Array.from(layer.attributes).every(
-          ({ name, value }) =>
-            ['id', 'class', 'data-meridian-scenery'].includes(name) ||
-            (layer === layers[0] && name === 'align' && value === 'center'),
-        ),
-    )
-  )
-}
-
 const iconClasses: Record<string, string> = {
   Credits: 'creditsIcon',
   Ships: 'shipsIcon',
   Vehicles: 'vehiclesIcon',
   Stations: 'stationsIcon',
+  Cities: 'citiesIcon',
   Facilities: 'facilitiesIcon',
+  Planets: 'planetsIcon',
   Items: 'itemsIcon',
   NPCs: 'npcIcon',
   Droids: 'droidsIcon',
@@ -117,16 +86,28 @@ export function stationAnchor(el: HTMLAnchorElement, label: string) {
 // These paths constrain anchors found on this page. Never synthesize a route
 // from this list or carry action parameters over from the address bar.
 const menus = [
-  ['Control', 'Room Travel', '/members/position/?action=Travel'],
-  ['Control', 'Equipment', '/members/position/?action=Equipment'],
-  ['Control', 'Party', '/members/position/?action=Party'],
-  ['Manage', 'Character', '/members/character/'],
-  ['Manage', 'Faction', '/members/faction/'],
-  ['Community', 'Members', '/members/'],
-  ['Community', 'Rules', '/rules/'],
-  ['Community', 'Community', '/community/'],
-  ['Community', 'Chat', '/community/chat/index.php'],
-] as const
+  { group: 'Control', label: 'Room Travel', route: '/members/position/?action=Travel' },
+  { group: 'Control', label: 'Ground Travel', route: '/members/position/?action=Travel' },
+  { group: 'Control', label: 'Equipment', route: '/members/position/?action=Equipment' },
+  { group: 'Control', label: 'Party', route: '/members/position/?action=Party' },
+  // Players call it the cockpit, and so does the address. The menu says Ship Controls.
+  { group: 'Control', label: 'Cockpit', route: '/members/cockpit/', native: 'Ship Controls' },
+  { group: 'Control', label: 'NPC Control', route: '/members/npc/' },
+  { group: 'Manage', label: 'Character', route: '/members/character/' },
+  { group: 'Manage', label: 'Faction', route: '/members/faction/' },
+  { group: 'Manage', label: 'Journal', route: '/members/journal/' },
+  { group: 'Community', label: 'Members', route: '/members/' },
+  { group: 'Community', label: 'Rules', route: '/rules/' },
+  { group: 'Community', label: 'Community', route: '/community/' },
+  { group: 'Community', label: 'Chat', route: '/community/chat/index.php' },
+  { group: 'Community', label: 'Settings', route: '/members/actsettings/' },
+] as const satisfies readonly { group: Group; label: string; route: string; native?: string }[]
+
+/** Screens without a verified route. Their links exist on the fictional pages only. */
+const studies = [['Manage', 'Production']] as const
+
+/** Public pages without a verified address of their own. Their names never carry account data. */
+const pages = ['News', 'Overview', 'Help', 'About'] as const
 
 const categories = [
   'Ships',
@@ -135,6 +116,8 @@ const categories = [
   'Droids',
   'Stations',
   'Facilities',
+  'Cities',
+  'Planets',
   'NPCs',
   'Creatures',
   'Raw Materials',
@@ -187,7 +170,7 @@ function visible(el: HTMLElement): boolean {
   return true
 }
 
-function labelled(links: HTMLAnchorElement[], label: string) {
+function labelled(links: HTMLAnchorElement[], label: string, away = false) {
   const matches = links.filter((el) => el.textContent?.trim() === label)
   const el = matches[0]
   if (
@@ -197,7 +180,7 @@ function labelled(links: HTMLAnchorElement[], label: string) {
     el.matches('[target], [ping], [rel~="external"], [referrerpolicy], [role="button"]') ||
     el.closest('[onclick]') ||
     el.onclick ||
-    !visible(el) ||
+    !(away || visible(el)) ||
     el.href.includes('#') ||
     !el.getAttribute('href')?.trim()
   )
@@ -210,7 +193,8 @@ function labelled(links: HTMLAnchorElement[], label: string) {
 function fixtureRoute(search: string) {
   const params = new URLSearchParams(search)
   const themes = params.getAll('theme')
-  if (themes.length === 1 && isTheme(themes[0])) params.delete('theme')
+  if (themes.length === 1 && readTheme(themes[0])) params.delete('theme')
+  params.delete('case')
   return params.toString()
 }
 
@@ -225,6 +209,24 @@ function isFixtureLink(el: HTMLAnchorElement, label: string, scope: PageScope, i
   )
 }
 
+const folder = (path: string) => path.replace(/index\.php$/iu, '').toLowerCase()
+
+/**
+ * The game reaches one page through several addresses, with and without `index.php`. A sorted or
+ * paged list is still the same list, but somebody else's inventory is not the player's own.
+ */
+export function leadsHere(link: Pick<Location, 'pathname' | 'search'>, here: Location): boolean {
+  if (folder(link.pathname) !== folder(here.pathname)) return false
+  const wanted = new URLSearchParams(link.search)
+  const given = new URLSearchParams(here.search)
+  if (!wanted.size) return !given.size
+  const owner = given.get('InvType')
+  return (
+    (owner === null || owner === '1') &&
+    [...wanted].every(([name, value]) => given.get(name)?.toLowerCase() === value.toLowerCase())
+  )
+}
+
 export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems: boolean) {
   const { header, rail } = frame
   const entries: NativeDestination[] = []
@@ -233,17 +235,20 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
     const here = element.ownerDocument.location
     const current = ownedItems
       ? label === 'Items'
-      : pathname === here.pathname &&
-        (search === here.search ||
-          (includeStudies &&
-            scope === 'fixtures' &&
-            fixtureRoute(search) === fixtureRoute(here.search)))
+      : includeStudies && scope === 'fixtures'
+        ? pathname === here.pathname && fixtureRoute(search) === fixtureRoute(here.search)
+        : leadsHere(element, here) ||
+          // Every kind of goods has an address of its own, and all of them are the market.
+          (label === 'Market' && folder(pathname) === folder(here.pathname))
     entries.push({ element, link: { label, group, href, current } })
   }
 
   const personal = unique(rail, '.menucontentarea #inventorypersonal')
   const selected = personal && unique(personal, '.invSelected')
-  if (personal && selected?.textContent?.trim() === 'Personal' && visible(selected)) {
+  // The game shows the player's own gear or that of the faction. The rail keeps the player's own.
+  const faction = unique(rail, '.menucontentarea #inventoryfaction')
+  const away = !!personal && !visible(personal) && !!faction && visible(faction)
+  if (personal && selected?.textContent?.trim() === 'Personal' && (away || visible(selected))) {
     // The first link names the category. The second may include a count or filter.
     const inventory = Array.from(
       personal.querySelectorAll<HTMLAnchorElement>(
@@ -251,7 +256,7 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
       ),
     )
     for (const label of categories) {
-      const el = labelled(inventory, label)
+      const el = labelled(inventory, label, away)
       if (!el) continue
       const item = el.closest('.inventory-item')
       const icon = item && unique(item, ':scope > a.inventoryIcon')
@@ -262,17 +267,20 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
       )
         add(el, 'Personal inventory', label)
     }
-    const credits = labelled(inventory, 'Credits')
+    const credits = labelled(inventory, 'Credits', away)
     if (credits && credits.pathname === '/members/credits/' && !credits.search)
       add(credits, 'Manage', 'Credits')
-    const market = labelled(
-      Array.from(
-        personal.querySelectorAll<HTMLAnchorElement>(':scope > ul.menudark > li > a[href]'),
-      ),
-      'Market',
+    const trade = Array.from(
+      personal.querySelectorAll<HTMLAnchorElement>('ul.menudark > li > a[href]'),
     )
-    if (market && market.pathname === '/members/market/' && !market.search)
-      add(market, 'Manage', 'Market')
+    for (const [label, route] of [
+      ['Market', '/members/market/'],
+      ['Vendors', '/members/vendor/overview.php'],
+    ] as const) {
+      const el = labelled(trade, label, away)
+      if (el && ((el.pathname === route && !el.search) || isFixtureLink(el, label, scope, false)))
+        add(el, 'Manage', label)
+    }
   }
   const top = Array.from(
     header.querySelectorAll<HTMLAnchorElement>(':scope > .header_topmenu > ul > li > a[href]'),
@@ -282,8 +290,12 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
       ':scope > .menucontentarea > .rightmenuheader > ul.menu > li > a[href]',
     ),
   )
-  for (const [group, label, route] of menus) {
-    const el = labelled(group === 'Community' ? top : local, label)
+  for (const entry of menus) {
+    const { group, label, route } = entry
+    const el = labelled(
+      group === 'Community' ? top : local,
+      'native' in entry ? entry.native : label,
+    )
     if (!el) continue
     const target = el.pathname + el.search
     if (
@@ -291,6 +303,45 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
       isFixtureLink(el, label, scope, false)
     )
       add(el, group, label)
+  }
+  // These have no place in the game's menu. Their links stand on the pages next to them.
+  const near = Array.from(
+    frame.column.querySelectorAll<HTMLAnchorElement>('.cockpit_nav_bar a[href]'),
+  )
+  for (const [label, address] of [
+    ['Travel Planner', '/members/cockpit/travel/directed.php'],
+    ['Scanner', '/members/position/index.php?action=Scanner'],
+  ] as const) {
+    const el = near.find(
+      (link) => link.pathname + link.search === address || isFixtureLink(link, label, scope, false),
+    )
+    if (el && safeDestination(el)) add(el, 'Control', label)
+  }
+
+  if (includeStudies && scope === 'fixtures')
+    for (const [group, label] of studies) {
+      const el = labelled(local, label)
+      if (el && isFixtureLink(el, label, scope, false)) add(el, group, label)
+    }
+
+  // Search also reaches the plain public pages and whatever has a lamp in the top strip. An address
+  // with parameters can act, so only the known ones among those are offered.
+  const taken = new Set(entries.map(({ link }) => link.label))
+  const strip = unique(header, ':scope > .header_alertcontainer')
+  const lamps = strip ? (readStrip(strip)?.signals ?? []) : []
+  for (const { label, href } of lamps) {
+    const el = Array.from(strip?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? []).find(
+      (link) => link.href === href,
+    )
+    if (!el || taken.has(label)) continue
+    taken.add(label)
+    add(el, 'Community', label)
+  }
+  for (const label of pages) {
+    const el = labelled(top, label)
+    if (!el || taken.has(label) || (el.search && !isFixtureLink(el, label, scope, false))) continue
+    taken.add(label)
+    add(el, 'Community', label)
   }
 
   // Reject both halves of a conflict rather than picking a misleading label.
@@ -303,25 +354,8 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
   return entries.filter(({ link }) => !conflicts.has(link.href))
 }
 
+/** The menus prove that this is a page of the game. Which page it is has its own evidence. */
 export function acceptsFrame(frame: GameFrame, scope: PageScope, ownedItems: boolean) {
   const entries = readDestinations(frame, scope, ownedItems)
-  if (entries.length < 2 || !entries.some(({ link }) => link.group !== 'Community')) return false
-  if (ownedItems) return true
-  const current = entries.find(({ link }) => link.current)?.link
-  if (!current || current.label === 'Items') return false
-  // On inventory pages with an unrecognized form, require consistent ownership
-  // evidence before styling even the surrounding navigation.
-  if (frame.column.querySelector('.inventory, #inventory-form')) {
-    if (current.group !== 'Personal inventory') return false
-    const tabs = frame.column.querySelectorAll(
-      '#inventory-form > .inventory_header > .inventory_middle > span > span.active > a',
-    )
-    return (
-      tabs.length === 2 &&
-      Array.from(tabs).every(
-        (tab) => tab.textContent?.trim().replace(/^\[|\]$/g, '') === 'My Owned ' + current.label,
-      )
-    )
-  }
-  return true
+  return entries.length > 1 && entries.some(({ link }) => link.group !== 'Community')
 }

@@ -1,5 +1,5 @@
 :host,
-html[data-meridian-ui] .settings .theme-swatch[data-palette='sounding'],
+html[data-meridian-ui] .settings .theme-swatch[data-palette='nightwatch'],
 html[data-meridian-ui] {
   --m-scheme: dark;
   --m-ink: #0b151e;
@@ -29,14 +29,98 @@ html[data-meridian-ui] {
   --m-nav-sub: #9eb4c2;
   --m-nav-button: #16343b;
   --m-nav-line: #417474;
-  --m-check-line: #849dab;
-  --m-check-fill: #86dfc7;
   --m-check-ink: #102b26;
-  --m-check-shade: inset 0 2px 4px rgb(8 22 26 / 33%);
-  --m-check-on: inset 0 1px 0 rgb(228 255 245 / 45%), inset 0 -2px 0 rgb(50 117 96 / 25%);
   --m-font: 'Meridian Inter', 'Segoe UI', sans-serif;
   --m-radius: 6px;
-  --m-ease: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --m-ease: 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --m-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --m-hull: #070e16;
+  --m-hull-lit: #13242f;
+  --m-hull-key: #17353c;
+  --m-hull-line: #1c2e3a;
+  --m-hull-copy: #c0d0d8;
+  --m-hull-dim: #92a8b5;
+  --m-hull-on: #b9f5e3;
+  --m-hull-ring: #86dfc7;
+  --m-hull-rim: inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 -2px 0 rgb(0 0 0 / 52%);
+  --m-plate: #112130;
+  --m-plate-top: #1b3141;
+  --m-plate-crest: #234052;
+  --m-plate-lit: #192f3e;
+  --m-plate-on: #12343a;
+  --m-plate-edge: #263d4d;
+  --m-well: #08131d;
+  --m-well-lit: #10313a;
+  --m-latch: #182c3a;
+  --m-latch-lit: #1b3f48;
+  --m-warn-line: #a27242;
+  --m-cast: 0 1px 2px rgb(0 5 10 / 55%), 0 12px 20px -12px rgb(0 5 10 / 90%);
+  --m-lift: 0 20px 44px -18px rgb(0 5 10 / 82%), 0 3px 10px -4px rgb(0 5 10 / 50%);
+  --m-press: inset 0 2px 5px rgb(1 7 12 / 60%);
+  --m-glow: #1f4c53;
+  --m-gauge: #5fb7a4;
+  --m-gauge-track: #0b1a24;
+  --m-meter: #192d3c;
+  --m-native-mark: none;
+  --m-needle: #f3f5e9;
+  --m-facet: #235555;
+  --m-pin: #0b1720;
+  --m-find: #2f5f92;
+  --m-find-ink: #fff;
+  --m-dock-cast: 0 -18px 34px -22px rgb(0 4 8 / 92%), 0 -1px 0 rgb(134 223 199 / 14%);
+
+  /* Raised: everything a hand can press. The lower lip is its height, and a press takes it. */
+  --m-key: linear-gradient(#2a4759, #1f3848);
+  --m-key-lit: linear-gradient(#36596d, #294a5c);
+  --m-key-rim:
+    inset 0 1px 0 rgb(214 238 246 / 20%), inset 0 -2px 0 #0f212e, 0 1px 2px rgb(0 5 10 / 60%);
+  --m-key-rim-lit:
+    inset 0 1px 0 rgb(232 246 250 / 34%), inset 0 -2px 0 #132b3a, 0 1px 2px rgb(0 5 10 / 60%);
+  --m-key-down: inset 0 2px 6px rgb(0 5 10 / 72%), inset 0 0 0 1px rgb(0 5 10 / 34%);
+  --m-key-on: linear-gradient(#174b4c, #1d5a57);
+  --m-key-on-lit: linear-gradient(#1b5856, #20625e);
+  --m-key-on-rim: inset 0 2px 4px rgb(0 14 16 / 55%), inset 0 0 0 1px rgb(134 223 199 / 46%);
+  --m-token-rim:
+    inset 0 1px 0 rgb(190 250 232 / 34%), inset 0 -2px 0 #0a2a2b, 0 1px 2px rgb(0 5 10 / 60%);
+  --m-prime: linear-gradient(#a0ecd7, #7ed8bf);
+  --m-prime-lit: linear-gradient(#c5f6e8, #a4ead6);
+  --m-prime-rim:
+    inset 0 1px 0 rgb(240 255 250 / 62%), inset 0 -2px 0 #3f8d79, 0 1px 3px rgb(0 5 10 / 60%);
+  --m-alarm: linear-gradient(#4d3a22, #3c2e1e);
+  --m-alarm-lit: linear-gradient(#62492a, #4d3a22);
+  --m-alarm-rim:
+    inset 0 1px 0 rgb(255 222 176 / 26%), inset 0 -2px 0 #1f1710, 0 1px 2px rgb(0 5 10 / 60%);
+  --m-grave: linear-gradient(#4b282c, #3a1f24);
+  --m-grave-lit: linear-gradient(#5e3136, #4b282c);
+  --m-grave-rim:
+    inset 0 1px 0 rgb(255 206 201 / 26%), inset 0 -2px 0 #150a0d, 0 1px 2px rgb(0 5 10 / 50%);
+
+  /* Sunk: everything that takes text or holds a choice. */
+  --m-sunk: #08131c;
+  --m-sunk-rim: inset 0 2px 4px rgb(0 4 9 / 62%), inset 0 0 0 1px #2f4858;
+
+  /* The lens of a choice, dark and lit. */
+  --m-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23c7d7e1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  --m-lens: #091722;
+  --m-lens-rim: inset 0 1px 3px rgb(0 5 10 / 80%), 0 0 0 1.5px #97b0be;
+  --m-lens-lit: inset 0 1px 3px rgb(0 5 10 / 80%), 0 0 0 1.5px var(--m-accent);
+  --m-lens-on: inset 0 1px 0 rgb(240 255 250 / 50%), 0 0 0 1.5px #86dfc7;
+  --m-lens-round: 6px;
+  --m-lamp-down: inset 0 2px 3px rgb(8 74 58 / 62%), inset 0 0 0 1px rgb(226 255 246 / 38%);
+
+  /* The compartment that holds an object: at rest, under the pointer, with a warning. */
+  --m-bay-shade: inset 0 3px 9px -2px rgb(0 5 10 / 78%), inset -1px 0 0 rgb(0 5 10 / 44%);
+  --m-bay-lit: radial-gradient(90% 72% at 50% 0, rgb(255 219 162 / 24%), transparent);
+  --m-bay-warn: radial-gradient(96% 84% at 50% 100%, rgb(240 160 78 / 46%), transparent);
+  --m-stage: linear-gradient(#0c1b27, #0a1620);
+  --m-berth: linear-gradient(#0d1d2a, #11293a);
+  --m-deck-ground: #0d1b26;
+  --m-berth-cut: 0 6px 10px -6px rgb(0 5 10 / 80%), 0 -4px 0 var(--m-ink);
+  --m-cut: squircle;
+  --m-round: 20px;
+  --m-round-top: 20px 20px 0 0;
+  --m-round-part: 14px;
+  --m-key-round: 11px;
 }
 
 :host([data-meridian-theme='daywatch']),
@@ -70,12 +154,79 @@ html[data-meridian-ui][data-meridian-theme='daywatch'] {
   --m-nav-sub: #c3d4d2;
   --m-nav-button: #224748;
   --m-nav-line: #5e8682;
-  --m-check-line: #6d8784;
-  --m-check-fill: #096b66;
   --m-check-ink: #fff;
-  --m-check-shade: inset 0 1px 3px rgb(56 89 82 / 10%);
-  --m-check-on: none;
   --m-radius: 5px;
+  --m-hull: #0f3436;
+  --m-hull-lit: #1f4b4c;
+  --m-hull-key: #f8f9f6;
+  --m-hull-line: #2a5354;
+  --m-hull-copy: #d5e5e2;
+  --m-hull-dim: #abc4c0;
+  --m-hull-on: #07514d;
+  --m-hull-ring: #a7f2dc;
+  --m-plate: #fff;
+  --m-plate-lit: #edf5f3;
+  --m-plate-on: #def0ec;
+  --m-plate-edge: #ccd9d5;
+  --m-well: #e9f0ed;
+  --m-well-lit: #d5e9e5;
+  --m-latch: #f4f8f6;
+  --m-latch-lit: #ddf0ec;
+  --m-warn-line: #d78a4c;
+  --m-cast: 0 1px 2px rgb(22 62 60 / 8%), 0 8px 14px -12px rgb(22 62 60 / 32%);
+  --m-lift: 0 22px 44px -20px rgb(18 54 53 / 46%), 0 3px 10px -4px rgb(18 54 53 / 20%);
+  --m-press: inset 0 2px 4px rgb(16 56 55 / 22%);
+  --m-glow: #b9e4dc;
+  --m-gauge: #1f7f79;
+  --m-gauge-track: #dbe6e3;
+  --m-meter: #587078;
+  --m-native-mark: brightness(0.5) saturate(1.35);
+  --m-needle: #12383b;
+  --m-facet: #7fb3ac;
+  --m-pin: #fff;
+  --m-find: #bcd8fb;
+  --m-find-ink: #0d2b4c;
+  --m-dock-cast: 0 -18px 34px -22px rgb(18 54 53 / 40%), 0 -1px 2px rgb(18 54 53 / 8%);
+  --m-key: linear-gradient(#fff, #f2f7f5);
+  --m-key-lit: linear-gradient(#f3fbf9, #dcefeb);
+  --m-key-rim: inset 0 -2px 0 #a9beb9, inset 0 0 0 1px #b7cac5, 0 1px 1px rgb(22 62 60 / 10%);
+  --m-key-rim-lit: inset 0 -2px 0 #4f938c, inset 0 0 0 1px #6fa59f, 0 1px 1px rgb(22 62 60 / 10%);
+  --m-key-down: inset 0 2px 4px rgb(16 56 55 / 30%), inset 0 0 0 1px #6f9a94;
+  --m-key-on: linear-gradient(#cbe5e0, #d9eeea);
+  --m-key-on-lit: linear-gradient(#c0e0da, #cfe9e4);
+  --m-key-on-rim: inset 0 2px 3px rgb(7 72 68 / 24%), inset 0 0 0 1px #5b9d96;
+  --m-token-rim: inset 0 -2px 0 #5b9d96, inset 0 0 0 1px #8fbfb8, 0 1px 1px rgb(22 62 60 / 10%);
+  --m-prime: linear-gradient(#0d7b76, #076a66);
+  --m-prime-lit: linear-gradient(#0b5f5b, #0a4f4c);
+  --m-prime-rim:
+    inset 0 1px 0 rgb(214 250 243 / 26%), inset 0 -2px 0 #053f3c, 0 1px 2px rgb(22 62 60 / 30%);
+  --m-alarm: linear-gradient(#fff8ef, #ffeeda);
+  --m-alarm-lit: linear-gradient(#ffefdc, #ffe2c4);
+  --m-alarm-rim: inset 0 -2px 0 #cf8a52, inset 0 0 0 1px #e0ab7c, 0 1px 1px rgb(62 34 12 / 10%);
+  --m-grave: linear-gradient(#fff6f5, #ffe9e7);
+  --m-grave-lit: linear-gradient(#ffeae8, #ffdbd8);
+  --m-grave-rim: inset 0 -2px 0 #c97a73, inset 0 0 0 1px #dfa29c, 0 1px 1px rgb(62 18 12 / 10%);
+  --m-sunk: #fff;
+  --m-sunk-rim: inset 0 2px 3px rgb(22 62 60 / 13%), inset 0 0 0 1px #8ba19d;
+  --m-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2330484d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  --m-lens: #fff;
+  --m-lens-rim: inset 0 1px 2px rgb(22 62 60 / 24%), 0 0 0 1.5px #6d8784;
+  --m-lens-lit: inset 0 1px 2px rgb(22 62 60 / 24%), 0 0 0 1.5px var(--m-accent);
+  --m-lens-on: 0 0 0 1.5px #076a66;
+  --m-lens-round: 3px;
+  --m-lamp-down: inset 0 2px 3px rgb(0 32 30 / 58%), inset 0 0 0 1px #054e4a;
+  --m-bay-shade: inset -1px 0 0 #d3dfdc;
+  --m-bay-lit: linear-gradient(#cfe6e1, #dcedea);
+  --m-bay-warn: linear-gradient(#fed, #ffe2c6);
+  --m-stage: linear-gradient(#eaf3f1, #f7fbfa);
+  --m-berth: linear-gradient(#fff, #f3f8f6);
+  --m-deck-ground: #eef4f2;
+  --m-berth-cut: inset 0 0 0 1px var(--m-plate-edge);
+  --m-cut: round;
+  --m-round: 5px;
+  --m-round-top: 5px 5px 0 0;
+  --m-round-part: 4px;
+  --m-key-round: 5px;
 }
 
 :host([data-meridian-theme='eclipse']),
@@ -109,15 +260,78 @@ html[data-meridian-ui][data-meridian-theme='eclipse'] {
   --m-nav-sub: #969aa3;
   --m-nav-button: #242439;
   --m-nav-line: #434454;
-  --m-check-line: #85869a;
-  --m-check-fill: #a9aeff;
   --m-check-ink: #191531;
-  --m-check-shade: inset 0 2px 3px rgb(1 1 4 / 34%);
-  --m-check-on: inset 0 1px 0 #eae6ff, inset 0 -2px 0 #9689e0;
   --m-radius: 7px;
-  --m-brand: #5e6ad2;
-  --m-indigo: #828fff;
-  --m-blue: #4ea7fc;
-  --m-teal: #00b8cc;
-  --m-green: #68cc58;
+  --m-hull: #08090a;
+  --m-hull-lit: #18191c;
+  --m-hull-key: #26263b;
+  --m-hull-line: #1e1f23;
+  --m-hull-copy: #c3c6cd;
+  --m-hull-dim: #8f949d;
+  --m-hull-on: #dcdcff;
+  --m-hull-ring: #a9aeff;
+  --m-plate: #151618;
+  --m-plate-lit: #1e1f23;
+  --m-plate-on: #242439;
+  --m-plate-edge: #292a2f;
+  --m-well: #0a0b0c;
+  --m-well-lit: #1b1b2b;
+  --m-latch: #1e1f24;
+  --m-latch-lit: #2b2b45;
+  --m-warn-line: #a0704d;
+  --m-cast: 0 1px 2px rgb(0 0 0 / 70%), 0 12px 20px -12px #000;
+  --m-lift: 0 22px 50px -18px rgb(0 0 0 / 88%), 0 3px 10px -4px rgb(0 0 0 / 60%);
+  --m-press: inset 0 2px 5px rgb(0 0 2 / 68%);
+  --m-glow: #383863;
+  --m-gauge: #8f94d8;
+  --m-gauge-track: #0a0b0c;
+  --m-meter: #2b2d33;
+  --m-native-mark: saturate(0.45) brightness(1.15);
+  --m-needle: #f7f8f8;
+  --m-facet: #41417c;
+  --m-pin: #08090a;
+  --m-find: #24598f;
+  --m-find-ink: #fff;
+  --m-dock-cast: 0 -18px 34px -22px #000, 0 -1px 0 rgb(169 174 255 / 16%);
+  --m-key: linear-gradient(#30313a, #25262d);
+  --m-key-lit: linear-gradient(#41424f, #32333d);
+  --m-key-rim: inset 0 1px 0 rgb(255 255 255 / 17%), inset 0 -2px 0 #101116, 0 1px 2px #000;
+  --m-key-rim-lit: inset 0 1px 0 rgb(226 227 255 / 46%), inset 0 -2px 0 #16171f, 0 1px 2px #000;
+  --m-key-down: inset 0 2px 6px rgb(0 0 2 / 80%), inset 0 0 0 1px rgb(0 0 2 / 40%);
+  --m-key-on: linear-gradient(#2f2f57, #3a3a6b);
+  --m-key-on-lit: linear-gradient(#383869, #414178);
+  --m-key-on-rim: inset 0 2px 4px rgb(3 3 14 / 60%), inset 0 0 0 1px rgb(169 174 255 / 54%);
+  --m-token-rim: inset 0 1px 0 rgb(214 215 255 / 52%), inset 0 -2px 0 #17172e, 0 1px 2px #000;
+  --m-prime: linear-gradient(#c3c6ff, #a2a7fb);
+  --m-prime-lit: linear-gradient(#e2e4ff, #c6c9ff);
+  --m-prime-rim: inset 0 1px 0 rgb(255 255 255 / 70%), inset 0 -2px 0 #5c60ae, 0 1px 3px #000;
+  --m-alarm: linear-gradient(#4b3527, #3a2a20);
+  --m-alarm-lit: linear-gradient(#634632, #4b3527);
+  --m-alarm-rim: inset 0 1px 0 rgb(255 219 180 / 28%), inset 0 -2px 0 #19110c, 0 1px 2px #000;
+  --m-grave: linear-gradient(#4a262d, #391d24);
+  --m-grave-lit: linear-gradient(#5f3038, #4a262d);
+  --m-grave-rim: inset 0 1px 0 rgb(255 204 208 / 28%), inset 0 -2px 0 #170a0e, 0 1px 2px #000;
+  --m-sunk: #090a0b;
+  --m-sunk-rim: inset 0 2px 4px rgb(0 0 0 / 70%), inset 0 0 0 1px #3b3c44;
+  --m-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23d0d6e0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  --m-lens: #08080b;
+  --m-lens-rim: inset 0 1px 3px #000, 0 0 0 1.5px #9b9cab;
+  --m-lens-lit: inset 0 1px 3px #000, 0 0 0 1.5px var(--m-accent);
+  --m-lens-on: 0 0 0 1.5px #a9aeff;
+  --m-lens-round: 0;
+  --m-lamp-down: inset 0 2px 3px rgb(38 38 98 / 72%), inset 0 0 0 1px rgb(236 236 255 / 44%);
+  --m-bay-shade: inset -1px 0 0 rgb(255 255 255 / 6%), inset 0 3px 8px -2px #000;
+  --m-bay-lit: linear-gradient(118deg, transparent 32%, rgb(169 174 255 / 26%));
+  --m-bay-warn: linear-gradient(118deg, transparent 26%, rgb(236 142 82 / 46%));
+  --m-stage: linear-gradient(112deg, #0b0b0d, #131318);
+  --m-berth: linear-gradient(#0c0c0f, #17181d);
+  --m-deck-ground: #101115;
+  --m-berth-cut: 0 6px 10px -6px #000;
+
+  /* Every corner here is square or cut. A curve never meets a cut. */
+  --m-cut: bevel;
+  --m-round: 0 10px 0 18px;
+  --m-round-top: 0 14px 0 0;
+  --m-round-part: 0 6px 0 9px;
+  --m-key-round: 0 7px;
 }

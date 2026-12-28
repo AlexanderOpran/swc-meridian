@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium, expect, test } from '@playwright/test'
 import { requestReview } from '../../scripts/review-browser'
+import { infotext } from './fixture'
 
 const folder = resolve('.output/chrome-mv3-review-fixture')
 
@@ -55,8 +56,10 @@ test('updates the approved review UI in place and leaves the native form intact'
     await search.fill('')
     const row = page.locator('input.id-selector').first()
     await row.check()
-    const name = page.getByRole('textbox', { name: 'Group name' })
-    await name.fill('Unsubmitted group')
+    const note = await infotext(page)
+    await note.fill('Unsubmitted words')
+    // The dock keeps the native field in view, so leave the top of the page on purpose.
+    await page.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }))
     const position = await page.evaluate(() => window.scrollY)
     expect(position).toBeGreaterThan(0)
     const navigations: string[] = []
@@ -75,8 +78,8 @@ test('updates the approved review UI in place and leaves the native form intact'
         .first()
         .getByRole('button', { name: /Inspect/ }),
     ).toHaveCount(1)
-    await expect(name).toBeFocused()
-    await expect(name).toHaveValue('Unsubmitted group')
+    await expect(note).toBeFocused()
+    await expect(note).toHaveValue('Unsubmitted words')
     await expect(row).toBeChecked()
     expect(await page.evaluate(() => window.scrollY)).toBe(position)
     expect(navigations).toEqual([])

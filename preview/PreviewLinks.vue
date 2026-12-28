@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { themes } from '../src/settings/model'
+import { fixtureScreens } from './screens'
 import { previewLink, previewTheme } from './theme'
 
 const props = defineProps<{ inventory: 'items' | 'ships'; native: boolean }>()
 const items = props.inventory === 'items'
-const original = items ? './native-items.html' : './native.html'
+const screen = new URLSearchParams(location.search).get('view') ?? ''
+const original = !items
+  ? './native.html'
+  : screen in fixtureScreens
+    ? './native-screens.html'
+    : './native-items.html'
 const preview = items ? './items.html' : './ships.html'
 const sameScreen = location.search + location.hash
 const alternatives = themes
@@ -18,9 +24,9 @@ const alternatives = themes
     <a v-for="alternative in alternatives" :key="alternative.label" :href="alternative.href">
       Switch to {{ alternative.label }}
     </a>
+    <a :href="previewLink('./screens.html')">All screens</a>
     <a :href="previewLink('./gallery.html')">Component gallery</a>
-    <a v-if="items" :href="previewLink('./ships.html')">Ship inventory</a>
-    <a v-else :href="previewLink('./items.html')">Item inventory</a>
+    <a v-if="!items" :href="previewLink('./items.html')">Item inventory</a>
     <a :href="previewLink(original + sameScreen)">Native view</a>
   </template>
 </template>

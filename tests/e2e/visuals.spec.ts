@@ -29,7 +29,13 @@ for (const viewport of viewports) {
     await select(page, 'Deepwell').check()
     await page.locator('img.blockImage').evaluateAll(async (images) => {
       await Promise.all(
-        images.filter((image) => image instanceof HTMLImageElement).map((image) => image.decode()),
+        images
+          .filter((image) => image instanceof HTMLImageElement)
+          .map((image) => {
+            // The game loads a picture when it comes near. This page never scrolls that far.
+            image.loading = 'eager'
+            return image.decode()
+          }),
       )
     })
     await resetPosition(page)
@@ -41,10 +47,10 @@ for (const viewport of viewports) {
       caret: 'hide',
     })
     await master.click()
-    await expect(button(page, 'Compare 2 selected here')).toBeVisible()
-    await expect(detail).toHaveAttribute('data-meridian-theme', 'sounding')
+    await expect(button(page, 'Compare 2 items')).toBeVisible()
+    await expect(detail).toHaveAttribute('data-meridian-theme', 'nightwatch')
     await resetPosition(page)
-    await capture(page, `sounding-${viewport.width}`)
+    await capture(page, `nightwatch-${viewport.width}`)
     async function captureTheme(name: 'Daywatch' | 'Eclipse') {
       const theme = name.toLowerCase()
       await popup.getByRole('radio', { name, exact: true }).click()
@@ -60,7 +66,7 @@ for (const viewport of viewports) {
         await button(page, 'Back to items').press('Enter')
       }
       if (viewport.width === compact.width) {
-        await button(page, 'Compare 2 selected here').press('Enter')
+        await button(page, 'Compare 2 items').press('Enter')
         await audit(page, 'meridian-deck')
         await capture(page, `${theme}-compare`)
         await button(page, 'Back to items').press('Enter')

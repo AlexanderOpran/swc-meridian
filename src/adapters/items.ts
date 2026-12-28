@@ -1,4 +1,6 @@
-import type { ItemStatus } from '../features/items/model'
+import type { ItemStatus, Note, Stop } from '../features/items/model'
+import { safeDestination } from './navigation'
+import { factOf, isBlank } from './swc'
 
 export interface ItemRow {
   key: number
@@ -7,8 +9,9 @@ export interface ItemRow {
   art: HTMLImageElement | null
   name: string
   type: string
+  notes: Note[]
   status: ItemStatus[]
-  location: string[]
+  location: Stop[]
 }
 
 export interface ItemTable {
@@ -41,16 +44,28 @@ function single<T extends Element>(nodes: ArrayLike<T>): T | null {
   return nodes.length === 1 ? (nodes[0] ?? null) : null
 }
 
+interface Line extends ItemStatus {
+  /** The part that the game emphasizes, which is a name. */
+  name: string
+  link: HTMLAnchorElement | null
+}
+
 /** Preserve explicit line breaks without scraping editor values, tooltip text or attributes. */
-function readLines(root: Element): ItemStatus[] {
-  const result: ItemStatus[] = []
+function readLines(root: Element): Line[] {
+  const result: Line[] = []
   let line = ''
   let warning = false
+  let name = ''
+  let link: HTMLAnchorElement | null = null
+  // Meridian draws these cells anew and keeps the game's own words out of sight. They still count.
+  const drawn = !!root.closest('[data-meridian-drawn]')
   function flush() {
     const text = line.trim().replace(/\s+/gu, ' ')
-    if (text) result.push({ text, warning })
+    if (text) result.push({ text, warning, name: name.trim().replace(/\s+/gu, ' '), link })
     line = ''
     warning = false
+    name = ''
+    link = null
   }
   function visit(element: Element, inherited = false) {
     if (
@@ -59,8 +74,13 @@ function readLines(root: Element): ItemStatus[] {
       )
     )
       return
+    // A break separates two facts even where a layout sets them side by side.
+    if (element.tagName === 'BR') {
+      flush()
+      return
+    }
     const style =
-      element.ownerDocument.defaultView?.getComputedStyle(element) ??
+      (drawn ? undefined : element.ownerDocument.defaultView?.getComputedStyle(element)) ??
       (element instanceof HTMLElement ? element.style : undefined)
     if (
       style?.display === 'none' ||
@@ -68,11 +88,9 @@ function readLines(root: Element): ItemStatus[] {
       style?.visibility === 'collapse'
     )
       return
-    if (element.tagName === 'BR') {
-      flush()
-      return
-    }
     const alert = inherited || element.matches('.warning, [role="alert"]')
+    if (element.tagName === 'EM') name ||= element.textContent ?? ''
+    if (element instanceof HTMLAnchorElement) link ??= element
     for (const child of element.childNodes) {
       if (child instanceof Element) visit(child, alert)
       else if (child.nodeType === Node.TEXT_NODE) {
@@ -88,6 +106,55 @@ function readLines(root: Element): ItemStatus[] {
 
 function lines(root: Element): string[] {
   return readLines(root).map((line) => line.text)
+}
+
+const roles: readonly [Stop['role'], RegExp][] = [
+  ['carrier', /^(?:carried|held|worn|equipped) by$/iu],
+  ['craft', /^(?:passenger|docked|stored|cargo|inside|aboard|onboard|located)\b/iu],
+  ['room', /^room$/iu],
+  ['world', /^(?:surface|ground|atmosphere|orbit|planet|system|sector)$/iu],
+]
+/** The game starts with the sector. A player wants the nearest world first, and where on it. */
+const outward = ['planet', 'surface', 'ground', 'atmosphere', 'orbit', 'system', 'sector']
+const distance = ({ role, label }: Stop) =>
+  role === 'world' ? outward.indexOf(label.toLowerCase()) : -1
+
+function readStop({ text, name: emphasized, link }: Line): Stop {
+  const { label, value } = factOf(text)
+  const role = roles.find(([, words]) => words.test(label))?.[0] ?? 'place'
+  const href = link?.hasAttribute('href') && safeDestination(link) ? link.href : ''
+  const fresh = link?.target === '_blank'
+  if (role === 'world') {
+    const [, name = '', note = ''] = /^(.*?)\s*(?:\(([^()]*)\))?$/u.exec(value) ?? []
+    return { role, label, name, note, href, fresh }
+  }
+  const plain = value.replace(/\s*\(#\d+\)$/u, '')
+  const name = emphasized && plain.endsWith(emphasized) ? emphasized : plain
+  return { role, label, name, note: plain.slice(0, plain.length - name.length).trim(), href, fresh }
+}
+
+function readLocation(cell: Element): Stop[] {
+  return readLines(cell)
+    .map(readStop)
+    .sort((a, b) => distance(a) - distance(b))
+}
+
+/** The game writes these as “Quartermaster: None”, each with an editor of its own. */
+function readNotes(cell: Element): Note[] {
+  const notes: Note[] = []
+  let label = ''
+  for (const node of cell.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const words = node.textContent?.trim() ?? ''
+      if (words) label = words.replace(/\s*:$/u, '')
+    } else if (node instanceof Element && node.matches('span.textInlineEdit')) {
+      const value = lines(node).join(' ')
+      // A bare “Edit” is the control of an empty field, not its value.
+      if (!isBlank(value) && !/^edit$/iu.test(value)) notes.push({ label: label || 'Group', value })
+      label = ''
+    } else if (node instanceof Element && node.tagName !== 'BR') label = ''
+  }
+  return notes
 }
 
 /** Only the game's visible selection announcements can describe off-page scope. */
@@ -144,17 +211,54 @@ function readItem(row: HTMLTableRowElement, cached?: ItemRow): ItemRow | null {
   )
     return null
   const pictures = image.querySelectorAll<HTMLImageElement>(':scope > a > img.blockImage')
-  const typeLink = single(labels.querySelectorAll(':scope > a'))
-  const nameLabel = single(labels.querySelectorAll(':scope > strong .textInlineEdit'))
-  if (!typeLink || !nameLabel || pictures.length > 1) return null
+  const nameLabel =
+    single(labels.querySelectorAll(':scope > strong .textInlineEdit')) ??
+    // An editor can take the place of the words it edits.
+    labels.querySelector(':scope > strong:has(input, textarea)')
+  if (!nameLabel || pictures.length > 1) return null
   const art = pictures[0] ?? null
   // The observer drops changed rows from the cache. Always recheck structural identity.
   const key = localKey(check)
   if (cached?.row === row && cached.key === key && cached.art === art) return cached
-  const name = lines(nameLabel).join(' ')
-  const type = lines(typeLink).join(' ')
+  // While the game edits a name in place, the row still says which item it is.
+  const name =
+    lines(nameLabel).join(' ') ||
+    (nameLabel.querySelector('input, textarea, [contenteditable]')
+      ? (row.dataset.name?.trim() ?? '')
+      : '')
+  const type = row.dataset.typename?.trim() ?? ''
   if (!name || !type) return null
-  return { key, row, check, art, name, type, status: readLines(status), location: lines(location) }
+  return {
+    key,
+    row,
+    check,
+    art,
+    name,
+    type,
+    notes: readNotes(labels),
+    status: readLines(status).map(({ text, warning }) => ({ text, warning })),
+    location: readLocation(location),
+  }
+}
+
+/**
+ * The value that narrows this list, in the game's own words. Read it together with the rows:
+ * a value that is chosen but not applied has not changed them yet.
+ */
+export function readFilter(root: HTMLElement): string {
+  const form = root.querySelector<HTMLFormElement>(':scope > form#filter-form')
+  if (!form) return ''
+  const used: string[] = []
+  // The first option of a filter means everything.
+  for (const { selectedIndex, selectedOptions } of form.querySelectorAll('select')) {
+    if (selectedIndex > 0) used.push(selectedOptions[0]?.text.trim() ?? '')
+  }
+  for (const { value } of form.querySelectorAll<HTMLInputElement>(
+    'input:is(:not([type]), [type="text"], [type="search"], [type="number"])',
+  )) {
+    if (value.trim()) used.push(value.trim())
+  }
+  return used.length === 1 && used[0] ? used[0] : used.length ? 'Filter on' : ''
 }
 
 export function readItemTable(
@@ -222,8 +326,9 @@ export function readItemTable(
   return { header, rows, concealed }
 }
 
-// Allow the native brackets, an optional count and decorative chevrons. An
-// extra word can change whose inventory this is, even if the core label matches.
+// The player's own gear, what is assigned to them and what they carry share one page. Allow the
+// native brackets, an optional count and decorative chevrons. An extra word can change whose
+// inventory this is, even if the core label matches.
 function personalTab(tab: Element): boolean {
   let label = lines(tab).join(' ').trim()
   if (
@@ -231,7 +336,7 @@ function personalTab(tab: Element): boolean {
     (label.startsWith('‹') && label.endsWith('›'))
   )
     label = label.slice(1, -1).trim()
-  return /^my\s+owned\s+items(?:\s*\(\d+(?:,\d{3})*\))?$/i.test(label)
+  return /^my\s+(?:owned|assigned|carried)\s+items(?:\s*\(\d+(?:,\d{3})*\))?$/i.test(label)
 }
 
 /** Scope this adapter to the two matching active tabs on the player's own Items screen. */
@@ -258,6 +363,8 @@ export function detectItems(document: Document): ItemInventory | null {
     form.querySelectorAll<HTMLTableElement>(':scope > table.inventory_list_table'),
   )
   if (!table) return null
-  const content = readItemTable(table)
+  // The headings of the plan are a caption of Meridian's own. Any other one is a page nobody knows.
+  const caption = table.caption?.hasAttribute('data-meridian-owned') ? table.caption : null
+  const content = readItemTable(table, undefined, caption)
   return content ? { root, form, table, ...content } : null
 }

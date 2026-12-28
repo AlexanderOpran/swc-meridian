@@ -1,730 +1,787 @@
+.spoken {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+kbd {
+  padding: 1px 5px;
+  border-radius: var(--m-lens-round);
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+  font: 500 12px/1.45 var(--m-font);
+  white-space: nowrap;
+}
+
 .items-deck {
-  background: var(--m-ink);
-  color: var(--m-text);
   container-type: inline-size;
-}
-
-.item-query,
-.items-summary,
-.item-commands,
-.shelf-tools,
-.shelf-switch,
-.item-query .review-warnings,
-.warning-route,
-.item-hint,
-.inspection-actions {
-  display: flex;
-  align-items: center;
-}
-
-.item-query,
-.items-summary,
-.item-commands {
-  flex-wrap: wrap;
-  gap: 6px 12px;
+  color: var(--m-text);
 }
 
 .item-query {
   position: relative;
   isolation: isolate;
-  min-height: clamp(80px, 10.5dvh, 99px);
-  padding: 14px clamp(16px, 2cqi, 34px);
-  justify-content: space-between;
-  background-color: #11232f;
-  color: var(--m-text);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  min-height: var(--m-deck, 60px);
+  padding: 8px clamp(12px, 1.6cqi, 28px);
 }
 
-.item-query::before {
+/* The view goes on behind the deck. It gets a ground of its own when gear passes under it. */
+@container scroll-state(stuck: top) {
+  .item-query {
+    background: var(--m-deck-ground);
+    box-shadow: 0 10px 16px -14px rgb(0 5 10 / 90%);
+  }
+}
+
+@supports not (container-type: scroll-state) {
+  .item-query {
+    background: var(--m-deck-ground);
+  }
+}
+
+/* The viewport keeps its corners while the page scrolls below the deck. */
+.item-query::after {
   content: '';
   position: absolute;
-  z-index: -1;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 14px;
   pointer-events: none;
-  background: url('../assets/sunrise.svg?inline') calc(50% - 65px - var(--m-offset, 0px)) center /
-    auto 100% no-repeat;
-  mask-image: linear-gradient(90deg, transparent 12%, #000 35%, #000 60%, transparent 85%);
+  background:
+    radial-gradient(
+        circle at 100% 100%,
+        transparent 13.5px,
+        var(--m-hull-line) 14px 14.8px,
+        var(--m-hull) 15.2px
+      )
+      0 0 / var(--m-notch, 0) 14px no-repeat,
+    radial-gradient(
+        circle at 0 100%,
+        transparent 13.5px,
+        var(--m-hull-line) 14px 14.8px,
+        var(--m-hull) 15.2px
+      )
+      100% 0 / var(--m-notch-end, 0) 14px no-repeat;
 }
 
-:host([data-meridian-theme='daywatch']) .item-query {
-  background: #e9f2ee;
+.items-summary,
+.item-commands,
+.recall,
+.review-warnings,
+.shelf-switch {
+  display: flex;
+  align-items: center;
 }
 
-:host([data-meridian-theme='daywatch']) .item-query::before {
-  background-image: url('../assets/daybreak.svg?inline');
-  background-position: calc(50% - 13px - var(--m-offset, 0px)) center;
-  opacity: 0.96;
-  mask-image: linear-gradient(90deg, transparent 16%, #000 45%, transparent 85%);
-}
-
-:host([data-meridian-theme='eclipse']) .item-query {
-  background: linear-gradient(103deg, #15151c, #191928 52%, #121318);
-}
-
-:host([data-meridian-theme='eclipse']) .item-query::before {
-  background-image: url('../assets/nightfall.svg?inline');
-  background-size: auto 100%;
-  background-position: calc(50% - 12px - var(--m-offset, 0px)) center;
-  mask-image: linear-gradient(90deg, transparent 20%, #000 39%, #000 54%, transparent 74%);
-}
-
-.transit {
-  position: absolute;
-  pointer-events: none;
-}
-
-/* The transit belongs to the space between the readout and controls.
-   A check moves a single glint along the horizon. Nothing loops while reading. */
-@container (1050px <= width < 1250px) {
-  .item-query {
-    --m-offset: 48px;
-  }
-}
-
-@container (width >= 1250px) {
-  .item-query:has(.compare) {
-    --m-offset: 118px;
-  }
-}
-
-@container (width >= 1580px) {
-  .item-query:has(.compare) {
-    --m-offset: 175px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  @container (width >= 1170px) {
-    .item-query::before {
-      transition: background-position 340ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .transit {
-      --m-transit-angle: -5deg;
-
-      top: 62%;
-      left: calc(50% - var(--m-offset, 0px));
-      z-index: -1;
-      width: 54px;
-      height: 2px;
-      opacity: 0;
-      background: linear-gradient(to right, transparent, var(--m-accent) 94%, white 99%);
-      animation: cross-horizon 640ms 60ms cubic-bezier(0.22, 0.65, 0.26, 1);
-    }
-
-    :host([data-meridian-theme='eclipse']) .transit {
-      --m-transit-angle: -16deg;
-
-      top: 50%;
-    }
-
-    .transit::after {
-      content: '';
-      position: absolute;
-      right: -1px;
-      top: -1px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: white;
-      box-shadow: 0 0 9px 2px var(--m-accent);
-    }
-  }
-}
-
-@keyframes cross-horizon {
-  0% {
-    transform: rotate(var(--m-transit-angle)) translateX(-119px) scaleX(0.1);
-  }
-
-  28%,
-  48% {
-    opacity: 0.85;
-  }
-
-  100% {
-    opacity: 0;
-    transform: rotate(var(--m-transit-angle)) translateX(58px) scaleX(1.05);
-  }
+.items-summary {
+  gap: 12px;
+  min-width: 0;
 }
 
 .item-query h1 {
-  font-size: clamp(26px, 2.25cqi, 32px);
-  font-weight: 605;
-  letter-spacing: -0.035em;
+  flex: none;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
 }
 
-.item-query .counts {
-  width: auto;
+.shown {
   color: var(--m-soft);
   font-size: 13px;
-  font-weight: 460;
+  font-weight: 480;
+  white-space: nowrap;
 }
 
-.item-query .counts .hidden-checks {
-  color: var(--m-warn);
-}
-
-.item-query .review-warnings,
-.warning-route {
+/* The game's own filter, named beside the count it explains. It is on, so its key is down. */
+.item-query .filtered {
   gap: 6px;
+  max-width: 190px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 11px 6px 9px;
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+  font-size: 13px;
+}
+
+.item-query .filtered:is(:hover, :focus-visible) {
+  background: var(--m-key-on-lit);
+}
+
+.filter-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a phone and in a short window the game's own tools wait behind this key. */
+.item-query .tools-key {
+  display: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.item-query .tools-key.on {
+  color: var(--m-accent);
+}
+
+@container (width < 650px) {
+  .item-query .tools-key {
+    display: inline-flex;
+    order: 1;
+  }
+}
+
+/* Where the matches are, in space that is empty otherwise. It never wraps the deck. */
+.answer {
+  grid-area: 1 / 2;
+  justify-self: end;
+  display: grid;
+  justify-items: end;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--m-soft);
+  font-size: 13px;
+  line-height: 17px;
+  text-align: end;
+}
+
+.answer :is(strong, span:not(.spoken)) {
+  overflow: hidden;
+  max-width: var(--answer, 100%);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.answer strong {
+  color: var(--m-text);
+  font-size: 13px;
+  font-weight: 570;
+}
+
+/* The way back shares this space and comes first. The field still counts the matches. */
+.item-query:has(.recall) .answer {
+  --answer: none;
+
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.warning-review {
+  display: grid;
+  min-width: 158px;
+}
+
+.warning-review > * {
+  grid-area: 1 / 1;
+}
+
+/* The arrow to the next warning stands where the arrow of the first button was. */
+.warning-steps {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: center;
+  border-radius: var(--m-key-round);
+  background: var(--m-sunk);
   color: var(--m-warn);
-  font-size: 14px;
-  padding: 6px 9px;
+  box-shadow: var(--m-sunk-rim);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.warning-steps span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.warning-steps button {
+  min-height: 34px;
+  padding: 0;
+  border-radius: var(--m-key-round);
+  background: var(--m-alarm);
+  box-shadow: var(--m-alarm-rim);
 }
 
 .item-query .review-warnings {
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 9px 6px 11px;
   font-size: 13px;
-  font-weight: 535;
-  min-height: 36px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--m-warning-bg) 89%, transparent);
-}
-
-.item-query .review-warnings:hover {
-  background: var(--m-warning-bg);
-}
-
-.warning-route {
-  background: var(--m-warning-bg);
-  justify-content: center;
-  font-weight: 500;
+  font-weight: 580;
+  white-space: nowrap;
 }
 
 .item-commands {
-  margin-left: auto;
-  max-width: 100%;
-}
-
-.item-commands .filters {
-  display: flex;
-  flex: 1;
-  width: auto;
-  min-width: 0;
+  grid-area: 1 / 3;
   gap: 8px;
+  min-width: 0;
 }
 
 .item-query .text-field {
-  width: clamp(176px, 15.4cqi, 288px);
-  flex: 1 1 auto;
-  border-color: var(--m-edge);
-  background: color-mix(in srgb, var(--m-field) 94%, transparent);
-  border-radius: 9px;
-  font-size: 14px;
-}
-
-.item-query .text-field:hover {
-  border-color: var(--m-control);
-}
-
-.item-query .jump-place {
-  font-size: 13px;
+  width: clamp(190px, 19cqi, 330px);
+  height: 36px;
   min-height: 36px;
-  border-color: transparent;
-  border-radius: 8px;
-  gap: 7px;
-  background: var(--m-field);
-  color: var(--m-soft);
+  font-size: 14px;
+  cursor: text;
 }
 
-.item-query .jump-place:is(:hover, :focus-visible, :has(+ :popover-open)) {
-  border-color: var(--m-control);
+.item-query .text-field input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  outline: none;
+  appearance: none;
+  padding-inline: 36px 8px;
+}
+
+.item-query .spotted input {
+  padding-inline-start: 0;
+}
+
+/* A place picked out in the list takes the field, the way a query does. */
+.item-query .spot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 128px);
+  height: 26px;
+  margin-inline: 34px -2px;
+  padding-inline: 5px 9px;
+  border-radius: var(--m-lens-round);
+  background: var(--m-plate-on);
+  color: var(--m-text);
+  font-size: 13px;
+  font-weight: 530;
+}
+
+.item-query .spot svg {
+  position: static;
+}
+
+.item-query .spot > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The count is also the way to the next match, for a thumb or a mouse. */
+.item-query .found {
+  flex: none;
+  gap: 2px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 4px 0 7px;
+  border-radius: var(--m-key-round);
+  color: var(--m-soft);
+  font-size: 13px;
+  font-weight: 510;
+  white-space: nowrap;
+}
+
+.item-query .found:focus-visible {
+  outline-offset: -2px;
+}
+
+.item-query .found:is(:hover, :focus-visible):not([aria-disabled='true']) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
   color: var(--m-text);
 }
 
-.item-query .compare {
-  font-size: 14px;
-  color: var(--m-accent-ink);
-  background: var(--m-accent);
-  border-color: transparent;
-  font-weight: 575;
+.item-query .found[aria-disabled='true'] {
+  color: var(--m-dim);
+  cursor: default;
 }
 
-.item-query .compare:hover {
-  color: var(--m-accent-ink);
-  background: var(--m-hover);
+.item-query .found svg {
+  position: static;
 }
 
-.shelf-tools {
-  gap: 10px;
-  margin-left: auto;
+.item-query .text-field input::-webkit-search-cancel-button {
+  display: none;
 }
 
+.item-query .text-field > svg {
+  left: 11px;
+}
+
+.item-query .clear-search {
+  flex: none;
+  margin-inline: 2px 4px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  color: var(--m-dim);
+}
+
+.item-query .clear-search svg {
+  position: static;
+  color: inherit;
+}
+
+/* Two keys side by side. One of them is always down. */
 .shelf-switch {
-  padding: 3px;
-  background: var(--m-deep);
-  border: 1px solid var(--m-edge);
-  border-radius: 8px;
+  gap: 3px;
 }
 
 .shelf-switch button {
-  min-height: 32px;
-  padding: 6px 10px;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 12px 6px;
   color: var(--m-soft);
   font-size: 13px;
   white-space: nowrap;
 }
 
-.shelf-switch button:hover {
-  background: var(--m-raised);
-}
-
-.shelf-switch button[aria-pressed='true'] {
-  background: var(--m-selected);
-  color: var(--m-accent);
-}
-
-.item-hint {
-  color: var(--m-soft);
-  gap: 10px;
-  flex-wrap: wrap;
-  flex-basis: 100%;
-}
-
-.item-hint .quiet {
-  color: var(--m-accent);
-}
-
-.items-deck .item-inspection {
-  border-block: 1px solid var(--m-edge);
-  margin: 0 0 16px;
-}
-
-.item-inspection .inspector-bar {
-  padding: 6px 10px;
-  min-height: 48px;
-  gap: 4px;
-  flex-wrap: wrap;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-
-.item-inspection .step-controls {
-  font-size: 14px;
-  font-weight: 450;
-  gap: 6px;
-  color: var(--m-soft);
-}
-
-.item-inspection .step-controls .icon-button:focus-visible {
-  outline-offset: -2px;
-}
-
-.item-detail {
-  overflow-wrap: anywhere;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
-}
-
-.item-detail .artwork {
-  height: clamp(74px, 25vw, 102px);
-  aspect-ratio: 1;
-  border-radius: 9px;
-  border: 0;
-}
-
-.item-detail .artwork canvas {
-  width: 82%;
-  height: 82%;
-}
-
-.item-identity {
+/* The way back appears in open space. No other control makes room for it. */
+.recall {
+  grid-area: 1 / 2;
+  justify-self: start;
+  margin-inline-start: 14px;
+  gap: 3px;
   min-width: 0;
-  grid-column: -2;
+  max-width: 100%;
+  color: var(--m-text);
 }
 
-.item-identity h2 {
-  font-size: 21px;
-  margin-bottom: 4px;
-}
-
-.item-identity p {
-  color: var(--m-soft);
-}
-
-.item-identity .ship-status {
-  color: var(--m-accent);
-  margin-top: 6px;
-}
-
-.item-identity .unmarked {
-  color: var(--m-dim);
-}
-
-.item-identity:first-child,
-.item-detail dl {
-  grid-column: 1 / -1;
-}
-
-.item-detail dl {
-  margin: 0;
-  padding-block: 14px 0;
-  border-top: 1px solid var(--m-rule);
-  display: grid;
-  gap: 12px;
-}
-
-.item-detail dl > div {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
-.item-detail dt {
-  color: var(--m-dim);
-}
-
-.item-detail dd {
-  font-weight: 500;
-  text-align: right;
-  white-space: pre-line;
-  line-height: 1.45;
-}
-
-.status-line {
-  display: block;
-}
-
-.status-line.warning {
-  font-weight: 550;
-}
-
-.status-line svg {
-  vertical-align: -2px;
-  margin-right: 6px;
-}
-
-.inspection-actions {
-  border-top: 1px solid var(--m-rule);
-  padding: 16px 22px;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.floating-detail .inspection-actions {
-  padding: 2px 18px 18px;
-  border: 0;
-}
-
-.floating-detail .inspection-actions .log-action {
-  margin-top: 0;
-}
-
-.item-inspection.floating-detail:not([data-sheet]) {
-  max-height: min(calc(100dvh - 24px), max(340px, var(--m-reading-space, 100dvh)));
-}
-
-/* Inherit the pinned width so a pin never has to jump across the item. */
-.item-inspection.preview {
-  font-size: 14px;
-}
-
-.preview .pin-cue {
-  color: var(--m-dim);
-  background: color-mix(in srgb, var(--m-accent) 6%, transparent);
-  padding: 8px 16px;
-  display: flex;
-  gap: 6px;
-  align-items: center;
+.recall button {
+  min-height: 34px;
   font-size: 13px;
 }
 
-.preview .pin-cue svg {
+.recall .go-back {
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 8px 5px 10px;
+}
+
+.recall .go-back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recall .icon-button {
+  width: 30px;
+  height: 34px;
+  padding: 0;
+  color: var(--m-dim);
+}
+
+.recall .go-back svg {
   color: var(--m-accent);
 }
 
-.preview .item-detail {
-  padding: 16px;
-  gap: 13px;
-}
-
-.preview .item-detail .artwork {
-  width: 56px;
-  height: 56px;
-  border: 0;
-  border-radius: var(--m-radius);
-}
-
-.preview .item-identity h2 {
-  font-size: 17px;
-  margin-bottom: 2px;
-}
-
-.preview .item-detail dl {
-  padding: 10px 0 0;
-  gap: 6px;
-  margin: 0;
-}
-
-@container (width < 1580px) {
-  .item-query .compare-scope {
-    display: none;
+@media (prefers-reduced-motion: no-preference) {
+  .recall {
+    animation: light-return 200ms ease-out;
   }
 }
 
-/* Preserve the place picker and both layouts while checks add the Compare action. */
-@container (1050px <= width < 1250px) {
-  .item-query:has(.compare) .shelf-switch svg,
-  .item-query:has(.compare) .jump-place span,
-  .item-query:has(.compare) .jump-place svg:last-child {
-    display: none;
-  }
-
-  .item-query:has(.compare) .jump-place {
-    padding: 0;
-    width: 40px;
+@keyframes light-return {
+  from {
+    opacity: 0;
   }
 }
 
-@container (width < 680px) {
-  .item-commands .shelf-switch button svg,
-  .item-commands .jump-place svg:last-child {
-    display: none;
+.item-query .review-warnings > svg:last-child {
+  margin-inline-start: auto;
+}
+
+.warning-steps button:focus-visible {
+  outline-color: var(--m-warn);
+  outline-offset: -2px;
+}
+
+.warning-steps button:is(:hover, :focus-visible):not([aria-disabled='true']) {
+  background: var(--m-alarm-lit);
+}
+
+.warning-steps button[aria-disabled='true'] {
+  background: transparent;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--m-warn) 45%, var(--m-warning-bg));
+  cursor: default;
+}
+
+@container (width < 1200px) {
+  .recall {
+    position: fixed;
+    z-index: 5;
+    inset: auto auto calc(var(--m-over-dock, 0px) + 16px) 50%;
+    translate: -50%;
+    max-width: calc(100vw - 32px);
+    filter: drop-shadow(0 12px 14px rgb(0 5 10 / 42%));
   }
 }
 
-@container (width < 1050px) {
+/* On a phone a floating pill would hide a control behind it. A full strip joins the dock. */
+@container (width <= 600px) {
+  .recall {
+    inset: auto 0 var(--m-over-dock, 0);
+    justify-content: space-between;
+    justify-self: stretch;
+    margin-inline-start: 0;
+    translate: none;
+    max-width: none;
+    padding: 0 8px;
+    background: var(--m-plate);
+    box-shadow: var(--m-lift);
+    filter: none;
+  }
+
+  .recall .go-back {
+    flex: 1;
+    justify-content: flex-start;
+  }
+}
+
+@container (width < 1020px) {
   .item-query {
-    padding: 12px;
-    gap: 8px;
-  }
-
-  .item-query::before,
-  :host([data-meridian-theme='daywatch']) .item-query::before,
-  :host([data-meridian-theme='eclipse']) .item-query::before {
-    background-size: auto 62%;
-    background-position: center top;
-    mask-image: linear-gradient(180deg, #000 0%, transparent 58%);
-    opacity: 0.65;
-  }
-
-  .items-summary,
-  .item-commands {
-    width: 100%;
-    gap: 6px 8px;
+    gap: 0 10px;
   }
 
   .items-summary {
-    flex-wrap: wrap;
+    gap: 9px;
   }
 
-  .item-query h1 {
-    font-size: 25px;
+  .item-query .jump-place > svg:last-child {
+    display: none;
   }
 
-  .item-query .counts {
+  .shelf-switch button {
+    padding-inline: 9px;
+  }
+
+  .item-query .text-field {
+    width: clamp(168px, 24cqi, 240px);
+  }
+
+  /* The headings below already say where the matches are. The field gets their space. */
+  .item-commands {
+    grid-column: 2;
+  }
+
+  .answer,
+  .items-summary:has(.filtered) .words {
+    --answer: none;
+
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .items-summary:has(.filtered) .warning-review {
+    min-width: 112px;
+  }
+
+  .item-query .filtered {
+    max-width: 128px;
+  }
+}
+
+/* Two rows. The second one stays at the top of the window. */
+@container (width < 890px) {
+  .item-query {
+    grid-template: 44px 44px / minmax(0, 1fr);
+    gap: 0;
+    align-content: center;
+    padding: 4px 12px 8px;
+  }
+
+  .items-summary {
+    grid-area: 1 / 1;
+  }
+
+  /* On two rows the answer takes the count's place next to the title. */
+  .answer {
+    --answer: 100%;
+
     position: static;
-    justify-content: flex-start;
-    gap: 5px;
-    font-size: 13px;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    overflow: visible;
+    grid-area: 1 / 1;
+    justify-self: start;
+    justify-items: start;
+    margin-inline-start: 82px;
+    max-width: calc(100% - 256px);
+    text-align: start;
   }
 
-  .item-query .counts > span + span {
-    padding-left: 6px;
+  .item-query:has(.answer > *) .shown {
+    visibility: hidden;
   }
 
-  .item-query .review-warnings {
-    margin-inline-start: auto;
-    font-size: 13px;
-    min-height: 36px;
-    gap: 5px;
-    padding-inline: 8px;
+  .item-commands {
+    grid-area: 2 / 1;
   }
 
-  .item-commands .filters {
-    margin-left: 0;
-    flex-wrap: nowrap;
-    flex-basis: 110px;
-    gap: 6px;
-  }
-
-  .item-commands .filters .text-field {
-    width: 100%;
-    min-width: 0;
+  .item-query .text-field {
+    flex: 1 1 auto;
+    width: auto;
     height: 40px;
   }
 
-  .item-query .filters .compare {
-    padding-inline: 9px;
-    font-size: 14px;
-    flex-shrink: 0;
-  }
-
-  .item-query .shelf-switch button {
+  .shelf-switch button {
     min-height: 36px;
-    padding: 6px 8px;
-  }
-}
-
-@container (width < 590px) {
-  .item-commands .shelf-tools {
-    gap: 6px;
   }
 
-  .item-commands .shelf-switch button {
-    font-size: 13px;
-  }
-
-  .item-commands .filters:has(.compare) {
-    flex-basis: 230px;
-  }
-
-  .inspection-actions {
-    padding: 12px;
-  }
-
-  .item-inspection .inspector-bar {
-    padding: 6px;
-    flex-wrap: wrap;
-  }
-}
-
-@container (width < 590px) {
-  /* Keep the gear in one place when Compare appears after the second check. */
-  .item-query .items-summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1px 5px;
-  }
-
-  .items-summary .counts {
-    grid-area: 2 / 1;
-    flex-wrap: wrap;
-  }
-
-  .item-query .review-warnings {
-    grid-area: 1 / 2 / span 2;
-    min-height: 44px;
-  }
-
-  .item-query .item-commands .filters,
-  .item-query .item-commands .shelf-tools {
-    flex-basis: 100%;
-    justify-content: space-between;
-  }
-
-  .item-query .shelf-tools .jump-place {
-    min-height: 44px;
-    min-width: 44px;
-    width: auto;
-    padding-inline: 9px;
-  }
-
-  .item-query .shelf-switch button {
+  .item-query .jump-place {
     min-height: 40px;
   }
+}
 
-  .item-commands .filters .text-field {
+/* The warnings stand at the far end here, so an answer never runs into them. */
+@container (560px <= width < 890px) {
+  .warning-review {
+    margin-inline-start: auto;
+  }
+}
+
+/* On a phone the layout moves up beside the title. The row that stays holds the two ways to
+ * find something, both with their names. */
+@container (width < 560px) {
+  .item-query {
+    grid-template:
+      'summary summary layout layout' 44px
+      'field places places tools' 44px
+      / minmax(0, 1fr) auto 39px 44px;
+    gap: 6px 8px;
+    padding-block-end: 6px;
+    reading-flow: grid-rows;
+  }
+
+  .item-commands {
+    display: contents;
+  }
+
+  .items-summary {
+    grid-area: summary;
+  }
+
+  .item-query .text-field {
+    grid-area: field;
+    height: 44px;
+    min-width: 0;
+  }
+
+  .item-query .jump-place {
+    grid-area: places;
+    height: 44px;
+    padding-inline: 10px 12px;
+  }
+
+  .item-query .tools-key {
+    grid-area: tools;
+  }
+
+  /* What a player types has to stay readable. The field covers the places until it is empty. */
+  .item-query.picking .text-field {
+    grid-area: 2 / 1 / 3 / 4;
+  }
+
+  .item-query.picking .jump-place {
+    visibility: hidden;
+  }
+
+  .shelf-switch {
+    grid-area: layout;
+    place-self: center end;
+  }
+
+  /* Each place has its count on the board. This row keeps to what needs attention. */
+  .shown,
+  .answer,
+  .items-summary:has(.filtered) .words,
+  .shelf-switch button > span {
+    --answer: none;
+
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .items-summary:has(.filtered) .warning-review {
+    min-width: 0;
+  }
+
+  .item-query:has(.answer > *) .shown {
+    visibility: visible;
+  }
+
+  .shelf-switch button {
+    width: 44px;
+    padding: 0;
+  }
+
+  .recall kbd {
+    display: none;
+  }
+}
+
+/* Without gear there is nothing to look for, so the second row is not kept open. */
+@container (width < 890px) {
+  .item-query:not(:has(.item-commands)) {
+    grid-template-rows: 44px;
+  }
+}
+
+/* A finger gets 44px in every row of the deck, on a phone and on a wide tablet. The row is 44px
+ * high itself, so the frames around a group give up their own padding. */
+@media (pointer: coarse), (width < 560px) {
+  .item-query .text-field,
+  .item-query .jump-place {
+    height: 44px;
+  }
+
+  .shelf-switch {
+    padding-block: 0;
+  }
+
+  .shelf-switch button,
+  .item-query .review-warnings,
+  .warning-steps button,
+  .recall button {
+    min-height: 44px;
+  }
+
+  .item-query .found,
+  .item-query .clear-search {
+    height: 44px;
+    min-height: 44px;
+    margin-block: -1px;
+  }
+
+  .item-query .found {
+    min-width: 44px;
+  }
+
+  .item-query .clear-search {
+    width: 44px;
+    margin-inline: -4px 0;
+  }
+
+  .warning-steps {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+
+  .recall .icon-button {
+    width: 44px;
     height: 44px;
   }
 }
 
-@container (width < 350px) {
-  .item-query .review-warnings {
-    grid-row: 1;
-  }
+/* Two rows of 44px touch. The upper one keeps its full target and paints 6px less of it. */
+@container (width < 890px) {
+  @media (pointer: coarse), (width < 560px) {
+    .item-query .review-warnings,
+    .warning-steps,
+    .warning-steps button,
+    .shelf-switch,
+    .shelf-switch button {
+      border: 0 solid transparent;
+      border-block-width: 2px 4px;
+      background-clip: padding-box;
+    }
 
-  .items-summary .counts {
-    grid-column: 1 / -1;
-  }
-}
-
-@container (width < 365px) {
-  .item-commands .text-field > svg {
-    left: 7px;
-    width: 16px;
-  }
-
-  .item-commands .text-field input {
-    padding-inline: 26px 4px;
-    font-size: 13px;
-  }
-
-  .item-query .shelf-switch button {
-    padding-inline: 6px;
-  }
-
-  .item-query .review-warnings {
-    padding-inline: 4px;
+    .warning-steps button,
+    .shelf-switch button {
+      margin-block: -2px -4px;
+    }
   }
 }
 
-/* Repeated taps must hit the same paging button, regardless of the next name or warning. */
-.item-inspection.paged:popover-open {
-  display: flex;
-  flex-direction: column;
-  height: min(424px, calc(100dvh - 24px));
-  overflow: hidden;
-}
+/* A short window, such as a laptop at 200% zoom, keeps all of it on one line. */
+@media (height < 560px) {
+  @container (600px <= width < 890px) {
+    .item-query {
+      grid-template: 44px / auto minmax(0, 1fr);
+      gap: 0 12px;
+      padding-block: 6px;
+    }
 
-.item-inspection.paged:has(.warning-route) {
-  height: min(468px, calc(100dvh - 24px));
-}
+    .item-query .tools-key {
+      display: inline-flex;
+      order: 1;
+      height: 40px;
+    }
 
-.item-inspection.paged[data-sheet] {
-  height: min(478px, calc(100dvh - 16px));
-}
+    .shown {
+      min-width: 92px;
+    }
 
-.item-inspection.paged :is(.inspector-bar, .warning-route, .inspection-actions) {
-  flex: none;
-}
+    .item-query:has(.answer > *) .shown {
+      visibility: visible;
+    }
 
-.item-inspection.paged .item-detail {
-  overflow: auto;
-  min-height: 0;
-  align-content: safe center;
-  overscroll-behavior: contain;
-  flex: 1 1 auto;
-  scrollbar-width: thin;
-}
+    .warning-review {
+      min-width: 112px;
+    }
 
-.item-inspection.paged .item-detail:focus-visible {
-  outline: 2px solid var(--m-accent);
-  outline-offset: -3px;
-}
+    .item-commands {
+      grid-area: 1 / 2;
+    }
 
-@media (height < 505px) {
-  .item-inspection.paged .item-detail {
-    padding: 8px 14px;
-    gap: 7px 12px;
-    font-size: 14px;
-  }
+    .answer,
+    .review-warnings .words,
+    .shelf-switch button > span,
+    .item-query .jump-place > span {
+      --answer: none;
 
-  .item-inspection.paged .item-detail .artwork {
-    height: 58px;
-  }
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
 
-  .item-inspection.paged .item-identity h2 {
-    font-size: 17px;
-    margin-bottom: 2px;
-  }
-
-  .item-inspection.paged .ship-status {
-    font-size: 13px;
-    margin-top: 2px;
-  }
-
-  .item-inspection.paged .item-detail dl {
-    padding-top: 8px;
-    gap: 6px;
-  }
-
-  .item-inspection.paged .warning-route {
-    padding-block: 3px;
-  }
-
-  .item-inspection.paged .inspection-actions {
-    padding: 2px 12px 9px;
+    .item-query .jump-place,
+    .shelf-switch button {
+      width: 44px;
+      padding: 0;
+    }
   }
 }
 
-@media (height < 350px) {
-  .item-inspection.paged:popover-open {
-    display: block;
-    overflow: auto;
+@container (width < 372px) {
+  .item-query .jump-place > span,
+  .warning-review .words {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .item-query .jump-place {
+    width: 48px;
+    padding: 0;
+  }
+
+  .warning-review {
+    min-width: 0;
   }
 }

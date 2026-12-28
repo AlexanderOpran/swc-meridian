@@ -1,8 +1,54 @@
 /* Keep the verified SWC class spellings in this sheet. Stylelint lists each exception by name. */
-html[data-meridian-ui]:has([data-meridian-items]),
-html[data-meridian-ui]:has([data-meridian-items]) body {
+html[data-meridian-ui]:has([data-meridian-items]) {
+  --m-dock: 0px;
+
   background-color: var(--m-ink);
   scrollbar-color: var(--m-control) var(--m-deep);
+}
+
+@supports (order: attr(data-meridian-order type(<integer>), 0)) {
+  html[data-meridian-ui]:has([data-meridian-items]) {
+    --m-dock: calc(attr(data-meridian-dock type(<number>), 0) * 1px);
+  }
+}
+
+html[data-meridian-ui]:has([data-meridian-items]) body {
+  background-color: var(--m-ink);
+}
+
+/* The deck stays in reach while the gear scrolls. Focus and jumps land clear of it. */
+.swc-content-left > :is(meridian-deck, [data-meridian-items]) {
+  --m-deck: 60px;
+  --m-deck-away: 0px;
+  --m-bay-head: 50px;
+}
+
+/* On a narrow window the title scrolls away and the search row stays. */
+@container (width < 890px) {
+  .swc-content-left > :is(meridian-deck, [data-meridian-items]) {
+    --m-deck: 104px;
+    --m-deck-away: 48px;
+  }
+}
+
+/* A short window needs its height for gear. The deck fits on one line and scrolls away. */
+@media (height < 560px) {
+  .swc-content-left > :is(meridian-deck, [data-meridian-items]) {
+    --m-deck-away: var(--m-deck);
+  }
+
+  @container (600px <= width < 890px) {
+    .swc-content-left > :is(meridian-deck, [data-meridian-items]) {
+      --m-deck: 56px;
+    }
+  }
+}
+
+/* Stepping through gear keeps the deck where it was pressed, so the next press lands too. */
+@supports (order: attr(data-meridian-order type(<integer>), 0)) {
+  .swc-content-left > :is(meridian-deck, [data-meridian-items])[data-meridian-held] {
+    --m-deck-away: calc(attr(data-meridian-held type(<number>), 0) * -1px);
+  }
 }
 
 [data-meridian-skip] {
@@ -25,18 +71,44 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
 }
 
 .swc-content-left:has(> [data-meridian-items]) {
+  container-type: inline-size;
   min-width: 0;
   color-scheme: var(--m-scheme);
 }
 
-.swc-content-left:has(> [data-meridian-items]) > meridian-deck {
-  display: block;
-  min-width: 0;
-  scroll-margin-top: 8px;
+/* The deck is clear over the view until gear scrolls under it. See item-deck.css. */
+.swc-content-left > meridian-deck {
+  container-type: scroll-state;
 }
 
-[data-meridian-shell] > .swc-content-left:has(> [data-meridian-items]) {
-  background: var(--m-ink);
+.swc-content-left:has(> [data-meridian-items]) > meridian-deck {
+  display: block;
+  position: sticky;
+  top: calc(-1 * var(--m-deck-away));
+  z-index: 4;
+  min-width: 0;
+}
+
+/* Gear must not show in the space that the held deck leaves above itself. */
+
+@container scroll-state(stuck: top) {
+  .swc-content-left > meridian-deck[data-meridian-held]::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: calc(-1 * var(--m-deck-away));
+    background: var(--m-hull);
+  }
+}
+
+/* The viewport keeps its rounded corners when the deck is at the top of the window. */
+[data-meridian-shell] > .swc-content-left > meridian-deck {
+  --m-notch: 14px;
+  --m-notch-end: 14px;
+}
+
+[data-meridian-layout='spine'] > .swc-content-left > meridian-deck {
+  --m-notch-end: 0px;
 }
 
 /* Only a requested reading enters the browser top layer. The table keeps its width. */
@@ -45,11 +117,83 @@ meridian-item-detail[data-meridian-owned] {
 }
 
 [data-meridian-items] {
-  background: var(--m-ink);
+  --m-tools-pad: clamp(12px, 1.6cqi, 28px);
+
+  box-sizing: border-box;
+  min-height: calc(100dvh - 110px);
   font: 400 15px/1.5 var(--m-font);
   color: var(--m-text);
   font-variant-numeric: tabular-nums;
   container-type: inline-size;
+  position: relative;
+}
+
+/* One family of corners per theme, on the game's own controls as well. */
+[data-meridian-items] *,
+[data-meridian-items] *::before,
+[data-meridian-items] *::after {
+  corner-shape: var(--m-cut);
+}
+
+/* An empty hold has the game's own words under the open sky, with the reason right below. */
+[data-meridian-item-list]:not(:has([data-meridian-item])) + p {
+  display: grid;
+  place-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+  margin: clamp(28px, 11dvh, 120px) 0 0;
+  padding: 0 24px;
+  color: var(--m-text);
+  font: 580 18px/1.4 var(--m-font);
+  letter-spacing: -0.014em;
+  text-align: center;
+}
+
+[data-meridian-item-form] > [data-meridian-empty] {
+  margin: 4px 0 0;
+  padding: 0 24px 56px;
+  color: var(--m-soft);
+  font: 450 15px/1.5 var(--m-font);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Nothing here can be chosen, so the tools for a choice step out. The game's words never do. */
+[data-meridian-items]:has([data-meridian-empty])
+  [data-meridian-item-form]
+  > :is(
+    .inventory_select,
+    .inventory_header:nth-child(2 of .inventory_header),
+    .inventory_action_pane:not(
+      :has(output:not(:empty), .warning, .error, [role='alert'], [data-meridian-docked])
+    )
+  ) {
+  display: none;
+}
+
+/* A scroll container here would trap the headings and the dock inside it. */
+[data-meridian-items] [data-meridian-item-form] {
+  overflow: visible;
+  scroll-margin-top: calc(var(--m-deck) - var(--m-deck-away));
+}
+
+/* Clearance for the deck, a place heading and the dock belongs to the gear between them.
+ * Focus on the deck or the dock itself must never scroll the page. */
+[data-meridian-items] [data-meridian-item],
+[data-meridian-items] [data-meridian-item] :is(a, button, input) {
+  scroll-margin-block: calc(var(--m-deck) - var(--m-deck-away) + var(--m-bay-head) + 4px)
+    calc(var(--m-dock) + 10px);
+}
+
+[data-meridian-items] [data-meridian-item-list] {
+  scroll-margin-top: calc(var(--m-deck) - var(--m-deck-away));
+}
+
+/* The game's own rows come out from behind the deck and the dock when they take focus. */
+[data-meridian-item-form]
+  > :is(.inventory_header, .inventory_select)
+  :is(a, button, input, select) {
+  scroll-margin-block: calc(var(--m-deck) - var(--m-deck-away) + 8px) calc(var(--m-dock) + 10px);
 }
 
 [data-meridian-items] :focus-visible {
@@ -60,107 +204,60 @@ meridian-item-detail[data-meridian-owned] {
 [data-meridian-items]
   :is(button, input:not([type='checkbox'], [type='radio'], [type='hidden']), select) {
   box-sizing: border-box;
-  background-color: var(--m-field);
-  border: 1px solid var(--m-control);
+  background: var(--m-sunk);
+  border: 0;
+  box-shadow: var(--m-sunk-rim);
   color: var(--m-text);
-  border-radius: var(--m-radius);
-  min-height: 36px;
+  border-radius: var(--m-key-round);
+  min-height: 34px;
   max-width: 100%;
-  font: 450 14px/1.4 var(--m-font);
-  padding: 6px 11px;
+  font: 470 14px/1.4 var(--m-font);
+  padding: 5px 11px;
 }
 
-[data-meridian-items] :is(button, input[type='submit'], select):enabled:hover {
-  border-color: var(--m-accent);
-  background-color: var(--m-selected);
+/* Buttons are keys, and so is a list that opens. Text goes into a sunk field. */
+[data-meridian-items] :is(button, input:is([type='submit'], [type='button']), select) {
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+}
+
+[data-meridian-items] select:nth-child(n) {
+  --m-end: 28px;
+
+  appearance: none;
+  padding-inline-end: var(--m-end);
+  background:
+    var(--m-open) calc(100% - 9px) 50% / 12px no-repeat,
+    var(--m-key);
+}
+
+[data-meridian-items] :is(button, input:is([type='submit'], [type='button'])):enabled:hover {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
   cursor: pointer;
 }
 
+[data-meridian-items] select:nth-child(n):enabled:hover {
+  background:
+    var(--m-open) calc(100% - 9px) 50% / 12px no-repeat,
+    var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  cursor: pointer;
+}
+
+[data-meridian-items]
+  :is(button, input:is([type='submit'], [type='button']), select):enabled:active {
+  box-shadow: var(--m-key-down);
+}
+
 [data-meridian-items] :is(button, input, select):disabled {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
-[data-meridian-items] :is(.inventory_select, .inventory_header, .inventory_action_pane) {
-  color: var(--m-soft);
-  background: var(--m-panel);
-  font: 400 14px/1.45 var(--m-font);
-  padding: 7px 16px;
-  border: 0;
-  border-block-start: 1px solid var(--m-rule);
-  box-sizing: border-box;
-  width: 100%;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-}
-
-[data-meridian-items] .inventory_header .active a {
-  font-weight: 550;
-}
-
-[data-meridian-items] .inventory_action_pane {
-  padding-block: 16px;
-}
-
-/* The surrounding form may lay out all child divs as flex containers. */
-[data-meridian-items] [data-meridian-item-scope][hidden],
-[data-meridian-item-scope] [hidden] {
-  display: none;
-}
-
-[data-meridian-item-scope]:not([hidden]) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  flex-basis: 100%;
-  margin-bottom: 8px;
-  color: var(--m-text);
-  font-weight: 500;
-}
-
-[data-meridian-item-scope] span + span:not([hidden]) {
-  color: var(--m-warn);
-  background: var(--m-warning-bg);
-  padding: 6px 10px;
-  overflow-wrap: anywhere;
-}
-
-[data-meridian-item-scope] svg {
-  vertical-align: -3px;
-  margin-right: 7px;
-}
-
-[data-meridian-items] .inventory_select {
-  background: var(--m-ink);
-}
-
-[data-meridian-item-form] > .tableheader:not(.hidden) {
-  color: var(--m-warn);
-  background-color: var(--m-warning-bg);
-  border-block: 1px solid var(--m-edge);
-  padding: 8px 16px;
-}
-
-[data-meridian-items] [data-meridian-item-form] .inventory_header input[data-meridian-check] {
-  vertical-align: middle;
-}
-
-[data-meridian-items] .inventory_header input[data-meridian-check] + span {
-  vertical-align: middle;
-}
-
-[data-meridian-items] :is(#sort, #filter-form) {
-  color: var(--m-text);
-  background-color: var(--m-raised);
-}
-
-[data-meridian-items] :is(.inventory_options, .inventory_view_options, .inventory_action_details) {
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-
-[data-meridian-items] .inventory_header img {
-  vertical-align: middle;
+/* A key that can't be pressed lies flat. */
+[data-meridian-items] :is(button, input:is([type='submit'], [type='button'])):disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--m-control);
 }
 
 [data-meridian-items] a[href] {
@@ -174,238 +271,288 @@ meridian-item-detail[data-meridian-owned] {
   text-decoration: underline;
 }
 
+/* A pressed link has a heavier line. It answers before the next page does. */
+[data-meridian-items] a[href]:active,
+[data-meridian-items] [data-meridian-item] a[href]:active {
+  color: var(--m-text);
+  text-decoration-thickness: 2px;
+}
+
+/* The game's inline editor inherits the look of the text it edits. */
+[data-meridian-items] [data-meridian-item] .textInlineEdit {
+  color: inherit;
+}
+
 [data-meridian-items] :is(.warning, [role='alert']) {
   color: var(--m-warn);
 }
 
-[data-meridian-items] [data-meridian-item-list] {
-  table-layout: fixed;
-  width: 100%;
-  min-width: 0;
-  border-collapse: separate;
-  border-spacing: 0;
-  border: 0;
-  background: var(--m-ink);
-  color: var(--m-soft);
-  font: inherit;
+@media (prefers-reduced-motion: no-preference) {
+  [data-meridian-items] :is(button, select, a[href]) {
+    transition:
+      color var(--m-ease),
+      background-color var(--m-ease),
+      border-color var(--m-ease),
+      box-shadow var(--m-ease),
+      text-decoration-color var(--m-ease);
+  }
+
+  [data-meridian-items] :is(button, select, a[href]):is(:hover, :focus-visible, :active) {
+    transition-duration: 0s;
+  }
 }
 
-[data-meridian-item-list] tr.inventory_entity_row {
-  background: var(--m-ink);
+/* Meridian has drawn the game's bar as keys of its own. The originals wait behind them. */
+[data-meridian-item-form][data-meridian-kit] > :is(.inventory_header, .inventory_select) {
+  display: none;
 }
 
-[data-meridian-item-list] tr.inventory_entity_row:has(:where(input.id-selector):checked) {
-  background: var(--m-checked);
+meridian-tools[data-meridian-owned]:not([hidden]) {
+  display: block;
 }
 
-[data-meridian-item-list] tr.inventory_entity_row:hover {
-  background: var(--m-field);
-}
-
-[data-meridian-item-list] tr.inventory_entity_row[data-meridian-match] {
-  background: var(--m-raised);
-}
-
-[data-meridian-item-list] tr.inventory_entity_row[data-meridian-inspecting] {
-  background: var(--m-selected);
-}
-
-[data-meridian-item-list] tr:is(.inventory_entity_row, .header) > td {
-  font: 400 14px/1.45 var(--m-font);
-  font-variant-numeric: tabular-nums;
-  padding: 9px 10px;
+/* The game's own panels. It opens, places and closes them. */
+[data-meridian-items] .ui-draggable {
   box-sizing: border-box;
-  border: 0;
-  border-block-end: 1px solid var(--m-rule);
-  color: var(--m-soft);
-  background: transparent;
-  vertical-align: middle;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  text-align: left;
-}
-
-[data-meridian-item-list] tr.header > td {
-  padding-block: 8px;
-  color: var(--m-dim);
-  background: var(--m-panel);
-  font-weight: 500;
-  border-top: 1px solid var(--m-rule);
-  vertical-align: middle;
-}
-
-[data-meridian-item-list] .inventory_entity_row > td:first-child {
-  text-align: center;
-  position: relative;
-  vertical-align: middle;
-  padding-inline: 6px;
-}
-
-[data-meridian-item-list] [data-meridian-inspecting] > td:first-child::before {
-  content: '';
-  position: absolute;
-  inset: calc(50% - 6px) auto auto 0;
-  border: 6px solid transparent;
-  border-left-color: var(--m-accent);
-}
-
-[data-meridian-item-list] [data-meridian-match] > td:nth-child(3) > strong {
-  text-decoration: underline;
-  text-decoration-color: var(--m-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-[data-meridian-item-list] tr.header > td:first-child {
-  width: 66px;
-  text-align: center;
-}
-
-[data-meridian-item-list] tr.header > td:nth-child(2) {
-  width: 152px;
-  text-align: center;
-}
-
-[data-meridian-item-list] tr.header > td:nth-child(3) {
-  width: 24%;
-}
-
-[data-meridian-item-list] tr.header > td:nth-child(4) {
-  width: auto;
-}
-
-[data-meridian-item-list] tr.header > td:nth-child(5) {
-  width: 226px;
-}
-
-[data-meridian-item-list] tr.header > td:nth-child(6) {
-  width: 48px;
-}
-
-[data-meridian-item-list] tr.header > td:last-child {
-  width: 104px;
-}
-
-@container (width >= 1120px) {
-  [data-meridian-item-list] tr.header > td:nth-child(5) {
-    width: 22%;
-  }
-
-  [data-meridian-item-list] tr.header > td:last-child {
-    width: 10%;
-  }
-}
-
-[data-meridian-item-list] tr.header > td > span[data-meridian-owned] {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
   overflow: hidden;
+  max-width: calc(100vw - 24px);
+  border: 0;
+  border-radius: var(--m-round);
+  background: var(--m-panel);
+  color: var(--m-text);
+  box-shadow:
+    inset 0 0 0 1px var(--m-edge),
+    var(--m-lift);
+  font: 460 14px/1.5 var(--m-font);
+
+  & .ui-drag-handle {
+    padding: 8px 14px;
+    border: 0;
+    background: var(--m-berth);
+    color: var(--m-text);
+    cursor: move;
+  }
+
+  & h2 {
+    color: inherit;
+    font: 600 16px/1.4 var(--m-font);
+    letter-spacing: -0.012em;
+  }
+
+  & :is(tr, td, th, .background2) {
+    border-color: var(--m-rule);
+    background: transparent;
+    color: var(--m-soft);
+  }
+
+  & td,
+  & th {
+    padding: 4px 10px;
+  }
+
+  /* The row with OK and Cancel. */
+  & > :has(> :is(input[type='submit'], input[type='button'])),
+  & > div > :has(> :is(input[type='submit'], input[type='button'])):not(td) {
+    padding: 10px;
+  }
+
+  & input[type='checkbox'],
+  & input[type='radio'] {
+    accent-color: var(--m-accent);
+  }
+
+  & .ui-add-filter {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin: 4px 6px;
+    padding: 0 12px;
+    border-radius: var(--m-key-round);
+    background: var(--m-key);
+    box-shadow: var(--m-key-rim);
+    color: var(--m-text);
+    font-weight: 530;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  & .ui-add-filter:hover {
+    background: var(--m-key-lit);
+    box-shadow: var(--m-key-rim-lit);
+  }
 }
 
-[data-meridian-item-list] .inventory_entity_row > td.inventory_image {
-  text-align: center;
-  padding: 8px 4px;
+/* The game shouts the names of the columns. The words are the same in a calm voice. */
+[data-meridian-items] [id='divSort'] {
+  min-width: 320px;
+
+  & td {
+    height: 34px;
+    padding-block: 2px;
+  }
+
+  & td:last-child {
+    color: var(--m-text);
+    text-transform: lowercase;
+  }
+
+  & td:last-child::first-letter {
+    text-transform: uppercase;
+  }
+
+  & .inventory-sort-order {
+    box-sizing: border-box;
+    width: 40px;
+    min-height: 28px;
+    padding: 0;
+    text-align: center;
+  }
 }
 
-[data-meridian-item-list] .inventory_entity_row .inventory_image > a {
-  display: inline-block;
-  vertical-align: middle;
+[data-meridian-items] [id='divExport'] > div:not(.ui-drag-handle) {
+  padding-inline: 12px;
+  line-height: 30px;
 }
 
-[data-meridian-item-list] .inventory_image .blockImage {
-  width: 68px;
-  height: 68px;
-  object-fit: contain;
+/* One native command row. The original form, link targets and notice order stay intact. */
+[data-meridian-items] :is(.inventory_select, .inventory_header) {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px 6px;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px var(--m-tools-pad);
+  border: 0;
+  background: transparent;
+  color: var(--m-dim);
+  font: 460 13px/1.4 var(--m-font);
+  font-variant-numeric: tabular-nums;
+  reading-flow: flex-visual;
+}
+
+[data-meridian-item-form]
+  .inventory_header
+  > :is(.inventory_options, .inventory_view_options, .inventory_middle) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  min-width: 0;
   max-width: 100%;
-  margin-inline: auto;
-  vertical-align: middle;
+  order: 0;
 }
 
-[data-meridian-item-list] .inventory_image button[data-meridian-owned] {
+[data-meridian-item-form] .inventory_header > .inventory_middle {
+  gap: 2px 12px;
+  margin-inline-start: auto;
+}
+
+[data-meridian-item-form]
+  .inventory_header
+  .inventory_middle
+  a[href]:where(:not([hidden], .hidden, [aria-hidden='true'])) {
   display: inline-flex;
-  color: var(--m-accent);
-  flex-direction: column;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 5px 3px;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 44px;
-  background: transparent;
-  border: 1px solid transparent;
-  vertical-align: middle;
-  letter-spacing: normal;
-  white-space: nowrap;
-  width: 62px;
-  margin: 0 0 0 4px;
+  min-width: 24px;
+  min-height: 28px;
+  border-radius: var(--m-key-round);
+  color: var(--m-soft);
+  text-decoration-color: color-mix(in srgb, currentcolor 34%, transparent);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-meridian-item-list] tr.inventory_entity_row {
-    transition: background-color var(--m-ease);
-  }
-
-  [data-meridian-item-list] .inventory_image button svg {
-    transition: transform var(--m-ease);
-  }
-
-  [data-meridian-item-list] .inventory_image button:enabled:hover svg {
-    transform: translateY(-1px) scale(1.12);
-  }
-}
-
-[data-meridian-item-list]
-  :where([data-meridian-inspecting])
-  .inventory_image
-  button[data-meridian-owned] {
-  background: var(--m-panel);
-  border-color: var(--m-edge);
-}
-
-[data-meridian-item-list] .inventory_entity_row > td:nth-child(3) > strong {
+[data-meridian-item-form] .inventory_header .active a[href] {
   color: var(--m-text);
-  font: 600 17px/1.45 var(--m-font);
+  font-weight: 560;
+  text-decoration: none;
 }
 
-[data-meridian-item-list] .inventory_entity_row > td:nth-child(3) > strong .textInlineEdit {
+[data-meridian-item-form] .inventory_header a[href][aria-current='page'] {
+  margin-inline-start: 2px;
   color: var(--m-text);
+  text-decoration: none;
 }
 
-[data-meridian-item-list] .inventory_entity_row > td:nth-child(3) > a {
-  font-size: 14px;
+/* With other pages to turn to, the one in view is a key that is down. Alone it is a number. */
+[data-meridian-item-form] .inventory_header a[href][aria-current='page']:not(:only-child) {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
 }
 
-[data-meridian-item-list] .inventory_entity_row > td.inventoryStatusIcons {
-  text-align: center;
-  padding-inline: 5px;
+[data-meridian-item-form] .inventory_header .inventory_middle a[href]:is(:hover, :focus-visible) {
+  color: var(--m-hover);
+  text-decoration: underline;
 }
 
-[data-meridian-theme='daywatch'] [data-meridian-item-list] .inventoryStatusIcons img {
-  background: var(--m-nav);
-  padding: 4px;
-  border-radius: 50%;
-  box-sizing: content-box;
-}
-
-[data-meridian-item-list] .inventory_entity_row > td:nth-child(5) coloured-status-bar3 {
-  max-width: 100%;
-}
-
-[data-meridian-item-list] tr.inventory_entity_row > td:last-child {
+[data-meridian-items] .inventory_header img {
   vertical-align: middle;
 }
 
-[data-meridian-item-list] td.inventory_location em {
+[data-meridian-item-form]
+  :is(.inventory_header, .inventory_select)
+  :is(button, select, input:where([type='button'])) {
+  min-height: 30px;
+  padding: 4px var(--m-end, 10px) 4px 10px;
+  font: 530 13px/1.4 var(--m-font);
+}
+
+[data-meridian-item-form] .inventory_select > span {
+  margin-inline-start: auto;
   color: var(--m-dim);
 }
 
-@container (width >= 970px) {
+/* The game says what a selection includes. It keeps its own line and its own words. */
+[data-meridian-item-form] > .tableheader:not(.hidden) {
+  padding: 7px var(--m-tools-pad);
+  background-color: var(--m-warning-bg);
+  color: var(--m-warn);
+  font: 520 14px/1.45 var(--m-font);
+}
+
+/* It continues the count above it, and stays clear of an open form. */
+@container (width >= 650px) {
+  [data-meridian-item-form] > .tableheader:not(.hidden) {
+    justify-content: flex-end;
+    text-align: end;
+  }
+}
+
+[data-meridian-items] :is(.inventory_options, .inventory_view_options, .inventory_action_details) {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* Both native rows still share one line on a small laptop. */
+@container (915px <= width < 1010px) {
+  [data-meridian-item-form] {
+    --m-tools-pad: 12px;
+  }
+
+  [data-meridian-item-form]
+    :is(.inventory_header, .inventory_select)
+    :is(button, select, input:where([type='button'])) {
+    --m-end: 7px;
+
+    padding-inline: 7px var(--m-end);
+  }
+
+  [data-meridian-item-form] .inventory_select select:nth-child(n) {
+    --m-end: 25px;
+  }
+
+  [data-meridian-item-form] .inventory_header > .inventory_middle {
+    column-gap: 9px;
+  }
+}
+
+@container (width >= 915px) {
   [data-meridian-item-form] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) fit-content(36%);
+    grid-template-columns: minmax(0, 1fr) fit-content(40%);
   }
 
   [data-meridian-item-form] > * {
@@ -415,198 +562,325 @@ meridian-item-detail[data-meridian-owned] {
 
   [data-meridian-item-form] > .inventory_header:nth-child(1 of .inventory_header) {
     grid-column: 1;
+    padding-inline-end: 6px;
   }
 
   [data-meridian-item-form]
     > .inventory_header:nth-child(1 of .inventory_header)
     + .inventory_select {
     grid-column: 2;
-    background: var(--m-panel);
-    border-left: 1px solid var(--m-rule);
+    justify-content: flex-end;
+    padding-inline-start: 6px;
   }
 }
 
-@container (width < 930px) and (width >= 810px) {
-  [data-meridian-item-list] tr:is(.inventory_entity_row, .header) > td {
-    padding-inline: 5px;
-  }
-
-  [data-meridian-item-list] tr.header > td:nth-child(2) {
-    width: 134px;
-  }
-
-  [data-meridian-item-list] .inventory_image .blockImage {
-    width: 56px;
-    height: 56px;
-  }
-
-  [data-meridian-item-list] .inventory_image button[data-meridian-owned] {
-    width: 58px;
-    margin: 0;
-  }
-
-  [data-meridian-item-list] tr.header > td:nth-child(3) {
-    width: 22%;
-  }
-
-  [data-meridian-item-list] tr.header > td:nth-child(5) {
-    width: 195px;
-  }
-
-  [data-meridian-item-list] tr.header > td:last-child {
-    width: 96px;
+/* What narrows and arranges this list comes first. Other lists and pages lead away from it. */
+@container (width >= 650px) {
+  [data-meridian-item-form] .inventory_header > .inventory_middle {
+    margin-inline: 4px 0;
+    padding-inline-start: 14px;
+    border-inline-start: 1px solid var(--m-rule);
   }
 }
 
-@container (width < 810px) {
-  [data-meridian-items] [data-meridian-item-list] {
-    display: block;
-  }
-
-  [data-meridian-item-list] tbody:where(:not([hidden], .hidden)) {
-    display: block;
-  }
-
-  [data-meridian-item-list] tbody:first-of-type {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row:where(:not([hidden], .hidden)) {
-    display: grid;
-    grid-template-columns: 44px 86px minmax(0, 1fr) minmax(0, 1fr);
-    gap: 10px;
-    border-bottom: 1px solid var(--m-rule);
-    padding: 14px 10px;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(n) {
-    width: auto;
-    border: 0;
-    padding: 0;
-    text-align: left;
-    white-space: normal;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:first-child {
-    display: grid;
-    place-items: start center;
-    grid-row: 1 / 3;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td.inventory_image {
-    grid-row: 1 / 3;
-    text-align: center;
-  }
-
-  [data-meridian-item-list] .inventory_image button[data-meridian-owned] {
-    flex-direction: row;
-    width: auto;
-    margin: 0;
-    padding-inline: 2px;
-    font-size: 14px;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(3) {
-    grid-row: 1 / 3;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(4)::before,
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(5)::before {
-    display: block;
-    font-weight: 550;
-    color: var(--m-text);
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(4)::before {
-    content: 'Location';
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(5)::before {
-    content: 'Status';
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td.inventoryStatusIcons {
-    grid-column: 2;
-    justify-self: center;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:last-child {
-    grid-column: 3 / -1;
+/* A laptop at 200% zoom has as little height as a phone has width. */
+@media (height < 560px) {
+  @container (650px <= width < 890px) {
+    [data-meridian-folded]:not(:has([data-meridian-empty]))
+      [data-meridian-item-form]
+      > :is(
+        meridian-tools,
+        .inventory_header:nth-child(1 of .inventory_header),
+        .inventory_select:nth-child(1 of .inventory_select)
+      ) {
+      display: none;
+    }
   }
 }
 
-@container (width < 600px) {
-  [data-meridian-items] :is(.inventory_select, .inventory_header, .inventory_action_pane) {
-    padding-inline: 12px;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row {
-    grid-template-columns: 40px minmax(70px, 24%) minmax(0, 1fr);
-    gap: 8px;
-    padding: 12px 10px;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:first-child,
-  [data-meridian-item-list] tr.inventory_entity_row > td.inventory_image,
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(3) {
-    grid-row: 1;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(4) {
-    grid-column: 1 / 3;
-  }
-
-  [data-meridian-item-list] tr.inventory_entity_row > td:nth-child(5) {
-    grid-column: 3;
-  }
-
-  [data-meridian-item-list] .inventory_image button[data-meridian-owned] {
-    min-height: 44px;
-    padding-inline: 4px;
-  }
-
-  [data-meridian-item-list] .inventory_image button svg {
+/* A phone gives each native row one line. Swipe along it for the rest. */
+@container (width < 650px) {
+  /* Both rows wait behind one key in the deck, so the first item is one thumb away. */
+  [data-meridian-folded]:not(:has([data-meridian-empty]))
+    [data-meridian-item-form]
+    > :is(
+      meridian-tools,
+      .inventory_header:nth-child(1 of .inventory_header),
+      .inventory_select:nth-child(1 of .inventory_select)
+    ) {
     display: none;
   }
 
-  [data-meridian-item-list] .inventory_image .blockImage {
-    height: auto;
+  [data-meridian-items] .inventory_header {
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+
+    /* A control that takes the focus stops clear of the soft edge. */
+    scroll-padding-inline: 12px 48px;
+    scrollbar-width: none;
+    white-space: nowrap;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent calc(100% - 6px));
+  }
+
+  [data-meridian-item-form] .inventory_header > div:nth-child(n) {
+    flex: none;
+    flex-wrap: nowrap;
+    max-width: none;
+  }
+
+  [data-meridian-item-form] .inventory_header > .inventory_middle {
+    margin-inline-start: 6px;
+    padding-inline-end: 30px;
   }
 }
 
-@container (width < 600px) {
-  [data-meridian-items] .inventory_header,
-  [data-meridian-items] .inventory_select {
-    gap: 4px 8px;
-    font-size: 13px;
-    padding: 5px 12px;
-    reading-flow: flex-visual;
-  }
+[data-meridian-item-form]
+  .inventory_action_details
+  label:where(:not([hidden], .hidden, [aria-hidden='true'])) {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  max-width: 100%;
+}
 
-  [data-meridian-items] .inventory_middle {
-    order: 3;
-    flex-basis: 100%;
-    justify-content: space-between;
-  }
+/* The native action pane. It rests under the list until something is checked. */
+[data-meridian-item-form] > .inventory_action_pane {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  padding: 10px var(--m-tools-pad);
+  border: 0;
+  border-block-start: 1px solid var(--m-rule);
+  background-color: var(--m-ink);
+  color: var(--m-soft);
+  font: 460 14px/1.5 var(--m-font);
 
-  [data-meridian-items] .inventory_middle a {
-    display: inline-flex;
+  /* The game lays one action out as a block of its own. In the dock it is one line with the rest. */
+  & [class~='action_pane']:not(.hidden) {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    min-height: 26px;
+    gap: 6px 12px;
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--m-soft);
   }
 
-  [data-meridian-items] .inventory_select :is(button, select),
-  [data-meridian-items] .inventory_header :is(button, select) {
-    font-size: 14px;
-    padding: 5px 8px;
-    min-height: 38px;
+  & [class~='action_pane_container'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
 
-  [data-meridian-items] .inventory_select > span {
-    margin-inline-start: auto;
+  & :is([class~='name_panel_label'], [class~='name_panel_field']) {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    color: var(--m-soft);
+    font: 500 13px/1.4 var(--m-font);
+    letter-spacing: 0;
+    text-transform: none;
+    font-variant: normal;
+  }
+
+  & :is([class~='chunky_button'], label) {
+    font-variant: normal;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+[data-meridian-item-form] .inventory_action_details {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+[data-meridian-item-form] > .inventory_action_pane > meridian-tray {
+  flex: 1 1 430px;
+  min-width: 0;
+}
+
+[data-meridian-item-form] > .inventory_action_pane > meridian-tray[hidden] {
+  display: none;
+}
+
+[data-meridian-item-form] > .inventory_action_pane[data-meridian-unfolded] > meridian-tray {
+  order: 1;
+}
+
+/* Only this row is in view while the rest of the pane waits below the edge. */
+[data-meridian-item-form]
+  > .inventory_action_pane[data-meridian-below]:not([data-meridian-below='0'])
+  > meridian-tray {
+  flex-basis: 100%;
+}
+
+[data-meridian-item-form] > .inventory_action_pane[data-meridian-docked] {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding-block: 9px;
+  border-block-start: 0;
+  border-radius: var(--m-round-top);
+  background-color: var(--m-plate);
+  box-shadow: var(--m-dock-cast);
+}
+
+@supports (order: attr(data-meridian-order type(<integer>), 0)) {
+  [data-meridian-item-form] > .inventory_action_pane[data-meridian-docked] {
+    --below: calc(attr(data-meridian-below type(<number>), 0) * 1px);
+
+    bottom: calc(-1 * var(--below));
+  }
+
+  /* At the end of the page the rest stays folded as well, until its key or the keyboard asks. */
+  [data-meridian-item-form]
+    > .inventory_action_pane[data-meridian-below]:not([data-meridian-below='0']) {
+    margin-block-end: calc(-1 * var(--below));
+    clip-path: inset(-60px 0 var(--below));
+  }
+}
+
+[data-meridian-docked] .inventory_action_details input[type='text'] {
+  width: 168px;
+}
+
+/* The game's controls come out above the tray. The key that called them stays under the finger. */
+[data-meridian-item-form] > .inventory_action_pane[data-meridian-unfolded] {
+  padding-block-end: 0;
+  reading-flow: flex-visual;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-meridian-docked][data-meridian-unfolded] {
+    animation: unfold-dock 180ms var(--m-settle);
+  }
+}
+
+@keyframes unfold-dock {
+  from {
+    clip-path: inset(60% 0 0);
+  }
+
+  to {
+    clip-path: inset(-40px 0 0);
+  }
+}
+
+/* A receipt sits on the dock's edge, so it never pushes the button that asked for it. */
+[data-meridian-docked] .inventory_action_details > output {
+  position: absolute;
+}
+
+[data-meridian-docked] .inventory_action_details > output:not(:empty) {
+  inset: auto var(--m-tools-pad) calc(100% + 10px) auto;
+  max-width: calc(100% - 2 * var(--m-tools-pad));
+  padding: 7px 14px;
+  border-radius: var(--m-round-part);
+  background: var(--m-plate-on);
+  color: var(--m-text);
+  font-weight: 520;
+  box-shadow: var(--m-lift);
+}
+
+/* It has been up long enough to read. The marks on the cards still show what changed. */
+[data-meridian-docked] .inventory_action_details > output[data-meridian-spent] {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+/* The checked gear takes the first line. The game's own controls stay together on the next. */
+@container (width < 1010px) {
+  [data-meridian-item-form] > .inventory_action_pane > meridian-tray {
+    flex-basis: 100%;
+  }
+}
+
+/* The way back floats on the dock, or at the edge of the window without one.
+ * Leave its height open in both spots, so it never keeps a control of the game covered. */
+@container (width < 1200px) {
+  [data-meridian-recall] > [data-meridian-item-form] {
+    padding-block-end: 64px;
+  }
+
+  [data-meridian-recall] > [data-meridian-item-form] > .inventory_action_pane {
+    margin-block-start: 60px;
+  }
+}
+
+@container (width <= 600px) {
+  [data-meridian-recall] > [data-meridian-item-form] > .inventory_action_pane {
+    margin-block-start: 44px;
+  }
+}
+
+/* A receipt and the way back can come up together. They stack, and neither covers the other. */
+@container (width < 1200px) {
+  [data-meridian-recall] [data-meridian-docked] .inventory_action_details > output:not(:empty) {
+    inset-block-end: calc(100% + 60px);
+  }
+}
+
+@media (pointer: coarse), (width <= 760px) {
+  [data-meridian-item-form]
+    :is(.inventory_header, .inventory_select, .inventory_action_pane)
+    :is(button, select, input[type='text']) {
+    min-height: 44px;
+  }
+
+  [data-meridian-item-form] .inventory_header .inventory_middle a[href] {
+    min-width: 36px;
+    min-height: 44px;
+  }
+
+  [data-meridian-items] :is(.inventory_select, .inventory_header) {
+    min-height: 44px;
+    padding-block: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-meridian-item-form] > .inventory_action_pane[data-meridian-docked] {
+    animation: raise-dock 220ms var(--m-settle);
+  }
+
+  [data-meridian-docked] .inventory_action_details > output:not(:empty) {
+    animation: settle-light 200ms ease-out;
+  }
+}
+
+/* The dock is uncovered from the edge of the window. Its controls never slide. */
+@keyframes raise-dock {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(-60px 0 0);
+  }
+}
+
+@keyframes settle-light {
+  from {
+    opacity: 0;
   }
 }

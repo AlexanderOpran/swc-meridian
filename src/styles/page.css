@@ -1,14 +1,11 @@
 @import url('./font.css');
 @import url('./base.css');
+@import url('./scene.css');
 
 body {
   font: inherit;
   color: inherit;
   background: var(--m-ink);
-}
-
-html[data-meridian-theme='daywatch'] .brand img {
-  filter: brightness(0.52) saturate(1.4);
 }
 
 .theme-swatch {
@@ -21,10 +18,4 @@ html[data-meridian-theme='daywatch'] .brand img {
     var(--m-raised) 35% 65%,
     var(--m-accent) 65%
   );
-}
-
-@media (forced-colors: active) {
-  .theme-swatch {
-    visibility: hidden;
-  }
 }

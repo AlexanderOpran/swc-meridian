@@ -4,7 +4,7 @@ import type { ItemsController } from '../../integration/items'
 import type { Item } from './model'
 
 const props = defineProps<{
-  item: Item
+  item: Pick<Item, 'key' | 'name'>
   paint: ItemsController['paint']
   thumbnail?: boolean
 }>()

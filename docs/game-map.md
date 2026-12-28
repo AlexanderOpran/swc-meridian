@@ -1,13 +1,22 @@
 # How players move through Star Wars Combine
 
-**My Owned Items** and **Equipment** were reviewed in one player-approved tab. Both exposed the same banner, alert strip, activity column and navigation rail. The bridge recognized 20 destinations in that session. The set can differ for other players. The [game guide](https://guide.swcombine.com/wiki/The_Interface) supplies familiar names and the [rules](https://www.swcombine.com/rules/) explain consequences. Other screens still need verification. A task may span several pages without a direct link between them.
+Eleven kinds of page were read in one player-approved tab. All share the same banner, alert strip, activity column and navigation rail. The set of links can differ for other players. The [game guide](https://guide.swcombine.com/wiki/The_Interface) supplies familiar names and the [rules](https://www.swcombine.com/rules/) explain consequences. A task may span several pages without a direct link between them. [The screen map](screen-map.md) turns these journeys into a structure and a build order.
 
-| Observed screen | Shortcuts when available             | What Meridian changes                                                            |
-| --------------- | ------------------------------------ | -------------------------------------------------------------------------------- |
-| My Owned Items  | Ships, Vehicles, Items, Droids       | Navigation, location shelves, List, inspection, warning review and comparison    |
-| Equipment       | Room Travel, Equipment, Party, Items | Navigation. The game's own equipment table, form, list and artwork stay in place |
+| Observed screen              | What Meridian changes                                                | What stays on the original page                                |
+| ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| My Owned Items               | Places side by side, List, inspection, warning review and comparison | Nothing. The game's own table and form are dressed in place    |
+| Equipment                    | The body with fifteen places, gear in hand, load                     | Renaming, large pictures, dragging, filters                    |
+| Ships                        | A card for each of up to three ships, a ledger for more              | Makeover, Export IDs, Text, Tree and Summary views             |
+| Room Travel                  | Deck plan, compass, named rooms, people nearby                       | Worn gear, editing a room, fitouts                             |
+| Cockpit                      | Voyage and time, course line, condition, cargo, weapons              | Renaming, commander, pilot, descriptions                       |
+| Travel Planner               | Current voyage, map beside the form, stasis                          | Presses on the map, map size, sensor layers                    |
+| Character                    | Level, health, skill points, skills in five groups                   | Spending points, Reset Skills, Drop Character, decorated texts |
+| Party                        | Seats, health, missing gear, orders                                  | Filters, rule links, worn gear                                 |
+| Messages and Personal Events | List beside the letter, events by day with what is new               | Writing, sent letters, Export, decorated letters               |
+| Market, first page           | Totals by kind, one card for each type, search                       | Offers, bids, prices                                           |
+| Every other page             | The theme's colors on the game's own layout                          | Everything                                                     |
 
-On a wide display, Sounding and Daywatch group links into horizontal activity menus. Eclipse keeps a column of destinations, including Room Travel, Equipment and Character when available. The personal inventory menu opens its related categories. Compact layouts draw from the shortcuts above. Menu opens the original game navigation.
+On a wide display every theme keeps a rail of stations: where the character is, what they own and who they are. The bar above it names the current activity and opens its related screens. Compact layouts draw from the shortcuts above. Menu opens the original game navigation.
 
 Navigate groups secondary links by Control, Personal inventory, Manage and Community. Searching “position” also finds Control. Missing or ambiguous links drop out. On My Owned Items, Navigate also searches the visible gear on this page. A gear result takes the player to its Inspect control and keeps the current checks and highlight query intact.
 

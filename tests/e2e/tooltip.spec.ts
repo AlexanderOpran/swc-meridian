@@ -1,8 +1,10 @@
 import { expect, type Page } from '@playwright/test'
-import { button, capture, select, test } from './fixture'
+import { button, capture, infotext, picture, receipt, rename, row, select, test } from './fixture'
 
 async function open(page: Page) {
   await page.goto('/native-items.html')
+  // A first movement needs a place to come from. Without one it looks like a resting pointer.
+  await page.mouse.move(1, 1)
   const host = page.locator('meridian-item-detail')
   const trigger = button(page, 'Inspect Deepwell')
   await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
@@ -13,7 +15,7 @@ async function open(page: Page) {
   return {
     host,
     trigger,
-    image: page.getByRole('link', { name: 'View Deepwell' }),
+    image: picture(page, 'Deepwell'),
     tooltip: host.getByRole('tooltip'),
     detail: host.getByRole('dialog', { name: 'Item details' }),
   }
@@ -23,7 +25,7 @@ test('a preview stays under the pointer without taking space, focus or selection
   page,
 }) => {
   const { host, image, trigger, tooltip, detail } = await open(page)
-  const form = page.getByRole('form', { name: 'Item inventory' })
+  const form = page.locator('#inventory-form')
   const dimensions = () =>
     form.evaluate((node) => {
       const column = node.closest('[role="main"]')
@@ -36,12 +38,17 @@ test('a preview stays under the pointer without taking space, focus or selection
   const checked = select(page, 'Northline 4')
   await checked.check()
   await checked.focus()
+  // The game's picture brings its own title. A second card never opens on top of that one.
+  await expect(image).toHaveAttribute('title', /Deepwell/)
   await image.hover()
+  await page.waitForTimeout(400)
+  await expect(tooltip).toHaveCount(0)
+  await trigger.hover()
   await expect(tooltip).toBeInViewport({ ratio: 1 })
   await expect(tooltip.getByRole('heading')).toHaveText('Deepwell')
   await expect(tooltip.getByText('Replace filter')).toBeVisible()
   await expect(tooltip.getByRole('button')).toHaveCount(0)
-  await expect(tooltip.getByText('Not selected for actions')).toBeVisible()
+  await expect(tooltip.getByText('Not selected. 1 other is selected')).toBeVisible()
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   await expect(detail).toHaveCount(0)
   await tooltip.hover()
@@ -55,17 +62,27 @@ test('a preview stays under the pointer without taking space, focus or selection
   await expect(checked).toBeChecked()
   await expect(select(page, 'Deepwell')).not.toBeChecked()
   await expect(checked).toBeFocused()
+  // The picture stays the game's own link. One press on it is the game's to answer.
+  const presses = await image.evaluateHandle((link) => {
+    const seen = { count: 0 }
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      seen.count += 1
+    })
+    return seen
+  })
   await image.click()
-  await expect(page.getByRole('heading', { name: 'Deepwell' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Return to items' })).toBeVisible()
+  expect(await presses.evaluate(({ count }) => count)).toBe(1)
+  await expect(detail).toHaveCount(0)
 })
 
 for (const [layout, width, item, side, block] of [
   ['By location', 1366, 'Deepwell', 'right', 'center'],
-  ['By location', 900, 'Blue forge', 'left', 'center'],
+  ['By location', 900, 'Dawn relay', 'left', 'center'],
   ['By location', 625, 'Deepwell', 'bottom', 'center'],
-  ['By location', 625, 'Deepwell', 'top', 'end'],
-  ['List', 1366, 'Deepwell', 'right', 'center'],
+  ['By location', 625, 'Coastal survey', 'top', 'end'],
+  ['List', 1366, 'Deepwell', 'bottom', 'start'],
+  ['List', 1366, 'Coastal survey', 'top', 'end'],
 ] as const) {
   test(`${layout} keeps a ${side} preview reachable at normal and slow speeds`, async ({
     page,
@@ -121,28 +138,36 @@ for (const [layout, width, item, side, block] of [
   })
 }
 
-for (const [width, side] of [
-  [670, 'bottom'],
-  [1440, 'left'],
-  [1920, 'right'],
+for (const [width, item, side] of [
+  [625, 'Beacon reserve', 'bottom'],
+  [1440, 'Beacon reserve', 'right'],
+  [1440, 'Gannet', 'left'],
+  [1920, 'Gannet', 'left'],
 ] as const) {
-  test(`pinning near an edge keeps the reading on the same side at ${width}px`, async ({
+  test(`pinning ${item} near an edge keeps the reading on the ${side} at ${width}px`, async ({
     page,
     extension,
   }) => {
-    const popup = await extension.open('popup')
-    await popup.getByRole('radio', { name: 'Eclipse' }).check()
-    await page.bringToFront()
+    await extension.theme('Eclipse', page)
     await page.setViewportSize({ width, height: 900 })
     await page.mouse.move(0, 0)
     const { tooltip, detail } = await open(page)
     await select(page, 'Northline 4').check()
     await select(page, 'Deepwell').check()
-    const beacon = button(page, 'Inspect Beacon reserve')
+    const beacon = button(page, 'Inspect ' + item)
     await beacon.hover()
     await expect(tooltip).toBeInViewport({ ratio: 1 })
     await expect(tooltip).toHaveAttribute('data-placement', side)
-    const left = await tooltip.evaluate((node) => node.getBoundingClientRect().left)
+    const facts = () =>
+      page.locator('meridian-item-detail :is(h2, .item-state, dl)').evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x, y, width, height } = node.getBoundingClientRect()
+          return [x, y, width, height]
+        }),
+      )
+    const before = await facts()
+    // Gear that is all right has no state to read.
+    expect(before).toHaveLength(item === 'Gannet' ? 2 : 3)
     await beacon.click()
     await expect(detail).toBeInViewport({ ratio: 1 })
     await detail.evaluate(
@@ -152,33 +177,29 @@ for (const [width, side] of [
         ),
     )
     expect(await detail.getAttribute('data-placement')).toBe(side)
-    expect(await detail.evaluate((node) => node.getBoundingClientRect().left)).toBe(left)
+    // Pinning changes the last row only. Whatever was being read stays where it was.
+    expect(await facts()).toEqual(before)
     if (side === 'bottom') {
-      const row = page.getByRole('row').filter({ has: beacon })
-      const bottom = await row.evaluate((node) => node.getBoundingClientRect().bottom)
-      expect(await detail.evaluate((node) => node.getBoundingClientRect().top)).toBeGreaterThan(
-        bottom,
-      )
+      // The card stays in view above its reading.
+      const card = page.getByRole('row').filter({ has: beacon })
+      await expect(card).toBeInViewport({ ratio: 1 })
+      const end = await card.evaluate((node) => node.getBoundingClientRect().bottom)
+      expect(await detail.evaluate((node) => node.getBoundingClientRect().top)).toBeGreaterThan(end)
     }
-    await expect(detail.getByText('Not selected for actions')).toBeVisible()
+    await expect(detail.getByText('Not selected. 2 others are selected')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(beacon).toBeFocused()
   })
 }
 
-test('a native location link remains directly clickable across the route into the preview', async ({
+test('a native link remains directly clickable across the route into the preview', async ({
   page,
 }) => {
   const { trigger, tooltip } = await open(page)
-  const location = page
-    .getByRole('row')
-    .filter({ has: trigger })
-    .getByRole('link', { name: 'Ember Quay' })
+  const course = row(page, 'Deepwell').getByRole('link', { name: 'Set Destination' })
   await trigger.hover()
   await expect(tooltip).toHaveAttribute('data-placement', 'right')
-  await location.click()
-  await expect(page.getByRole('heading', { name: 'Ember Quay' })).toBeVisible()
-  await expect(tooltip).toHaveCount(0)
+  await Promise.all([page.waitForURL(/\/travel\/directed\.php\?/), course.click()])
 })
 
 test('keyboard preview opens in place and Escape restores the opener without reopening', async ({
@@ -189,7 +210,7 @@ test('keyboard preview opens in place and Escape restores the opener without reo
   await page.keyboard.press('Tab')
   await expect(trigger).toBeFocused()
   await expect(tooltip).toContainText('Replace filter')
-  const form = page.getByRole('form', { name: 'Item inventory' })
+  const form = page.locator('#inventory-form')
   const before = await form.boundingBox()
   await page.keyboard.press('Enter')
   await expect(detail).toBeInViewport({ ratio: 1 })
@@ -197,7 +218,7 @@ test('keyboard preview opens in place and Escape restores the opener without reo
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')
   await expect(button(page, 'Back to items')).toBeFocused()
   expect(await form.boundingBox()).toEqual(before)
-  await button(page, 'Next item').press('Enter')
+  await page.keyboard.press('ArrowRight')
   // Next follows the current shelf, even when the game interleaves locations.
   await expect(detail.getByRole('heading')).toHaveText('Winter light')
   await page.keyboard.press('Escape')
@@ -213,8 +234,8 @@ test('pointer activation pins the preview and an outside press reaches the origi
   page,
 }) => {
   const { trigger, tooltip, detail } = await open(page)
-  const group = page.getByRole('textbox', { name: 'Group name' })
-  await group.fill('Unsubmitted cargo')
+  const note = await infotext(page)
+  await note.fill('Unsubmitted cargo')
   await select(page, 'Northline 4').check()
   await trigger.hover()
   await expect(tooltip).toBeVisible()
@@ -223,19 +244,21 @@ test('pointer activation pins the preview and an outside press reaches the origi
   await expect(detail).toBeVisible()
   await expect(detail.getByText('Replace filter')).toBeVisible()
   await page.mouse.move(0, 0)
-  await button(page, 'Next item').click()
+  await page.keyboard.press('ArrowRight')
   await expect(detail.getByRole('heading')).toHaveText('Winter light')
-  await button(page, 'Rename Deepwell').click()
+  await expect(button(page, 'Inspect Winter light')).toHaveAttribute('aria-expanded', 'true')
+  const editor = await rename(page, 'Deepwell')
   await expect(detail).toHaveCount(0)
-  const editor = page.getByRole('textbox', { name: 'Item name' })
   await expect(editor).toBeFocused()
   await editor.fill('Deepwell draft')
-  await expect(group).toHaveValue('Unsubmitted cargo')
+  await expect(note).toHaveValue('Unsubmitted cargo')
   await expect(select(page, 'Northline 4')).toBeChecked()
   await expect(select(page, 'Deepwell')).not.toBeChecked()
-  await expect(page.getByRole('status', { name: 'Inventory feedback' })).toBeEmpty()
+  await expect(receipt(page)).toBeEmpty()
   await editor.press('Escape')
-  await expect(button(page, 'Rename Deepwell')).toBeFocused()
+  await expect(
+    row(page, 'Deepwell').getByRole('button', { name: 'Deepwell', exact: true }),
+  ).toBeFocused()
 })
 
 test('the reading stays inside both viewport edges and switches to a sheet at real 200% zoom', async ({

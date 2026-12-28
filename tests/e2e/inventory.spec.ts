@@ -79,6 +79,8 @@ test('ship previews follow mouse and keyboard intent without selecting or taking
   page,
 }) => {
   await inventory(page)
+  // A first movement needs a place to come from. Without one it looks like a resting pointer.
+  await page.mouse.move(1, 1)
   const tooltip = page.getByRole('tooltip')
   const trigger = button(page, 'Inspect A Weight of Stars')
   const damage = select(page, 'A Weight of Stars')

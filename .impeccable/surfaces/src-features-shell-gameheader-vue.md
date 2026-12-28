@@ -2,7 +2,7 @@
 version: 1
 slug: "src-features-shell-gameheader-vue"
 primary_target: "src/features/shell/GameHeader.vue"
-related_targets: ["src/adapters/game-shell.ts","src/styles/shell.css","src/styles/game-header.css","src/integration/shell.ts","src/features/shell/StationMark.vue","src/features/shell/eclipse-glyphs.ts"]
+related_targets: ["src/adapters/game-shell.ts","src/styles/shell.css","src/styles/spine.css","src/styles/game-header.css","src/integration/shell.ts","src/integration/dock.ts","src/features/shell/StationSpine.vue","src/features/shell/StationMark.vue","src/features/shell/stations.ts"]
 ---
 
 # Meridian navigation
@@ -11,14 +11,14 @@ Operate. Find gear, reach a nearby activity and return to it with a keyboard or 
 
 ## Direction contract
 
-**THESIS** A folded star chart keeps the current activity in view. Navigation recedes once the player has arrived.
+**THESIS** A dark hull around one lit work surface. Navigation recedes once the player has arrived.
 
-**OWN-WORLD** An ink field, a fine silver rim, grounded crescent and bespoke solid station silhouettes. Violet marks the current station. Sea-glass and ivory watches favor a low horizon.
+**OWN-WORLD** Solid station marks with a lit side, a shaded side and one lamp. The lamp comes on under the hand and stays on in the current activity. Each theme recolors the metal and never the drawing.
 
-**STORY** Read the game clock and the active station. Search current gear and destinations with Alt+K. Inspect a piece or open the original route. Escape returns to the invoker.
+**STORY** Read the clock and the current activity. Search gear and destinations with Alt+K, press Enter on the first result, or take a station from the rail. Escape returns to the invoker.
 
-**FIRST VIEWPORT** Eclipse sets an 80px station spine beside a quiet world bar. Sounding and Daywatch bring the most useful stations into a horizontal bar. Original menus unfold on demand. A short arc travels across the header on engagement.
+**FIRST VIEWPORT** An 88px rail and a 50px bar in every theme from 980px. Below that a compact bar with shortcuts, Navigate and Menu. Original menus unfold on demand.
 
-**FORM** Folded astronomical charts, grounded direction 4, seed:fdd8944d7107306f. Observatory, direction 1 from this roll, sets the horizontal sibling treatment.
+**FORM** The frame of a ship’s bridge. Three sets of stations: getting around, owned assets and the character.
 
 **FINISH** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

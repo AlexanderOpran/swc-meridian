@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { button, compact, select, test } from './fixture'
+import { button, compact, infotext, select, test } from './fixture'
 
 async function inspectDeepwell(page: Page) {
   await page.goto('/native-items.html')
@@ -22,17 +22,17 @@ async function hideDeepwell(page: Page) {
 
 test('a disappearing item leaves an in-progress native edit focused', async ({ page }) => {
   await inspectDeepwell(page)
-  const group = page.getByRole('textbox', { name: 'Group name' })
-  await group.fill('Survey')
-  await group.press('End')
-  await group.press('Escape')
-  await expect(group).toBeFocused()
+  const note = await infotext(page)
+  await note.fill('Survey')
+  await note.press('End')
+  await note.press('Escape')
+  await expect(note).toBeFocused()
   await expect(page.getByRole('dialog', { name: 'Item details' })).toBeVisible()
   await hideDeepwell(page)
-  await expect(group).toBeFocused()
-  await expect(group).toBeInViewport()
+  await expect(note).toBeFocused()
+  await expect(note).toBeInViewport()
   await page.keyboard.type(' reserve')
-  await expect(group).toHaveValue('Survey reserve')
+  await expect(note).toHaveValue('Survey reserve')
 })
 
 test('a disappearing item returns focus when its inspector still owns it', async ({ page }) => {
@@ -60,11 +60,12 @@ test('native notices synchronize silent bulk checkbox updates in both directions
   }
   await setAll(true)
   await expect(summary).toContainText('All items selected')
-  await expect(summary).toContainText('15 selected on this page')
-  await expect(button(page, 'Compare 15 selected here')).toBeVisible()
+  // The game may count more than this page shows. The tray speaks for its own rows only.
+  await expect(summary.getByText('15 selected in view', { exact: true })).toBeVisible()
+  await expect(button(page, 'Compare 15 items')).toBeVisible()
   await setAll(false)
   await expect(summary).toBeHidden()
-  await expect(button(page, 'Compare 15 selected here')).toHaveCount(0)
+  await expect(button(page, 'Compare 15 items')).toHaveCount(0)
   await expect(search).toHaveValue('Deepwell')
   await expect(search).toBeFocused()
 })

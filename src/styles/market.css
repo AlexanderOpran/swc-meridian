@@ -1,0 +1,587 @@
+/* The market is a hall of lists. Its totals stand at the entrance, then why nobody bids from here,
+ * then everything that is on offer: one card per type, with its picture and how many there are. */
+.market {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 0 var(--pad) 32px;
+}
+
+.market :is(ul, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The lists and their totals */
+
+.halls {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hall {
+  display: grid;
+  grid-template: auto auto / auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 11px;
+  min-height: 58px;
+  padding: 6px 10px 8px 13px;
+  border-radius: var(--m-key-round);
+  text-decoration: none;
+}
+
+.hall .glyph {
+  grid-row: 1 / 3;
+}
+
+.hall-name {
+  color: var(--m-soft);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.hall-count {
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 22px;
+}
+
+.hall[aria-current] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+}
+
+.hall[aria-current]:is(:hover, :focus-visible) {
+  background: var(--m-key-on-lit);
+  box-shadow: var(--m-key-on-rim);
+}
+
+.hall[aria-current] :is(.hall-name, .hall-count) {
+  color: var(--m-accent);
+}
+
+.hall:active {
+  box-shadow: var(--m-key-down);
+}
+
+/* Nothing in it. It keeps its place and still opens. */
+.hall.none:not([aria-current], :hover, :focus-visible) {
+  & .glyph {
+    opacity: 0.45;
+  }
+
+  & :is(.hall-name, .hall-count) {
+    color: var(--m-dim);
+  }
+
+  & .hall-count {
+    font-weight: 480;
+  }
+}
+
+/* Why nobody bids from here */
+
+.standing {
+  display: grid;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--m-round-part);
+  background: var(--m-panel);
+  box-shadow: var(--m-cast);
+  color: var(--m-soft);
+  font-size: 14px;
+}
+
+.standing p {
+  display: flex;
+  gap: 10px;
+}
+
+.standing svg {
+  margin-block-start: 1px;
+}
+
+.standing b {
+  color: var(--m-text);
+  font-weight: 580;
+}
+
+/* What is on offer. The search starts where the goods do. */
+
+.board {
+  --head: 60px;
+
+  display: grid;
+  grid-template: 'head head' auto 'kinds stock' 1fr / 188px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 0 14px 16px;
+  border-radius: var(--m-round);
+  background: var(--m-panel);
+  box-shadow: var(--m-cast);
+}
+
+.board.plain {
+  grid-template: 'head' auto 'stock' 1fr / minmax(0, 1fr);
+}
+
+.board-head {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  container-type: scroll-state;
+  grid-area: head;
+  display: grid;
+  grid-template-columns: 188px minmax(0, 380px) minmax(auto, 1fr);
+  align-items: center;
+  gap: 0 16px;
+  min-height: var(--head);
+  margin-inline: -14px;
+  padding: 0 14px;
+  border-radius: var(--m-round-top);
+  background: var(--m-panel);
+}
+
+/* A line under it once the goods pass below. */
+.board-head::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 1px;
+  background: var(--m-edge);
+  opacity: 0;
+}
+
+@container scroll-state(stuck: top) {
+  .board-head::after {
+    opacity: 1;
+  }
+}
+
+.board-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.board-head h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.tally {
+  color: var(--m-soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.find {
+  position: relative;
+}
+
+.find .text-field {
+  display: flex;
+}
+
+.find:has(.find-all) {
+  --find-end: 90px;
+}
+
+.find input {
+  padding-inline-end: var(--find-end, 12px);
+}
+
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* The way back to everything stands in the field that narrows it. */
+.find-all {
+  position: absolute;
+  inset: 5px 5px auto auto;
+  min-height: 30px;
+  padding: 4px 10px 6px;
+  font-size: 13px;
+}
+
+.orders {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  justify-self: end;
+}
+
+.orders .key {
+  padding: 7px 13px 9px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* The kinds stay beside the list, however far it runs. */
+
+.kinds {
+  position: sticky;
+  top: var(--head);
+  grid-area: kinds;
+  align-self: start;
+  display: grid;
+  gap: 4px;
+  max-height: calc(100dvh - var(--head));
+  margin: -2px;
+  padding: 2px 2px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.kind {
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  padding: 4px 11px 6px;
+  color: var(--m-soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.kind-count {
+  color: var(--m-dim);
+  font-size: 13px;
+  font-weight: 480;
+}
+
+.kind[aria-pressed='true'] .kind-count {
+  color: inherit;
+}
+
+.kind.none:not([aria-pressed='true']) {
+  color: var(--m-dim);
+}
+
+/* One card per type. All of it leads to the offers, except its picture and its kind. */
+
+.goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 10px;
+}
+
+/* A lamp hangs over the moulded lockers of Nightwatch. The other two are flat material. */
+:host([data-meridian-theme='nightwatch']) .goods {
+  --rest: linear-gradient(var(--m-plate-top), var(--m-plate) 64%);
+}
+
+.good {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template: auto auto 1fr / 100px minmax(0, 1fr);
+  min-height: 100px;
+  border-radius: var(--m-round-part);
+  background: var(--rest, var(--m-plate));
+  box-shadow: var(--m-cast);
+}
+
+/* The edge of the card. It lies above the picture, so the light runs all the way round. */
+.good::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-plate-edge) 70%, transparent);
+  pointer-events: none;
+}
+
+.good:has(> .offers:is(:hover, :focus-visible)) {
+  background: var(--m-key-lit);
+
+  &::after {
+    box-shadow: var(--m-key-rim-lit);
+  }
+}
+
+.good:has(> .offers:active)::after {
+  box-shadow: var(--m-key-down);
+}
+
+.good:has(> .offers:focus-visible) {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 2px;
+}
+
+.offers {
+  grid-area: 1 / 2 / 4 / 3;
+  display: grid;
+  grid-template: subgrid / minmax(0, 1fr) auto;
+  padding: 9px 10px 7px 12px;
+  color: var(--m-text);
+  outline: none;
+  text-decoration: none;
+}
+
+.offers::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.good-name {
+  grid-area: 1 / 1 / 2 / 3;
+  font-size: 15px;
+  font-weight: 580;
+  letter-spacing: -0.008em;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+
+.good-count {
+  grid-area: 3 / 1;
+  align-self: end;
+  color: var(--m-dim);
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.good-count b {
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+
+.good-go {
+  grid-area: 3 / 2;
+  align-self: end;
+  margin-block-end: 3px;
+  color: var(--m-control);
+}
+
+.offers:is(:hover, :focus-visible) .good-go {
+  color: var(--m-accent);
+}
+
+/* The kind leads to its chapter in the rules, so it reads as a link and not as a fact. */
+.good-kind {
+  z-index: 2;
+  grid-area: 2 / 2;
+  justify-self: start;
+  margin: -1px 10px 0 8px;
+  padding: 3px 4px;
+  color: var(--m-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration-color: color-mix(in srgb, currentcolor 26%, transparent);
+}
+
+.good-kind:hover {
+  color: var(--m-text);
+  text-decoration-color: currentcolor;
+}
+
+.good-kind:focus-visible {
+  outline-offset: -1px;
+}
+
+.good-rest {
+  grid-column: 2;
+  padding: 0 12px 8px;
+  color: var(--m-soft);
+  font-size: 13px;
+}
+
+.good mark {
+  background: var(--m-find);
+  color: var(--m-find-ink);
+}
+
+.good-art {
+  z-index: 2;
+  position: relative;
+  grid-area: 1 / 1 / 4 / 2;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--m-hull) 46%, #000);
+}
+
+/* The game's own size, so nothing is blurred. */
+.good-art .art {
+  width: 100px;
+  height: 100px;
+}
+
+span.good-art {
+  z-index: auto;
+}
+
+/* The lens says that a press shows the picture and not the offers. */
+.good-lens {
+  position: absolute;
+  inset: auto 6px 6px auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--m-key-round);
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
+  opacity: 0;
+}
+
+.good-art:is(:hover, :focus-visible) .good-lens {
+  opacity: 1;
+}
+
+button.good-art:not(:disabled):active {
+  box-shadow: none;
+}
+
+.good-art:active .good-lens {
+  box-shadow: var(--m-key-down);
+}
+
+.good-art:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Nothing to show */
+
+.stock-words {
+  padding: 4px 2px 12px;
+  color: var(--m-soft);
+}
+
+.stock-none {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 200px;
+  color: var(--m-soft);
+  text-align: center;
+}
+
+.stock-mark {
+  opacity: 0.4;
+}
+
+@media (hover: none) {
+  .good-lens {
+    opacity: 1;
+  }
+}
+
+/* A narrow deck: the kinds become a row that a thumb can push. */
+@container (width < 900px) {
+  .board {
+    grid-template: 'head' auto 'kinds' auto 'stock' 1fr / minmax(0, 1fr);
+  }
+
+  .board-head {
+    grid-template-columns: auto minmax(0, 380px) minmax(max-content, 1fr);
+  }
+
+  .kinds {
+    z-index: 3;
+    display: flex;
+    margin: 0 -14px;
+    padding: 0 14px 10px;
+    overflow: auto hidden;
+    background: var(--m-panel);
+    scrollbar-width: none;
+  }
+
+  .kind {
+    flex: none;
+    min-height: 40px;
+  }
+
+  /* A kind without a match would only hide the ones that have some. */
+  .kind.none:not([aria-pressed='true']) {
+    display: none;
+  }
+}
+
+/* A low window keeps the search and gives the rest to the goods. */
+@media (height < 480px) {
+  @container (width < 900px) {
+    .kinds {
+      position: static;
+    }
+  }
+}
+
+/* Eight in one row need a lean form, and so do four on a phone: the mark stands above its name. */
+@container (width < 620px) or (760px <= width < 1080px) {
+  .hall {
+    grid-template: auto auto auto / minmax(0, 1fr);
+    justify-items: center;
+    min-height: 78px;
+    padding: 7px 4px 9px;
+    text-align: center;
+  }
+
+  .hall .glyph {
+    grid-row: 1;
+    width: 24px;
+    height: 24px;
+  }
+
+  .hall-count {
+    font-size: 16px;
+    line-height: 20px;
+  }
+}
+
+@container (width < 760px) {
+  .halls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (width < 620px) {
+  .market {
+    gap: 10px;
+    padding-block-start: 0;
+  }
+
+  .halls {
+    gap: 6px;
+  }
+
+  /* The title leaves with the page. The search and the kinds stay. */
+  .board-head {
+    grid-template: 50px / minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+
+  .board-head:has(.find) {
+    top: -50px;
+    grid-template-rows: 50px 52px;
+  }
+
+  .find {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .kinds {
+    top: 52px;
+    padding-block-start: 2px;
+  }
+
+  .goods {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}

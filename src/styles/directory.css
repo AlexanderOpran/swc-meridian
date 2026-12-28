@@ -1,38 +1,37 @@
 .directory {
-  padding: 0;
-  margin: 0 auto;
-  inset: max(12px, min(15dvh, (100dvh - 588px) / 2)) 0 auto;
-  width: min(620px, calc(100vw - 24px));
+  --m-top: max(12px, min(13dvh, (100dvh - 700px) / 2));
+
+  inset: var(--m-top) 0 auto;
+  width: min(680px, calc(100vw - 24px));
   max-width: none;
-  max-height: calc(100dvh - 24px);
-  border: none;
-  border-radius: 14px;
-  background: var(--m-panel);
+  max-height: calc(100dvh - var(--m-top) - 12px);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--m-round);
+  background: var(--m-plate);
   color: var(--m-soft);
-  box-shadow: 0 20px 70px -12px rgb(1 8 13 / 62%);
+  box-shadow:
+    0 0 0 1px var(--m-plate-edge),
+    var(--m-lift);
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
 
 .directory::backdrop {
-  background: rgb(3 11 19 / 60%);
-}
-
-.directory-search,
-.directory-hint,
-.directory-hint span {
-  display: flex;
-  align-items: center;
+  background: rgb(2 8 14 / 58%);
 }
 
 .directory-search {
   position: sticky;
-  top: 0;
-  padding: 12px 14px;
-  gap: 12px;
   z-index: 1;
-  background: var(--m-panel);
-  border-bottom: 1px solid var(--m-rule);
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  background: var(--m-plate);
+  border-bottom: 1px solid var(--m-plate-edge);
 }
 
 .directory-search .text-field {
@@ -41,12 +40,42 @@
 }
 
 .directory-search .text-field input {
-  padding-left: 46px;
-  font-size: 17px;
+  padding-left: 48px;
+  font-size: 18px;
+  outline: none;
 }
 
-.directory-search .text-field svg {
-  color: var(--m-accent);
+.directory-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.directory-search .text-field:has(.clear-search) input {
+  padding-right: 42px;
+}
+
+.directory-search .clear-search {
+  position: absolute;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  color: var(--m-dim);
+}
+
+.directory-search .clear-search svg {
+  position: static;
+  color: inherit;
+}
+
+.directory-search .clear-search:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
+}
+
+.directory-search .clear-search:focus-visible {
+  outline-offset: -2px;
 }
 
 .directory-hint .up-key {
@@ -62,16 +91,19 @@
 }
 
 .directory-hint {
-  gap: 16px;
-  font-size: 13px;
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  padding: 12px 20px;
-  background: var(--m-field);
+  gap: 6px 16px;
+  padding: 11px 20px;
+  font-size: 13px;
   color: var(--m-dim);
-  border-top: 1px solid var(--m-rule);
+  border-top: 1px solid var(--m-plate-edge);
 }
 
 .directory-hint span {
+  display: flex;
+  align-items: center;
   gap: 5px;
 }
 
@@ -79,89 +111,39 @@
   margin-right: auto;
 }
 
+/* It reads down the first column and on in the second, from near to far. */
 .directory-groups {
-  display: grid;
-  reading-flow: grid-columns;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 18px 22px 22px;
-  gap: 14px 32px;
-  align-items: start;
+  columns: 2;
+  column-gap: 20px;
+  padding: 16px 14px 4px;
 }
 
-.directory-groups > :has(.long-list) {
-  grid-row: span 3;
+.directory-groups > * {
+  margin-block-end: 14px;
+  break-inside: avoid;
+}
+
+/* One short name does not need a row as wide as the window. */
+.directory-groups:has(> :only-child) {
+  columns: auto;
 }
 
 .directory-groups > :only-child {
-  grid-column: 1 / -1;
   max-width: 364px;
 }
 
-.directory-items {
-  padding: 14px 18px 18px;
+.directory h2 {
+  padding: 0 10px;
+  margin-bottom: 5px;
+  font-size: 15px;
+  letter-spacing: -0.008em;
+  color: var(--m-text);
 }
 
-.directory-groups + .directory-items {
-  border-top: 1px solid var(--m-rule);
-}
-
-.directory-items h2 {
-  padding-left: 4px;
-}
-
-.directory-items small,
-.directory-items h2 span {
-  display: block;
-  color: var(--m-dim);
+.directory h2 span {
   font-size: 13px;
   font-weight: 430;
-  line-height: 1.45;
-  margin-top: 2px;
-}
-
-.directory-items button {
-  width: 100%;
-  padding: 10px 8px;
-  text-align: left;
-  justify-content: flex-start;
-  gap: 12px;
-  overflow-wrap: anywhere;
-  scroll-margin-block: 84px 12px;
-}
-
-.directory-items button:is(:hover, :focus-visible) {
-  background-color: var(--m-raised);
-}
-
-.directory-items button .station {
-  color: var(--m-accent);
-}
-
-.directory-items .item-warning {
-  color: var(--m-warn);
-}
-
-.directory-items .item-go {
-  flex: none;
-  display: flex;
-  align-items: center;
-  color: var(--m-accent);
-  font-size: 14px;
-  margin-left: auto;
-  gap: 2px;
-}
-
-.directory-groups a {
-  display: flex;
-  align-items: center;
-  scroll-margin-block: 84px 12px;
-}
-
-.directory h2 {
-  font-size: 16px;
-  color: var(--m-text);
-  margin-bottom: 7px;
-  letter-spacing: 0;
+  color: var(--m-dim);
 }
 
 .directory ul {
@@ -170,48 +152,154 @@
   list-style: none;
 }
 
-.directory li {
-  break-inside: avoid;
-}
-
 .directory a {
-  min-height: 36px;
-  padding: 5px 8px;
-  margin-inline: -4px;
-  border-radius: var(--m-radius);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 5px 10px;
+  border-radius: var(--m-key-round);
+  font-weight: 480;
   color: var(--m-soft);
-  font-weight: 450;
-  gap: 10px;
-  overflow-wrap: anywhere;
   text-decoration: none;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 78px 12px;
 }
 
 .directory a[aria-current] {
-  color: var(--m-accent);
-  background: var(--m-selected);
-  font-weight: 600;
+  color: var(--m-text);
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
 }
 
-.directory a:is(:hover, :focus-visible) {
-  background: var(--m-raised);
-  color: var(--m-accent);
+/* Every row of a menu can be pressed. The key rises where the hand is. */
+.directory :is(a, .directory-items button):is(:hover, :focus-visible) {
+  color: var(--m-text);
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+}
+
+.directory :is(a, .directory-items button):active {
+  box-shadow: var(--m-key-down);
+}
+
+.directory :is(a, .directory-items button):focus-visible {
+  outline-offset: -2px;
 }
 
 .directory a svg:last-child {
   margin-left: auto;
+  color: var(--m-accent);
 }
 
 .directory .route-arrow {
   opacity: 0;
-  transform: translateX(-6px);
 }
 
 .directory a:is(:hover, :focus-visible) .route-arrow {
   opacity: 1;
-  transform: translateX(0);
 }
 
-.directory-empty .quiet {
+.directory-items {
+  padding: 14px;
+}
+
+.directory-groups + .directory-items {
+  border-top: 1px solid var(--m-plate-edge);
+}
+
+.directory-items button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 0 12px;
+  width: 100%;
+  padding: 6px 10px 6px 6px;
+  border-radius: var(--m-key-round);
+  text-align: left;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 78px 12px;
+}
+
+.directory-items .thumb {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--m-lens-round);
+  background: var(--m-well);
+}
+
+.directory-items .thumb canvas {
+  max-width: 40px;
+  max-height: 40px;
+}
+
+.directory-places button {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  padding-inline-start: 9px;
+}
+
+.directory-items + .directory-items {
+  padding-block-start: 0;
+}
+
+.directory-items .found {
+  color: var(--m-text);
+  font-weight: 540;
+}
+
+.directory-items small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1px 7px;
+  font-size: 13px;
+  font-weight: 430;
+  color: var(--m-dim);
+}
+
+/* The emblem and the first word of its place never part at the end of a line. */
+.directory-items .item-place {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.directory-items .item-place .world {
+  margin-top: 2px;
+}
+
+.directory-items .item-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--m-warn);
+}
+
+.directory-items .item-end {
+  display: flex;
+  align-items: center;
+  gap: 2px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--m-accent);
+}
+
+.directory-items .item-end > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.directory-items .item-end .item-selected {
+  gap: 5px;
+  font-size: 13px;
+  color: var(--m-soft);
+}
+
+.directory-items .item-end .item-selected svg {
   color: var(--m-accent);
 }
 
@@ -220,43 +308,69 @@
   text-align: center;
 }
 
+.directory-empty .quiet {
+  color: var(--m-accent);
+}
+
+/* On a phone the last line only counts results. Without any it has nothing to say. */
+@media (pointer: coarse), (width < 540px) {
+  .directory-hint:not(:has([role='status'])) {
+    display: none;
+  }
+}
+
+/* The keys stay readable below a long result while there is height to spare. */
+@media (height >= 560px) {
+  .directory-hint {
+    position: sticky;
+    bottom: 0;
+    background: var(--m-plate);
+  }
+
+  .directory :is(a, .directory-items button) {
+    scroll-margin-bottom: 58px;
+  }
+}
+
 @media (width < 540px) {
   .directory-search {
-    gap: 6px;
-    padding-inline: 8px;
+    gap: 2px;
+    padding-inline: 8px 4px;
   }
 
   .directory-search .text-field input {
-    font-size: 15px;
-    padding-inline: 36px 6px;
+    font-size: 16px;
+    padding-left: 42px;
   }
 
   .directory-search .text-field svg {
-    width: 21px;
-    left: 9px;
+    left: 10px;
   }
 
   .directory-items {
-    padding-inline: 8px;
+    padding-inline: 6px;
   }
 
-  .directory-items button {
-    gap: 8px;
+  .directory-items .item-end {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
   }
 
   .directory-groups {
-    padding: 16px;
-    column-gap: 17px;
+    padding-inline: 6px;
+    column-gap: 4px;
   }
 
   .directory-groups a {
     min-height: 44px;
-    gap: 6px;
+    gap: 9px;
+    padding-inline: 8px;
     font-size: 14px;
   }
 
-  .directory-groups h2 {
-    font-size: 15px;
+  .directory h2 {
+    padding-inline: 8px;
   }
 
   .directory a .route-arrow,
@@ -265,8 +379,19 @@
   }
 
   .directory-hint {
-    gap: 8px;
-    padding-inline: 16px;
+    padding-inline: 14px;
+  }
+}
+
+@media (pointer: coarse), (width <= 600px) {
+  .directory-search .clear-search {
+    right: 0;
+    width: 44px;
+    height: 44px;
+  }
+
+  .directory-search .text-field:has(.clear-search) input {
+    padding-right: 44px;
   }
 }
 
@@ -276,21 +401,29 @@
   }
 
   .directory .directory-search .text-field input {
-    padding-left: 8px;
+    padding-left: 10px;
   }
 
   .directory .directory-close {
-    font-size: 14px;
-    gap: 3px;
-    padding-inline: 5px;
+    padding-inline: 6px;
   }
 
   .directory-groups {
-    grid-template-columns: minmax(0, 1fr);
+    columns: auto;
   }
 }
 
 :host([data-meridian-theme='eclipse']) .directory {
-  background: radial-gradient(ellipse at 87% -10%, #222132, transparent 53%), var(--m-panel);
-  box-shadow: 0 26px 90px -15px rgb(1 1 4 / 80%);
+  background: radial-gradient(ellipse at 88% -12%, #26253b, transparent 54%), var(--m-plate);
+}
+
+:host([data-meridian-theme='eclipse']) :is(.directory-search, .directory-hint) {
+  background: color-mix(in srgb, var(--m-plate) 72%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+/* What Enter would open, before the player has moved into the list. */
+.directory-search:focus-within ~ .directory-body .lit-result {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
 }

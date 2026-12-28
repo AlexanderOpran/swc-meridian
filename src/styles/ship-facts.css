@@ -148,6 +148,14 @@
   font-weight: 580;
   letter-spacing: -0.015em;
   line-height: 24px;
+
+  & small {
+    margin-inline-start: 4px;
+    color: var(--m-dim);
+    font-size: 14px;
+    font-weight: 440;
+    letter-spacing: 0;
+  }
 }
 
 .where a,

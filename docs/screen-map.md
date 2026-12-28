@@ -78,11 +78,15 @@ One line for now: "Reaching surface of Aster Vale, in 41 minutes". Then the way 
 
 ### Ships and the other holdings
 
-A player with one ship asks "how is she and where". A player with twenty asks "which one". So up to three ships get a card each and more of them a ledger, where places are quays and each ship is moored to one. The columns read condition, position, pilot, commander, course. Each fault has a line of its own, and none is cut. Four views change the columns and never the rows: Overview, Condition, Location, Crew. Owner, commander and pilot are three different people. A damaged ship and a ship without a pilot can be picked out in one step. The other holdings can use the same ledger with their own columns.
+A player with one ship asks "how is she and where". A player with twenty asks "which one". So up to three ships get a card each and more of them a ledger, where places are quays and each ship is moored to one. The columns read condition, position, pilot, commander, course. Each fault has a line of its own, and none is cut. Four views change the columns and never the rows: Overview, Condition, Location, Crew. Owner, commander and pilot are three different people. A damaged ship and a ship without a pilot can be picked out in one step. The other nine lists of the inventory use the same cards and ledger. Each keeps its own words: droids have a commander, stations a manager and an operator, creatures and NPCs health instead of a hull, raw materials a quantity. A column that would be empty for a kind is left out.
 
 ### Character
 
 A fixed matrix of the five skill groups, so each skill keeps its place for good. The study weighed a point before it was spent. The real page spends nothing: it links to a page of its own for that, so the screen names the free points and leads there. Health is a meter and experience is progress toward the next level. Nothing is computed that the page doesn't show. Resetting the skills and dropping the character can't be undone. They stay on the original page, where the game puts its own words around them. Rejected: a permanent side panel, which squeezes the matrix.
+
+### NPC Control
+
+The question is "who wears what, and what is still free". The game shows a small grid of pictures for each NPC. Here each one stands as the figure from Equipment in the gear they wear, with the pieces and the free places beside it, then the load. Pointing at a piece lights it on the body. Nothing is equipped here, because the page itself only leads to Manage items.
 
 ### Messages and events
 
@@ -106,7 +110,7 @@ What this player may do comes first. Risks that can dissolve a faction come seco
 
 ## Build order
 
-Character, Equipment, Party, Ships, Room Travel, Cockpit with the Travel Planner, Market, and Messages with Events are built and fitted to the real pages. Ground Travel, the Scanner and the two weapons pages came last, during a real fight. Production is a study. The other holdings and Faction are designed here and not built. They keep the game's own layout, with Meridian's margins, tables and colors.
+Character, Equipment, Party, Ships, Room Travel, Cockpit with the Travel Planner, Market, and Messages with Events are built and fitted to the real pages. Ground Travel, the Scanner and the two weapons pages followed during a real fight, then NPC Control and Combat Events. The other nine lists of the inventory use the ledger of Ships. Only one of them has been read on a real page, and it was empty. Production is a study. Faction is designed here and not built. Its pages keep the game's own layout, with Meridian's margins, tables and colors.
 
 1. **Equipment.** It closes the loop from "this rebreather needs a filter" to replacing it.
 2. **Location.** Moved ahead of Ships and Character. Every other action depends on where the character is, and Equipment and Party both ask for it.

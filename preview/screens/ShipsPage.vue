@@ -1,14 +1,17 @@
 <script setup lang="ts">
 // The game's inventory form in its Graphic view, with the same classes and attributes. The ships are
 // invented, and small handlers answer in place of the game.
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { onMounted, ref, useTemplateRef } from 'vue'
 import { defaults } from '../../src/settings/model'
 import { paintPlaceholder } from '../placeholder'
 import { previewLink, previewTheme } from '../theme'
-import { access, fleet, people, tags, total, type Craft } from './ships-data'
+import { holdings } from './holdings-data'
+import { access, people, tags, total, type Craft } from './ships-data'
 
 const props = defineProps<{ scenario: string | null }>()
-const every = fleet(props.scenario)
+const kind = holdings(new URLSearchParams(location.search).get('entityType'), props.scenario)
+const every = kind.list
+const lower = kind.title.toLowerCase()
 const ships = ref(every)
 const long = props.scenario === 'dense'
 const form = useTemplateRef<HTMLFormElement>('form')
@@ -47,19 +50,19 @@ const link = (view: string) =>
 /** Stands in for the game's icons. */
 const icon =
   'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path d="M5 5h14v14H5z" fill="none" stroke="%238ea3b3" stroke-width="2"/></svg>'
-const tabs = ['Owned', 'Assigned', 'Piloted']
+const tabs = ['Owned', 'Assigned', kind.tab]
 const views = ['Text', 'Graphic', 'Tree', 'Summary']
 const panels = [
   { title: 'Sorting', target: '#divSort' },
   { title: 'Filtering', target: '#divFilter' },
   { title: 'Export', target: '#divExport' },
 ]
-const range = computed(() => `[ ${ships.value.length ? 1 : 0} - ${ships.value.length} ]`)
-const bars = (ship: Craft) => [
-  { tag: 'hull', title: 'Hull', load: ship.hull },
-  { tag: 'shield', title: 'Shields', load: ship.shields },
-  { tag: 'ionic', title: 'Ionic', load: ship.ionic },
-]
+const bars = ({ hull, shields, ionic }: Craft) =>
+  kind.bars.map(([tag, title], index) => ({
+    tag,
+    title,
+    load: [hull, shields, ionic][index] ?? hull,
+  }))
 const at = (point: readonly [number, number]) => `(${point[0]}, ${point[1]})`
 
 const boxes = () => [...(form.value?.querySelectorAll<HTMLInputElement>('.id-selector') ?? [])]
@@ -227,7 +230,7 @@ function change() {
                     />
                   </div>
                 </div>
-                <div v-for="(role, index) in ['Commander', 'Pilot']" :key="role" class="input_pane">
+                <div v-for="(role, index) in kind.roles" :key="role" class="input_pane">
                   <div class="input_pane_label">
                     <label :for="'eAssignTypeAssign_' + role">{{ role }}</label>
                   </div>
@@ -395,7 +398,9 @@ function change() {
               class="ui-toggler"
               :data-target="target"
             /><a :href="link('Tags').replace('?', 'tags/index.html?')"
-              ><img :src="icon" alt="Manage Tags" title="Manage Tags"
+              ><img :src="icon" alt="Manage Tags" title="Manage Tags" /></a
+            ><a v-if="kind.title !== 'Ships'" :href="link('Manifests')"
+              ><img :src="icon" alt="Manage Manifests" title="Manage Manifests"
             /></a>
           </div>
           <div class="inventory_view_options">
@@ -410,12 +415,13 @@ function change() {
             <span class="not-breakable">
               <template v-for="(tab, index) in tabs" :key="tab">
                 <span v-if="!index" class="active"
-                  ><a :href="link('Ships')">[My {{ tab }} Ships]</a></span
+                  ><a :href="link(kind.title)">[My {{ tab }} {{ kind.title }}]</a></span
                 >
-                <a v-else :href="link(tab)">[My {{ tab }} Ships]</a>
+                <a v-else :href="link(tab)">[My {{ tab }} {{ kind.title }}]</a>
               </template> </span
             ><br />
-            <span class="active">{{ range }}</span>
+            <!-- The game writes no range above an empty list. -->
+            <span v-if="ships.length" class="active">[ 1 - {{ ships.length }} ]</span>
             <a v-if="long" :href="link('Next')">[ {{ every.length + 1 }} - {{ total }} ]</a>
           </div>
         </div>
@@ -424,7 +430,7 @@ function change() {
             <b>Select:</b>
             <select size="1" class="tagSelection" aria-label="Select" @change="select">
               <option value="NONE" data-selectmode="0">None</option>
-              <option value="ALL" data-selectmode="-3">All Ships</option>
+              <option value="ALL" data-selectmode="-3">All {{ kind.title }}</option>
               <template v-if="long">
                 <option v-for="tag in tags" :key="tag" :value="tag">{{ tag }}</option>
               </template>
@@ -483,7 +489,7 @@ function change() {
               </tr>
               <tr v-if="!ships.length" class="empty_row">
                 <td colspan="7">
-                  {{ filter ? 'No ships match the filter.' : 'You do not own any ships.' }}
+                  {{ filter ? `No ${lower} match the filter.` : `No ${kind.title} to Display.` }}
                 </td>
               </tr>
             </tbody>
@@ -536,9 +542,15 @@ function change() {
                     ></strong
                   ><br />
                   Info: <span class="textInlineEdit">{{ ship.info || '...' }}</span><br />
-                  Commander: <span class="textInlineEdit">{{ ship.commander || 'None' }}</span
-                  ><br />
-                  Pilot: <span class="textInlineEdit">{{ ship.pilot || 'None' }}</span>
+                  <template v-for="(role, turn) in kind.roles" :key="role">
+                    {{ role }}:
+                    <span class="textInlineEdit">{{
+                      [ship.commander, ship.pilot][turn] || 'None'
+                    }}</span><br />
+                  </template>
+                  <template v-for="[label, value] in ship.facts" :key="label">
+                    {{ label }}: {{ value }}<br />
+                  </template>
                 </td>
                 <td valign="top" class="inventory_location">
                   <template v-if="ship.place.inside">
@@ -571,7 +583,8 @@ function change() {
                         :is="'coloured-status-bar3'"
                         :value="load[0]"
                         :value-max="load[1]"
-                        :icon-title="title"
+                        :icon-title="tag === 'hp' ? undefined : title"
+                        :tooltip-prefix="title"
                         ><div :title="`${title}: ${load[0]} / ${load[1]}`">
                           {{ load[0] }} / {{ load[1] }}
                         </div></component
@@ -591,8 +604,10 @@ function change() {
                   />
                 </td>
                 <td align="center">
-                  <a :href="link('Stats')">Show Stats</a><br />
-                  <a :href="link('Garrison')">Infantry Garrison</a>
+                  <template v-if="kind.bars.length">
+                    <a :href="link('Stats')">Show Stats</a><br />
+                  </template>
+                  <a v-if="kind.title === 'Ships'" :href="link('Garrison')">Infantry Garrison</a>
                 </td>
               </tr>
             </tbody>

@@ -4,7 +4,7 @@ import { button, test } from './fixture'
 // Tests the same unpacked build that players get. All requests stay on this computer.
 test.use({ productionBuild: true })
 
-test('release ignores the fixture host and keeps settings and the private Log across reloads', async ({
+test('release ignores the fixture host and keeps settings and the private notes across reloads', async ({
   page,
   extension,
 }) => {
@@ -22,7 +22,7 @@ test('release ignores the fixture host and keeps settings and the private Log ac
   await popup.reload()
   await expect(day).toBeChecked()
 
-  const log = await extension.launchLog(button(popup, 'Open Captain’s Log'))
+  const log = await extension.launchLog(button(popup, 'Open Personal Notes'))
   await button(log, 'New note').press('Enter')
   const field = log.getByRole('textbox', { name: 'Note', exact: true })
   const text = 'Take the auxiliary scanner to the hangar.'

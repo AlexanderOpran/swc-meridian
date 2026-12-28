@@ -204,7 +204,7 @@ test('item search highlights without narrowing native actions, including at 200%
   await capture(page, 'items-zoom-200')
 })
 
-test('inspecting a deep item and using the log preserves focus, selection and scroll', async ({
+test('inspecting a deep item and using the notes preserves focus, selection and scroll', async ({
   page,
   extension,
 }) => {
@@ -225,7 +225,7 @@ test('inspecting a deep item and using the log preserves focus, selection and sc
   await expect(detail.getByRole('heading', { name: 'Coastal survey' })).toBeVisible()
   await expect(detail.getByText('Low charge')).toBeVisible()
   await capture(page, 'inspect-item-390')
-  const launch = button(page, 'Open Captain’s Log')
+  const launch = button(page, 'Open Personal Notes')
   await launch.focus()
   const inspectionTop = await scroll()
   const log = await extension.launchLog(launch)
@@ -327,7 +327,7 @@ test('empty and malformed item inventories keep native content and the shell usa
   await expect(page.locator('meridian-tools').getByRole('link', { name: 'Assigned' })).toBeVisible()
   await expect(button(page, 'Select')).toHaveCount(0)
   await expect(page.locator('#actions')).toBeHidden()
-  await expect(button(page, 'Captain’s Log')).toBeVisible()
+  await expect(button(page, 'Personal Notes')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Inspect / })).toHaveCount(0)
   await capture(page, 'items-empty')
   await page.goto(`${path}?entityType=Items&case=missing`)

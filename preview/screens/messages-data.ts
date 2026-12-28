@@ -91,7 +91,7 @@ export function lettersFor(scenario: string | null): Letter[] {
 }
 
 /** “[Farwater]” becomes a link of the page. */
-export type EventRow = readonly [ago: number, kind: string, text: string]
+export type EventRow = readonly [ago: number, kind: string, text: string, place?: string]
 
 const gained = (amount: number, text: string) =>
   `You gained ${amount} XP with the following message: ${text}`
@@ -122,7 +122,30 @@ const busy = Array.from({ length: 50 }, (_, index): EventRow => [
   gained((index % 7) * 6 + 2, `Finished surveying the ground at (${index % 9}, ${index % 5}).`),
 ])
 
-export function eventsFor(scenario: string | null): readonly EventRow[] {
+const fights: readonly EventRow[] = [
+  [
+    1.1,
+    'Combat',
+    'You attacked the squad led by Sable Crane: [Battle Report]',
+    'Bellshore, Low pier',
+  ],
+  [
+    1.3,
+    'Combat',
+    "You were attacked by Sable Crane's Dune Finch: [Battle Report]",
+    'Bellshore, Low pier',
+  ],
+  [
+    27.5,
+    'Combat',
+    "You attacked Warden 7's Quarry Hound: [Battle Report]",
+    'Ember Quay, Survey field',
+  ],
+  [96, 'Combat', 'You were attacked by the squad led by Bram Holt: [Battle Report]', 'Farwater'],
+]
+
+export function eventsFor(scenario: string | null, mode = 'perso'): readonly EventRow[] {
+  if (mode === 'combat') return scenario === 'empty' ? [] : fights
   return scenario === 'empty' ? [] : scenario === 'dense' ? busy : personal
 }
 

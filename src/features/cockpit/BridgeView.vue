@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import FieldView from '../ground/FieldView.vue'
+import { words } from '../ground/model'
 import ArtCanvas from '../screens/ArtCanvas.vue'
+import OriginalWay from '../screens/OriginalWay.vue'
 import ChartMap from './ChartMap.vue'
 import CourseLine from './CourseLine.vue'
 import MeterRow from './MeterRow.vue'
@@ -41,6 +43,12 @@ const motion = computed(() => condition.value?.rows.filter((row) => !isGuard(row
 const traits = computed(() => condition.value?.marks.filter(({ way }) => !way) ?? [])
 const news = computed(() => condition.value?.marks.filter(({ way }) => way) ?? [])
 /** False for a title such as “No New Event”. */
+/** Where a walk on the ground leads. The course of a ship names its own destination. */
+const walk = computed(() => {
+  const path = ground.value?.path ?? []
+  const end = path.length > 1 ? path.at(-1) : null
+  return end ? words(end) : ''
+})
 const affirms = ({ value }: Line) => !/^no\b/iu.test(value)
 const cargo = computed(() => {
   const card = cargoOf(props.model.cards)
@@ -64,7 +72,7 @@ const others = computed(() =>
         <p v-if="model.voyage?.time" class="time">{{ model.voyage.time }}</p>
         <p v-for="line in lines" :key="line" class="word">{{ line }}</p>
       </div>
-      <CourseLine :spots="model.spots" :destination="model.voyage?.destination ?? ''" />
+      <CourseLine :spots="model.spots" :destination="model.voyage?.destination || walk" />
       <div v-if="view.length" class="window" role="img" aria-label="View out of the window">
         <ArtCanvas v-for="(layer, index) in view" :key="index" :paint="layer" />
       </div>
@@ -79,7 +87,7 @@ const others = computed(() =>
           hint="Point at a square or press it to read it."
         />
       </div>
-      <p v-else-if="model.unseen" class="scope-off">The view is on the original page.</p>
+      <p v-else-if="model.unseen" class="scope-off">The view is on <OriginalWay />.</p>
     </section>
     <div class="desk">
       <section v-if="condition" class="condition" aria-labelledby="condition">

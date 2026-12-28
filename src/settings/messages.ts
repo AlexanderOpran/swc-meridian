@@ -59,7 +59,7 @@ export async function getView(): Promise<Preferences> {
 
 export async function openLog(): Promise<void> {
   const opened = await send({ type: 'meridian:log' })
-  if (opened !== true) throw new Error('The log could not be opened.')
+  if (opened !== true) throw new Error('The notes could not be opened.')
 }
 
 export async function keepChoice(choice: Choice): Promise<void> {

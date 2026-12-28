@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bindMessages } from '../../src/adapters/messages'
 import { lineOf, proseOf } from '../../src/adapters/prose'
 import { signOf } from '../../src/features/messages/kinds'
@@ -368,6 +368,53 @@ describe('the events', () => {
     const choices = model.choices.map((choice) => Object.assign({}, choice, { chosen: 1 }))
     for (const part of [{ range }, { choices }, { seen: null }, { events: [] }])
       expect(headlineOf({ ...model, events: old, ...part }).lead).toBe('')
+  })
+})
+
+describe('the combat events', () => {
+  // This page doesn't name its list, and two pictures lead to the events and to the reports.
+  const fight = (html: string) =>
+    html
+      .replace('?mode=room', '?mode=combat')
+      .replace('3 Room Events', '0 Combat Events')
+      .replace('Showing Personal Events', 'Showing Events')
+      .replace(
+        '<span class="clickable">',
+        `<span class="clickable"><a href="/members/events/index.php?mode=combat&dateRange=2"><img title="Events"></a>
+          <a href="/members/events/reports.php?mode=combat&dateRange=2"><img title="Reports"></a>`,
+      )
+      .replace(
+        '<div class="eventpriv">',
+        `<div class="eventlocation"><a href="/rules/?planet=1">Bellshore</a>, <a href="/rules/?system=2">Farwater</a></div>
+          <div class="eventpriv">`,
+      )
+  beforeEach(() => {
+    history.replaceState(null, '', '/members/events/index.php?mode=combat&dateRange=1')
+  })
+  afterEach(() => {
+    history.replaceState(null, '', '/')
+  })
+
+  it('finds the open list by its address', () => {
+    expect(events(fight).tabs.map(({ name, current }) => [name, current])).toEqual([
+      ['Personal', false],
+      ['Faction', false],
+      ['Combat', true],
+    ])
+  })
+
+  it('leads to the reports', () => {
+    expect(events(fight).forms).toMatchObject([
+      { label: 'Events', current: true },
+      { label: 'Reports', current: false },
+    ])
+    expect(events().forms).toEqual([])
+  })
+
+  it('keeps the links of the place', () => {
+    const [battle] = events(fight).events
+    expect(battle?.place.map(({ text }) => text).join('')).toBe('Bellshore, Farwater')
+    expect(battle?.place.filter(({ link }) => link)).toHaveLength(2)
   })
 })
 

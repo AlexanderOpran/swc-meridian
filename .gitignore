@@ -16,6 +16,7 @@ web-ext.config.ts
 .private/
 .playwright/
 playwright/.auth/
+meridian-notes-*.json
 meridian-log-*.json
 *.har
 *.pem

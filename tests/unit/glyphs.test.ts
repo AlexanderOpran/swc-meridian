@@ -32,7 +32,7 @@ const activities = [
   'Messages',
   'Events',
 ]
-const controls = ['Navigate', 'Log', 'Menu', 'Page']
+const controls = ['Navigate', 'Notes', 'Menu', 'Page']
 
 const art = [...activities, ...controls].map((label) => {
   const glyph = station(label)

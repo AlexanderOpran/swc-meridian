@@ -246,12 +246,12 @@ watchPostEffect((cleanup) => {
         v-if="tools"
         type="button"
         class="quiet log-action"
-        aria-label="Open Captain’s Log"
-        title="Open Captain’s Log"
+        aria-label="Open Personal Notes"
+        title="Open Personal Notes"
         :aria-busy="opening"
         @click="$emit('log', $event)"
       >
-        <UiIcon name="log" :size="17" /> <span>Log</span>
+        <UiIcon name="log" :size="17" /> <span>Notes</span>
       </button>
     </div>
     <div

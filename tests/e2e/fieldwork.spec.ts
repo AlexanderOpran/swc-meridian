@@ -131,7 +131,7 @@ test('Eclipse differentiates inventory routes, every game menu and one-character
   const routes = page.getByRole('navigation', { name: 'Game activities' })
   const ships = routes.getByRole('link', { name: 'Ships', exact: true })
   await expect(routes.getByRole('link', { name: 'Items', exact: true })).toBeFocused()
-  await expect(routes.getByRole('link')).toHaveCount(9)
+  await expect(routes.getByRole('link')).toHaveCount(11)
   await expect(routes.getByRole('link', { name: 'Equipment' })).toHaveCount(0)
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
   await audit(page, 'meridian-bridge', 'meridian-stations')

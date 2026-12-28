@@ -72,9 +72,9 @@ async function launch(event: Event) {
   <div v-if="!shell && (tools || standalone)" class="deck-tools" :class="{ standalone }">
     <BrandMark v-if="standalone" />
     <button v-if="tools" class="log-link" type="button" :aria-busy="opening" @click="launch">
-      <UiIcon name="log" :size="19" /> Captain’s Log
+      <UiIcon name="log" :size="19" /> Personal Notes
     </button>
-    <span v-if="failed" class="error" role="alert">Open the log from the toolbar.</span>
+    <span v-if="failed" class="error" role="alert">Open your notes from the toolbar.</span>
   </div>
   <ItemsDeck v-if="items" :controller="items" :tools="tools" :opening="opening" @log="launch" />
   <Teleport v-if="screen && panels.screen" :to="panels.screen">

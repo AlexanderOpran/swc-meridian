@@ -153,7 +153,7 @@
 }
 
 .gauge.charge {
-  --bar: var(--charge, var(--m-control));
+  --bar: var(--m-charge);
 }
 
 .gauge.hurt {
@@ -173,7 +173,14 @@
   gap: 8px;
 }
 
-/* Extra distance before a key that removes someone. */
+/* A key that removes someone stands in every row, so it turns red only when it is meant. */
+.sight-actions .danger:not(:hover, :focus-visible, :active) {
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+  color: var(--m-soft);
+}
+
+/* Extra distance before it */
 .sight-actions .key + .danger {
   margin-inline-start: 8px;
 }
@@ -301,7 +308,9 @@ button.mark-key:is(:hover, :focus-visible) {
   color: var(--m-text);
 }
 
+/* Too wide to change sides on a phone, so it moves inward instead. */
 .marks {
+  right: clamp(8px, anchor(right, 8px), 100vw - 292px);
   position-try-fallbacks: flip-block;
 }
 

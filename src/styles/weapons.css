@@ -1,8 +1,7 @@
 @import url('./checks.css');
 @import url('./readouts.css');
 
-/* Weapons Targeting and Weapons Overview. --lost is the missing part of a health bar, --charge a
- * shield. */
+/* Weapons Targeting and Weapons Overview. --lost is the missing part of a health bar. */
 :host {
   container-name: deck;
 
@@ -18,7 +17,6 @@
   --cross: rgb(222 244 246 / 86%);
   --cross-lit: var(--m-accent);
   --lost: #47292f;
-  --charge: #7fa6c4;
 }
 
 :host([data-meridian-theme='daywatch']) {
@@ -32,7 +30,6 @@
   --cross: rgb(255 255 255 / 92%);
   --cross-lit: var(--m-hull-ring);
   --lost: #efd3cf;
-  --charge: #5b8fb4;
 }
 
 :host([data-meridian-theme='eclipse']) {
@@ -44,7 +41,6 @@
   --sill: #101014;
   --cross: rgb(226 227 255 / 88%);
   --lost: #43272d;
-  --charge: #8d9bb0;
   --bar-round: 0;
 }
 
@@ -231,6 +227,13 @@
   background: var(--m-control);
 }
 
+/* Between many numbers a small one keeps only its line. */
+@container (width < 900px) {
+  .tick.minor {
+    color: transparent;
+  }
+}
+
 .tick.here {
   color: var(--m-text);
   font-weight: 560;
@@ -319,7 +322,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 368px), 1fr));
   grid-auto-rows: minmax(14px, auto);
   align-content: start;
-  gap: 12px;
+  gap: 14px;
   padding: 16px var(--pad) 28px;
 }
 
@@ -336,13 +339,18 @@
 .target::after {
   content: '';
   position: absolute;
-  inset: -5px;
+  inset: -3px;
   pointer-events: none;
   opacity: 0;
 }
 
 .target.locked::after {
   opacity: 1;
+}
+
+/* An empty shield stays visible on the lit card. */
+:host([data-meridian-theme='daywatch']) .target.locked {
+  --unlit: #c3d6d2;
 }
 
 .target-panel {
@@ -544,7 +552,7 @@
 }
 
 .gauge.charge {
-  --fill: var(--charge);
+  --fill: var(--m-charge);
   --lost: var(--unlit);
 }
 
@@ -878,8 +886,11 @@
   gap: 7px;
   min-width: 0;
   margin: -4px;
-  padding: 4px;
+
+  /* The last token fades out while more of them follow. */
+  padding: 4px 26px 4px 4px;
   overflow: auto hidden;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
@@ -935,6 +946,17 @@
   outline-offset: -1px;
 }
 
+/* Four and more leave out the range, so that more names fit. */
+.tokens:has(li:nth-child(4)) {
+  & .token {
+    max-width: 172px;
+  }
+
+  & small {
+    display: none;
+  }
+}
+
 .release {
   position: absolute;
   inset: 6px 4px auto auto;
@@ -959,7 +981,7 @@
 }
 
 .briefing {
-  flex: 1 1 180px;
+  flex: 1 0 auto;
   min-width: 0;
   color: var(--m-soft);
   font-size: 14px;

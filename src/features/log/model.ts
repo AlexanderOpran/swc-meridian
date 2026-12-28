@@ -28,8 +28,9 @@ export const limits = { title: 160, label: 80, body: 50_000 } as const
 const messages = {
   conflict: 'This note changed in another tab. Reload it or save your draft as a new note.',
   invalid: 'Enter a title or note and stay within the character limits.',
-  damaged: 'Could not read the saved log. The original data is untouched.',
-  unavailable: 'This browser cannot safely coordinate edits between tabs. The log is read-only.',
+  damaged: 'Could not read the saved notes. The original data is untouched.',
+  unavailable:
+    'This browser cannot safely coordinate edits between tabs. Your notes are read-only.',
   storage: 'Could not access extension storage. Check available space and try again.',
 }
 

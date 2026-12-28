@@ -14,7 +14,6 @@
   color-scheme: var(--m-scheme);
   color: var(--m-text);
   font: 400 15px/1.45 var(--m-font);
-  font-variant-numeric: tabular-nums;
   text-align: left;
   scrollbar-color: var(--m-control) var(--m-deep);
 }
@@ -115,6 +114,50 @@ button:disabled {
 
 button:is(.quiet, .icon-button):disabled {
   opacity: 0.58;
+}
+
+/* Figures of one width, so columns line up and a value that changes doesn't shift its neighbors.
+ * Not for names: the font would widen their hyphens as well. */
+:is(
+  b,
+  time,
+  td,
+  input,
+  output,
+  [role='meter'],
+  [class*='count'],
+  [class*='gauge'],
+  [class*='picked'],
+  [class*='load-']
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Words that a search found */
+mark {
+  border-radius: 2px;
+  background: var(--m-find);
+  color: var(--m-find-ink);
+}
+
+/* A button inside a sentence looks like the links around it. */
+button.in-line {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--m-text);
+  font: inherit;
+  font-weight: 540;
+  text-decoration: underline;
+  text-decoration-color: var(--m-control);
+  text-underline-offset: 3px;
+}
+
+button.in-line:is(:hover, :focus-visible) {
+  color: var(--m-accent);
+  text-decoration-color: currentcolor;
 }
 
 /* Keys. The light upper edge and the dark lower lip mean "can be pressed", so nothing else has

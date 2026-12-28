@@ -2,7 +2,7 @@
   "name": "swc-meridian",
   "version": "0.1.0",
   "private": true,
-  "description": "Reversible presentation tools and a private Captain’s Log for Star Wars Combine.",
+  "description": "Reversible presentation tools and private notes for Star Wars Combine.",
   "type": "module",
   "scripts": {
     "postinstall": "wxt prepare",
@@ -30,6 +30,7 @@
     "build:fixture": "wxt build --mode fixture",
     "build": "wxt build",
     "zip": "wxt zip && node scripts/inspect-release.ts",
+    "release": "node scripts/release.ts",
     "check": "pnpm run format:check && pnpm run typecheck && pnpm run lint && pnpm test && pnpm run build",
     "icons": "node scripts/icons.ts"
   },

@@ -427,6 +427,11 @@
   margin-block-start: 16px;
 }
 
+/* The key stands on the line of its field, whose label is above it. */
+.front-form {
+  align-items: end;
+}
+
 .front button {
   min-height: 38px;
   padding-inline: var(--key-pad);

@@ -64,12 +64,12 @@ const numbered = useQuickKeys((index) =>
       v-if="tools"
       type="button"
       class="flight-log"
-      aria-label="Captain’s Log"
+      aria-label="Personal Notes"
       :aria-busy="opening"
       @click="$emit('log', $event)"
     >
-      <StationMark label="Log" />
-      <span>{{ opening ? 'Opening…' : 'Log' }}</span>
+      <StationMark label="Notes" />
+      <span>{{ opening ? 'Opening…' : 'Notes' }}</span>
     </button>
   </nav>
 </template>

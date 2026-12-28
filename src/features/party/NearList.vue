@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { useScreenKeys } from '../screens/keys'
 import UiIcon from '../../ui/UiIcon.vue'
 import EmptyView from '../screens/EmptyView.vue'
+import OriginalWay from '../screens/OriginalWay.vue'
 import MemberPlate from './MemberPlate.vue'
 import { matching, type Act, type Member, type PartyModel } from './model'
 
@@ -94,7 +95,7 @@ useScreenKeys((event) => {
         Nobody matches.
         <button class="quiet" type="button" @click="query = ''">Show all</button>
       </p>
-      <p v-else-if="section.unread" class="nobody">This list is on the original page only.</p>
+      <p v-else-if="section.unread" class="nobody">This list is on <OriginalWay /> only.</p>
       <EmptyView v-else-if="sections.length === 1" mark="Party" :lines="[section.empty]" />
       <p v-else class="nobody">{{ section.empty }}</p>
     </section>

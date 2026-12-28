@@ -1,23 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import LedgerMark from './ledger/LedgerMark.vue'
 import { opening, type Ship } from './model'
 
-const props = defineProps<{ ship: Ship }>()
-const posts = computed(
-  () =>
-    [
-      { role: 'Pilot', mark: 'pilot', name: props.ship.pilot },
-      { role: 'Commander', mark: 'commander', name: props.ship.commander },
-    ] as const,
-)
+defineProps<{ ship: Ship }>()
 </script>
 
 <template>
   <div class="people">
     <dl>
-      <div v-for="{ role, mark, name } in posts" :key="role">
+      <div v-for="{ role, mark, name } in ship.posts" :key="role">
         <dt class="fact-name"><LedgerMark :name="mark" :size="16" />{{ role }}</dt>
         <dd :class="{ vacant: !name }">
           {{ name || (name === null ? 'Not stated' : 'None') }}

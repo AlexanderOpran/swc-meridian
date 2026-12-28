@@ -1,20 +1,23 @@
 # How players move through Star Wars Combine
 
-Eleven kinds of page were read in one player-approved tab. All share the same banner, alert strip, activity column and navigation rail. The set of links can differ for other players. The [game guide](https://guide.swcombine.com/wiki/The_Interface) supplies familiar names and the [rules](https://www.swcombine.com/rules/) explain consequences. A task may span several pages without a direct link between them. [The screen map](screen-map.md) turns these journeys into a structure and a build order.
+The pages below were read in one player-approved tab. All share the same banner, alert strip, activity column and navigation rail. The set of links can differ for other players. The [game guide](https://guide.swcombine.com/wiki/The_Interface) supplies familiar names and the [rules](https://www.swcombine.com/rules/) explain consequences. A task may span several pages without a direct link between them. [The screen map](screen-map.md) turns these journeys into a structure and a build order.
 
-| Observed screen              | What Meridian changes                                                | What stays on the original page                                |
-| ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
-| My Owned Items               | Places side by side, List, inspection, warning review and comparison | Nothing. The game's own table and form are dressed in place    |
-| Equipment                    | A figure that wears the gear, fifteen places, gear in hand, load     | Renaming, large pictures, dragging, filters                    |
-| Ships                        | A card for each of up to three ships, a ledger for more              | Makeover, Export IDs, Text, Tree and Summary views             |
-| Room Travel                  | Deck plan, compass, named rooms, people nearby                       | Worn gear, editing a room, fitouts                             |
-| Cockpit                      | Voyage and time, course line, condition, cargo, weapons              | Renaming, commander, pilot, descriptions                       |
-| Travel Planner               | Current voyage, map beside the form, stasis                          | Presses on the map, map size, sensor layers                    |
-| Character                    | Level, health, skill points, skills in five groups                   | Spending points, Reset Skills, Drop Character, decorated texts |
-| Party                        | Seats, health, missing gear, orders                                  | Filters, rule links, worn gear                                 |
-| Messages and Personal Events | List beside the letter, events by day with what is new               | Writing, sent letters, Export, decorated letters               |
-| Market, first page           | Totals by kind, one card for each type, search                       | Offers, bids, prices                                           |
-| Every other page             | Margins, readable tables and the theme's colors                      | Everything                                                     |
+| Observed screen             | What Meridian changes                                                | What stays on the original page                                |
+| --------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| My Owned Items              | Places side by side, List, inspection, warning review and comparison | Nothing. The game's own table and form are dressed in place    |
+| Equipment                   | A figure that wears the gear, fifteen places, gear in hand, load     | Renaming, large pictures, dragging, filters                    |
+| Ships                       | A card for each of up to three ships, a ledger for more              | Makeover, Export IDs, Text, Tree and Summary views             |
+| Vehicles, Droids and others | The same cards and ledger, with the people and bars of each kind     | The same as for Ships                                          |
+| NPC Control                 | A figure for each NPC in the party, worn gear, free places, load     | Fitouts, training, large pictures                              |
+| Room Travel                 | Deck plan, compass, named rooms, people nearby                       | Worn gear, editing a room, fitouts                             |
+| Cockpit                     | Voyage and time, course line, condition, cargo, weapons              | Renaming, commander, pilot, descriptions                       |
+| Travel Planner              | Current voyage, map beside the form, stasis                          | Presses on the map, map size, sensor layers                    |
+| Character                   | Level, health, skill points, skills in five groups                   | Spending points, Reset Skills, Drop Character, decorated texts |
+| Party                       | Seats, health, missing gear, orders                                  | Filters, rule links, worn gear                                 |
+| Messages and Events         | List beside the letter, events by day with what is new               | Writing, sent letters, Export, decorated letters               |
+| Combat Events               | The same days, with the report and the place of each fight           | The list of reports                                            |
+| Market, first page          | Totals by kind, one card for each type, search                       | Offers, bids, prices                                           |
+| Every other page            | Margins, readable tables and the theme's colors                      | Everything                                                     |
 
 On a wide display every theme keeps a rail of stations: where the character is, what they own and who they are. The bar above it names the current activity and opens its related screens. Compact layouts draw from the shortcuts above. Menu opens the original game navigation.
 
@@ -57,4 +60,4 @@ A [Galactic Market](https://www2.swcombine.com/rules/?Marketplace=) purchase can
 
 ## Before adapting another page
 
-Use only verified native links and controls. Keep the inspected entity separate from checked rows and preserve drafts, focus and scroll on return. Leave ambiguous sections intact. Keep Captain’s Log private and separate from game events. Never infer permissions, fetch another page or chain actions.
+Use only verified native links and controls. Keep the inspected entity separate from checked rows and preserve drafts, focus and scroll on return. Leave ambiguous sections intact. Keep Personal Notes private and separate from game events. Never infer permissions, fetch another page or chain actions.

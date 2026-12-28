@@ -95,6 +95,13 @@
     var(--m-scene) 50% 100% / cover no-repeat;
 }
 
+/* On a phone the horizon would run through the words of an empty list. */
+@media (width < 780px) {
+  [data-meridian-shell] > .swc-content-left:has([data-meridian-empty])::before {
+    opacity: 0.4;
+  }
+}
+
 [data-meridian-shell] > .swc_header:has(> [data-meridian-scenery]) {
   display: flex;
   align-items: center;

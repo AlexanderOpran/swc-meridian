@@ -70,6 +70,8 @@ export type Cell =
       readonly alarms: readonly string[]
       /** A value below its maximum that isn't a fault, such as “Shields 44 of 60”. */
       readonly state: string
+      /** The word for one without any fault. */
+      readonly fine: string
       readonly gauges: readonly Gauge[]
     }
   | {
@@ -196,6 +198,11 @@ export interface Reach {
   readonly text: string
   readonly way: Control | null
 }
+
+/** “an” before a vowel, and before NPC, which a player says letter by letter. */
+export const article = (word: string) => (/^(?:[aeiou]|NPC)/iu.test(word) ? 'an' : 'a')
+
+export const titled = (word: string) => word.replace(/^./u, (first) => first.toUpperCase())
 
 export function count(amount: number, noun: Noun): string {
   return `${amount} ${amount === 1 ? noun.one : noun.many}`

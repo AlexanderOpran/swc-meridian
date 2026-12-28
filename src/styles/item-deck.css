@@ -199,6 +199,7 @@ kbd {
   color: var(--m-warn);
   box-shadow: var(--m-sunk-rim);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
   font-weight: 560;
 }
 

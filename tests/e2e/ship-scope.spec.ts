@@ -72,7 +72,7 @@ test('keyboard inspection reaches details right away and returns to the original
   await page.keyboard.press('Enter')
   await expect(button(page, 'Close details')).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(button(page, 'Open Captain’s Log')).toBeFocused()
+  await expect(button(page, 'Open Personal Notes')).toBeFocused()
   await button(page, 'Next ship').press('Enter')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Quartet')

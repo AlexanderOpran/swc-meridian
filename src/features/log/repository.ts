@@ -9,6 +9,7 @@ import {
 } from './model'
 
 // Only for pages of the extension. Web Locks are per origin, so a game page would not share them.
+// The name from an earlier version. Another one would hide the notes that are already saved.
 const logKey = 'local:captainsLog'
 const maxDateMs = 8_640_000_000_000_000 // The latest time that a Date can hold.
 

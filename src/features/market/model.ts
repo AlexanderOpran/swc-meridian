@@ -110,21 +110,3 @@ export function found(goods: readonly Goods[], query: string): Goods[] {
 export function ordered(goods: readonly Goods[], order: Order): Goods[] {
   return order === 'name' ? [...goods] : goods.toSorted((a, b) => b.listed - a.listed)
 }
-
-export interface Piece {
-  readonly text: string
-  readonly hit: boolean
-}
-
-/** Splits a name at the words of the search, to mark them. */
-export function pieces(name: string, query: string): Piece[] {
-  const words = wordsIn(query)
-    .toSorted((a, b) => b.length - a.length)
-    .map((word) => word.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`))
-  if (!words.length) return [{ text: name, hit: false }]
-  // Splitting by a group puts the matches at the odd positions.
-  return name
-    .split(new RegExp(`(${words.join('|')})`, 'giu'))
-    .map((text, index) => ({ text, hit: index % 2 === 1 }))
-    .filter(({ text }) => text)
-}

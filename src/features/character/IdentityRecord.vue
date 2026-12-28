@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import UiIcon from '../../ui/UiIcon.vue'
+import { toneOf } from '../location/model'
 import ArtCanvas from '../screens/ArtCanvas.vue'
+import { share } from '../screens/load'
 import VitalBar from './VitalBar.vue'
 import type { CharacterModel } from './model'
 
@@ -51,7 +53,11 @@ const whole = (value: number) => value.toLocaleString('en-US')
       <p class="rank"><small>Level</small> <b>{{ model.level }}</b></p>
       <div v-if="model.experience" class="climb">
         <p class="vital">
-          <strong>{{ model.experience.text }}</strong> <span>{{ model.experience.total }}</span>
+          <strong>{{ model.experience.text }}</strong>
+          <span :title="model.experience.total || undefined"
+            >{{ whole(model.experience.load.now) }} /
+            {{ whole(model.experience.load.max) }} XP</span
+          >
         </p>
         <VitalBar
           label="Experience"
@@ -77,7 +83,7 @@ const whole = (value: number) => value.toLocaleString('en-US')
         <VitalBar
           v-if="model.health"
           label="Health"
-          :class="{ hurt: model.condition?.warning }"
+          :class="toneOf('HP', share(model.health.now, model.health.max))"
           :load="model.health"
           :words="`${whole(model.health.now)} of ${whole(model.health.max)} HP`"
         />

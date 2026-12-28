@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { neighbor } from '../../src/features/items/wayfinding'
-import { matchingItems, type Item } from '../../src/features/items/model'
+import { hiddenMatch, matchingItems, type Item } from '../../src/features/items/model'
 import { place } from './gear'
 
 function slot(left: number, top: number, width = 120, height = 80) {
@@ -54,5 +54,9 @@ describe('Following an inventory shelf', () => {
     expect(matchingItems([item], 'filter rebr')).toEqual([item])
     expect(matchingItems([item], 'engineering quay')).toEqual([item])
     expect(item.selected).toBe(false)
+    // Only a match that the short line doesn't show needs an explanation.
+    expect(hiddenMatch(item, ['Dock 3'], 'rebreather dock')).toBe('')
+    expect(hiddenMatch(item, ['Dock 3'], 'deepwell quay')).toContain('Ember Quay')
+    expect(hiddenMatch(item, ['Dock 3'], 'engineering')).toBe('Info Engineering')
   })
 })

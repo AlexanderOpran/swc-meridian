@@ -21,6 +21,8 @@ export interface Craft {
   hull: Load
   shields: Load
   ionic: Load
+  /** Labelled lines that only some kinds of property have. */
+  facts: readonly (readonly [label: string, value: string])[]
   access: string
   protected: boolean
   tag: string
@@ -60,26 +62,28 @@ const berths = {
   deep: { sector: 'Lower Mere', system: ['Silver Thread', [104, -96]] },
 } satisfies Record<string, Craft['place']>
 
-interface Extra extends Partial<Pick<Craft, 'info' | 'access' | 'protected' | 'tag'>> {
+export interface Extra extends Partial<
+  Pick<Craft, 'info' | 'facts' | 'access' | 'protected' | 'tag'>
+> {
   hull?: number
   shields?: number
   ionic?: number
 }
 
-function craft(
+export function craft(
   id: number,
   name: string,
-  type: Type,
+  type: string,
   place: Craft['place'],
   [commander, pilot]: readonly [string, string],
   { hull, shields, ionic, ...rest }: Extra = {},
+  [plates, field, cells]: readonly [number, number, number] = limits[type as Type] ?? [0, 0, 0],
 ): Craft {
-  const [plates, field, cells] = limits[type]
   return {
     id: String(id),
     name,
     type,
-    typeId: kinds.indexOf(type) + 1,
+    typeId: kinds.indexOf(type as Type) + 1,
     info: '',
     commander,
     pilot,
@@ -87,6 +91,7 @@ function craft(
     hull: [hull ?? plates, plates],
     shields: [shields ?? field, field],
     ionic: [ionic ?? cells, cells],
+    facts: [],
     access: '',
     protected: false,
     tag: '',

@@ -1,6 +1,11 @@
 .directory {
   --m-top: max(12px, min(13dvh, (100dvh - 700px) / 2));
 
+  /* Below the bar, where the height allows it */
+  @media (height >= 760px) {
+    --m-top: max(58px, min(13dvh, (100dvh - 700px) / 2));
+  }
+
   inset: var(--m-top) 0 auto;
   width: min(760px, calc(100vw - 24px));
   max-width: none;
@@ -112,7 +117,7 @@
   margin-right: auto;
 }
 
-/* Three columns show every destination at once in a window of 768px. */
+/* Three columns, or four where they fit, show every destination at once. */
 .directory-groups {
   columns: 3;
   column-gap: 14px;
@@ -139,16 +144,17 @@
   }
 }
 
-/* A low, wide window takes a fourth column instead of scrolling. */
-@media (width >= 900px) and (height < 700px) {
+@media (width >= 960px), (width >= 900px) and (height < 700px) {
   .directory {
-    width: min(900px, calc(100vw - 24px));
+    width: min(980px, calc(100vw - 24px));
   }
 
   .directory-groups {
     columns: 4;
   }
+}
 
+@media (width >= 900px) and (height < 700px) {
   .directory-groups a {
     min-height: 35px;
   }

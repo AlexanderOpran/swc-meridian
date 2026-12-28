@@ -1,14 +1,21 @@
 <script setup lang="ts">
-import { computed, provide } from 'vue'
+import { computed, nextTick, provide, useTemplateRef } from 'vue'
 import type { ScreenController } from '../../integration/screens'
 import UiIcon from '../../ui/UiIcon.vue'
 import { figureKey } from '../equipment/model'
+import { originalKey } from './original'
 import PageNav from './PageNav.vue'
 
 const props = defineProps<{ screen: ScreenController }>()
 provide(figureKey, props.screen.figure)
 const model = computed(() => props.screen.model.value)
 const original = computed(() => props.screen.original.value)
+const toggle = useTemplateRef<HTMLButtonElement>('toggle')
+provide(originalKey, async () => {
+  props.screen.showOriginal(true)
+  await nextTick()
+  toggle.value?.focus({ preventScroll: true })
+})
 </script>
 
 <template>
@@ -21,6 +28,7 @@ const original = computed(() => props.screen.original.value)
       </p>
       <PageNav v-if="model.nav?.length && !original" :menus="model.nav" />
       <button
+        ref="toggle"
         class="original"
         :class="original ? 'key' : 'quiet'"
         type="button"

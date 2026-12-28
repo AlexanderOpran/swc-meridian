@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import UiIcon from '../../../ui/UiIcon.vue'
 import LedgerMark from './LedgerMark.vue'
-import { count, whereabouts, type Entry, type Fact, type Noun, type View } from './model'
+import { article, count, whereabouts, type Entry, type Fact, type Noun, type View } from './model'
 
 // The order is the same in every toolbar: count, search, filters, grouping, columns, selection.
 const props = defineProps<{
@@ -37,6 +37,7 @@ const choices = computed(() =>
     pressed: props.on.includes(fact.id),
   })),
 )
+const find = computed(() => `Find ${article(props.noun.one)} ${props.noun.one}`)
 const narrowed = computed(() => props.on.length > 0 || props.query.trim() !== '')
 /** The page checks every entry, including those that a filter hides here. */
 const whole = computed(() => props.shown.length === props.all.length)
@@ -75,16 +76,16 @@ function reset() {
         </p>
       </div>
       <label class="text-field find" title="Name, class, place or person"
-        ><UiIcon name="search" :size="16" /><span class="spoken">Find a {{ noun.one }}</span
+        ><UiIcon name="search" :size="16" /><span class="spoken">{{ find }}</span
         ><input
           ref="search"
           type="search"
           autocomplete="off"
           :value="query"
-          :placeholder="'Find a ' + noun.one"
+          :placeholder="find"
           @input="type"
       /></label>
-      <div class="facts" role="group" aria-label="Show only">
+      <div v-if="choices.length" class="facts" role="group" aria-label="Show only">
         <button
           v-for="fact in choices"
           :key="fact.id"
@@ -102,7 +103,7 @@ function reset() {
       <button
         class="group"
         type="button"
-        title="Keep the ships at one place together. Off, they stand in the game's own order"
+        :title="`Keep the ${noun.many} at one place together. Off, they stand in the game's own order`"
         :aria-pressed="grouped"
         @click="emit('group', !grouped)"
       >

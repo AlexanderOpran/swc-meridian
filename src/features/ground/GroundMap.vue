@@ -58,13 +58,19 @@ const placed = computed(() =>
     }
   }),
 )
-/** The game's route during a walk, or a straight line to the goal before it. */
-const course = computed(() => {
-  const { here, path } = props.map
-  const stops = path.length > 1 ? path : here && props.goal ? [here, props.goal] : []
-  if (same(stops[0], stops.at(-1))) return ''
-  return stops.map(({ x, y }) => `${x + 0.5},${y + 0.5}`).join(' ')
+const line = (stops: readonly Spot[]) =>
+  same(stops[0], stops.at(-1)) ? '' : stops.map(({ x, y }) => `${x + 0.5},${y + 0.5}`).join(' ')
+/** The game's route during a walk. */
+const route = computed(() => (props.map.path.length > 1 ? line(props.map.path) : ''))
+const end = computed(() => (route.value ? (props.map.path.at(-1) ?? null) : null))
+/** A straight line to the goal that the player picked, unless the walk already leads there. */
+const plan = computed(() => {
+  const { here } = props.map
+  return here && props.goal && !same(props.goal, end.value) ? line([here, props.goal]) : ''
 })
+/** Every fifth number. The one next to the lit number makes room for it. */
+const digits = (index: number, on = -9) =>
+  index === on || (index % 5 === 0 && Math.abs(index - on) > 1) ? index : ''
 /** Lines of fire, shortened at both ends so they don't cover the contacts. */
 const lines = computed(() =>
   props.map.shots
@@ -150,12 +156,12 @@ const name = computed(() => {
   <div class="ground-map" :style="{ '--columns': map.columns, '--rows': map.rows }">
     <div class="scale scale-x" aria-hidden="true">
       <span v-for="x in count(map.columns)" :key="x" :class="{ on: read?.x === x }">{{
-        x % 5 === 0 || read?.x === x ? x : ''
+        digits(x, read?.x)
       }}</span>
     </div>
     <div class="scale scale-y" aria-hidden="true">
       <span v-for="y in count(map.rows)" :key="y" :class="{ on: read?.y === y }">{{
-        y % 5 === 0 || read?.y === y ? y : ''
+        digits(y, read?.y)
       }}</span>
     </div>
     <div ref="sheet" class="field">
@@ -201,9 +207,10 @@ const name = computed(() => {
       >
         <path v-if="edge" class="edge-under" :d="edge" />
         <path v-if="edge" class="edge-line" :d="edge" />
-        <polyline v-if="course" class="course" :points="course" />
+        <polyline v-if="route" class="course" :class="{ old: plan }" :points="route" />
+        <polyline v-if="plan" class="course" :points="plan" />
         <g v-if="lines.length" class="fire-lines" :class="{ still }">
-          <line v-for="(line, index) in lines" :key="index" v-bind="line" />
+          <line v-for="(shot, index) in lines" :key="index" v-bind="shot" />
         </g>
       </svg>
       <span
@@ -230,6 +237,9 @@ const name = computed(() => {
         class="under-fire"
         :style="seat(contact.at)"
       ></span>
+      <span v-if="end && !same(end, goal)" class="goal-here old" :style="seat(end)"
+        ><CoursePin :size="22"
+      /></span>
       <span v-if="goal && !same(goal, map.here)" class="goal-here" :style="seat(goal)"
         ><CoursePin set :size="26"
       /></span>

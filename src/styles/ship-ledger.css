@@ -883,6 +883,11 @@
   height: 7px;
 }
 
+/* The health of a person or a droid stands alone and takes the room of all three. */
+.trio > :only-child {
+  grid-column: 1 / -1;
+}
+
 .trio .plates .gauge-fill {
   mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
   transform: skewX(-22deg);

@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bindGround } from '../../src/adapters/ground'
 import { Fight, type Palette } from '../../src/features/ground/fight'
+import GroundMap from '../../src/features/ground/GroundMap.vue'
 import WalkForm from '../../src/features/ground/WalkForm.vue'
 import {
   byThreat,
@@ -361,5 +362,54 @@ describe('the words of the map', () => {
     ])
     expect(edges.match(/M/gu)).toHaveLength(8)
     expect(outline([])).toBe('')
+  })
+})
+
+describe('the lines and numbers of the map', () => {
+  const field = {
+    columns: 21,
+    rows: 21,
+    pitch: 20,
+    ground: '',
+    seen: [],
+    contacts: [],
+    here: { x: 6, y: 11 },
+    path: [
+      { x: 6, y: 11 },
+      { x: 9, y: 9 },
+    ],
+    shots: [],
+    bursts: [],
+  }
+  const draw = (goal: { x: number; y: number } | null, lit: { x: number; y: number } | null) =>
+    mount(GroundMap, { props: { map: field, goal, still: true, walks: true, lit } })
+
+  it('marks the end of a walk that is under way', () => {
+    const view = draw(null, null)
+    expect(view.findAll('.course').map((line) => line.attributes('points'))).toEqual([
+      '6.5,11.5 9.5,9.5',
+    ])
+    expect(view.findAll('.goal-here')).toHaveLength(1)
+  })
+
+  it('keeps the old way in the background while another goal is chosen', () => {
+    const view = draw({ x: 2, y: 4 }, null)
+    expect(view.findAll('.course').map((line) => line.attributes('points'))).toEqual([
+      '6.5,11.5 9.5,9.5',
+      '6.5,11.5 2.5,4.5',
+    ])
+    expect(view.findAll('.course').map((line) => line.classes('old'))).toEqual([true, false])
+    expect(view.findAll('.goal-here')).toHaveLength(2)
+  })
+
+  it('leaves out the number beside the lit one', () => {
+    const digits = (at: number) =>
+      draw(null, { x: at, y: 0 })
+        .findAll('.scale-x span')
+        .map((number) => number.text())
+        .filter(Boolean)
+    expect(digits(9)).toEqual(['0', '5', '9', '15', '20'])
+    expect(digits(8)).toEqual(['0', '5', '8', '10', '15', '20'])
+    expect(digits(10)).toEqual(['0', '5', '10', '15', '20'])
   })
 })

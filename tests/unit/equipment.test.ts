@@ -337,6 +337,8 @@ describe('gear on hand', () => {
   it('warns about a load near its limit and over it', () => {
     expect(strain({ now: 35.9, max: 40 }, 'kg')).toBe('')
     expect(strain({ now: 38.8, max: 40 }, 'kg')).toBe('1.2 kg left')
+    expect(strain({ now: 38.8, max: 40 }, 'kg', -10)).toBe('')
+    expect(strain({ now: 30, max: 40 }, 'kg', 12.5)).toBe('2.5 kg over the limit')
     expect(strain({ now: 40, max: 40 }, 'kg')).toBe('0 kg left')
     expect(strain({ now: 6.27, max: 6 }, 'm³')).toBe('0.27 m³ over the limit')
   })

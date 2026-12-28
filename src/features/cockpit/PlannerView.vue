@@ -4,6 +4,7 @@ import type { Control } from '../../adapters/controls'
 import UiIcon from '../../ui/UiIcon.vue'
 import FieldView from '../ground/FieldView.vue'
 import CoursePin from '../screens/CoursePin.vue'
+import OriginalWay from '../screens/OriginalWay.vue'
 import ChartMap from './ChartMap.vue'
 import CraftMark from './CraftMark.vue'
 import PlanLevel from './PlanLevel.vue'
@@ -149,7 +150,8 @@ const settle = (field: Field, event: Event) => {
         @press="land"
       />
       <p v-else class="map-off">
-        {{ planner.busy ? 'The game draws the map.' : 'This map is on the original page.' }}
+        <span v-if="planner.busy">The game draws the map.</span>
+        <span v-else>This map is on <OriginalWay />.</span>
       </p>
       <p v-if="elsewhere" class="map-note">
         <UiIcon name="warning" :size="15" />The map shows another planet than the plan.

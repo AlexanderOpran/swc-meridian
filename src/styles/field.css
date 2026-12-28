@@ -251,6 +251,12 @@
   stroke-linejoin: round;
 }
 
+/* The walk that is under way, while the player picks another goal */
+.course.old {
+  stroke: var(--m-soft);
+  opacity: 0.6;
+}
+
 /* Faint below the animation, strong when the fight is drawn without motion. */
 .fire-lines line {
   stroke: rgb(var(--shot-foe) / 34%);

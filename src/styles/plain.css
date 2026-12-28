@@ -3,8 +3,8 @@
  * write in light colors on these pages. */
 [data-meridian-shell]
   > .swc-content-left:not(:has(> [data-meridian-items], > [data-meridian-behind])) {
-  --p-gutter: 20px;
-  --p-top: var(--p-gutter);
+  --p-gutter: clamp(12px, 1.6vw, 28px);
+  --p-top: 20px;
   --p-ground: var(--m-ink);
   --p-plate: var(--m-panel);
   --p-band: var(--m-raised);
@@ -53,7 +53,7 @@
   }
 
   @media (width < 600px) {
-    --p-gutter: 12px;
+    --p-top: 12px;
   }
 
   &:has(> meridian-screen) {
@@ -81,7 +81,7 @@
 
   & > meridian-screen {
     display: block;
-    margin: 0 calc(-1 * var(--p-gutter)) var(--p-gutter);
+    margin: 0 calc(-1 * var(--p-gutter)) 20px;
     background: var(--m-ink);
   }
 
@@ -205,7 +205,6 @@
       .menuheader,
       .swc-table-header,
       [class~='contentHeading'],
-      [class~='cockpit_nav_bar'],
       [class~='cockpit_card'],
       [class~='cockpit_room_map'],
       [class~='room_map_compass'],
@@ -472,6 +471,55 @@
     border-inline: 0;
   }
 
+  /* Pages with the side panel of Room Travel, such as Board: the menus stand in one group, and
+   * both columns are made of panels. */
+  & [class~='cockpit_nav_bar'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: start;
+    gap: 6px;
+    height: auto;
+    padding: 0 0 12px;
+    border: 0;
+    background: none;
+
+    & input[type='button'] {
+      box-sizing: border-box;
+      min-height: 34px;
+      padding: 5px 12px 6px;
+      font-size: 14px;
+    }
+  }
+
+  & [class~='cockpit_subviews'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+
+    & input[type='button'] {
+      min-height: 30px;
+      padding: 4px 12px 5px;
+      font-size: 13px;
+    }
+  }
+
+  & [class~='cockpit_main_data'] {
+    box-sizing: border-box;
+    padding: 14px 18px 18px;
+    border-radius: var(--p-round);
+    corner-shape: var(--m-cut);
+    font-size: 14px;
+  }
+
+  & [class~='cockpit_info_area'] > .tableheader {
+    margin-block-end: 6px;
+    border-radius: var(--p-round);
+    corner-shape: var(--m-cut);
+    background: var(--p-plate);
+  }
+
   /* Tabs of one section. The open one is lit. */
   & .horizontal-menu {
     display: flex;
@@ -520,9 +568,11 @@
     box-shadow: none;
   }
 
+  /* Browsers draw a field without a border style as if it were pressed into the page. */
   & :is(input:not([type='checkbox'], [type='radio'], [type='image']), select, textarea) {
-    border-color: color-mix(in srgb, var(--m-hull-dim) 52%, var(--m-hull));
-    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--m-hull-dim) 52%, var(--m-hull));
+    border-radius: var(--m-key-round);
+    corner-shape: var(--m-cut);
     background-color: var(--p-well);
     color: #fff;
     font-family: var(--m-font);
@@ -538,7 +588,8 @@
     min-width: 18px;
     height: 18px;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--m-check-round);
+    corner-shape: var(--m-cut);
     background: var(--p-well);
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--m-hull-dim) 82%, var(--p-plate));
     vertical-align: middle;
@@ -548,6 +599,7 @@
   & input[type='radio'] {
     margin-block-end: 3px;
     border-radius: 50%;
+    corner-shape: round;
   }
 
   & input:is([type='checkbox'], [type='radio'])::before {
@@ -659,6 +711,10 @@
     & :is(.tablecell, .tablecellp, .tablecellpm, .tablecellm):has(> table) {
       overflow-x: auto;
       overscroll-behavior-x: contain;
+    }
+
+    & table > tbody > tr:not([class~='empty_row']) > :is(td, th) {
+      padding-inline: 6px;
     }
   }
 }

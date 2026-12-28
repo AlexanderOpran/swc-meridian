@@ -124,7 +124,7 @@ test('Cockpit of a ship at rest claims no way and no weapons', async ({ page }) 
   await expect(screen(page).getByText('Destination')).toHaveCount(0)
   await expect(screen(page).getByText('Weapons Summary')).toHaveCount(0)
   await expect(screen(page).getByText('Commander')).toHaveCount(0)
-  await expect(screen(page).locator('.gauge.low')).toHaveCount(3)
+  await expect(screen(page).locator('.gauge:is(.hurt, .grave)')).toHaveCount(3)
 })
 
 for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse'])

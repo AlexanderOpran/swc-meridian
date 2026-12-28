@@ -33,7 +33,7 @@ function item(key: number, name: string, selected = false): Item {
 }
 
 describe('game header feedback', () => {
-  it('keeps the original search when a Log launch fails or tools become unavailable', async () => {
+  it('keeps the original search when opening the notes fails or tools become unavailable', async () => {
     const wrapper = header()
     try {
       await wrapper.get('.navigate').trigger('click')

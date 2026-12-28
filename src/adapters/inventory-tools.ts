@@ -1,5 +1,5 @@
 /** Reads the controls around the game's inventory lists: tabs, views, panels, pages, selection. */
-import { fill, wordsOf } from './controls'
+import { concealed, fill, wordsOf } from './controls'
 import { safeDestination } from './navigation'
 
 export interface ToolLink {
@@ -12,6 +12,8 @@ export interface ToolPanel {
   readonly label: string
   /** Opens the panel on the game's page, or closes it again. */
   readonly press: () => void
+  /** Reports whether the panel is open, at once and after each change, until it is stopped. */
+  readonly follow: (report: (open: boolean) => void) => () => void
 }
 
 export interface Choice {
@@ -24,8 +26,10 @@ export interface InventoryTools {
   readonly tabs: readonly ToolLink[]
   readonly panels: readonly ToolPanel[]
   readonly tags: string
+  /** Other pages about this list, such as the manifests of a cargo hold. */
+  readonly links: readonly ToolLink[]
   readonly views: readonly ToolLink[]
-  /** The numbers of the listed rows, such as “1 – 12”. */
+  /** The numbers of the listed rows, such as “1 – 12”. An empty list has none. */
   readonly range: string
   readonly pages: readonly ToolLink[]
   /** The game's options to check several rows at once. */
@@ -46,6 +50,16 @@ function linkOf(element: HTMLAnchorElement, label: string, current: boolean): To
   return label && safeDestination(element) ? { label, href: element.href, current } : null
 }
 
+function followPanel(target: string, report: (open: boolean) => void): () => void {
+  const panel = target.startsWith('#') && document.getElementById(target.slice(1))
+  if (!panel) return () => undefined
+  const tell = () => report(panel.isConnected && !concealed(panel))
+  const observer = new MutationObserver(tell)
+  observer.observe(panel, { attributeFilter: ['class', 'style', 'hidden'] })
+  tell()
+  return () => observer.disconnect()
+}
+
 /**
  * Null when the bar has an unknown part. The game's own bar then stays, so no control gets lost.
  */
@@ -61,6 +75,7 @@ export function readInventoryTools(form: HTMLFormElement): InventoryTools | null
 
   const panels: ToolPanel[] = []
   let tags = ''
+  const links: (ToolLink | null)[] = []
   for (const part of options.children) {
     if (part instanceof HTMLImageElement && part.matches('.ui-toggler[data-target]')) {
       const name = part.title.trim() || part.alt.trim()
@@ -70,10 +85,14 @@ export function readInventoryTools(form: HTMLFormElement): InventoryTools | null
         press() {
           if (part.isConnected) part.click()
         },
+        follow: (report) => followPanel(part.dataset.target ?? '', report),
       })
     } else if (part instanceof HTMLAnchorElement && /tags/iu.test(part.pathname)) {
       if (!safeDestination(part)) return null
       tags = part.href
+    } else if (part instanceof HTMLAnchorElement) {
+      const icon = part.querySelector('img')
+      links.push(linkOf(part, (icon?.title || icon?.alt || wordsOf(part)).trim(), false))
     } else return null
   }
 
@@ -96,18 +115,19 @@ export function readInventoryTools(form: HTMLFormElement): InventoryTools | null
   for (const part of middle.querySelectorAll('.active'))
     if (/^\[?\s*\d[\d,]*\s*-\s*\d[\d,]*\s*\]?$/u.test(wordsOf(part)))
       range = bare(wordsOf(part)).replace(/\s*-\s*/u, ' – ')
-  if (!tabs.length || !range) return null
+  if (!tabs.length || (pages.length && !range)) return null
 
   const known = <T>(list: readonly (T | null)[]): readonly T[] | null =>
     list.every((entry) => entry !== null) ? list : null
-  const all = { tabs: known(tabs), pages: known(pages), views: known(looks) }
-  if (!all.tabs || !all.pages || !all.views) return null
+  const all = { tabs: known(tabs), pages: known(pages), views: known(looks), links: known(links) }
+  if (!all.tabs || !all.pages || !all.views || !all.links) return null
   const mark = form.querySelector<HTMLAnchorElement>(':scope > .inventory_select .bookmark_area a')
   return {
     bookmark: mark && safeDestination(mark) ? mark.href : '',
     tabs: all.tabs,
     pages: all.pages,
     views: all.views,
+    links: all.links,
     panels,
     tags,
     range,

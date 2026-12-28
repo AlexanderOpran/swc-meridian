@@ -103,18 +103,27 @@
 }
 
 .choice .key {
+  display: inline-grid;
+  place-content: center;
   min-height: 30px;
   padding: 4px 11px;
   border-radius: var(--slot-round, calc(var(--m-key-round) - 3px));
   outline-offset: 1px;
   font-size: 14px;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.choice .key[aria-pressed='false']:not(:hover, :focus-visible, :active) {
+.choice .key:where(:not([aria-pressed='true'], [aria-current], :hover, :focus-visible, :active)) {
   background: transparent;
   box-shadow: none;
   color: var(--m-soft);
+}
+
+.choice .key[aria-current] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
 }
 
 .board-head .filter-field {
@@ -131,7 +140,7 @@
 
 .lines {
   display: grid;
-  grid-template-columns: 158px auto auto minmax(0, 1fr) auto max(20px, 100% - 1250px);
+  grid-template-columns: 158px auto auto fit-content(76ch) auto minmax(20px, 1fr);
   align-content: start;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -220,6 +229,16 @@
 
 .event-words b {
   font-weight: 600;
+}
+
+.event-words .site {
+  margin-inline-start: 10px;
+
+  & a {
+    color: var(--m-soft);
+    font-weight: 440;
+    text-decoration-color: var(--m-control);
+  }
 }
 
 /* What a line earned. The figures form a column. */
@@ -337,7 +356,7 @@
   }
 
   .tab {
-    flex: 1 1 auto;
+    flex: 1 1 calc(25% - 3px);
     justify-content: center;
     min-height: 44px;
     padding-inline: 8px;

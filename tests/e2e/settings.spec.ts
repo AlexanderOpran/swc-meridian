@@ -12,7 +12,7 @@ test('master switch restores original controls and event handlers in every tab',
   await popup.setViewportSize(popupSize)
   const master = popup.getByRole('switch', { name: 'Meridian enabled' })
   const visuals = popup.getByRole('switch', { name: 'Visual redesign' })
-  const tools = popup.getByRole('switch', { name: 'Personal tools' })
+  const tools = popup.getByRole('switch', { name: 'Personal Notes' })
   await expect(master).toBeChecked()
   await capture(popup, 'settings')
   await audit(popup, 'button[aria-label="Meridian enabled"]')
@@ -56,7 +56,7 @@ test('master switch restores original controls and event handlers in every tab',
     await master.press('Space')
     await expect(page.getByRole('button', { name: /^Inspect / })).toHaveCount(24)
     await expect(second.getByRole('button', { name: /^Inspect / })).toHaveCount(24)
-    await expect(button(page, 'Captain’s Log')).toHaveCount(1)
+    await expect(button(page, 'Personal Notes')).toHaveCount(1)
   }
   await cycle()
   await cycle()
@@ -75,8 +75,8 @@ test('tools and redesign work independently, including an already open log', asy
   await inventory(page)
   const popup = await extension.open('popup')
   const visuals = popup.getByRole('switch', { name: 'Visual redesign' })
-  const tools = popup.getByRole('switch', { name: 'Personal tools' })
-  const logLink = button(page, 'Captain’s Log')
+  const tools = popup.getByRole('switch', { name: 'Personal Notes' })
+  const logLink = button(page, 'Personal Notes')
   const search = page.getByRole('searchbox', { name: 'Find a ship' })
   await visuals.click()
   await expect(search).toHaveCount(0)
@@ -91,13 +91,13 @@ test('tools and redesign work independently, including an already open log', asy
   await expect(search).toBeVisible()
   await tools.click()
   await expect(logLink).toHaveCount(0)
-  await expect(button(page, 'Open Captain’s Log')).toHaveCount(0)
+  await expect(button(page, 'Open Personal Notes')).toHaveCount(0)
   await expect(search).toBeVisible()
-  await expect(log.getByText(/Turn on Meridian and Personal tools/)).toBeVisible()
+  await expect(log.getByText(/Turn on Meridian and Personal Notes/)).toBeVisible()
   await expect(body).toHaveCount(0)
   await tools.click()
   await expect(body).toHaveValue('Check fuel before departure')
-  const reopened = await extension.launchLog(button(popup, 'Open Captain’s Log'))
+  const reopened = await extension.launchLog(button(popup, 'Open Personal Notes'))
   await expect(reopened.getByRole('textbox', { name: 'Note', exact: true })).toHaveValue(
     'Check fuel before departure',
   )
@@ -113,7 +113,7 @@ test('a damaged table releases enhancements, keeps the form and can recover', as
   await status.evaluate((node) => node.remove())
   await expect(page.locator('meridian-inspector, [data-meridian-ships]')).toHaveCount(0)
   await expect(field).toHaveValue('Unsubmitted')
-  await expect(button(page, 'Captain’s Log')).toBeVisible()
+  await expect(button(page, 'Personal Notes')).toBeVisible()
   await page.locator('thead tr').evaluate((row, cell) => row.append(cell), original)
   await expect(page.getByRole('button', { name: /^Inspect / })).toHaveCount(24)
   await expect(field).toHaveValue('Unsubmitted')
@@ -140,7 +140,7 @@ test('Daywatch persists across new tabs and propagates to native, shadow and edi
   const background = () =>
     page.locator('html').evaluate((node) => getComputedStyle(node).backgroundColor)
   const foreground = () =>
-    button(page, 'Captain’s Log').evaluate((node) => getComputedStyle(node).color)
+    button(page, 'Personal Notes').evaluate((node) => getComputedStyle(node).color)
   const night = { background: await background(), foreground: await foreground() }
   await nightwatch.press('ArrowRight')
   await expect(daywatch).toBeChecked()

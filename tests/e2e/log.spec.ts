@@ -50,7 +50,7 @@ for (const width of [1366, compact.width]) {
     const details = page.getByRole('complementary', { name: 'Ship details' })
     await expect(details.getByRole('heading')).toHaveText(draft.label)
     if (narrow) await expect(button(page, 'Back to ships')).toBeFocused()
-    const launch = button(page, 'Open Captain’s Log')
+    const launch = button(page, 'Open Personal Notes')
     await launch.focus()
     const detailTop = await scroll()
     const log = await extension.launchLog(launch)
@@ -92,11 +92,11 @@ test('a compact draft remains reachable by keyboard and closing requires confirm
   await log.keyboard.press('Enter')
   await expect(body).toBeFocused()
   await expect(body).toHaveValue('Still editing')
-  await button(log, 'Close log').press('Enter')
+  await button(log, 'Close notes').press('Enter')
   await expect(log.getByRole('dialog', { name: 'Discard unsaved changes?' })).toBeVisible()
   await log.keyboard.press('Escape')
   await expect(body).toHaveValue('Still editing')
-  await button(log, 'Close log').press('Enter')
+  await button(log, 'Close notes').press('Enter')
   await closeLog(log, 'Discard changes')
 })
 
@@ -120,7 +120,7 @@ test('find, edit and export saved notes, confirm before discarding or deleting',
     log.waitForEvent('download'),
     button(log, 'Export notes').click(),
   ])
-  expect(file.suggestedFilename()).toBe(`meridian-log-${fixedDate}.json`)
+  expect(file.suggestedFilename()).toBe(`meridian-notes-${fixedDate}.json`)
   const exported: unknown = JSON.parse(await readFile(await file.path(), 'utf8'))
   expect(exported).toMatchObject({
     version: 2,

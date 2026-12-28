@@ -91,6 +91,23 @@
   padding-block: 2px;
   overflow-x: auto;
   scrollbar-width: none;
+
+  /* While more keys follow, the row fades at its end. Without overflow the timeline is idle. */
+  mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent) 0 0 / calc(100% + 28px) 100%
+    no-repeat;
+  animation: nav-end linear;
+  animation-timeline: scroll(self inline);
+}
+
+@keyframes nav-end {
+  0%,
+  92% {
+    mask-size: 100% 100%;
+  }
+
+  100% {
+    mask-size: calc(100% + 28px) 100%;
+  }
 }
 
 .page-nav + .original {
@@ -135,6 +152,10 @@
   inset: auto;
   top: anchor(bottom, 60px);
   right: max(8px, anchor(right, 8px));
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-inline flip-block;
   box-sizing: border-box;
   width: max-content;
   min-width: max(172px, anchor-size(width));
@@ -157,6 +178,7 @@
 .page-links :is(a, button) {
   display: flex;
   align-items: center;
+  justify-content: start;
   min-height: 36px;
   padding: 6px 12px;
   border: 0;
@@ -433,6 +455,10 @@
     flex: none;
     max-width: 46%;
   }
+
+  .page-nav .key {
+    padding-inline: 10px;
+  }
 }
 
 @container (width < 620px) {
@@ -458,7 +484,7 @@
 
   .page-nav {
     order: 4;
-    flex-basis: 100%;
+    flex: 0 0 calc(100% + 2 * var(--pad));
     margin-inline: calc(-1 * var(--pad));
     padding: 2px var(--pad) 6px;
     overflow-x: auto;
@@ -502,6 +528,16 @@
 
 .empty-view > :is(a, button) {
   margin-block-start: 14px;
+}
+
+.empty-view > a.key {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 16px;
+  border-radius: var(--m-key-round);
+  font-weight: 540;
+  text-decoration: none;
 }
 
 .free-slots {

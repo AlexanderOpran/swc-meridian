@@ -237,7 +237,7 @@ test('missing columns fall back to the original form and empty inventory stays d
   page,
 }) => {
   await page.goto('/native.html?case=missing')
-  await expect(button(page, 'Captain’s Log')).toBeVisible()
+  await expect(button(page, 'Personal Notes')).toBeVisible()
   await expect(
     page.locator('meridian-inspector, meridian-filters, [data-meridian-ships]'),
   ).toHaveCount(0)
@@ -251,7 +251,7 @@ test('missing columns fall back to the original form and empty inventory stays d
   await capture(page, 'empty')
 })
 
-test('native navigation and the log stay reachable by keyboard across destinations', async ({
+test('native navigation and the notes stay reachable by keyboard across destinations', async ({
   page,
   extension,
 }) => {
@@ -272,8 +272,8 @@ test('native navigation and the log stay reachable by keyboard across destinatio
   await expect(page.getByRole('heading', { name: 'Travel' })).toBeVisible()
   await expect(travel).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('meridian-inspector')).toHaveCount(0)
-  const log = await extension.launchLog(button(page, 'Captain’s Log'))
-  await expect(log.getByRole('heading', { name: 'Captain’s Log' })).toBeVisible()
+  const log = await extension.launchLog(button(page, 'Personal Notes'))
+  await expect(log.getByRole('heading', { name: 'Personal Notes' })).toBeVisible()
   await closeLog(log)
   await page.getByRole('link', { name: 'Return to ship inventory' }).press('Enter')
   await expect(button(page, 'Inspect Aster Vale')).toHaveCount(1)

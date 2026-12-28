@@ -42,10 +42,10 @@ const isMarked = ({ key }: Target) => props.locked.has(key) || key === props.aim
     <span class="range-name">Range</span>
     <span class="range-scale">
       <span
-        v-for="tick in line.ticks"
+        v-for="(tick, index) in line.ticks"
         :key="tick.range"
         class="tick"
-        :class="{ here: !tick.range }"
+        :class="{ here: !tick.range, minor: line.ticks.length > 9 && index % 2 }"
         :style="{ '--at': tick.at }"
         >{{ tick.range ? amount(tick.range) : 'You' }}</span
       >

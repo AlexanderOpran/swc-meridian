@@ -264,6 +264,10 @@
   background: var(--m-warn);
 }
 
+.grave .bar-fill {
+  background: var(--m-danger);
+}
+
 /* The next level, at the end of the bar. It is sunken, because it isn't reached yet. */
 .rank-next {
   grid-area: 1 / 2 / span 2;

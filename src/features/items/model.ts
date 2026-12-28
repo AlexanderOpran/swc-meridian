@@ -72,6 +72,21 @@ export function matchingItems(items: readonly Item[], query: string): Item[] {
   })
 }
 
+/**
+ * The line of an item that explains why a search found it. Empty when its name, its type or one of
+ * the shown places does.
+ */
+export function hiddenMatch(item: Item, places: readonly string[], query: string): string {
+  const shown = [item.name, item.type, ...places].join('\n').toLowerCase()
+  const term = searchTerms(query).find((word) => !shown.includes(word))
+  if (!term) return ''
+  const lines = [
+    ...item.notes.map(({ label, value }) => `${label} ${value}`),
+    ...item.location.map(({ name, note }) => [name, note].filter(Boolean).join(' ')),
+  ]
+  return lines.find((line) => line.toLowerCase().includes(term)) ?? ''
+}
+
 export interface Situation {
   query: string
   inspection: Inspection | null

@@ -433,11 +433,6 @@
   font-size: 13px;
 }
 
-.good mark {
-  background: var(--m-find);
-  color: var(--m-find-ink);
-}
-
 /* The game's pictures have a black background. An even margin makes each one a framed picture, also
  * on white. */
 .good-art {

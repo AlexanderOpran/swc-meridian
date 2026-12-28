@@ -139,7 +139,7 @@ test('a few ships stand side by side and none shows no list', async ({ page }) =
   await page.goto(url + '&case=few')
   await expect(page.locator('meridian-screen').getByRole('article')).toHaveCount(3)
   await page.goto(url + '&case=empty')
-  await expect(page.locator('meridian-screen').getByText('You do not own any ships.')).toBeVisible()
+  await expect(page.locator('meridian-screen').getByText('No Ships to Display.')).toBeVisible()
   await expect(page.locator('meridian-screen').getByRole('table')).toHaveCount(0)
   await audit(page, 'meridian-screen')
 })

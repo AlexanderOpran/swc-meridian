@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import FoundText from '../../ui/FoundText.vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import ArtCanvas from '../screens/ArtCanvas.vue'
-import { figure, pieces, type Goods } from './model'
+import { figure, type Goods } from './model'
 
-const props = defineProps<{ goods: Goods; query: string }>()
-const name = computed(() => pieces(props.goods.name, props.query))
-const kind = computed(() => pieces(props.goods.kind, props.query))
+defineProps<{ goods: Goods; query: string }>()
 </script>
 
 <template>
@@ -26,10 +24,7 @@ const kind = computed(() => pieces(props.goods.kind, props.query))
     </button>
     <span v-else class="good-art"><ArtCanvas :paint="goods.paint" /></span>
     <a class="offers" :href="goods.href"
-      ><span class="good-name"
-        ><component :is="piece.hit ? 'mark' : 'span'" v-for="(piece, index) in name" :key="index">{{
-          piece.text
-        }}</component></span
+      ><span class="good-name"><FoundText :text="goods.name" :query="query" /></span
       ><span class="spoken">, </span
       ><span class="good-count"><b>{{ figure(goods.listed) }}</b> listed</span
       ><UiIcon class="good-go" name="right" :size="17"
@@ -42,10 +37,8 @@ const kind = computed(() => pieces(props.goods.kind, props.query))
       rel="noopener"
       :title="'Rules on ' + goods.name"
       :aria-label="`${goods.kind}, rules on ${goods.name}`"
-      ><component :is="piece.hit ? 'mark' : 'span'" v-for="(piece, index) in kind" :key="index">{{
-        piece.text
-      }}</component></a
-    >
+      ><FoundText :text="goods.kind" :query="query"
+    /></a>
     <p v-for="line in goods.rest" :key="line" class="good-rest">{{ line }}</p>
   </li>
 </template>

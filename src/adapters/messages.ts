@@ -152,8 +152,12 @@ function bindMailbox(root: HTMLElement): ScreenBinding | null {
   return { root, read }
 }
 
-/** Finds the current tab by the heading, such as “Showing Personal Events (1 - 50)”. */
+/**
+ * Finds the current tab by the heading, such as “Showing Personal Events (1 - 50)”. Some lists only
+ * say “Showing Events”, so their address decides.
+ */
 function readTabs(menu: Element, showing: string): Tab[] | null {
+  const here = modeOf(menu.ownerDocument.location.search)
   const tabs = linksIn(menu).map((link): Tab | null => {
     const entry = pageLink(link)
     const [, count = '', name = ''] = /^([\d,]+)\s+(\S.*)$/u.exec(entry?.label ?? '') ?? []
@@ -163,11 +167,25 @@ function readTabs(menu: Element, showing: string): Tab[] | null {
       label: name,
       count: Number(count.replaceAll(',', '')),
       href: entry.href,
-      current: name.toLowerCase() === showing.toLowerCase(),
+      current: /^events$/iu.test(showing)
+        ? here !== '' && modeOf(link.search) === here
+        : name.toLowerCase() === showing.toLowerCase(),
     }
   })
   const known = tabs.filter((tab) => tab !== null)
   return known.length === tabs.length ? known : null
+}
+
+/** The pictures above a list of battles lead to its events and to its reports. */
+function readForms(bar: Element): PageLink[] {
+  const { pathname } = bar.ownerDocument.location
+  const links = linksIn(bar, 'a[href]')
+  const here = links.find((link) => link.pathname === pathname)
+  const forms = links.flatMap((link) => {
+    const form = pageLink(link, link.querySelector('img')?.title.trim())
+    return form ? [{ ...form, current: link === here }] : []
+  })
+  return forms.length > 1 ? forms : []
 }
 
 /** The options are addresses. Their parameter tells what the list changes. */
@@ -191,6 +209,7 @@ function readChoice(select: HTMLSelectElement): Choice {
 function readEvent(row: HTMLElement): Occurrence | null {
   const { eventid } = row.dataset
   const text = row.querySelector(':scope > .eventtext')
+  const place = row.querySelector(':scope > .eventlocation')
   // The page shows one of two dates and hides the other. Both say the same.
   const date = row.querySelector(':scope > .eventdate')?.textContent?.trim() ?? ''
   const { phrase, words } = splitPhrase(text ? lineOf(text) : [])
@@ -205,7 +224,7 @@ function readEvent(row: HTMLElement): Occurrence | null {
     icon: icon && painterOf(icon, true),
     phrase,
     words,
-    place: wordsOf(row.querySelector(':scope > .eventlocation')),
+    place: place ? lineOf(place) : [],
   }
 }
 
@@ -264,6 +283,7 @@ function bindEvents(column: HTMLElement): ScreenBinding | null {
       now: presentOf(root.ownerDocument),
       seen: seenIn(bar),
       tabs,
+      forms: readForms(bar),
       choices: Array.from(
         bar.querySelectorAll<HTMLSelectElement>('select.ui-url-jumplist'),
         readChoice,

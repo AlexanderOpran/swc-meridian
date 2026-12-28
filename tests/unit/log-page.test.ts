@@ -64,7 +64,7 @@ function warnsOnExit() {
   return !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
 }
 
-describe('Captain’s Log editor', () => {
+describe('Personal Notes editor', () => {
   it('restores a note, keeps a failed draft, retries by keyboard and releases listeners', async () => {
     const { page, repository, stop, unsubscribe } = renderLog()
     await flushPromises()
@@ -155,14 +155,14 @@ describe('Captain’s Log editor', () => {
     const { page, dialog, button } = renderLog()
     await flushPromises()
     await page.get('textarea').setValue('Draft')
-    await button('Close log').trigger('click')
+    await button('Close notes').trigger('click')
     await flushPromises()
     expect(dialog.open).toBe(true)
     expect(document.activeElement).toBe(button('Cancel').element)
     await page.get('dialog').trigger('cancel')
     expect(page.emitted('close')).toBeUndefined()
     expect(page.get('textarea').element.value).toBe('Draft')
-    await button('Close log').trigger('click')
+    await button('Close notes').trigger('click')
     await button('Discard changes').trigger('click')
     expect(page.emitted('close')).toEqual([[]])
     expect(warnsOnExit()).toBe(false)

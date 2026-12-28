@@ -133,7 +133,7 @@ test('the active destination follows ordinary links across activity boundaries',
   ).toHaveCount(0)
   await expect(button(page, 'Game menu')).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('#inventorypersonal [data-meridian-current]')).toHaveCount(0)
-  await expect(button(page, 'Captain’s Log')).toBeVisible()
+  await expect(button(page, 'Personal Notes')).toBeVisible()
   await capture(page, 'equipment-shell')
   const nativeFilter = page.getByRole('searchbox', { name: 'Filter nearby equipment' })
   await nativeFilter.fill('survey')
@@ -237,7 +237,7 @@ test('compact keyboard order follows navigation, new messages and inventory acti
   await page.keyboard.press('Tab')
   await expect(bridge.getByRole('button', { name: 'Game menu' })).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(bridge.getByRole('button', { name: 'Captain’s Log' })).toBeFocused()
+  await expect(bridge.getByRole('button', { name: 'Personal Notes' })).toBeFocused()
   // A phone only shows the lamps that are lit.
   await page.keyboard.press('Tab')
   const lamps = bridge.getByRole('navigation', { name: 'News and messages' }).getByRole('link')
@@ -294,7 +294,7 @@ test('directory and rail share symbols with the original links and respect extra
   const control = rail.locator('.menu a[href="?view=Equipment"]')
   const custom = control.locator('[data-meridian-insignia]')
   await expect(custom).toHaveCount(1)
-  await expect(rail.locator('#inventorypersonal [data-meridian-insignia]')).toHaveCount(9)
+  await expect(rail.locator('#inventorypersonal [data-meridian-insignia]')).toHaveCount(11)
   const { directory, field } = await openDirectory(page)
   const entry = directory.getByRole('link', { name: 'Equipment', exact: true })
   const silhouette = await entry.locator('svg.station path').first().getAttribute('d')
@@ -369,7 +369,7 @@ test('Tab goes from the menu button through the game menu and out again', async 
   await page.keyboard.press('Tab')
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
   const rail = page.getByRole('navigation', { name: 'Quick access' })
-  await expect(rail.getByRole('button', { name: 'Captain’s Log' })).toBeFocused()
+  await expect(rail.getByRole('button', { name: 'Personal Notes' })).toBeFocused()
 })
 
 test('a pinned reading steps aside for the game menu and comes back', async ({ page }) => {
@@ -391,7 +391,15 @@ test('the rail, the activity menu and Navigate list destinations in one order', 
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto(items)
   const assets = ['Items', 'Ships', 'Vehicles', 'Droids']
-  const others = ['NPCs', 'Creatures', 'Stations', 'Facilities', 'Raw Materials']
+  const others = [
+    'NPCs',
+    'Creatures',
+    'Stations',
+    'Facilities',
+    'Cities',
+    'Planets',
+    'Raw Materials',
+  ]
   const you = ['Character', 'Equipment', 'Party']
   const rail = page.getByRole('navigation', { name: 'Quick access' })
   await expect(rail.getByRole('link')).toHaveText([...you, ...assets, 'Room Travel', 'Cockpit'])
@@ -466,7 +474,7 @@ test('a phone names the current activity and keeps its three keys on screen', as
   await expect(place).toHaveText('Personal inventory')
   await expect(place).toBeInViewport({ ratio: 1 })
   await Promise.all(
-    ['Navigate', 'Game menu', 'Captain’s Log'].map((name) =>
+    ['Navigate', 'Game menu', 'Personal Notes'].map((name) =>
       expect(button(page, name)).toBeInViewport({ ratio: 1 }),
     ),
   )

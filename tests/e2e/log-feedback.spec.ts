@@ -10,7 +10,7 @@ test.beforeEach(async ({ baseURL, page }) => {
   await page.goto('/log.html')
 })
 
-test('compact Log keeps the editing selection and shows feedback in the active view', async ({
+test('compact notes keep the editing selection and show feedback in the active view', async ({
   page,
 }) => {
   await page.setViewportSize(compact)
@@ -51,7 +51,7 @@ test('compact Log keeps the editing selection and shows feedback in the active v
   await expect(save).toBeHidden()
 })
 
-test('a long Log scrolls within its index and keeps the editor aligned with the header', async ({
+test('a long list of notes scrolls within its index and keeps the editor aligned with the header', async ({
   page,
 }) => {
   const body = page.getByRole('textbox', { name: 'Note', exact: true })

@@ -178,7 +178,7 @@ function download() {
     try {
       const link = document.createElement('a')
       link.href = url
-      link.download = `meridian-log-${new Date().toISOString().slice(0, 10)}.json`
+      link.download = `meridian-notes-${new Date().toISOString().slice(0, 10)}.json`
       link.click()
       status.value = 'Exported saved notes'
     } finally {
@@ -237,8 +237,8 @@ onUnmounted(() => {
 <template>
   <div class="journal">
     <header class="journal-head">
-      <span class="brand"><StationMark class="lit" label="Log" :size="34" /></span>
-      <h1>Captain’s Log</h1>
+      <span class="brand"><StationMark class="lit" label="Notes" :size="34" /></span>
+      <h1>Personal Notes</h1>
       <span class="privacy"
         ><UiIcon name="private" :size="16" />{{
           demo?.disclosure ?? 'Private to this device'
@@ -259,7 +259,7 @@ onUnmounted(() => {
         :disabled="pending"
         @click="request({ kind: 'close' })"
       >
-        <UiIcon name="close" /> Close log
+        <UiIcon name="close" /> Close notes
       </button>
     </header>
     <main
@@ -270,8 +270,8 @@ onUnmounted(() => {
       <p v-if="settings.issue.value" role="alert" class="error">{{ settings.issue.value }}</p>
       <p v-else-if="settings.pending.value" class="late">Checking settings…</p>
       <p v-else>
-        Turn on Meridian and Personal tools in the extension toolbar to use your log. Your saved
-        notes are still here.
+        Turn on Meridian and Personal Notes in the extension toolbar to write here. Your saved notes
+        are still here.
       </p>
       <button v-if="settings.issue.value" class="secondary" type="button" @click="settings.retry">
         Retry
@@ -319,7 +319,7 @@ onUnmounted(() => {
             </button>
           </div>
           <div v-if="!filtered.length && !readIssue && !loading" class="no-notes">
-            <StationMark label="Log" :size="40" />
+            <StationMark label="Notes" :size="40" />
             <p>
               {{
                 notes.length
@@ -422,7 +422,7 @@ onUnmounted(() => {
                 <UiIcon name="check" :size="19" />{{ status }}
               </span>
               <template v-else>{{ progress }}</template>
-              <span v-if="loading && !readIssue" class="late">Opening your log…</span>
+              <span v-if="loading && !readIssue" class="late">Opening your notes…</span>
             </span>
             <span v-if="original && !progress && !status" class="saved-on">
               Last saved {{ dates.format(original.updatedAt) }}
@@ -452,8 +452,8 @@ onUnmounted(() => {
       <p id="confirm-details">
         {{
           deleting
-            ? 'The note and any unsaved changes will be removed from this log.'
-            : 'Your latest changes haven’t been saved to the log.'
+            ? 'The note and any unsaved changes will be deleted from this device.'
+            : 'Your latest changes haven’t been saved.'
         }}
       </p>
       <div class="confirm-actions">

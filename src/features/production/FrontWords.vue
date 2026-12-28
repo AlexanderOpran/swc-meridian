@@ -106,7 +106,7 @@ watch(
     <div v-else class="front-moves">
       <button
         v-if="model.turn"
-        :class="model.flow === 'running' ? 'secondary' : 'primary'"
+        :class="model.flow === 'running' || model.reason ? 'secondary' : 'primary'"
         type="button"
         :disabled="!model.turn.enabled"
         @click="model.turn.press()"

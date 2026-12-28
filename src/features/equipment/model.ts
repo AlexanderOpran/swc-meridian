@@ -194,13 +194,14 @@ export function excess({ weight, volume }: EquipmentModel, gear: Gear | null): s
 /** From this share of a limit on, the load is marked as nearly full. */
 const nearly = 0.9
 
-/** What to say about a load near its limit or over it. Empty while there is room. */
-export function strain(load: Load, unit: Unit): string {
-  if (load.now < load.max * nearly) return ''
-  const over = overBy(load, 0)
+/** What to say about a load near its limit or over it, after a change. Empty while there is room. */
+export function strain(load: Load, unit: Unit, change = 0): string {
+  const now = clean(load.now + change)
+  if (now < load.max * nearly) return ''
+  const over = overBy(load, change)
   return over
     ? `${amount(over, unit)} ${unit} over the limit`
-    : `${amount(clean(load.max - load.now), unit)} ${unit} left`
+    : `${amount(clean(load.max - now), unit)} ${unit} left`
 }
 
 /** The names of the places that take this gear, from head to foot. */

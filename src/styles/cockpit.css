@@ -184,7 +184,7 @@
 }
 
 .scope.below {
-  width: clamp(320px, min(38cqi, 100dvh - 364px), 560px);
+  width: clamp(300px, min(28cqi, 100dvh - 440px), 420px);
 }
 
 .survey .ground-field {
@@ -499,12 +499,20 @@
   transform-origin: 0 100%;
 }
 
-.gauge.low .gauge-now {
-  color: var(--m-warn);
+.gauge.charge {
+  --lit: var(--m-charge);
 }
 
-.gauge.low .gauge-fill {
+.gauge.hurt {
   --mark: var(--m-warn);
+}
+
+.gauge.grave {
+  --mark: var(--m-danger);
+}
+
+.gauge:is(.hurt, .grave) .gauge-now {
+  color: var(--mark);
 }
 
 .gauge-left {
@@ -725,12 +733,14 @@
 .planner {
   --side: round(
     down,
-    min(100cqi - 2 * var(--pad) - 672px, clamp(320px, 100dvh - 320px, 640px)),
+    min(100cqi - 2 * var(--pad) - 672px, clamp(320px, 100dvh - 356px, 640px)),
     var(--columns, 1) * 1px
   );
 
   display: grid;
-  grid-template-columns: fit-content(calc(100% - 588px)) minmax(0, 1fr);
+
+  /* As wide as the largest map, so the keys above it stay in place when the map changes. */
+  grid-template-columns: calc(var(--side) + 84px) minmax(0, 1fr);
   grid-template-rows: auto auto 1fr;
   gap: 12px;
   padding: 4px var(--pad) 40px;
@@ -797,12 +807,8 @@
 }
 
 .survey > header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
-  min-height: 34px;
+  display: grid;
+  gap: 6px;
 }
 
 .travel {
@@ -817,9 +823,12 @@
   gap: 10px;
 }
 
+/* A row of its own, so no title can move the keys. */
 .views {
-  display: flex;
-  gap: 4px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
 }
 
 .views .key {
@@ -1002,7 +1011,6 @@
 .map-off {
   display: grid;
   place-items: center;
-  width: min(100%, 420px);
   min-height: 260px;
   padding: 20px;
   border-radius: var(--m-round-part);
@@ -1326,19 +1334,11 @@
   }
 }
 
-/* The title and the views need two lines here. They must not make the map's column wider. */
-@container (width < 1160px) {
-  .survey > header {
-    width: 0;
-    min-width: 100%;
-  }
-}
-
 @container (width < 1040px) {
   .planner {
     --side: round(
       down,
-      min(100cqi - 2 * var(--pad) - 84px, clamp(320px, 100dvh - 320px, 640px)),
+      min(100cqi - 2 * var(--pad) - 84px, clamp(320px, 100dvh - 356px, 640px)),
       1px
     );
 
@@ -1477,12 +1477,7 @@
     padding-inline: var(--pad);
   }
 
-  .views {
-    flex: 1;
-  }
-
   .views .key {
-    flex: 1;
     min-height: 44px;
     padding-inline: 4px;
   }

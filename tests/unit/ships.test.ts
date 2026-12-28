@@ -13,7 +13,7 @@ import {
 } from '../../src/features/ships/ledger/model'
 import {
   berth,
-  facts,
+  factsOf,
   leadStep,
   sortedSteps,
   viewsOf,
@@ -201,7 +201,8 @@ function choose(column: HTMLElement, value: string) {
   return action
 }
 
-const views = viewsOf(true)
+const views = viewsOf(true, read(page()).ships)
+const post = (ship: Ship, role: string) => ship.posts.find((entry) => entry.role === role)?.name
 const cells = (ship: Ship, id: string, all = views) =>
   all.filter((view) => view.id === id).flatMap((view) => view.columns.map((c) => c.read(ship)))
 
@@ -222,8 +223,10 @@ describe('ships page', () => {
       info: 'Mail run',
       place: ['Tessaly', 'Aster Vale', 'Ember Quay'],
       moored: false,
-      commander: 'Tovi Arden',
-      pilot: 'Sera Quill',
+      posts: [
+        { role: 'Pilot', name: 'Sera Quill' },
+        { role: 'Commander', name: 'Tovi Arden' },
+      ],
       alarms: [],
       marks: ['Open To Crewlist'],
       notes: [],
@@ -244,9 +247,9 @@ describe('ships page', () => {
     })
     expect(named(model, 'Patient Heron')).toMatchObject({
       info: '',
-      pilot: '',
       alarms: ['Hull damaged', 'Shields down'],
     })
+    expect(post(named(model, 'Patient Heron'), 'Pilot')).toBe('')
   })
 
   it('tells a ship that lies inside another thing', () => {
@@ -266,14 +269,19 @@ describe('ships page', () => {
         .replace(bar('hull', 'Hull', '220/220'), '<div>Hull unknown</div>')
         .replace(/Pilot: <span[^>]*> Sera Quill <\/span>/u, ''),
     )
-    const tern = named(read(broken), 'Morning Tern')
+    const model = read(broken)
+    const tern = named(model, 'Morning Tern')
     expect(tern.gauges.map(({ name }) => name)).toEqual(['Shields', 'Ionic'])
-    expect(tern.pilot).toBeNull()
+    expect(post(tern, 'Pilot')).toBeNull()
     expect(cells(tern, 'condition')[0]).toBeNull()
     expect(cells(tern, 'overview')[2]).toBeNull()
     expect(tern.notes).toEqual([{ text: 'Hull unknown', warning: false }])
     // Null means that the page doesn't say. Only an empty name means that nobody is assigned.
-    expect(facts.find(({ id }) => id === 'unpiloted')?.test(tern)).toBe(false)
+    expect(
+      factsOf(model.ships)
+        .find(({ id }) => id === 'vacant')
+        ?.test(tern),
+    ).toBe(false)
   })
 
   it('reads a bar before the game has drawn it, and none where a ship has none', () => {
@@ -302,7 +310,7 @@ describe('ships page', () => {
       ?.lastElementChild?.replaceChildren(document.createElement('input'))
     const model = read(column)
     expect(named(model, 'Morning Tern').key).toBe(1)
-    expect(named(model, 'Long Tide').pilot).toBeNull()
+    expect(post(named(model, 'Long Tide'), 'Pilot')).toBeNull()
   })
 
   it('shows more that a row says in the words of the page', () => {
@@ -408,7 +416,7 @@ describe('ships page', () => {
   it('names the place in the row once no heading does', () => {
     const { ships } = read(page())
     const place = (ship: Ship | undefined, grouped: boolean) =>
-      ship && cells(ship, 'overview', viewsOf(grouped))[1]
+      ship && cells(ship, 'overview', viewsOf(grouped, ships))[1]
     expect(place(ships[0], true)).toMatchObject({ text: 'Atmosphere', note: '4, 11' })
     expect(place(ships[0], false)).toMatchObject({ text: 'Ember Quay', note: 'Atmosphere 4, 11' })
     expect(inOneRow(ships, ships)[0]?.entries).toEqual(ships)
@@ -468,7 +476,7 @@ describe('ships page', () => {
   it('leaves an unfamiliar page alone', () => {
     // Other inventories use the same form.
     for (const [from, to] of [
-      [/My (\w+) Ships/gu, 'My $1 Vehicles'],
+      [/My (\w+) Ships/gu, 'My $1 Asteroids'],
       [/My Owned Ships/gu, 'Faction Ships'],
       [/id="flashmsgArea"/u, 'id="other"'],
       [/id="inventory-form"/u, 'id="other"'],
@@ -721,6 +729,108 @@ describe('ships screen', () => {
   })
 })
 
+/** One entry of another list, with the bars and the lines that the kind has. */
+function entry(id: string, name: string, facts: string, bars: string) {
+  return row({ id, name })
+    .replace(/Commander: [\s\S]*?<\/td>/u, `${facts}</td>`)
+    .replace(/<td><div><hull-bar3[\s\S]*?<\/td>/u, `<td>${bars}</td>`)
+}
+const health = (now: number, max: number) =>
+  `<div><hp-bar3 hp="${now}" hp-max="${max}"><coloured-status-bar3 value="${now}" value-max="${max}"
+    tooltip-prefix="HP"><div>${now} / ${max}</div></coloured-status-bar3></hp-bar3></div>`
+const shelf = (kind: string, body: string) =>
+  page((html) => html.replaceAll('Ships]', `${kind}]`).replaceAll('My Piloted', 'My Managed'), body)
+
+describe('the other lists of the inventory', () => {
+  it.each([
+    'Vehicles',
+    'Droids',
+    'NPCs',
+    'Creatures',
+    'Stations',
+    'Facilities',
+    'Cities',
+    'Planets',
+    'Raw Materials',
+  ])('reads %s like ships', (kind) => {
+    const model = read(shelf(kind, rows.join('')))
+    expect(model.title).toBe(kind)
+    expect(model.ships).toHaveLength(4)
+  })
+
+  it('leaves a list alone that it does not know', () => {
+    expect(bindShips(shelf('Asteroids', rows.join('')))).toBeNull()
+  })
+
+  it('reads the health of a person and shows it instead of a hull', () => {
+    const guard = entry('21', 'Rusk Adair', 'Race: Human<br>Level: 3', health(46, 80))
+    const medic = entry('22', 'Nessa Brandt', 'Race: Human<br>Level: 2', health(64, 64))
+    const { ships } = read(shelf('NPCs', guard + medic))
+    expect(ships.map(({ alarms }) => alarms)).toEqual([['Wounded'], []])
+    const [overview] = viewsOf(true, ships)
+    // Every level differs and the race doesn't, so the level comes first.
+    expect(overview.columns.map(({ name }) => name)).toEqual([
+      'Condition',
+      'Position',
+      'Level',
+      'Race',
+      'Course',
+    ])
+    expect(ships.slice(1, 2).map((ship) => overview.columns[0]?.read(ship))).toMatchObject([
+      { fine: 'Unharmed' },
+    ])
+    expect(factsOf(ships).map(({ name }) => name)).toEqual(['Wounded'])
+  })
+
+  it('names the people as the list does', () => {
+    const facts = 'Manager: None<br>Operator: Nell Ostrand'
+    const mine = entry('31', 'Coldwell Mine', facts, bar('hull', 'Hull', '900/900'))
+    const { ships } = read(shelf('Facilities', mine))
+    expect(ships[0]?.posts).toMatchObject([
+      { role: 'Operator', mark: 'pilot', name: 'Nell Ostrand' },
+      { role: 'Manager', mark: 'commander', name: '' },
+    ])
+    expect(viewsOf(true, ships).map(({ name }) => name)).toContain('People')
+    expect(factsOf(ships).map(({ name }) => name)).toEqual(['Damaged', 'No operator'])
+  })
+
+  it('has no columns for bars and people that nothing in the list has', () => {
+    const ore = entry('41', 'Ferrite', 'Quantity: 1,240 tons', '')
+    const { ships } = read(shelf('Raw Materials', ore))
+    expect(viewsOf(true, ships).map(({ name }) => name)).toEqual(['Overview', 'Location'])
+    expect(factsOf(ships)).toEqual([])
+  })
+
+  it('opens an empty list, which has no range, and leads to the market', () => {
+    const vacant =
+      '<tbody><tr class="empty_row"><td colspan="7">No Vehicles to Display.</td></tr></tbody>'
+    const column = page(
+      (html) =>
+        html
+          .replaceAll('Ships]', 'Vehicles]')
+          .replaceAll('<br><span class="active">[ 1 - 4 ]</span>', '')
+          .replace(
+            '<div id="column">',
+            `<div class="menucontentarea"><a href="/members/market/">Market</a></div><div id="column">`,
+          ),
+      vacant,
+    )
+    const model = read(column)
+    expect(model).toMatchObject({ ships: [], empty: 'No Vehicles to Display.', range: '' })
+    expect(model.market).toBe(new URL('/members/market/', location.href).href)
+  })
+
+  it('keeps other links beside the tools', () => {
+    const manifests = '<a href="/members/manifests/">Manage Manifests</a></div>'
+    const model = read(
+      page((html) =>
+        html.replaceAll('title="Manage Tags"></a></div>', `title="Manage Tags"></a>${manifests}`),
+      ),
+    )
+    expect(JSON.stringify(model.nav)).toContain('Manage Manifests')
+  })
+})
+
 describe('ledger', () => {
   it('keeps the order of the game for places and ships, also under a filter', () => {
     const { ships } = read(page())
@@ -728,7 +838,7 @@ describe('ledger', () => {
     expect(names(ships)).toEqual(['Ember Quay', 'Kestrel Yard', 'Silver Thread'])
     const damaged = narrow(
       ships,
-      facts.filter(({ id }) => id === 'damaged'),
+      factsOf(ships).filter(({ id }) => id === 'damaged'),
       '',
     )
     expect(quays(ships, damaged)).toMatchObject([
@@ -748,6 +858,7 @@ describe('ledger', () => {
 
   it('says where all of them are and why nothing is left', () => {
     const { ships, noun } = read(page())
+    const facts = factsOf(ships)
     expect(whereabouts(ships)).toBe('in 3 places')
     expect(nothing(facts, '', noun)).toBe('No ship is damaged and without a pilot.')
     expect(nothing(facts.slice(0, 1), 'tern', noun)).toBe('No ship that is damaged matches “tern”.')

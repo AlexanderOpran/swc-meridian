@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import UiIcon from '../../ui/UiIcon.vue'
 import { listed } from '../screens/words'
+import OriginalWay from '../screens/OriginalWay.vue'
 import BridgeView from './BridgeView.vue'
 import PlannerView from './PlannerView.vue'
 import type { CockpitModel } from './model'
@@ -24,7 +25,7 @@ defineProps<{ model: CockpitModel }>()
     <PlannerView v-if="model.planner" :model="model" :planner="model.planner" />
     <BridgeView v-else :model="model" />
     <p v-if="model.elsewhere.length" class="elsewhere">
-      Also on the original page: {{ listed(model.elsewhere) }}
+      Also on <OriginalWay />: {{ listed(model.elsewhere) }}
     </p>
   </div>
 </template>

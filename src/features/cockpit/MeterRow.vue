@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Meter } from '../../adapters/swc'
+import { toneOf } from '../location/model'
 import { figure } from './model'
 
 const props = defineProps<{
@@ -8,14 +9,21 @@ const props = defineProps<{
   meter: Meter
   /** The amount that is left, such as “18 T”. */
   left?: string
-  /** Marks a value below half as a warning. Leave it off for loads, where low is fine. */
+  /** Colors the health of the ship. Leave it off for loads, where low is fine. */
   guard?: boolean
 }>()
+const tone = computed(() => {
+  if (!props.guard) return ''
+  const { percent } = props.meter
+  // A shield recharges, so only a lost one is marked.
+  if (/shield/iu.test(props.label)) return percent > 0 ? 'charge' : 'hurt'
+  return toneOf('Hull', percent)
+})
 const words = computed(() => figure(props.meter.text))
 </script>
 
 <template>
-  <div class="gauge" :class="{ low: guard && meter.percent < 50 }">
+  <div class="gauge" :class="tone">
     <span class="gauge-name">{{ label }}</span>
     <span class="gauge-value" aria-hidden="true"
       ><b class="gauge-now">{{ words.now }}</b

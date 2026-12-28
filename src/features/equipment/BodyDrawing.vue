@@ -3,7 +3,11 @@ import { computed, inject, shallowRef, watch } from 'vue'
 import { bodies, layers } from './body'
 import { figureKey, type Area, type Look } from './model'
 
-const props = defineProps<{ states: ReadonlyMap<Area, Look> }>()
+const props = defineProps<{
+  states: ReadonlyMap<Area, Look>
+  /** Leaves out the lines to the places beside the figure. */
+  alone?: boolean
+}>()
 const figure = inject(figureKey, 'man')
 const { points, shapes } = bodies[figure]
 
@@ -28,7 +32,7 @@ function lead(side: number, row: number, x: number, y: number): string {
   return `M${side * 92} ${from}H${x + side * slope}L${x} ${y}`
 }
 const ties = computed(() =>
-  starts.flatMap(({ area, side, row }) => {
+  (props.alone ? [] : starts).flatMap(({ area, side, row }) => {
     const look = props.states.get(area)
     const [x, y] = points[area] ?? []
     return look && x !== undefined && y !== undefined
@@ -62,7 +66,12 @@ watch(
 </script>
 
 <template>
-  <svg class="mannequin" :class="figure" viewBox="-92 0 184 400" aria-hidden="true">
+  <svg
+    class="mannequin"
+    :class="figure"
+    :viewBox="alone ? '-72 0 144 400' : '-92 0 184 400'"
+    aria-hidden="true"
+  >
     <defs>
       <!-- Light falls from the upper left: into each surface from its edge, and past it as shade. -->
       <filter

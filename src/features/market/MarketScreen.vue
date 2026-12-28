@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import EmptyView from '../screens/EmptyView.vue'
 import { useScreenKeys } from '../screens/keys'
+import OriginalWay from '../screens/OriginalWay.vue'
 import CategoryBar from './CategoryBar.vue'
 import GoodsCard from './GoodsCard.vue'
 import KindIndex from './KindIndex.vue'
@@ -93,11 +94,13 @@ useScreenKeys((event) => {
       </p>
       <p v-if="model.bids">
         <UiIcon name="external" :size="18" /><span
-          ><b>You have current bids.</b> See them on the original page.</span
+          ><b>You have current bids.</b> See them on <OriginalWay />.</span
         >
       </p>
       <p v-if="model.more">
-        <UiIcon name="external" :size="18" /><span>The original page has more here.</span>
+        <UiIcon name="external" :size="18" /><span
+          ><OriginalWay>The original page</OriginalWay> has more here.</span
+        >
       </p>
     </div>
     <section ref="board" class="board" :class="{ plain: !many || kinds.length < 2 }">

@@ -143,7 +143,7 @@ The independent visual pass reviewed 15 possible alignment issues and found no m
 
 ## Archive of the initial build
 
-Two independent reviewers worked from the fictional Items screen, Ships manifest and Captain’s Log. One evaluated the design and player journeys. The other measured the rendered pages and checked source and accessibility evidence. This review records the first working build before the fixes. [Verification](verification.md) covers the finished build.
+Two independent reviewers worked from the fictional Items screen, Ships manifest and Personal Notes, then called Captain’s Log. One evaluated the design and player journeys. The other measured the rendered pages and checked source and accessibility evidence. This review records the first working build before the fixes. [Verification](verification.md) covers the finished build.
 
 **28/40 · Good.** The strongest interaction was choosing a ship and seeing the bearing settle behind its hull. The weakest was following Actions after a filter hid a checked item. The warning stayed several screens above the controls.
 

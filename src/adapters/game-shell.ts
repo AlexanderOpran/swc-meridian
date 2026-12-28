@@ -207,6 +207,8 @@ function fixtureRoute(search: string) {
   const themes = params.getAll('theme')
   if (themes.length === 1 && readTheme(themes[0])) params.delete('theme')
   params.delete('case')
+  // The kind of goods in the fictional market
+  params.delete('entity_type')
   return params.toString()
 }
 

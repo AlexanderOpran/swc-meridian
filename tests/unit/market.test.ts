@@ -7,10 +7,10 @@ import {
   found,
   kindsOf,
   ordered,
-  pieces,
   type Goods,
   type MarketModel,
 } from '../../src/features/market/model'
+import { pieces } from '../../src/ui/found'
 
 interface Entry {
   id: number

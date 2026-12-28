@@ -95,7 +95,8 @@ export interface Occurrence {
   /** The part before the text, such as “You gained 5 XP with the following message:”. */
   readonly phrase: string
   readonly words: Line
-  readonly place: string
+  /** Where it happened. Empty for most lists. */
+  readonly place: Line
 }
 
 /** The fields “See Events 1 - 50” of the page. */
@@ -113,6 +114,8 @@ export interface EventsModel extends Reading {
   /** Time of the last visit. Later events are new. */
   readonly seen: number | null
   readonly tabs: readonly Tab[]
+  /** Two forms of the same list: the events and the reports about them. Often there is only one. */
+  readonly forms: readonly PageLink[]
   readonly choices: readonly Choice[]
   readonly range: { readonly from: number; readonly to: number } | null
   readonly events: readonly Occurrence[]

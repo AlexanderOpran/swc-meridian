@@ -488,11 +488,19 @@
   display: block;
   width: var(--full);
   height: 100%;
-  background: color-mix(
-    in oklab,
-    var(--m-gauge) clamp(0%, (var(--full) - 50%) * 2, 100%),
-    color-mix(in oklab, var(--m-warn) clamp(0%, var(--full) * 2, 100%), var(--m-danger))
-  );
+  background: var(--fill, var(--m-gauge));
+}
+
+.gauge.charge {
+  --fill: var(--m-charge);
+}
+
+.gauge.hurt {
+  --fill: var(--m-warn);
+}
+
+.gauge.grave {
+  --fill: var(--m-danger);
 }
 
 .signs {
@@ -1200,7 +1208,12 @@
 
   .formation-tools {
     flex-basis: 100%;
-    margin: 0;
+    margin: 0 0 8px;
+  }
+
+  /* The words of the first key start at the edge of the text above. */
+  .formation-tools > .quiet:first-child {
+    margin-inline-start: -12px;
   }
 
   .tactic {

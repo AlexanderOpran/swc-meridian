@@ -73,8 +73,8 @@ h1 {
 /* The list on the left, the open note on the right. */
 .book {
   /* The words of a note stay within about 80 characters a line. */
-  --margin: clamp(20px, 3.7vw, 48px);
-  --beside: max(24px, 100% - var(--margin) - 656px);
+  --margin: max(clamp(20px, 3.7vw, 48px), (100% - 656px) / 2);
+  --beside: var(--margin);
 
   display: grid;
   flex: 1 0 480px;
@@ -460,7 +460,7 @@ dialog::backdrop {
   /* Close stays in the corner. Export moves to the second line. */
   .journal-head .privacy {
     order: 1;
-    flex: 1;
+    flex: 1 1 60%;
   }
 
   .journal-head .export {

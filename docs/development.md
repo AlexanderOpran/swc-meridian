@@ -9,12 +9,12 @@ pnpm exec playwright install chromium
 
 ## Look at your work
 
-| Command            | What it does                                                                                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm run preview` | Serves the practice pages with live reload. Start at [screens.html](http://127.0.0.1:4173/screens.html). The Log there forgets its notes on every reload. |
-| `pnpm run dev`     | Opens the extension in a temporary browser profile and reloads it on changes. Close that browser when you're done.                                        |
-| `pnpm run build`   | Writes the extension to `.output/chrome-mv3`.                                                                                                             |
-| `pnpm run zip`     | Packs it and checks the contents of the archive. Extract the archive before you load it.                                                                  |
+| Command            | What it does                                                                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run preview` | Serves the practice pages with live reload. Start at [screens.html](http://127.0.0.1:4173/screens.html). Personal Notes there forgets everything on every reload. |
+| `pnpm run dev`     | Opens the extension in a temporary browser profile and reloads it on changes. Close that browser when you're done.                                                |
+| `pnpm run build`   | Writes the extension to `.output/chrome-mv3`.                                                                                                                     |
+| `pnpm run zip`     | Packs it and checks the contents of the archive. Extract the archive before you load it.                                                                          |
 
 To review a screen in the real game, follow [live review](live-review.md). It works on one tab that the player has approved, and it never presses a control of the game.
 
@@ -42,11 +42,26 @@ pnpm run zip
 
 VS Code suggests the matching extensions when you open the folder. CI runs the same checks on every push to `main`.
 
+## Publish a version
+
+1. Set the new version in `package.json` and describe it for players in [CHANGELOG.md](../CHANGELOG.md), under a heading with the same number.
+2. Commit, push to `main` and wait for CI.
+3. Push a tag with that number:
+
+```sh
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The [release workflow](../.github/workflows/release.yml) runs all checks again, packs the extension and publishes it on GitHub with `meridian.zip` and the text from the changelog. It takes about 15 minutes. It stops if the tag and the version differ or the changelog has nothing about it.
+
+**Browser stores.** Nothing is sent to a store yet. The first version has to be entered there by hand, with a developer account, a description, pictures and a statement about private data. After that, `wxt submit` can send each new ZIP to the Chrome Web Store and to Edge Add-ons. It is already installed and would become one more job in the release workflow, with the keys of the store as secrets of the repository.
+
 ## Where things are
 
 | Folder            | Contents                                                                                                       |
 | ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| `src/entrypoints` | The parts the browser starts: content script, background worker, toolbar popup and Log                         |
+| `src/entrypoints` | The parts the browser starts: content script, background worker, toolbar popup and notes                       |
 | `src/adapters`    | Read the game's pages and find its controls. An unknown structure gives no result, and the page stays as it is |
 | `src/integration` | Changes the page and can undo every change                                                                     |
 | `src/features`    | The screens, as Vue components that get plain data                                                             |

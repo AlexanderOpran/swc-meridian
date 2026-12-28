@@ -92,11 +92,11 @@ watchEffect(
         :aria-busy="opening"
         @click="$emit('log', $event)"
       >
-        <UiIcon name="log" />{{ opening ? 'Opening…' : 'Open Captain’s Log' }}
+        <UiIcon name="log" />{{ opening ? 'Opening…' : 'Open Personal Notes' }}
         <UiIcon name="external" :size="16" />
       </button>
       <p v-if="failed" class="error" role="alert">
-        Couldn’t open the log. Try the toolbar instead.
+        Couldn’t open your notes. Try the toolbar instead.
       </p>
     </ShipParticulars>
   </aside>

@@ -59,7 +59,7 @@ const empty = project([], allShips, null, false)
       <nav aria-label="Local previews">
         <a :href="previewLink('./ships.html', theme)">Ship inventory</a>
         <a :href="previewLink('./items.html', theme)">Item inventory</a>
-        <a :href="previewLink('./log.html', theme)">Sample log</a>
+        <a :href="previewLink('./log.html', theme)">Sample notes</a>
       </nav>
     </header>
     <h1>Component gallery</h1>
@@ -75,7 +75,7 @@ const empty = project([], allShips, null, false)
           @toggle="busy = !busy"
         />
         <PreferenceSwitch
-          label="Personal tools"
+          label="Personal Notes"
           hint="Enable the note editor below."
           :checked="personal"
           :disabled="busy"
@@ -96,7 +96,7 @@ const empty = project([], allShips, null, false)
             {{ busy ? 'Saving…' : 'Save note' }}
           </button>
           <span role="status">
-            <template v-if="!busy && !personal">Personal tools are off.</template>
+            <template v-if="!busy && !personal">Personal Notes are off.</template>
             <template v-else-if="!disabled && !sample.trim()"
               >Enter a sample note to save.</template
             >

@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } f
 import type { DockMode } from '../../integration/dock'
 import type { ItemsController } from '../../integration/items'
 import BrandMark from '../../ui/BrandMark.vue'
+import FoundText from '../../ui/FoundText.vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import ActivityMenu from './ActivityMenu.vue'
 import StationMark from './StationMark.vue'
@@ -13,7 +14,7 @@ import { occupied, quickKeys } from './quick-keys'
 import { pageName, withNearbyPages } from '../../adapters/nearby-pages'
 import ItemPortrait from '../items/ItemPortrait.vue'
 import WorldMark from '../items/WorldMark.vue'
-import { matchingItems, type Item } from '../items/model'
+import { hiddenMatch, matchingItems, type Item } from '../items/model'
 import { locations, placeOf } from '../items/locations'
 
 const props = defineProps<{
@@ -60,15 +61,16 @@ const equipment = computed(() => {
   // A match in the name comes before one in the room or the type.
   return matchingItems(props.items, needle).sort((a, b) => named(b, needle) - named(a, needle))
 })
+const placesOf = ({ location }: Item) => location.flatMap(({ name }) => name || []).slice(0, 3)
 const grounds = computed(() => {
   const needle = query.value.trim().toLowerCase()
   if (!needle || !props.items?.length) return []
   return locations(props.items).filter(({ label }) => named({ name: label }, needle))
 })
-/** The log isn't a page of the game, so no link leads to it. */
+/** The notes aren't a page of the game, so no link leads to them. */
 const noted = computed(() => {
   const needle = query.value.trim().toLowerCase()
-  const words = ['captain’s', "captain's", 'log', 'notes', 'notebook']
+  const words = ['personal', 'notes', 'notebook', 'log']
   return (
     props.tools &&
     needle.length > 2 &&
@@ -321,19 +323,19 @@ onBeforeUnmount(() => {
         v-if="tools && !inSpine"
         class="flight-log"
         type="button"
-        aria-label="Captain’s Log"
+        aria-label="Personal Notes"
         :aria-busy="opening"
         @click="$emit('log', $event)"
       >
-        <StationMark label="Log" :size="20" />
+        <StationMark label="Notes" :size="20" />
         <span v-if="opening" role="status">Opening…</span>
-        <span v-else><span class="captain">Captain’s </span>Log</span>
+        <span v-else><span class="personal">Personal </span>Notes</span>
       </button>
       <StatusStrip v-if="strip && inSpine" :strip="strip" :settings="settings" :compact="false" />
     </div>
     <StatusStrip v-if="strip && !inSpine" :strip="strip" compact />
     <p v-if="failed" class="error" role="alert">
-      Couldn’t open Captain’s Log. Try the Meridian button in the browser toolbar.
+      Couldn’t open your notes. Try the Meridian button in the browser toolbar.
     </p>
     <dialog
       v-if="expanded"
@@ -426,10 +428,10 @@ onBeforeUnmount(() => {
                     :class="{ 'lit-result': first === 'tool:log' }"
                     @click="openLog"
                   >
-                    <StationMark label="Log" :size="28" />
+                    <StationMark label="Notes" :size="28" />
                     <span>
-                      <span class="found">Captain’s Log</span>
-                      <small>Your notes on this device</small>
+                      <span class="found">Personal Notes</span>
+                      <small>A private notebook on this device</small>
                     </span>
                     <span class="item-end">
                       <span class="item-go">Open <UiIcon name="right" :size="16" /></span>
@@ -454,7 +456,7 @@ onBeforeUnmount(() => {
                   >
                     <WorldMark v-if="gear" :place="gear.placeFace(place.label)" :size="28" />
                     <span>
-                      <span class="found">{{ place.label }}</span>
+                      <span class="found"><FoundText :text="place.label" :query="query" /></span>
                       <small>
                         {{ place.keys.length }} {{ place.keys.length === 1 ? 'item' : 'items' }}
                         <span v-if="place.warnings" class="item-warning">
@@ -496,22 +498,25 @@ onBeforeUnmount(() => {
                       <StationMark v-else label="Items" />
                     </span>
                     <span>
-                      <span class="found">{{ item.name }}</span>
+                      <span class="found"><FoundText :text="item.name" :query="query" /></span>
                       <small>
-                        {{ item.type }}
+                        <span><FoundText :text="item.type" :query="query" /></span>
                         <span v-if="placeOf(item)" class="item-place">
                           <WorldMark
                             v-if="gear"
                             :place="gear.placeFace(placeOf(item))"
                             :size="15"
                           />
-                          <span>{{
-                            item.location
-                              .flatMap(({ name }) => name || [])
-                              .slice(0, 3)
-                              .join(', ')
-                          }}</span>
+                          <span
+                            ><FoundText :text="placesOf(item).join(', ')" :query="query"
+                          /></span>
                         </span>
+                        <!-- A match in a line that isn't shown here would look like a mistake. -->
+                        <span v-if="hiddenMatch(item, placesOf(item), query)"
+                          ><FoundText
+                            :text="hiddenMatch(item, placesOf(item), query)"
+                            :query="query"
+                        /></span>
                         <span
                           v-for="line in item.status.filter((status) => status.warning)"
                           :key="line.text"

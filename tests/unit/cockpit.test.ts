@@ -231,7 +231,9 @@ describe('Cockpit', () => {
 
   it('marks a low hull and no other bar', () => {
     const view = mount(CockpitScreen, { props: { model: known(cockpit) } })
-    expect(view.findAll('.gauge.low .gauge-name').map((name) => name.text())).toEqual(['Hull'])
+    expect(view.findAll('.gauge:is(.hurt, .grave) .gauge-name').map((name) => name.text())).toEqual(
+      ['Hull'],
+    )
     expect(view.get('[aria-label="Hull"]').attributes()).toMatchObject({
       'aria-valuenow': '60',
       'aria-valuemax': '220',

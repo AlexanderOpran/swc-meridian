@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, useTemplateRef, watchPostEffect } from 
 import { floatBeside } from '../../integration/floating'
 import UiIcon from '../../ui/UiIcon.vue'
 import LedgerStep from './ledger/LedgerStep.vue'
+import { count, titled, type Noun } from './ledger/model'
 import { leadStep, sortedSteps, type Ship } from './model'
 import ShipCondition from './ShipCondition.vue'
 import ShipFigure from './ShipFigure.vue'
@@ -16,8 +17,9 @@ const props = defineProps<{
   /** The button of the row that opened it. */
   anchor: HTMLElement
   selected: boolean
-  /** How many other ships are selected. */
+  /** How many others are selected. */
   others: number
+  noun: Noun
   /** The emblem number of its place. */
   face: number
 }>()
@@ -35,10 +37,10 @@ const cue = computed(() => {
 })
 /** Whether the action in the dock would include this ship. */
 const scope = computed(() => {
-  const { selected, others } = props
+  const { selected, others, noun } = props
   if (selected) return others ? `Selected with ${others} more` : 'Selected'
   if (!others) return ''
-  return `Not selected. ${others} other ${others === 1 ? 'ship is' : 'ships are'}`
+  return `Not selected. ${count(others, { one: `other ${noun.one} is`, many: `other ${noun.many} are` })}`
 })
 
 watchPostEffect((cleanup) => {
@@ -87,7 +89,7 @@ defineExpose({ hovered: () => !!panel.value?.matches(':hover') })
     popover="manual"
     :class="{ preview }"
     :role="preview ? 'tooltip' : 'dialog'"
-    :aria-label="preview ? undefined : 'Ship details'"
+    :aria-label="preview ? undefined : titled(noun.one) + ' details'"
   >
     <div
       ref="facts"

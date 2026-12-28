@@ -59,6 +59,7 @@ html[data-meridian-ui] {
   --m-press: inset 0 2px 5px rgb(1 7 12 / 60%);
   --m-glow: #1f4c53;
   --m-gauge: #5fb7a4;
+  --m-charge: #7fa6c4;
   --m-gauge-track: #0b1a24;
   --m-meter: #192d3c;
   --m-native-mark: none;
@@ -178,6 +179,7 @@ html[data-meridian-ui][data-meridian-theme='daywatch'] {
   --m-press: inset 0 2px 4px rgb(16 56 55 / 22%);
   --m-glow: #b9e4dc;
   --m-gauge: #1f7f79;
+  --m-charge: #5b8fb4;
   --m-gauge-track: #dbe6e3;
   --m-meter: #587078;
   --m-native-mark: brightness(0.5) saturate(1.35);
@@ -284,6 +286,7 @@ html[data-meridian-ui][data-meridian-theme='eclipse'] {
   --m-press: inset 0 2px 5px rgb(0 0 2 / 68%);
   --m-glow: #383863;
   --m-gauge: #8f94d8;
+  --m-charge: #8d9bb0;
   --m-gauge-track: #0a0b0c;
   --m-meter: #2b2d33;
   --m-native-mark: saturate(0.45) brightness(1.15);

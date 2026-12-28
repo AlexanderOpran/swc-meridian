@@ -80,6 +80,7 @@
 }
 
 .game-bar .navigate {
+  flex: none;
   margin-left: auto;
   background: linear-gradient(
     color-mix(in oklab, var(--m-hull-copy) 17%, var(--m-hull)),
@@ -401,7 +402,7 @@
 
 @container (width < 894px) {
   .compact .navigate kbd,
-  .compact .captain {
+  .compact .personal {
     display: none;
   }
 

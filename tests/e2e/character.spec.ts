@@ -189,7 +189,7 @@ test('the original Character page is one press away and an unknown one stays as 
   page,
 }) => {
   await page.goto(url)
-  const toggle = page.getByRole('button', { name: 'Original page' })
+  const toggle = page.getByRole('button', { name: 'Original page', exact: true })
   await toggle.click()
   await expect(original(page)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Drop Character' })).toBeVisible()

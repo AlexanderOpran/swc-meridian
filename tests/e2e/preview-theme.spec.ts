@@ -11,7 +11,7 @@ function link(page: Page, name: string) {
 }
 
 for (const inventory of ['ships', 'items']) {
-  test(`${inventory} preview carries Daywatch through the Log and bare fixture`, async ({
+  test(`${inventory} preview carries Daywatch through the notes and bare fixture`, async ({
     page,
     context,
   }) => {
@@ -29,7 +29,7 @@ for (const inventory of ['ships', 'items']) {
     await expect(page.locator('meridian-deck')).toHaveAttribute(theme, 'daywatch')
     const [log] = await Promise.all([
       context.waitForEvent('page'),
-      button(page, 'Captain’s Log').click(),
+      button(page, 'Personal Notes').click(),
     ])
     await expect(log.locator('html')).toHaveAttribute(theme, 'daywatch')
     await closeLog(log)
@@ -91,7 +91,7 @@ test('gallery controls drive the sample states and preserve comparison across th
   await page.goto('/gallery.html?theme=unknown')
   const theme = page.getByRole('combobox', { name: 'Theme' })
   await expect(theme).toHaveValue('nightwatch')
-  const personal = page.getByRole('switch', { name: 'Personal tools' })
+  const personal = page.getByRole('switch', { name: 'Personal Notes' })
   await expect(personal).toBeDisabled()
   await expect(button(page, 'Saving…')).toBeDisabled()
   await page.getByRole('switch', { name: 'Simulate saving' }).click()

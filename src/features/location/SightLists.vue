@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import ArtCanvas from '../screens/ArtCanvas.vue'
+import OriginalWay from '../screens/OriginalWay.vue'
 import MarkMenu from './MarkMenu.vue'
 import { matching, toneOf, type SightList, type Spot } from './model'
 
@@ -143,9 +144,7 @@ function open(key: number) {
           <button v-if="group.short" class="key more" type="button" @click="open(group.key)">
             Show all {{ group.found }}
           </button>
-          <p v-if="group.unread" class="around-none">
-            {{ group.unread }} more on the original page.
-          </p>
+          <p v-if="group.unread" class="around-none">{{ group.unread }} more on <OriginalWay />.</p>
         </div>
       </div>
     </section>

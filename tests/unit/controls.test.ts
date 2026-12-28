@@ -118,7 +118,7 @@ describe('toolbar popup', () => {
     await flushPromises()
     expect(day.checked).toBe(true)
     expect(day.matches(':disabled')).toBe(false)
-    expect(panel.get('[aria-label="Personal tools"]').attributes('aria-checked')).toBe('false')
+    expect(panel.get('[aria-label="Personal Notes"]').attributes('aria-checked')).toBe('false')
     panel.unmount()
   })
 
@@ -136,7 +136,7 @@ describe('toolbar popup', () => {
     day.blur() // Simulate Chromium moving focus to the body when the fieldset is disabled.
     await flushPromises()
     expect(document.activeElement).toBe(day)
-    const tools = panel.get<HTMLButtonElement>('[aria-label="Personal tools"]').element
+    const tools = panel.get<HTMLButtonElement>('[aria-label="Personal Notes"]').element
     tools.focus()
     tools.click()
     await nextTick()
@@ -191,7 +191,7 @@ describe('toolbar popup', () => {
     const openLog = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('Unavailable'))
     const panel = mount(SettingsPanel, { props: { store, openLog } })
     const master = panel.get<HTMLButtonElement>('[role="switch"][aria-label$=" enabled"]')
-    const tools = panel.get<HTMLButtonElement>('[aria-label="Personal tools"]')
+    const tools = panel.get<HTMLButtonElement>('[aria-label="Personal Notes"]')
     const open = panel.get<HTMLButtonElement>('button.open')
     expect(master.element.disabled).toBe(true)
     await flushPromises()
@@ -209,7 +209,7 @@ describe('toolbar popup', () => {
     expect(tools.attributes('aria-checked')).toBe('true')
     await open.trigger('click')
     await flushPromises()
-    expect(panel.get('[role="alert"]').text()).toContain('open the log')
+    expect(panel.get('[role="alert"]').text()).toContain('open your notes')
     expect(open.element.disabled).toBe(false)
     panel.unmount()
   })

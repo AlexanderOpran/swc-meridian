@@ -179,7 +179,10 @@ export async function expectAlignedColumns(rows: Locator) {
   for (const row of edges) expect(row).toEqual(edges[0])
 }
 
-export async function closeLog(log: Page, action: 'Close log' | 'Discard changes' = 'Close log') {
+export async function closeLog(
+  log: Page,
+  action: 'Close notes' | 'Discard changes' = 'Close notes',
+) {
   const control = button(log, action)
   await control.focus()
   await expect(control).toBeFocused()

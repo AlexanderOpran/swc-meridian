@@ -17,8 +17,8 @@ import { kept } from './kept'
 import LedgerBoard from './ledger/LedgerBoard.vue'
 import LedgerDock from './ledger/LedgerDock.vue'
 import LedgerTools from './ledger/LedgerTools.vue'
-import { count, narrow, nothing, quays, row } from './ledger/model'
-import { facts, viewsOf, type Ship, type ShipsModel } from './model'
+import { count, narrow, nothing, quays, row, titled } from './ledger/model'
+import { factsOf, viewsOf, type Ship, type ShipsModel } from './model'
 import ShipCard from './ShipCard.vue'
 import ShipReading from './ShipReading.vue'
 
@@ -44,9 +44,9 @@ const pinned = ref<number | null>(
 
 /** Up to three ships get a full card each. A list would leave most of the page empty. */
 const few = computed(() => props.model.ships.length <= 3 && !props.model.pages.length)
-const subject = computed(() => props.model.noun.one.replace(/^./u, (first) => first.toUpperCase()))
-const views = computed(() => viewsOf(grouped.value))
-const active = computed(() => facts.filter((fact) => on.value.includes(fact.id)))
+const views = computed(() => viewsOf(grouped.value, props.model.ships))
+const facts = computed(() => factsOf(props.model.ships))
+const active = computed(() => facts.value.filter((fact) => on.value.includes(fact.id)))
 const shown = computed(() =>
   few.value ? props.model.ships : narrow(props.model.ships, active.value, query.value),
 )
@@ -292,7 +292,7 @@ watch(
       <LedgerBoard
         ref="board"
         :label="grouped ? model.title + ' by place' : model.title"
-        :subject="subject"
+        :subject="titled(model.noun.one)"
         :views="views"
         :view="view"
         :quays="berths"
@@ -327,8 +327,13 @@ watch(
       v-else
       class="vacant-harbor"
       :mark="model.title"
-      :lines="[model.empty || `No ${model.noun.many} in this list.`]"
-    />
+      :lines="[
+        model.empty || `No ${model.noun.many} in this list.`,
+        'What you own shows up here with its place and condition.',
+      ]"
+    >
+      <a v-if="model.market" class="key" :href="model.market">See what the market offers</a>
+    </EmptyView>
     <ShipReading
       v-if="reading && anchor"
       ref="panel"
@@ -337,6 +342,7 @@ watch(
       :anchor="anchor"
       :selected="checked.has(reading.key)"
       :others="picked.length - Number(checked.has(reading.key))"
+      :noun="model.noun"
       :face="face(reading.place.at(-1) ?? '')"
       @dismiss="close"
       @size="resize"

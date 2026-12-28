@@ -17,9 +17,13 @@ import {
 const props = defineProps<{ scenario: string | null }>()
 const demo = !location.pathname.includes('/native')
 const link = (path: string) => (demo ? previewLink(path) : path)
-const all = eventsFor(props.scenario)
+const mode = new URLSearchParams(location.search).get('mode') ?? 'perso'
+const combat = mode === 'combat'
+// No menu of the fixture leads here, so the bar takes the name from the title, as it does in the game.
+if (combat) document.title = '::Combat Events - Star Wars Combine::'
+const all = eventsFor(props.scenario, mode)
 const seen = `lastRead=${secondsOf(lastVisit(props.scenario))}`
-const next = link(`?view=Events&mode=perso&${seen}&min=51&max=100`)
+const next = link(`?view=Events&mode=${mode}&${seen}&min=51&max=100`)
 const period = ref(2)
 const kind = ref(0)
 const from = ref('1')
@@ -63,15 +67,21 @@ function jump(event: Event) {
 
   <div class="tableborder tableheader" style="display: flex; margin-bottom: 5px">
     <span style="flex: 1" class="clickable"
+      ><template v-if="combat"
+        ><a :href="link('?view=Events&mode=combat')"
+          ><img alt="Events" title="Events" :src="picture(36, 0)" /></a
+        ><a :href="link('?view=Reports&mode=combat')"
+          ><img alt="Reports" title="Reports" :src="picture(36, 2)" /></a></template
       ><img id="export" v-bind="{ border: 0 }" alt="Export" title="Export" :src="picture(36, 1)"
     /></span>
-    <div>Showing Personal Events (1 - 50)</div>
+    <!-- Only some lists are named here. -->
+    <div>Showing {{ combat ? '' : 'Personal ' }}Events (1 - 50)</div>
     <span style="flex: 1; text-align: right">
       <select class="ui-url-jumplist" aria-label="Period" @change="jump">
         <option
           v-for="one in periods"
           :key="one.id"
-          :value="`?dateRange=${one.id}&mode=perso&${seen}`"
+          :value="`?dateRange=${one.id}&mode=${mode}&${seen}`"
           :selected="one.id === period"
         >
           {{ one.name }}
@@ -81,7 +91,7 @@ function jump(event: Event) {
         <option
           v-for="one in [{ id: 0, name: '-- No Filter --' }, ...kinds]"
           :key="one.id"
-          :value="`?intEventType=${one.id}&mode=perso&${seen}&dateRange=${period}`"
+          :value="`?intEventType=${one.id}&mode=${mode}&${seen}&dateRange=${period}`"
           :selected="one.id === kind"
         >
           {{ one.name }}
@@ -99,7 +109,7 @@ function jump(event: Event) {
       <div class="eventtext">Event</div>
     </div>
     <div
-      v-for="([ago, name, text], index) in rows"
+      v-for="([ago, name, text, place], index) in rows"
       :key="index"
       class="eventmsg"
       :data-eventid="9400 - index"
@@ -114,6 +124,11 @@ function jump(event: Event) {
             piece.text
           }}</a><strong v-else-if="piece.strong">{{ piece.text }}</strong
           ><template v-else>{{ piece.text }}</template></template
+        >
+      </div>
+      <div v-if="place" class="eventlocation">
+        <template v-for="(spot, at) in place.split(', ')" :key="spot"
+          >{{ at ? ', ' : '' }}<a :href="link('?view=Rules')">{{ spot }}</a></template
         >
       </div>
       <div class="eventpriv"></div>

@@ -54,6 +54,16 @@ function type(event: Event, set: (value: string) => void) {
     <div class="board">
       <header class="board-head">
         <p class="board-lead"><b>{{ headline.lead }}</b> {{ headline.rest }}</p>
+        <nav v-if="model.forms.length" class="choice" aria-label="Form">
+          <a
+            v-for="form in model.forms"
+            :key="form.label"
+            class="key"
+            :href="form.href"
+            :aria-current="form.current ? 'page' : undefined"
+            >{{ form.label }}</a
+          >
+        </nav>
         <template v-for="choice in model.choices" :key="choice.name">
           <div v-if="isOpen(choice)" class="choice" role="group" :aria-label="choice.name">
             <button
@@ -100,10 +110,9 @@ function type(event: Event, set: (value: string) => void) {
                 >
                 <PhraseLine v-if="event.phrase" :event="event" />
                 <span class="event-words"
-                  ><ProseLine :line="event.words" /><small v-if="event.place" class="site">
-                    {{ event.place }}</small
-                  ></span
-                >
+                  ><ProseLine :line="event.words" /><small v-if="event.place.length" class="site"
+                    ><ProseLine :line="event.place" /></small
+                ></span>
               </li>
             </template>
           </ol>

@@ -1,18 +1,21 @@
 import type { Reading } from '../../integration/screens'
 import type { Fact as Line } from '../../adapters/swc'
 import type { Load } from '../screens/load'
-import type {
-  Cell,
-  Column,
-  Entry,
-  Fact,
-  Form,
-  Gauge,
-  GroupAction,
-  Noun,
-  Reach,
-  Step,
-  View,
+import {
+  type Cell,
+  type Column,
+  type Entry,
+  type Fact,
+  type Form,
+  type Gauge,
+  type GroupAction,
+  type Mark,
+  type Noun,
+  type Reach,
+  type Step,
+  type View,
+  article,
+  titled,
 } from './ledger/model'
 
 /** One line of the page's location block, such as “System: Name (-3, 41)”. */
@@ -25,6 +28,16 @@ export interface Spot {
   readonly map: { readonly href: string; readonly apart: boolean } | null
 }
 
+/** Someone who is responsible for it. */
+export interface Post {
+  /** In the page's own word, such as “Pilot” or “Manager”. */
+  readonly role: string
+  readonly mark: Mark
+  /** Empty when nobody is assigned, null when the page doesn't say. */
+  readonly name: string | null
+}
+
+/** A ship, or any other property: the game lists them all in the same form. */
 export interface Ship extends Entry {
   /** The ID that the page shows, with its link. */
   readonly tag: { readonly text: string; readonly href: string } | null
@@ -35,9 +48,8 @@ export interface Ship extends Entry {
   /** From near to far. */
   readonly spots: readonly Spot[]
   readonly gauges: readonly Gauge[]
-  /** Empty when nobody is assigned, null when the page doesn't say. */
-  readonly commander: string | null
-  readonly pilot: string | null
+  /** Who handles it comes before who is in charge of it. */
+  readonly posts: readonly Post[]
   /** Labelled lines of the page that have no field of their own here. */
   readonly lines: readonly Line[]
   /** The titles of the status icons, such as “Open to Crewlist”. */
@@ -63,6 +75,8 @@ export interface ShipsModel extends Reading {
   readonly selectNone: (() => void) | null
   readonly reach: Reach | null
   readonly action: GroupAction | null
+  /** The game's link to the market, for a list that is empty. Not every kind is sold there. */
+  readonly market: string
   /** Calls back when a check may have changed on the original page. */
   readonly watch: (changed: () => void) => () => void
 }
@@ -83,6 +97,7 @@ const known: Readonly<Record<string, { name: string; form: Form; alarm: (load: L
       alarm: (load) => (lost(load) ? 'Shields down' : ''),
     },
     ionic: { name: 'Ionic', form: 'cells', alarm: (load) => (lost(load) ? 'No ionic power' : '') },
+    hp: { name: 'HP', form: 'plain', alarm: (load) => (load.now < load.max ? 'Wounded' : '') },
   }
 
 /** Turns a bar of the page into a gauge. An unknown bar gets a plain one. */
@@ -104,8 +119,11 @@ export function low(gauges: readonly Gauge[]): string {
 /** Null when the page states no condition at all. */
 export function fitness({ alarms, gauges }: Ship): Cell | null {
   if (!alarms.length && !gauges.length) return null
-  return { kind: 'condition', alarms, state: low(gauges), gauges }
+  const fine = alive({ gauges }) ? 'Unharmed' : 'Sound'
+  return { kind: 'condition', alarms, state: low(gauges), fine, gauges }
 }
+
+const alive = ({ gauges }: Pick<Ship, 'gauges'>) => gauges.some(({ name }) => name === 'HP')
 
 const words = (text: string, note = ''): Cell | null =>
   text || note ? { kind: 'words', text: text || note, note: text ? note : '' } : null
@@ -127,15 +145,21 @@ const value = (name: string): Column<Ship> => ({
     return gauge ? { kind: 'gauge', ...gauge } : null
   },
 })
-const crew = (role: 'pilot' | 'commander', name: string): Column<Ship> => ({
-  name,
+const crew = ({ role, mark }: Post): Column<Ship> => ({
+  name: role,
   room: 'person',
-  mark: role,
-  read: ({ [role]: person }) =>
-    person === null ? null : { kind: 'person', name: person, vacant: `No ${role}` },
+  mark,
+  read({ posts }) {
+    const name = posts.find((post) => post.role === role)?.name ?? null
+    return name === null ? null : { kind: 'person', name, vacant: `No ${role.toLowerCase()}` }
+  },
 })
-const pilot = crew('pilot', 'Pilot')
-const commander = crew('commander', 'Commander')
+/** A labelled line that every entry has, such as an amount. */
+const stated = (label: string): Column<Ship> => ({
+  name: label,
+  room: 'spot',
+  read: ({ lines }) => words(lines.find((line) => line.label === label)?.value ?? ''),
+})
 const next: Column<Ship> = {
   name: 'Next step',
   room: 'step',
@@ -171,8 +195,42 @@ const extra = (column: Column<Ship>): Column<Ship> => ({ ...column, extra: true 
 const opens = /^open to\s+/iu
 export const opening = (mark: string) => opens.test(mark)
 
-/** Without groups no heading names the place, so the position column does. */
-export function viewsOf(grouped: boolean): readonly [View<Ship>, ...View<Ship>[]] {
+const firstOf = <T>(items: readonly T[], key: (item: T) => string): readonly T[] =>
+  Array.from(new Map(items.toReversed().map((item) => [key(item), item])).values()).toReversed()
+
+/** The roles that the list uses. Kinds differ: a ship has a pilot and a facility has an operator. */
+const rolesOf = (ships: readonly Ship[]) =>
+  firstOf(
+    ships.flatMap(({ posts }) => posts),
+    ({ role }) => role,
+  )
+
+/**
+ * The columns follow what the list holds, so a kind without bars or people gets no empty column for
+ * them. Without groups no heading names the place, so the position column does.
+ */
+export function viewsOf(
+  grouped: boolean,
+  ships: readonly Ship[],
+): readonly [View<Ship>, ...View<Ship>[]] {
+  const people = rolesOf(ships).slice(0, 2).map(crew)
+  const [first, ...others] = people
+  const bars = firstOf(
+    ships.flatMap(({ gauges }) => gauges),
+    ({ name }) => name,
+  )
+    .slice(0, 3)
+    .map(({ name }) => value(name))
+  const fit = bars.length ? [condition] : []
+  const [one, ...rest] = ships
+  /** How many different values a line has. One that is the same everywhere says little. */
+  const spread = (label: string) =>
+    new Set(ships.map(({ lines }) => lines.find((line) => line.label === label)?.value)).size
+  const shared = (one?.lines ?? [])
+    .filter(({ label }) => label && rest.every((ship) => ship.lines.some((l) => l.label === label)))
+    .toSorted((a, b) => spread(b.label) - spread(a.label))
+    .slice(0, 2 - people.length)
+    .map(({ label }) => stated(label))
   const position: Column<Ship> = {
     name: grouped ? 'Position' : 'Place',
     room: 'state',
@@ -186,42 +244,71 @@ export function viewsOf(grouped: boolean): readonly [View<Ship>, ...View<Ship>[]
     {
       id: 'overview',
       name: 'Overview',
-      columns: [condition, position, pilot, extra(commander), extra(course)],
+      columns: [
+        ...fit,
+        position,
+        ...(first ? [first] : []),
+        ...shared,
+        ...others.map(extra),
+        ...(ships.some(({ steps }) => leadStep(steps)) ? [extra(course)] : []),
+      ],
     },
-    {
-      id: 'condition',
-      name: 'Condition',
-      columns: [value('Hull'), value('Shields'), value('Ionic'), extra(position), extra(pilot)],
-    },
+    ...(bars.length
+      ? [
+          {
+            id: 'condition',
+            name: 'Condition',
+            columns: [...bars, extra(position), ...people.slice(0, 1).map(extra)],
+          },
+        ]
+      : []),
     {
       id: 'location',
       name: 'Location',
-      columns: [extra(condition), position, outer('System'), extra(outer('Sector')), next],
+      columns: [...fit.map(extra), position, outer('System'), extra(outer('Sector')), next],
     },
-    {
-      id: 'crew',
-      name: 'Crew',
-      columns: [extra(condition), extra(position), pilot, commander, open],
-    },
+    ...(people.length
+      ? [
+          {
+            id: 'crew',
+            name: people.some(({ name }) => name === 'Pilot') ? 'Crew' : 'People',
+            columns: [...fit.map(extra), extra(position), ...people, open],
+          },
+        ]
+      : []),
   ]
 }
 
-export const facts: readonly Fact<Ship>[] = [
-  {
-    id: 'damaged',
-    name: 'Damaged',
-    phrase: 'damaged',
-    icon: 'warning',
-    test: (ship) => ship.alarms.length > 0,
-  },
-  {
-    id: 'unpiloted',
-    name: 'No pilot',
-    phrase: 'without a pilot',
-    icon: 'vacant',
-    test: (ship) => ship.pilot === '',
-  },
-]
+/** The filters that make sense for the list: what is damaged, and what nobody handles. */
+export function factsOf(ships: readonly Ship[]): readonly Fact<Ship>[] {
+  const hurt = ships.some(alive) ? 'wounded' : 'damaged'
+  const [post] = rolesOf(ships)
+  const role = post?.role.toLowerCase() ?? ''
+  return [
+    ...(ships.some(({ gauges }) => gauges.length)
+      ? [
+          {
+            id: 'damaged',
+            name: titled(hurt),
+            phrase: hurt,
+            icon: 'warning' as const,
+            test: ({ alarms }: Ship) => alarms.length > 0,
+          },
+        ]
+      : []),
+    ...(post
+      ? [
+          {
+            id: 'vacant',
+            name: `No ${role}`,
+            phrase: `without ${article(role)} ${role}`,
+            icon: 'vacant' as const,
+            test: ({ posts }: Ship) => posts.find((entry) => entry.role === post.role)?.name === '',
+          },
+        ]
+      : []),
+  ]
+}
 
 const order = ['course', 'stats', 'garrison']
 

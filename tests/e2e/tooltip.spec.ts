@@ -102,32 +102,46 @@ for (const [layout, width, item, side, block] of [
     await page.mouse.move(0, 0)
     await expect(tooltip).toHaveCount(0)
 
-    await trigger.hover()
-    await expect(tooltip).toHaveAttribute('data-placement', side)
-    const original = await tooltip.elementHandle()
-    const from = await trigger.boundingBox()
-    const to = await tooltip.boundingBox()
-    if (!from || !to) throw new Error('Missing inspection trigger or preview')
-    // Cross the gap more slowly than the normal hide delay.
-    const dx = side === 'right' ? 1 : side === 'left' ? -1 : 0
-    const dy = side === 'bottom' ? 1 : side === 'top' ? -1 : 0
-    const startX = from.x + from.width / 2 + dx * (from.width / 2 - 2)
-    const startY = from.y + from.height / 2 + dy * (from.height / 2 - 2)
-    const endX = to.x + to.width / 2 - dx * (to.width / 2 - 6)
-    const endY = to.y + to.height / 2 - dy * (to.height / 2 - 6)
-    async function approach(fraction: number) {
-      await page.mouse.move(
-        startX + (endX - startX) * fraction,
-        startY + (endY - startY) * fraction,
-      )
-      await page.waitForTimeout(90)
+    // Crosses the gap in small steps, together slower than the normal hide delay. The preview allows
+    // 300 ms for each one. Only when a busy machine stalls for that long, the crossing starts over.
+    async function cross(turns: number): ReturnType<typeof tooltip.elementHandle> {
+      await trigger.hover()
+      await expect(tooltip).toHaveAttribute('data-placement', side)
+      const preview = await tooltip.elementHandle()
+      const from = await trigger.boundingBox()
+      const to = await tooltip.boundingBox()
+      if (!from || !to) throw new Error('Missing inspection trigger or preview')
+      const dx = side === 'right' ? 1 : side === 'left' ? -1 : 0
+      const dy = side === 'bottom' ? 1 : side === 'top' ? -1 : 0
+      const startX = from.x + from.width / 2 + dx * (from.width / 2 - 2)
+      const startY = from.y + from.height / 2 + dy * (from.height / 2 - 2)
+      const endX = to.x + to.width / 2 - dx * (to.width / 2 - 6)
+      const endY = to.y + to.height / 2 - dy * (to.height / 2 - 6)
+      let slowest = 0
+      let last = performance.now()
+      async function approach(fraction: number) {
+        await page.mouse.move(
+          startX + (endX - startX) * fraction,
+          startY + (endY - startY) * fraction,
+        )
+        slowest = Math.max(slowest, performance.now() - last)
+        last = performance.now()
+        await page.waitForTimeout(50)
+      }
+      await approach(0)
+      await approach(0.15)
+      await approach(0.3)
+      await approach(0.45)
+      await approach(0.6)
+      await approach(0.75)
+      await approach(0.9)
+      await approach(1)
+      if (slowest < 240 || !turns) return preview
+      await page.mouse.move(0, 0)
+      await expect(tooltip).toHaveCount(0)
+      return cross(turns - 1)
     }
-    await page.mouse.move(startX, startY)
-    await approach(0.2)
-    await approach(0.4)
-    await approach(0.6)
-    await approach(0.8)
-    await page.mouse.move(endX, endY)
+    const original = await cross(5)
     await expect(tooltip).toContainText(item)
     expect(
       await tooltip.evaluate((node, old) => node === old && node.matches(':hover'), original),

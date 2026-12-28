@@ -208,7 +208,7 @@ export function rangeLine(targets: readonly Target[]): Line | null {
   if (!stops.size) return null
   const far = Math.max(...stops.keys())
   let step = 1
-  for (let index = 1; far / step > 10; index++)
+  for (let index = 1; far / step > 15; index++)
     step = ([1, 2, 5][index % 3] ?? 1) * 10 ** Math.floor(index / 3)
   // The scale ends at the next step beyond the farthest target.
   const end = (Math.floor(far / step) + 1) * step

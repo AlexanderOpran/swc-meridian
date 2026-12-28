@@ -5,6 +5,7 @@ import { items, places, type Item } from './item-data'
 import EquipmentFixture from './EquipmentFixture.vue'
 import PreviewLinks from './PreviewLinks.vue'
 import { fixtureScreens } from './screens'
+import { holdings } from './screens/holdings-data'
 import { previewLink, previewTheme } from './theme'
 
 const params = new URLSearchParams(location.search)
@@ -38,7 +39,9 @@ const categories = [
   'Ships',
   'Vehicles',
   'Stations',
+  'Cities',
   'Facilities',
+  'Planets',
   'Items',
   'NPCs',
   'Droids',
@@ -151,7 +154,7 @@ function inventorySprite(name: string) {
 
 function count(name: string) {
   if (name === 'Items') return data.value.length
-  return name === 'Ships' ? 24 : 0
+  return name === 'Ships' ? 24 : holdings(name.replaceAll(' ', ''), scenario).list.length
 }
 
 function toggle(name: string) {

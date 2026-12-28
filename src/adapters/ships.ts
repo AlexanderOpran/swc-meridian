@@ -1,5 +1,13 @@
-import type { Check, Field, GroupAction, Noun, Reach, Step } from '../features/ships/ledger/model'
-import { gaugeOf, type Ship, type ShipsModel, type Spot } from '../features/ships/model'
+import type {
+  Check,
+  Field,
+  GroupAction,
+  Mark,
+  Noun,
+  Reach,
+  Step,
+} from '../features/ships/ledger/model'
+import { gaugeOf, type Post, type Ship, type ShipsModel, type Spot } from '../features/ships/model'
 import type { Load } from '../features/screens/load'
 import { painterOf } from '../integration/paint'
 import type { ScreenBinding } from '../integration/screens'
@@ -9,17 +17,50 @@ import { plainLink, safeDestination } from './navigation'
 import type { PageLink, PageMenu } from './page-nav'
 import { factOf, isBlank, linesOf, readMeter, readWhereabouts, type Fact } from './swc'
 
-// The game lists every kind of property in the same form. Add another kind, such as vehicles, once
-// its page is verified.
-const kinds: readonly { readonly title: string; readonly noun: Noun }[] = [
-  { title: 'Ships', noun: { one: 'ship', many: 'ships' } },
-]
-
-type Kind = (typeof kinds)[number]
+interface Kind {
+  /** As in the game's menu. */
+  readonly title: string
+  readonly noun: Noun
+  /** Roles that every entry has, even while the page leaves one out. */
+  readonly roles?: readonly string[]
+  /** The market has a category for it. */
+  readonly sold?: boolean
+}
 
 /**
- * Accepts only the player's own lists: “My Owned Ships”, “My
- * Assigned Ships” and “My Piloted Ships”.
+ * The game lists every kind of property in the same form. Ships were read with entries and
+ * Facilities without. The others follow from those two, so a row with any other layout is refused
+ * and the game's own list stays. Items have a screen of their own.
+ */
+const kinds: readonly Kind[] = [
+  {
+    title: 'Ships',
+    noun: { one: 'ship', many: 'ships' },
+    roles: ['Pilot', 'Commander'],
+    sold: true,
+  },
+  { title: 'Vehicles', noun: { one: 'vehicle', many: 'vehicles' }, sold: true },
+  { title: 'Droids', noun: { one: 'droid', many: 'droids' }, sold: true },
+  { title: 'NPCs', noun: { one: 'NPC', many: 'NPCs' } },
+  { title: 'Creatures', noun: { one: 'creature', many: 'creatures' } },
+  { title: 'Stations', noun: { one: 'station', many: 'stations' }, sold: true },
+  { title: 'Facilities', noun: { one: 'facility', many: 'facilities' }, sold: true },
+  { title: 'Cities', noun: { one: 'city', many: 'cities' }, sold: true },
+  { title: 'Planets', noun: { one: 'planet', many: 'planets' } },
+  { title: 'Raw Materials', noun: { one: 'material', many: 'materials' }, sold: true },
+]
+
+/** The posts that the game's lists name, with who handles a thing before who is in charge of it. */
+const marks: Readonly<Record<string, Mark>> = {
+  pilot: 'pilot',
+  operator: 'pilot',
+  commander: 'commander',
+  manager: 'commander',
+}
+
+/**
+ * Accepts only the player's own lists, such as “My Owned Ships”, “My Assigned Ships” and “My
+ * Piloted Ships”.
  */
 function kindOf(form: HTMLFormElement): Kind | null {
   const tabs = Array.from(
@@ -29,9 +70,7 @@ function kindOf(form: HTMLFormElement): Kind | null {
   if (!tabs.length) return null
   return (
     kinds.find(({ title }) =>
-      tabs.every((tab) =>
-        new RegExp(`^\\[?my (?:owned|assigned|piloted) ${title}\\]?$`, 'iu').test(tab),
-      ),
+      tabs.every((tab) => new RegExp(`^\\[?my \\p{L}+ ${title}\\]?$`, 'iu').test(tab)),
     ) ?? null
   )
 }
@@ -53,14 +92,19 @@ const frames: Readonly<Record<string, string>> = {
   'HULL-BAR3': 'Hull',
   'SHIELD-BAR3': 'Shields',
   'IONIC-BAR3': 'Ionic',
+  'HP-BAR3': 'HP',
 }
 
 function readGauges(cell: Element) {
-  const bars = Array.from(
-    cell.querySelectorAll('hull-bar3, shield-bar3, ionic-bar3, coloured-status-bar3'),
-  ).filter((bar) => !bar.parentElement?.closest('hull-bar3, shield-bar3, ionic-bar3'))
+  const named = Object.keys(frames).join(', ')
+  const bars = Array.from(cell.querySelectorAll(named + ', coloured-status-bar3')).filter(
+    (bar) => !bar.parentElement?.closest(named),
+  )
   return bars.flatMap((bar) => {
-    const name = frames[bar.tagName] ?? bar.getAttribute('icon-title')?.trim() ?? ''
+    const name =
+      frames[bar.tagName] ??
+      (bar.getAttribute('icon-title') || bar.getAttribute('tooltip-prefix'))?.trim() ??
+      ''
     const load = readLoad(bar)
     return name && load ? [gaugeOf(name, load)] : []
   })
@@ -154,6 +198,7 @@ function readShip(
   row: HTMLTableRowElement,
   added: readonly HTMLTableRowElement[],
   key: (id: string) => number,
+  roles: readonly string[],
 ): Ship | null {
   const cells = cellsOf(row)
   const { id, name: known = '', typename = '' } = row.dataset
@@ -166,9 +211,12 @@ function readShip(
   if (!name) return null
 
   const facts = new Map<string, Fact>()
+  const said: string[] = []
   for (const line of linesOf(details)) {
+    if (line === written || /^ID\s*#/iu.test(line)) continue
     const fact = factOf(line)
-    if (fact.label && line !== written) facts.set(fact.label.toLowerCase(), fact)
+    if (fact.label) facts.set(fact.label.toLowerCase(), fact)
+    else said.push(line)
   }
   const editing = !!details.querySelector(editor)
   const person = (role: string) => {
@@ -176,24 +224,27 @@ function readShip(
     if (!fact || (editing && !fact.value)) return null
     return isBlank(fact.value) ? '' : fact.value
   }
-  const commander = person('commander')
-  const pilot = person('pilot')
+  const posts = Object.entries(marks).flatMap(([key, mark]): Post[] => {
+    const role = facts.get(key)?.label ?? roles.find((known) => known.toLowerCase() === key)
+    return role ? [{ role, mark, name: person(key) }] : []
+  })
   const info = facts.get('info')?.value ?? ''
   const where = readPlace(cells.location)
   const gauges = readGauges(cells.status)
-  const marks = Array.from(icons.querySelectorAll('img'))
+  const signs = Array.from(icons.querySelectorAll('img'))
     .filter((icon) => !icon.closest('a, button'))
     .flatMap((icon) => icon.title.trim() || icon.alt.trim() || [])
-  if (details.querySelector('.protected-asset-font')) marks.push('Protected')
+  if (details.querySelector('.protected-asset-font')) signs.push('Protected')
   const warnings = Array.from(row.querySelectorAll('.warning'), wordsOf)
-  const notes = [cells.status, ...added].flatMap(linesOf).map((text) => ({
+  const notes = [...said, ...[cells.status, ...added].flatMap(linesOf)].map((text) => ({
     text,
     warning: warnings.some((warning) => warning.includes(text)),
   }))
   const lines = [
     ...where.lines,
     ...Array.from(facts.values()).filter(
-      ({ label, value }) => !/^(?:info|commander|pilot)$/iu.test(label) && !isBlank(value),
+      ({ label, value }) =>
+        label.toLowerCase() !== 'info' && !(label.toLowerCase() in marks) && !isBlank(value),
     ),
   ]
   const tag = details.querySelector<HTMLAnchorElement>(':scope > a[href]')
@@ -217,29 +268,27 @@ function readShip(
     check: checkOf(cells.select.querySelector('input')),
     gauges,
     alarms: gauges.map(({ alarm }) => alarm).filter(Boolean),
-    commander,
-    pilot,
+    posts,
     lines,
-    marks,
+    marks: signs,
     notes,
     steps,
     more:
       steps.length < offered.length ||
       added.some((extra) => !!extra.querySelector(`a, button, ${editor}`)),
     words: [
-      commander,
-      pilot,
+      ...posts.map((post) => post.name),
       info,
       tag && wordsOf(tag),
-      ...marks,
+      ...signs,
       ...notes.map(({ text }) => text),
       ...lines.map(({ label, value }) => `${label} ${value}`),
     ].join('\n'),
   }
 }
 
-/** Reads all ships of the list. Null when one row has an unknown layout. */
-function readRows(table: HTMLTableElement, key: (id: string) => number) {
+/** Reads all entries of the list. Null when one row has an unknown layout. */
+function readRows(table: HTMLTableElement, key: (id: string) => number, roles: readonly string[]) {
   const ships: Ship[] = []
   const said = { empty: '', filter: '' }
   for (const body of table.tBodies) {
@@ -247,7 +296,7 @@ function readRows(table: HTMLTableElement, key: (id: string) => number) {
     if (!row) continue
     if (row.matches('.inventory_entity_row')) {
       // A hidden ship could be checked and take part in an action unseen, so the list is refused.
-      const ship = concealed(row, table) ? null : readShip(row, added, key)
+      const ship = concealed(row, table) ? null : readShip(row, added, key, roles)
       if (!ship) return null
       ships.push(ship)
       continue
@@ -437,6 +486,7 @@ function menusOf(tools: InventoryTools, form: HTMLFormElement): PageMenu[] {
   const kept = [
     ...tools.panels.map(({ label, press }) => ({ ...link(label, ''), press })),
     ...(tools.tags ? [link('Manage Tags', tools.tags)] : []),
+    ...tools.links.map(({ label, href }) => link(label, href)),
     ...(mark && plainLink(mark) ? [link('Bookmark', mark.href, false, mark.title.trim())] : []),
   ]
   return [
@@ -449,9 +499,17 @@ function menusOf(tools: InventoryTools, form: HTMLFormElement): PageMenu[] {
   ].filter(({ links }) => links.length)
 }
 
+/** The game's own menu entry. An empty list leads there, because most things are bought. */
+function marketOf(page: Document): string {
+  const link = Array.from(
+    page.querySelectorAll<HTMLAnchorElement>('.menucontentarea a[href]'),
+  ).find((candidate) => wordsOf(candidate) === 'Market')
+  return link && plainLink(link) ? link.href : ''
+}
+
 /**
- * Reads the player's own ship lists. Refuses other people's
- * lists, an unknown row and a hidden ship.
+ * Reads the player's own lists of ships and other property. Refuses other people's lists, an
+ * unknown row and a hidden entry.
  */
 export function bindShips(column: HTMLElement): ScreenBinding | null {
   const forms = column.querySelectorAll<HTMLFormElement>('div.inventory > form#inventory-form')
@@ -482,7 +540,10 @@ export function bindShips(column: HTMLElement): ScreenBinding | null {
     const tables = form.querySelectorAll<HTMLTableElement>(':scope > table.inventory_list_table')
     const tools = readInventoryTools(form)
     const [table] = tables
-    const rows = table && tables.length === 1 && !concealed(table) ? readRows(table, key) : null
+    const rows =
+      table && tables.length === 1 && !concealed(table)
+        ? readRows(table, key, kind.roles ?? [])
+        : null
     if (!rows || !tools) return null
     const none = tools.choices.find(({ label }) => /^none$/iu.test(label))
     return {
@@ -498,6 +559,7 @@ export function bindShips(column: HTMLElement): ScreenBinding | null {
       selectNone: none ? none.choose : null,
       reach: readReach(form),
       action: readAction(form),
+      market: kind.sold && !rows.ships.length ? marketOf(form.ownerDocument) : '',
       watch,
     }
   }

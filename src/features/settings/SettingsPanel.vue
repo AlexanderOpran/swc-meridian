@@ -120,8 +120,8 @@ async function launch() {
         @toggle="toggle('redesign')"
       />
       <PreferenceSwitch
-        label="Personal tools"
-        hint="Private notes, kept on this device."
+        label="Personal Notes"
+        hint="Private, kept on this device."
         :checked="view.tools"
         :disabled="pending || !view.enabled"
         @toggle="toggle('tools')"
@@ -133,10 +133,10 @@ async function launch() {
       :disabled="pending || !view.enabled || !view.tools || opening"
       @click="launch"
     >
-      <StationMark class="lit" label="Log" /> Open Captain’s Log
+      <StationMark class="lit" label="Notes" /> Open Personal Notes
       <UiIcon name="external" :size="16" />
     </button>
-    <p v-if="failed" class="error" role="alert">Couldn’t open the log. Try again.</p>
+    <p v-if="failed" class="error" role="alert">Couldn’t open your notes. Try again.</p>
   </main>
 </template>
 

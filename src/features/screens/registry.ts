@@ -6,6 +6,7 @@ import { ground } from '../ground/screen'
 import { location } from '../location/screen'
 import { market } from '../market/screen'
 import { messages } from '../messages/screen'
+import { npcs } from '../npcs/screen'
 import { party } from '../party/screen'
 import { production } from '../production/screen'
 import { ships } from '../ships/screen'
@@ -20,6 +21,7 @@ export const screens: readonly ScreenDefinition[] = [
   cockpit,
   character,
   party,
+  npcs,
   messages,
   market,
   weapons,

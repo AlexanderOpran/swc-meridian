@@ -21,7 +21,7 @@ defineProps<{
   </template>
   <LedgerGauge v-else-if="cell.kind === 'gauge'" :gauge="cell" />
   <template v-else-if="cell.kind === 'condition'">
-    <span v-if="!cell.alarms.length" class="cell-text is-quiet">{{ cell.state || 'Sound' }}</span>
+    <span v-if="!cell.alarms.length" class="cell-text is-quiet">{{ cell.state || cell.fine }}</span>
     <!-- One line for each fault, so that none is cut. -->
     <span v-for="(alarm, index) in cell.alarms" :key="alarm" class="cell-text is-alarm fault">
       <LedgerMark v-if="!index" name="warning" :size="15" />{{ alarm
@@ -29,7 +29,7 @@ defineProps<{
         >+{{ cell.alarms.length - 1 }}</span
       ></span
     >
-    <!-- Three full gauges would only repeat “Sound”. -->
+    <!-- Full gauges would only repeat the word. -->
     <span v-if="cell.alarms.length || cell.state" class="trio">
       <LedgerGauge v-for="gauge in cell.gauges" :key="gauge.name" :gauge="gauge" bare />
     </span>

@@ -137,11 +137,11 @@ onBeforeUnmount(() => props.controller.cover(0))
         v-if="tools"
         type="button"
         class="quiet"
-        aria-label="Open Captain’s Log"
+        aria-label="Open Personal Notes"
         :aria-busy="opening"
         @click="$emit('log', $event)"
       >
-        <UiIcon name="log" :size="17" /> <span>Open Captain’s Log</span>
+        <UiIcon name="log" :size="17" /> <span>Open Personal Notes</span>
       </button>
       <button
         class="icon-button return-to-list"

@@ -7,6 +7,8 @@ const props = defineProps<{ ship: Ship; face: number; size?: number }>()
 const title = computed(() => props.ship.place.at(-1) ?? '')
 /** The spot that the heading already names. Its line shows only the coordinates. */
 const lead = computed(() => props.ship.spots.find(({ name }) => name && name === title.value))
+/** Without coordinates nothing is left for its line, so its label follows the heading. */
+const lines = computed(() => props.ship.spots.filter((spot) => spot !== lead.value || spot.at))
 </script>
 
 <template>
@@ -20,9 +22,10 @@ const lead = computed(() => props.ship.spots.find(({ name }) => name && name ===
         rel="noopener"
         :title="`Show ${title} on the galaxy map`"
         >{{ title }}</a><template v-else>{{ title || 'Place not stated' }}</template>
+      <small v-if="lead && !lead.at"> {{ lead.label }}</small>
     </p>
     <dl class="where-spots">
-      <div v-for="spot in ship.spots" :key="spot.label + spot.name">
+      <div v-for="spot in lines" :key="spot.label + spot.name">
         <dt>{{ spot.label }}</dt>
         <dd v-if="spot !== lead && spot.name">
           <a

@@ -16,7 +16,7 @@ Star Wars Combine players managing equipment and ships during long sessions. A p
 
 ## Product Purpose
 
-Give the player a dependable way to answer “Where am I?”, “Which assets will this affect?” and “What changed?”. Success means they can recognize their current activity, find nearby equipment or owned assets, inspect one object while keeping a different set checked, and return from the Captain’s Log with their place, selection and unsaved form values intact.
+Give the player a dependable way to answer “Where am I?”, “Which assets will this affect?” and “What changed?”. Success means they can recognize their current activity, find nearby equipment or owned assets, inspect one object while keeping a different set checked, and return from Personal Notes with their place, selection and unsaved form values intact.
 
 ## Positioning
 
@@ -31,7 +31,7 @@ Players use a desktop browser, compact windows, touch or a keyboard. At narrow w
 - Share the bridge across activities. A player on Equipment needs Room Travel and Party at hand. A player managing assets needs the other inventories. Show only destinations present in the game. Keep alerts and account controls in their original places.
 - Keep links, forms, costs, confirmations, disabled states and server responses connected to the original game. Distinguish the inspected object from every object checked for a game action.
 - Create, edit, find, delete and export local notes. Only an extension page may display real note text. Labels are manual until a non-sensitive, stable identifier is verified.
-- Keep the master switch, visual changes and personal tools independently reversible. Leave ambiguous markup usable and unchanged.
+- Keep the master switch, visual changes and Personal Notes independently reversible. Leave ambiguous markup usable and unchanged.
 - No automation, additional game requests, telemetry, traffic changes, account collection or API access. Preserve meaningful game artwork and status conventions.
 
 ## Brand Commitments

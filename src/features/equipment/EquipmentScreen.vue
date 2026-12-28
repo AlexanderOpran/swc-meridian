@@ -95,7 +95,9 @@ const burdens = computed(() => {
   return [
     { label: 'Weight', unit: 'kg' as const, load: weight, by: change.weight },
     { label: 'Volume', unit: 'm³' as const, load: volume, by: change.volume },
-  ].flatMap(({ load, ...rest }) => (load ? [{ ...rest, load, note: strain(load, rest.unit) }] : []))
+  ].flatMap(({ load, ...rest }) =>
+    load ? [{ ...rest, load, note: strain(load, rest.unit, rest.by) }] : [],
+  )
 })
 const said = computed(() => (held.value ? `${held.value.name} in hand` : word.value?.text))
 

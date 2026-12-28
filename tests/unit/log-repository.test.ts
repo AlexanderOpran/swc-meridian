@@ -16,7 +16,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('Captain’s Log', () => {
+describe('Personal Notes', () => {
   it('restores, edits and removes notes across editors without syncing their text', async () => {
     const first = createLogRepository()
     const second = createLogRepository()

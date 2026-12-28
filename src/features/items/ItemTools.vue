@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { InventoryTools, ToolPanel } from '../../adapters/inventory-tools'
 import UiIcon from '../../ui/UiIcon.vue'
 import type { IconName } from '../../ui/icons'
@@ -21,11 +21,28 @@ const keys = computed(() =>
     (name) => props.kit.panels.find(({ label }) => label === name) ?? ([] as ToolPanel[]),
   ),
 )
+/** The panels that are open. The game can close them as well. */
+const open = ref<Readonly<Record<string, boolean>>>({})
+watch(
+  keys,
+  (panels, _, onCleanup) => {
+    const stops = panels.map(({ label, follow }) =>
+      follow((now) => {
+        open.value = { ...open.value, [label]: now }
+      }),
+    )
+    onCleanup(() => {
+      for (const stop of stops) stop()
+    })
+  },
+  { immediate: true },
+)
 const more = computed<ToolEntry[]>(() => [
   ...props.kit.views
     .filter(({ current }) => !current)
     .map(({ label, href }) => ({ label: `${label} view`, href })),
   ...(props.kit.tags ? [{ label: 'Manage tags', href: props.kit.tags }] : []),
+  ...props.kit.links.map(({ label, href }) => ({ label, href })),
   ...props.kit.panels
     .filter((panel) => !keys.value.includes(panel))
     .map(({ label, press }) => ({ label, press })),
@@ -54,6 +71,7 @@ const choices = computed(() =>
         type="button"
         class="key"
         :aria-pressed="tool.label === 'Filter' && filter ? 'true' : undefined"
+        :aria-expanded="open[tool.label] ?? false"
         @click="tool.press"
       >
         <UiIcon v-if="icons[tool.label]" :name="icons[tool.label] ?? 'filter'" :size="17" />

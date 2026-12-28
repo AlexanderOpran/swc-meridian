@@ -146,6 +146,15 @@ test('a narrow window shows the list or the letter and keeps the place', async (
   expect(await page.evaluate(() => scrollY)).toBe(top)
 })
 
+test('Combat Events links to its reports and to the places of a fight', async ({ page }) => {
+  await page.goto(events + '&mode=combat')
+  await expect(original(page)).toBeHidden()
+  const forms = page.locator('meridian-screen').getByRole('navigation', { name: 'Form' })
+  await expect(forms.getByRole('link', { name: 'Events' })).toHaveAttribute('aria-current', 'page')
+  await expect(forms.getByRole('link', { name: 'Reports' })).toHaveAttribute('href', /mode=combat/)
+  await audit(page, 'meridian-screen')
+})
+
 test('Events tells what is new and never changes the words of the game', async ({ page }) => {
   await page.goto(events)
   const lists = page.getByRole('navigation', { name: 'Event lists' })

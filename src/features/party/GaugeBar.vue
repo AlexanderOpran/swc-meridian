@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { toneOf } from '../location/model'
 import type { Gauge } from './model'
 
 const props = defineProps<{ gauge: Gauge }>()
@@ -9,9 +10,9 @@ const words = computed(
 </script>
 
 <template>
-  <!-- Its color fades from good to bad with the value, like the bar on the page. -->
   <span
     class="gauge"
+    :class="toneOf(gauge.label, gauge.meter.percent)"
     role="meter"
     :aria-label="gauge.label || 'Bar'"
     aria-valuemin="0"

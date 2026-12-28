@@ -19,7 +19,6 @@
   border-color: var(--m-hull-line);
   color: var(--m-hull-copy);
   font-family: var(--m-font);
-  font-variant-numeric: tabular-nums;
 }
 
 [data-meridian-shell] .header_topmenu > :where(ul) > :where(li) > a {

@@ -4,8 +4,33 @@
   box-shadow: var(--m-key-down);
 }
 
-/* In the rail the light moves to the pressed station at once. */
+/* In the rail the light moves to the next station. It is a layer below all stations, so that it can
+   glide there from the current one. */
 .stations a[data-meridian-going][href] {
+  color: var(--m-hull-on);
+  background: transparent;
+  box-shadow: none;
+}
+
+.destinations:has(a[data-meridian-going]) {
+  isolation: isolate;
+}
+
+.stations a[data-meridian-going]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--m-hull-key);
+  box-shadow:
+    var(--m-press),
+    inset 0 0 0 1px color-mix(in srgb, var(--m-hull-ring) 30%, transparent);
+}
+
+/* The narrow bar has no room for a glide, so there the light just changes its place. */
+.compact-quick a[data-meridian-going][href] {
   color: var(--m-hull-on);
   background: var(--m-hull-key);
   box-shadow:
@@ -13,7 +38,8 @@
     inset 0 0 0 1px color-mix(in srgb, var(--m-hull-ring) 30%, transparent);
 }
 
-.destinations:has(a[data-meridian-going]) a[aria-current]:not([data-meridian-going]) {
+:is(.destinations, .compact-quick):has(a[data-meridian-going])
+  a[aria-current]:not([data-meridian-going]) {
   color: var(--m-hull-copy);
   background: transparent;
   box-shadow: none;
@@ -23,7 +49,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(a, button)[data-meridian-going]:not(.stations a) {
+  :is(a, button)[data-meridian-going]:not(.stations a, .compact-quick a) {
     animation: meridian-going 620ms 320ms ease-in-out infinite alternate;
   }
 }
@@ -32,4 +58,9 @@
   to {
     opacity: 0.74;
   }
+}
+
+/* Its copy is on the way to the next page. */
+canvas[data-meridian-carried] {
+  visibility: hidden;
 }

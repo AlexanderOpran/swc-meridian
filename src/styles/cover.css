@@ -7,6 +7,16 @@ html[data-meridian-cover] > body {
   animation: meridian-uncover 1ms 3s both !important;
 }
 
+html[data-meridian-cover] > meridian-stage[data-meridian-owned] {
+  animation: meridian-give-way 1ms 3s both;
+}
+
+@keyframes meridian-give-way {
+  to {
+    visibility: hidden;
+  }
+}
+
 @keyframes meridian-uncover {
   from {
     opacity: 0;

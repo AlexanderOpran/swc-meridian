@@ -2,7 +2,14 @@ import { createApp, markRaw } from 'vue'
 import { includeStudies } from '../build-mode'
 import { readFleetStudy } from './fleet-study'
 import { detectItems } from '../adapters/items'
-import { acceptsFrame, detectFrame, type PageScope } from '../adapters/game-shell'
+import {
+  acceptsFrame,
+  detectFrame,
+  readDestinations,
+  type GameFrame,
+  type PageScope,
+} from '../adapters/game-shell'
+import { slot } from '../features/shell/directory'
 import type { Choice, Preferences } from '../settings/model'
 import GameDeck from './GameDeck.vue'
 import { Changes, createSurface, discardCopies, holdView, startStill, type Surface } from './dom'
@@ -10,7 +17,9 @@ import type { InventoryController } from './inventory'
 import { enhanceItems, type ItemsController } from './items'
 import { awaitScreen, findScreen, mountScreen, type ScreenController } from './screens'
 import { enhanceFrame, type ShellController } from './shell'
-import { watchLeaving } from './page-change'
+import { watchLeaving, type Departure } from './page-change'
+import { keepShape, sketch } from './shape'
+import { gatherPictures } from './paint'
 import { needsRebuild } from './structure'
 import { wearTypeface } from './typeface'
 import nativeCss from '../styles/native.css?inline'
@@ -29,6 +38,25 @@ export interface Panels {
   screen: HTMLElement | null
 }
 
+/** After the animations of the first moment, and before most players press the next link. */
+const settled = 450
+
+function setOut({ pages, going }: ShellController, { header, column }: GameFrame): Departure {
+  return {
+    find(address) {
+      const known = pages()
+      const next = known.find(({ href }) => href === address)
+      const here = known.find(({ current }) => current)
+      return next && { place: slot(next), from: here ? slot(here) : 0 }
+    },
+    head(address) {
+      going.value = address
+    },
+    bar: header.querySelector('meridian-bridge'),
+    column,
+  }
+}
+
 /**
  * Finds out what page this is, builds Meridian's interface on it and returns a function that takes
  * everything away again. One Vue app fills all shadow roots through teleports.
@@ -45,6 +73,13 @@ export function connectPage(
   let stop: (() => void) | undefined
   let activeTable: HTMLTableElement | undefined
   let fleetExample = false
+  // Also in native.css, but every rebuild replaces that. The browser drops the crossfade if the rule
+  // is missing for only a moment.
+  const crossfade = document.createElement('style')
+  crossfade.dataset.meridianOwned = ''
+  crossfade.textContent = '@view-transition { navigation: auto; }'
+  let departure: Departure | null = null
+  let noting: ReturnType<typeof setTimeout> | undefined
   const observer = new MutationObserver((records) => {
     let known: boolean | undefined
     const readable = () => (known ??= !!detectItems(document))
@@ -56,9 +91,22 @@ export function connectPage(
     }
   })
 
+  /** Remembers the shape of the finished page for the skeleton of the next visit. */
+  function note(address: string, column: HTMLElement) {
+    clearTimeout(noting)
+    noting = setTimeout(() => {
+      // Scrolled down or in a hidden tab, it isn't what the next visit starts with.
+      if (window.scrollY || document.hidden || !column.isConnected) return
+      keepShape(new URL(address), sketch(column)).catch(() => undefined)
+    }, settled)
+  }
+
   function rebuild() {
     observer.disconnect()
+    departure = null
     const settle = holdView()
+    if (!crossfade.isConnected && settings.enabled && settings.redesign)
+      document.head.append(crossfade)
     stop?.()
     activeTable = undefined
     fleetExample = false
@@ -97,6 +145,11 @@ export function connectPage(
       fleetExample = checkFleet
       const study = checkFleet ? readFleetStudy(document) : null
       if (!study && !personal && !frame) return
+      // Read before the first change. After it, every question about visibility makes the browser
+      // lay out the whole page again.
+      const dressed = settings.redesign ? frame : null
+      const destinations = dressed ? readDestinations(dressed, scope, !!personal) : []
+      const found = dressed && !personal ? findScreen(dressed.column) : null
       const addStyle = (css: string) => {
         const style = changes.own(document.createElement('style'))
         style.textContent = css
@@ -131,10 +184,10 @@ export function connectPage(
             !!personal,
             changes.own(bridge.host),
             changes.own(spine.host),
+            destinations,
           )
           panels.bridge = bridge.container
           if (!personal) {
-            const found = findScreen(frame.column)
             if (found) {
               // Only the Character page says it, so it is remembered for the others.
               const said = found.first.figure
@@ -184,14 +237,21 @@ export function connectPage(
         standalone: !study?.hasNavigation,
         openLog,
       })
+      gatherPictures()
       app.mount(surface.container)
       unmount = () => app.unmount()
       if (panels.bridge?.querySelector('.game-bar')) shell?.ready()
+      if (frame && shell) {
+        departure = setOut(shell, frame)
+        const here = shell.pages().find(({ current }) => current)
+        if (here) note(here.href, frame.column)
+      }
     } catch {
       stop()
       activeTable = undefined
       console.warn('Meridian restored the original page after an integration error.')
     } finally {
+      if (!unmount) crossfade.remove()
       settle()
       observer.observe(document.body, {
         childList: true,
@@ -227,9 +287,12 @@ export function connectPage(
     }
   }
   rebuild()
-  const stopWatching = settings.enabled && settings.redesign ? watchLeaving() : undefined
+  const stopWatching =
+    settings.enabled && settings.redesign ? watchLeaving(() => departure) : undefined
   return () => {
     stopWatching?.()
+    clearTimeout(noting)
+    crossfade.remove()
     observer.disconnect()
     const settle = holdView()
     stop?.()

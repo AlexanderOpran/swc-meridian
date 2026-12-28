@@ -562,7 +562,12 @@ Motion answers three questions: what did I touch, what did it change, where did 
 - **Touch.** Light arrives with the pointer in the same frame and fades in 160ms.
 - **Change.** A check sends one band of light through its plate and its token. When the game changes a fact, that line fills with light and lets it go, and the token of the item answers with it. Rows that differ in a comparison light up once.
 - **Place.** Panels are uncovered from the edge they belong to, opaque from the first frame, in 150 to 240ms. The bearing closes on an item when it is pinned. A return lands on the named item and marks it for a moment.
-- **Page.** A press lights its key at once, and a thin line at the top runs while the server works. The previous page stays until the next one is complete, then the new one fades in over it in 130ms. Rail and bar don't move. A page arrives finished: nothing on it animates until the player does something.
+- **Page.** The game loads a new page for every press, and Meridian makes that feel like one place. Rail and bar never move.
+  - With the press, the light on the rail glides to the next station, the title changes and the screen that the player leaves steps back.
+  - After 180ms a skeleton of the next screen takes its place: the same boxes and lines as on the last visit, never a word or a number from it. A page that was never open gets a plain one. A picture that is on both screens moves to its new place.
+  - When the answer is here, the real screen fades in exactly over its skeleton. After a quick answer there is no skeleton: the old screen gives way to the empty ground and the new one appears on it. Two screens are never read on top of each other.
+  - After an action such as Attack the page stays as it is until the game answers, because the answer may be a question.
+  - A page arrives finished: nothing on it animates until the player does something.
 - **Reward.** Only an act that matters gets more: a level that lights its lamp, a bid whose stub tears off, a jump that stretches the stars. The longest is 900ms, and none of it delays the next press.
 
 Leaving is instant on purpose, so a closing panel never stands in the way. All motion can be interrupted, and nothing moves at rest. With reduced motion the final marks and messages appear at once.

@@ -12,7 +12,7 @@ export interface ToolPanel {
   readonly label: string
   /** Opens the panel on the game's page, or closes it again. */
   readonly press: () => void
-  /** Reports whether the panel is open, at once and after each change, until it is stopped. */
+  /** Reports whether the panel is open, before the next picture and after each change. */
   readonly follow: (report: (open: boolean) => void) => () => void
 }
 
@@ -56,8 +56,12 @@ function followPanel(target: string, report: (open: boolean) => void): () => voi
   const tell = () => report(panel.isConnected && !concealed(panel))
   const observer = new MutationObserver(tell)
   observer.observe(panel, { attributeFilter: ['class', 'style', 'hidden'] })
-  tell()
-  return () => observer.disconnect()
+  // The answer needs the layout of the page. In the next frame the browser has to work it out anyway.
+  const first = requestAnimationFrame(tell)
+  return () => {
+    cancelAnimationFrame(first)
+    observer.disconnect()
+  }
 }
 
 /**

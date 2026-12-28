@@ -8,6 +8,7 @@ import {
   type GameFrame,
   type PageScope,
 } from '../adapters/game-shell'
+import { withNearbyPages } from '../adapters/nearby-pages'
 import { slot, type Destination } from '../features/shell/directory'
 import { station } from '../features/shell/stations'
 import { drawGlyph } from './draw'
@@ -16,6 +17,10 @@ import { arrangeDock } from './dock'
 
 export interface ShellController {
   links: ShallowRef<Destination[]>
+  /** The links and the pages near this one, as Navigate shows them. */
+  pages: () => Destination[]
+  /** Address of the page that the player is on the way to. Empty at rest. */
+  going: ShallowRef<string>
   strip: ShallowRef<GameStrip | null>
   dock: ReturnType<typeof arrangeDock>
   ready: () => void
@@ -112,8 +117,10 @@ export function enhanceFrame(
   ownedItems: boolean,
   bridge: HTMLElement,
   spine: HTMLElement,
+  found = readDestinations(frame, scope, ownedItems),
 ): ShellController {
   const links = shallowRef<Destination[]>([])
+  const going = shallowRef('')
   const strip = shallowRef<GameStrip | null>(null)
   watchStrip(frame, changes, strip)
   let sources: HTMLAnchorElement[] = []
@@ -124,8 +131,7 @@ export function enhanceFrame(
   const dock = arrangeDock(frame, bridge, changes, spine)
   const tab = openTab(frame)
   if (tab) changes.mark(tab, 'current')
-  function refresh() {
-    const next = readDestinations(frame, scope, ownedItems)
+  function refresh(next = readDestinations(frame, scope, ownedItems)) {
     const previous = links.value
     const changed =
       previous.length !== next.length ||
@@ -213,7 +219,7 @@ export function enhanceFrame(
     characterData: true,
     subtree: true,
   }
-  refresh()
+  refresh(found)
   readCounts()
   observer.observe(frame.rail, options)
   const menu = frame.header.querySelector(':scope > .header_topmenu')
@@ -228,5 +234,12 @@ export function enhanceFrame(
     },
     { once: true },
   )
-  return { links, strip, dock, ready: () => watchScenery(frame, changes) }
+  return {
+    links,
+    pages: () => withNearbyPages(links.value, document),
+    going,
+    strip,
+    dock,
+    ready: () => watchScenery(frame, changes),
+  }
 }

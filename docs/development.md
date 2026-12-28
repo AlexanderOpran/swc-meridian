@@ -70,7 +70,15 @@ The [release workflow](../.github/workflows/release.yml) runs all checks again, 
 
 ## How a page appears
 
-The content script starts before the browser has painted anything. It covers the game's page, reads the settings, waits until the page is complete and then draws the screen. Meanwhile the browser keeps showing the previous page, so the player sees one change instead of three. A page that takes longer than 0.7 seconds shows an empty frame with the rail and the bar in place. If anything goes wrong, the cover removes itself after three seconds. The code is in [`page-change.ts`](../src/integration/page-change.ts).
+The content script starts before the browser has painted anything. It covers the game's page, reads the settings, waits until the page is complete and then draws the screen. Meanwhile the browser keeps showing the previous page, so the player sees one change instead of three. If anything goes wrong, the cover removes itself after three seconds. The code is in [`page-change.ts`](../src/integration/page-change.ts).
+
+The wait plays on the page that the player leaves. It is never replaced by a script: the browser loads the next page as always, and Meridian only watches it do so. Three files share the work:
+
+- [`shape.ts`](../src/integration/shape.ts) notes the outline of a finished screen: place, size, corner and tone of every box and line of text. It keeps no words. The note lives in the session storage of the extension until the browser closes.
+- [`stage.ts`](../src/integration/stage.ts) draws such a note as a skeleton, on the page being left and, if the next page needs longer, on that one too. It also moves the pictures that both screens share.
+- `page-change.ts` decides when. Only an ordinary link to a page of the game's menus gets a skeleton. A form, a reload or any other link may be an action, so the page stays as it is.
+
+A new screen needs nothing for this. Its skeleton comes from its own first visit.
 
 ## Add a screen
 

@@ -7,7 +7,7 @@ import { inactive, type Preferences } from '../settings/model'
 
 export default defineBackground(() => {
   // Only extension pages may read local storage, where the notes are. Content scripts may also
-  // read session storage, which holds nothing but a copy of the settings.
+  // read session storage, which holds a copy of the settings and the skeletons of visited pages.
   const ready = Promise.all([
     browser.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }),
     browser.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' }),

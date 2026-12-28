@@ -2,6 +2,13 @@
 
 What is new for players, newest version first. Each release on GitHub shows its part of this file.
 
+## 0.2.0
+
+- **Pages change without a jump.** The light on the rail glides with your press, a skeleton of the next screen holds its place while the server works, and the real one fades in right over it.
+- **The game's old page no longer flashes** before a screen appears.
+- **Pictures travel along.** A ship or an item that is on both pages moves to its new place.
+- **Items opens about a quarter faster**, and Party, Market, Equipment, Character and Ships gain a little too.
+
 ## 0.1.0
 
 The first version that you can download.

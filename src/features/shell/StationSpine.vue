@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { brand } from '../../brand'
 import CrestMark from '../../ui/CrestMark.vue'
 import { railLinks, type Destination } from './directory'
@@ -9,13 +9,15 @@ import { withNearbyPages } from '../../adapters/nearby-pages'
 
 const props = defineProps<{
   links: Destination[]
+  /** Address of the page that the player is on the way to. */
+  going?: string
   menuFirst: boolean
   tools: boolean
   opening: boolean
 }>()
 defineEmits<{ menu: []; log: [event: MouseEvent] }>()
 const pages = computed(() => withNearbyPages(props.links, document))
-const sets = computed(() => railLinks(pages.value))
+const sets = computed(() => railLinks(pages.value, props.going))
 const keys = computed(() => quickKeys(pages.value))
 const spine = useTemplateRef<HTMLElement>('spine')
 const numbered = useQuickKeys((index) =>
@@ -23,6 +25,26 @@ const numbered = useQuickKeys((index) =>
   spine.value?.checkVisibility()
     ? spine.value.querySelectorAll<HTMLElement>('.destinations a')[index]
     : undefined,
+)
+
+// The light of the rail glides from this station to the next one.
+watch(
+  () => props.going,
+  () => {
+    const from = spine.value?.querySelector('a[aria-current]')
+    const to = spine.value?.querySelector('a[data-meridian-going]')
+    if (!from || !to || from === to) return
+    if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return
+    const way = from.getBoundingClientRect().top - to.getBoundingClientRect().top
+    const glide = to.animate([{ transform: `translateY(${way}px)` }, { transform: 'none' }], {
+      pseudoElement: '::before',
+      duration: 260,
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    })
+    // The next page keeps the last picture of this one for a moment.
+    window.addEventListener('pageswap', () => glide.finish(), { once: true })
+  },
+  { flush: 'post' },
 )
 </script>
 
@@ -36,6 +58,7 @@ const numbered = useQuickKeys((index) =>
           :key="link.label"
           :href="link.href"
           :aria-current="link.current ? 'page' : undefined"
+          :data-meridian-going="link.href === going ? '' : undefined"
           :aria-keyshortcuts="
             keys.includes(link.label) ? `Alt+${keys.indexOf(link.label) + 1}` : undefined
           "

@@ -46,6 +46,7 @@ async function launch(event: Event) {
   <Teleport v-if="shell && panels.bridge" :to="panels.bridge">
     <GameHeader
       :links="shell.links.value"
+      :going="shell.going.value"
       :strip="shell.strip.value"
       v-bind="items ? { gear: items, items: items.state.value.items } : {}"
       :mode="shell.dock.mode.value"
@@ -62,6 +63,7 @@ async function launch(event: Event) {
   <Teleport v-if="panels.spine && shell?.dock.mode.value === 'spine'" :to="panels.spine">
     <StationSpine
       :links="shell.links.value"
+      :going="shell.going.value"
       :tools="tools"
       :opening="opening"
       :menu-first="shell.dock.near.value"

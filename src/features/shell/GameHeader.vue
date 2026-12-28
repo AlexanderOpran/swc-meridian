@@ -19,6 +19,8 @@ import { locations, placeOf } from '../items/locations'
 
 const props = defineProps<{
   links: Destination[]
+  /** Address of the page that the player is on the way to. */
+  going?: string
   strip?: GameStrip | null
   items?: readonly Item[]
   gear?: Pick<ItemsController, 'paint' | 'placeFace'>
@@ -42,7 +44,10 @@ const field = useTemplateRef<HTMLInputElement>('field')
 const surface = useTemplateRef<HTMLDialogElement>('surface')
 const results = useTemplateRef<HTMLElement>('results')
 const destinations = computed(() => withNearbyPages(props.links, document))
-const activity = computed(() => destinations.value.find((link) => link.current))
+// The name changes with the press, not when the page arrives.
+const activity = computed(() =>
+  destinations.value.find((link) => (props.going ? link.href === props.going : link.current)),
+)
 const here = computed(() =>
   activity.value ? activityName(activity.value) : pageName(document.title),
 )
@@ -287,6 +292,7 @@ onBeforeUnmount(() => {
           :key="link.label"
           :href="link.href"
           :aria-current="link.current ? 'page' : undefined"
+          :data-meridian-going="link.href === going ? '' : undefined"
         >
           <StationMark :label="link.label" :size="20" />
           <span>{{ link.label }}</span>

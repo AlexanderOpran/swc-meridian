@@ -1,4 +1,4 @@
-# Meridian 0.1.0 verification
+# Meridian 0.2.0 verification
 
 Meridian redraws the shared game frame and seventeen kinds of pages. Sixteen of them were fitted to real pages from a signed-in review. Production is a study on an invented page and stays out of the release.
 
@@ -51,7 +51,11 @@ The [game UI brief](game-ui-brief.md) records the research and the choices. The 
 
 **Room for equipment.** At 1366 × 768 all four places and 14 of the 15 fictional items are fully in view, against 12 items in three places with the previous design. At 1920 × 1080 all 15 are. The first item starts at 210px, on a phone as well, where it used to start at 399px, because the game's own tools fold behind one key. Before the redesign the header alone moved its controls when something was checked. Now nothing in the deck moves for a check, a search or a warning. In a window of 683 × 384, a laptop at 200% zoom, the same key brings it from 271 to 158px.
 
-**The old page is never seen.** The content script used to start after the game's page was painted. A film of the tab, on fictional pages from a local server with an answer after 250 ms, showed the game's own page for about 190 ms on every change and for 107 ms on the way back. It also lost the scroll position on the way back. Now no frame shows it: the previous page stays, the pressed station lights up within one frame, and the finished screen fades in. Going back shows the complete page at the old position in its first frame. A test looks at every painted frame. Others cover a page without a screen, Meridian switched off, the first page after a start of the browser, a stopped page change and the way back. Slow servers and slow pages were filmed but have no test.
+**The old page is never seen.** The content script used to start after the game's page was painted. A film of the tab, on fictional pages from a local server with an answer after 250 ms, showed the game's own page for about 190 ms on every change and for 107 ms on the way back. It also lost the scroll position on the way back. Now no frame shows it: the pressed station lights up within one frame, and the finished screen fades in. Going back shows the complete page at the old position in its first frame. A test looks at every painted frame. Others cover a page without a screen, Meridian switched off, the first page after a start of the browser, a stopped page change and the way back. Slow pages were filmed but have no test.
+
+**A page change reads as one move.** Page changes between Items, Party and Cockpit were filmed frame by frame, with answers after 20 to 450 ms. The old screen has all but gone before the new one appears. The skeleton was compared with its real screen on eight screens in several combinations of theme and size, at 200% zoom and on a page without a screen. Tests check that a skeleton has its lines where the words will be and holds no words, that it comes after a slow answer and goes when the player stops the wait, that an open panel gives way to it, that a form, an action and a reload leave the page alone, and that the glide and the moving picture arrive. How fast the real game answers a signed-in player has not been measured, and nobody has seen these changes on the live site yet.
+
+**Drawing.** The time from the first byte of the answer to the finished picture was compared with the previous build. Both opened the same fictional pages in turns, fifteen times each, in a Chromium that draws without a graphics card. The middle values in ms: Items 276 → 204, Party 198 → 162, Market 181 → 160, Equipment 209 → 187, Ships 191 → 176, Character 130 → 118. Messages (135 → 131) and Cockpit (137 → 133) are the same within the noise. The gain comes from asking the browser for one layout where it used to need two or three.
 
 **The first picture is the final one.** The typeface comes out of the bundle as bytes and is ready before the first card is measured. Before that, the cards took their places in three steps within 180 ms of every page load. A script that logs the position of every card on each frame now sees one step.
 
@@ -79,11 +83,11 @@ The [game UI brief](game-ui-brief.md) records the research and the choices. The 
 
 **Large inventories.** An independent code review expanded the fictional table to 250 rows. Memory stayed flat over 24 reconnections and 450 changes to rows, and the submitted form data was identical with the dock and the comparison open.
 
-**Stored locally.** The extension keeps its switches, the theme, the choice between By location and List, and whether the figure on Equipment is a man or a woman in its own storage, beside the notes themselves. A copy of these settings, without the notes, is in session storage, so that a page can read them before its first paint. The game can read neither. Nothing about an item, a place or a search is stored.
+**Stored locally.** The extension keeps its switches, the theme, the choice between By location and List, and whether the figure on Equipment is a man or a woman in its own storage, beside the notes themselves. A copy of these settings, without the notes, is in session storage, so that a page can read them before its first paint. Session storage also holds the outline of each screen for its skeleton: places and sizes of boxes, and for each picture a number that tells whether two pictures are the same. The browser deletes it when it closes. The game can read none of this. No word, value, place or search is stored.
 
 ## Reproduce the checks
 
-The local Windows review on 28 December 2026 used Node 24.22.3 and pnpm 12.21.0. All 657 unit and component tests and 517 Chromium tests passed. Each of the four negative tooling probes produced its expected diagnostic. The ZIP check compared the archive with the working build byte for byte.
+The local Windows review on 28 December 2026 used Node 24.22.3 and pnpm 12.21.0. All 666 unit and component tests and 527 Chromium tests passed. Each of the four negative tooling probes produced its expected diagnostic. The ZIP check compared the archive with the working build byte for byte.
 
 [Meridian CI](https://github.com/AlexanderOpran/swc-meridian/actions/workflows/ci.yml) runs the same checks on Ubuntu for pushes and pull requests to `main`. The tests of the notes require the tab to close on Space and its browser context to stay open. Chromium can acknowledge the key release after the tab has already closed. Both closing a saved note and confirming a discarded draft handle that ordering without retrying the test.
 

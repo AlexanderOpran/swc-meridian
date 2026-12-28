@@ -349,7 +349,12 @@ export function createBays(table: HTMLTableElement, changes: Changes, byPlace: b
       taken.add(place)
       faces.set(label, faceFor(gear[0] && stopOf(gear[0])?.role, place))
     }
-    const roomy = grouped.value && groups.size > 0 && faces.size <= (plot?.columns() ?? 0)
+    const roomy =
+      grouped.value &&
+      groups.size > 0 &&
+      // Most of the time no place is empty, and then nothing has to be measured.
+      faces.size > groups.size &&
+      faces.size <= (plot?.columns() ?? 0)
     return Array.from(faces.keys(), (label) => {
       const none: LocationGroup = { label, keys: [], warnings: 0, checked: 0 }
       return groups.get(label) ?? (roomy ? none : undefined)

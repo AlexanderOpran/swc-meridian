@@ -1,6 +1,6 @@
 {
   "name": "swc-meridian",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Reversible presentation tools and private notes for Star Wars Combine.",
   "type": "module",

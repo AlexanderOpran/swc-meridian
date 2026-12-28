@@ -45,17 +45,171 @@ html[data-meridian-cover]::view-transition-new(root) {
 
 /* If that takes too long, its content gives way to the empty frame. The browser ends a transition
    without animations, so a paused one keeps the bar and the rail. */
-html[data-meridian-cover='slow']::view-transition-old(root) {
-  opacity: 0;
+html[data-meridian-cover='slow']::view-transition-new(root) {
+  animation:
+    meridian-arrive 90ms linear both,
+    meridian-stay 1s paused;
 }
 
-html[data-meridian-cover='slow']::view-transition-new(root) {
-  animation: meridian-stay 1s paused;
+/* The empty ground of the new page fades in first, then its content. */
+html[data-meridian-turn]::view-transition-new(root) {
+  animation-duration: 60ms;
 }
 
 @keyframes meridian-stay {
   from {
     visibility: visible;
+  }
+}
+
+/* The skeleton of the next page. It lies over the content that the player leaves, and on the next
+   page over the content that isn't ready. */
+meridian-stage[data-meridian-owned] {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  clip-path: inset(var(--m-edge) 0 0 var(--m-left));
+  background: var(--m-hull);
+  opacity: 0;
+  pointer-events: none;
+
+  --m-ground: var(--m-ink);
+  --m-mark: var(--m-plate);
+  --m-mark-lit: var(--m-plate-lit);
+  --m-mark-top: color-mix(in srgb, var(--m-dim) 11%, var(--m-plate-lit));
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: var(--m-top);
+    right: 0;
+    left: var(--m-left);
+    height: 100dvh;
+    border-radius: 14px 14px 0 0;
+    background:
+      linear-gradient(var(--m-ground) 58px, transparent 150px),
+      var(--m-scene, none) 50% 100% / cover no-repeat,
+      var(--m-ground);
+  }
+
+  & > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  & > canvas {
+    position: absolute;
+    object-fit: contain;
+  }
+
+  & path {
+    fill: var(--m-mark);
+  }
+
+  & path[data-tone='1'] {
+    fill: var(--m-mark-lit);
+  }
+
+  & path:is([data-tone='2'], [data-tone='3'], [data-tone='5']) {
+    fill: var(--m-mark-top);
+  }
+
+  & path[data-tone='6'] {
+    fill: color-mix(in srgb, var(--m-mark) 45%, var(--m-ground));
+  }
+
+  & path[data-tone='4'] {
+    fill: color-mix(in srgb, var(--m-dim) 26%, transparent);
+  }
+
+  &[data-meridian-shown] {
+    opacity: 1;
+  }
+
+  /* The ground of these pages in plain.css */
+  &[data-meridian-native]::before {
+    background:
+      linear-gradient(var(--m-ground) 40%, color-mix(in srgb, var(--m-ground) 62%, transparent)),
+      var(--m-scene, none) 50% 100% / cover no-repeat,
+      var(--m-ground);
+  }
+
+  html[data-meridian-theme='daywatch'] > &[data-meridian-native] {
+    --m-ground: #0a2527;
+    --m-mark: #11383a;
+    --m-mark-lit: #18484a;
+    --m-mark-top: #18484a;
+  }
+
+  &[data-meridian-done] {
+    animation: meridian-clear 130ms linear both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* What the player leaves steps back with the press, so that two screens never mix. */
+  html[data-meridian-leaving] > meridian-stage[data-meridian-owned] {
+    transition: opacity 150ms ease-out;
+
+    &:not([data-meridian-shown]) {
+      opacity: 0.45;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    & > svg {
+      animation: meridian-set-up 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+
+  /* A quiet light runs over the skeleton while the server works. It only moves, so it costs the
+     browser no painting. */
+  meridian-stage[data-meridian-shown]::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--m-hull-ring) 9%, transparent),
+      transparent
+    );
+    animation: meridian-pass 1600ms var(--m-phase) linear infinite;
+  }
+}
+
+html[data-meridian-turn] > meridian-stage[data-meridian-done] {
+  animation-duration: 110ms;
+  animation-delay: 40ms;
+}
+
+@keyframes meridian-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes meridian-set-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--m-drift));
+  }
+}
+
+@keyframes meridian-pass {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
   }
 }
 

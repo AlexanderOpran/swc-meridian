@@ -36,7 +36,9 @@ const watch = `<script>
 /** Answers with the saved pages, and with a plain one for every other view. */
 export async function serve(page: Page, pages: ReadonlyMap<string, string>) {
   await page.route('**/native-screens.html*', async (route) => {
-    const view = new URL(route.request().url()).searchParams.get('view') ?? ''
+    const { searchParams } = new URL(route.request().url())
+    // The menus name an inventory in another way than a screen.
+    const view = searchParams.get('view') ?? searchParams.get('entityType') ?? ''
     const body =
       pages.get(view)?.replace('<head>', '<head>' + watch) ??
       `<!doctype html><title>Other</title>${watch}<h1>Another page</h1><input autofocus>`

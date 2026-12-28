@@ -113,13 +113,21 @@ const rail = [
   [...walks, 'Cockpit'],
 ]
 
-/** The groups of the rail. Any other current page comes after them, so no station moves. */
-export function railLinks(links: readonly Destination[]): Destination[][] {
-  const current = links.find((link) => link.current && !rail.flat().includes(link.label))
+/**
+ * The groups of the rail. Any other current page comes after them, so no station moves, and so does
+ * the page that the player is on the way to.
+ */
+export function railLinks(links: readonly Destination[], going = ''): Destination[][] {
+  const others = links.filter(
+    (link) => (link.current || link.href === going) && !rail.flat().includes(link.label),
+  )
   const sets = rail.map((names) => pick(links, names))
   // Another way to travel joins the last group. Anything else gets a group of its own.
-  if (current && sectionOf(current) === 'Travel') sets.at(-1)?.push(current)
-  else if (current) sets.push([current])
+  const [travel, rest] = [true, false].map((ways) =>
+    others.filter((link) => (sectionOf(link) === 'Travel') === ways),
+  )
+  if (travel) sets.at(-1)?.push(...travel)
+  if (rest) sets.push(rest)
   return sets.filter((set) => set.length)
 }
 

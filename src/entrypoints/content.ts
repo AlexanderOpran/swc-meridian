@@ -6,6 +6,7 @@ import { acceptsOrigin, getView, keepChoice, openLog, viewKey } from '../setting
 import { inactive, sameInterface, type Preferences } from '../settings/model'
 import { connectPage, shadowCss } from '../integration/page'
 import { coverPage, pageBuilt } from '../integration/page-change'
+import { recallShape } from '../integration/shape'
 import { loadTypeface } from '../integration/typeface'
 
 export default defineContentScript({
@@ -52,11 +53,14 @@ export default defineContentScript({
 
     async function refresh() {
       const token = ++revision
-      const next = await getView().catch(() => inactive)
+      const [next, shape] = await Promise.all([
+        getView().catch(() => inactive),
+        recallShape(new URL(location.href)).catch(() => null),
+      ])
       if (ctx.isInvalid || token !== revision) return
       if (!stale && sameInterface(next, preferences)) return
       const active = next.enabled && (next.redesign || next.tools)
-      if (active && next.redesign) cover.paint(next.theme)
+      if (active && next.redesign) cover.paint(next.theme, shape)
       else cover.lift()
       // Both take their time while the page is still arriving. Without the typeface the page
       // works in one of the system.

@@ -62,4 +62,4 @@ The screens were built with one new account. Things that take months of play, li
 
 Start with the [development guide](docs/development.md). The [design system](DESIGN.md) explains how things should look and behave, and the [game map](docs/game-map.md) shows how the game's pages belong together.
 
-The man and the woman on the Equipment screen are based on the free [character outfits](https://quaternius.itch.io/modular-character-outfits-fantasy) and [base characters](https://quaternius.itch.io/universal-base-characters) by Quaternius (CC0). The typeface is [Inter](https://rsms.me/inter/).
+The typeface is [Inter](https://rsms.me/inter/).

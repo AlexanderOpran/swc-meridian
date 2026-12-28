@@ -4,7 +4,7 @@ import type { PageLink } from '../../adapters/page-nav'
 import type { Fact } from '../../adapters/swc'
 import type { Painter } from '../../integration/paint'
 import type { Reading } from '../../integration/screens'
-import type { Figure, Theme } from '../../settings/model'
+import type { Figure } from '../../settings/model'
 import { amount, clean, overBy, type Load, type Unit } from '../screens/load'
 
 /**
@@ -32,9 +32,14 @@ export const seats = [
 
 export type Area = (typeof seats)[number]['area']
 
-/** Whose body the Equipment screen shows, and in which light. */
-export const wearerKey: InjectionKey<{ readonly figure: Figure; readonly theme: Theme }> =
-  Symbol('wearer')
+/** What the body shows for a place. A place is aimed at while it is pointed at or on offer. */
+export interface Look {
+  readonly use: 'worn' | 'free' | 'locked'
+  readonly aimed: boolean
+}
+
+/** Whether the Equipment screen shows a man or a woman. */
+export const figureKey: InjectionKey<Figure> = Symbol('figure')
 
 export interface Check {
   /** Reads the page's own checkbox, because nothing reports its changes. */

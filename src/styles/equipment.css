@@ -76,19 +76,29 @@
   grid-template-columns: minmax(0, 1fr) calc(var(--pitch) * 2.3) minmax(0, 1fr);
 }
 
-/* The figure is a projection: its pictures are gray, and these are the four colors that each theme
- * gives them, from shadow to highlight. */
+/* The figure is drawn like glass: a quiet suit, light along every edge and fine seams. Gear has the
+ * same tones in the accent of the theme. */
 .mannequin {
-  --low: #0a1a26;
-  --mid: #1f4a5e;
-  --high: #6ba7b6;
-  --peak: #eefcfb;
-  --piece-low: #06282a;
-  --piece-mid: #0f7463;
-  --piece-high: #54d3b3;
-  --piece-peak: #f2fffa;
+  --face: #17394a;
+  --foot: #0d2330;
+  --deep: #0a1a25;
+  --glow: #5cb8c6;
+  --rim: #c2f3f3;
+  --rim-far: #3f8fa0;
+  --seam: #5fb0bf;
+  --piece-face: #12675c;
+  --piece-deep: #093a36;
+  --piece-glow: #4fdcbc;
+  --piece-rim: #d6fff3;
+  --piece-rim-far: #2fae95;
+  --piece-seam: #86f3da;
+  --plate-lit: #9dffe6;
+  --plate-lit-part: 34%;
+  --plate-dim: #021a17;
+  --plate-dim-part: 38%;
+  --shade: rgb(3 10 16 / 42%);
   --beam: #57c9d6;
-  --aim: 1.25;
+  --soft: 0.24;
 
   grid-area: 1 / 2 / 6 / 3;
   z-index: -1;
@@ -98,61 +108,172 @@
 }
 
 :host([data-meridian-theme='daywatch']) .mannequin {
-  --low: #1d4244;
-  --mid: #55827f;
-  --high: #a9c8c1;
-  --peak: #fafefd;
-  --piece-low: #063b38;
-  --piece-mid: #0c7f70;
-  --piece-high: #5bc4af;
-  --piece-peak: #f6fffc;
+  --face: #f6fbfa;
+  --foot: #dfece9;
+  --deep: #d2e3df;
+  --glow: #7fb0aa;
+  --rim: #3f736e;
+  --rim-far: #8fb9b3;
+  --seam: #7ba9a3;
+  --piece-face: #d3f3ea;
+  --piece-deep: #9cdccc;
+  --piece-glow: #23a08d;
+  --piece-rim: #075b51;
+  --piece-rim-far: #2f9f8d;
+  --piece-seam: #14836f;
+  --plate-lit: #fff;
+  --plate-lit-part: 70%;
+  --plate-dim: #23a08d;
+  --plate-dim-part: 34%;
+  --shade: rgb(74 122 116 / 42%);
   --beam: #6fc0b3;
-  --aim: 0.94;
+  --soft: 0.13;
 }
 
 :host([data-meridian-theme='eclipse']) .mannequin {
-  --low: #0d0d13;
-  --mid: #3a3a4e;
-  --high: #8e8dab;
-  --peak: #f6f5ff;
-  --piece-low: #17133f;
-  --piece-mid: #4c41b8;
-  --piece-high: #a79ff8;
-  --piece-peak: #fbfaff;
+  --face: #2b2b37;
+  --foot: #1b1b23;
+  --deep: #15151b;
+  --glow: #8c8aa8;
+  --rim: #f0eefc;
+  --rim-far: #6d6b86;
+  --seam: #8a88a4;
+  --piece-face: #43379f;
+  --piece-deep: #231c5e;
+  --piece-glow: #998dfa;
+  --piece-rim: #f0edff;
+  --piece-rim-far: #7467e0;
+  --piece-seam: #c5beff;
+  --plate-lit: #d5ceff;
+  --plate-lit-part: 34%;
+  --plate-dim: #0d0730;
+  --plate-dim-part: 42%;
+  --shade: rgb(5 5 8 / 42%);
   --beam: #8c84f0;
 }
 
-.mannequin .low {
-  flood-color: var(--low);
+.mannequin .piece,
+.glass-piece {
+  --face: var(--piece-face);
+  --deep: var(--piece-deep);
+  --glow: var(--piece-glow);
+  --rim: var(--piece-rim);
+  --rim-far: var(--piece-rim-far);
+  --seam: var(--piece-seam);
 }
 
-.mannequin .mid {
-  flood-color: var(--mid);
+.mannequin .shade {
+  flood-color: var(--shade);
 }
 
-.mannequin .high {
-  flood-color: var(--high);
+.mannequin .glow {
+  flood-color: var(--glow);
+  flood-opacity: 0.66;
 }
 
-.mannequin .peak {
-  flood-color: var(--peak);
+.suit-top {
+  stop-color: var(--face);
 }
 
-/* The same steps for gear. */
-.tone-piece {
-  --low: var(--piece-low);
-  --mid: var(--piece-mid);
-  --high: var(--piece-high);
-  --peak: var(--piece-peak);
+.suit-foot {
+  stop-color: var(--foot);
 }
 
-.mannequin .person {
-  filter: url('#tone-person');
+.rim-near {
+  stop-color: var(--rim);
 }
 
-/* Worn gear is lit, and brighter under the pointer. A free place shows its piece only then. */
+.rim-far {
+  stop-color: var(--rim-far);
+}
+
+.plate-lit {
+  stop-color: color-mix(in srgb, var(--plate-lit) var(--plate-lit-part), var(--face));
+}
+
+.plate-mid {
+  stop-color: color-mix(in srgb, var(--plate-lit) 10%, var(--face));
+}
+
+.plate-dim {
+  stop-color: color-mix(in srgb, var(--plate-dim) var(--plate-dim-part), var(--face));
+}
+
+.mannequin .deep {
+  fill: var(--deep);
+}
+
+.person :is(.face, .bare) {
+  fill: url('#suit');
+}
+
+.piece .face {
+  fill: url('#plate');
+}
+
+.person :is(.face, .bare, .deep) {
+  filter: url('#glass-person');
+}
+
+.piece :is(.face, .deep) {
+  filter: url('#glass-piece');
+}
+
+.mannequin :is(.rim, .edge) {
+  fill: none;
+  stroke: url('#rim-person');
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+
+.piece .rim {
+  stroke: url('#rim-piece');
+}
+
+.mannequin .seam {
+  fill: none;
+  stroke: var(--seam);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.mannequin .panel {
+  fill: var(--deep);
+  fill-opacity: 0.5;
+  stroke: var(--seam);
+  stroke-width: 0.5;
+  stroke-opacity: 0.6;
+}
+
+.mannequin .light {
+  fill: var(--glow);
+  filter: blur(3.4px);
+  opacity: var(--soft);
+}
+
+.mannequin .dusk {
+  fill: var(--shade);
+  filter: blur(3.4px);
+  opacity: calc(var(--soft) * 2.4);
+}
+
+.mannequin .trim {
+  fill: none;
+  stroke: url('#rim-person');
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.mannequin .lamp {
+  fill: #fff;
+  filter: drop-shadow(0 0 1.6px var(--glow));
+}
+
+/* Worn gear is solid. A free place shows what goes there as a plan with dashed lines, while it is
+ * pointed at or on offer. The rest of the gear steps back meanwhile. */
 .mannequin .piece {
-  filter: url('#tone-piece');
   opacity: 0;
 
   &.worn {
@@ -160,14 +281,48 @@
   }
 
   &.aimed {
-    filter: url('#tone-piece') brightness(var(--aim));
     opacity: 1;
   }
 
-  /* The visor glows in the shadow of the hood. */
-  &.head {
-    filter: url('#tone-piece') drop-shadow(0 0 2.5px var(--piece-high));
+  &.worn.aimed {
+    filter: brightness(1.12) drop-shadow(0 0 3px var(--glow));
   }
+
+  &.aimed:not(.worn) {
+    & :is(.face, .deep) {
+      filter: none;
+      fill-opacity: 0.3;
+    }
+
+    & .rim {
+      stroke: var(--m-accent);
+      stroke-width: 1.1;
+      stroke-dasharray: 4 2.4;
+    }
+
+    /* Plates inside an outline get fine lines, so that the outline leads. */
+    & .deep ~ .face + .rim {
+      stroke-width: 0.7;
+      stroke-dasharray: none;
+      stroke-opacity: 0.62;
+    }
+
+    & :is(.lamp, .light) {
+      display: none;
+    }
+  }
+}
+
+.mannequin:has(.piece.aimed) .piece.worn:not(.aimed) {
+  opacity: 0.5;
+}
+
+.pulse {
+  transform-origin: 0 386px;
+  fill: none;
+  stroke: var(--m-accent);
+  stroke-width: 1.5;
+  opacity: 0;
 }
 
 .mannequin .lit {
@@ -202,7 +357,7 @@
 }
 
 .shadow {
-  fill: var(--low);
+  fill: var(--deep);
   filter: blur(3px);
   opacity: 0.6;
 }
@@ -230,9 +385,18 @@
     stroke-width: 1.75;
   }
 
+  &.aimed circle {
+    fill: var(--m-panel);
+    stroke: var(--m-accent);
+  }
+
   &.locked {
     stroke-dasharray: 3 3;
     opacity: 0.6;
+
+    & circle {
+      stroke-dasharray: none;
+    }
   }
 }
 
@@ -256,6 +420,67 @@
   grid-column: 3;
   flex-direction: row-reverse;
   text-align: end;
+}
+
+/* The part of the body answers like its button: the button reaches over it. The numbers are those of
+ * the drawing, where a row is 80 high and the middle of the body is 92 from the side. */
+.socket:is(
+    [data-area='head'],
+    [data-area='chest'],
+    [data-area='belt'],
+    [data-area='left'],
+    [data-area='right'],
+    [data-area='legs']
+  )::before {
+  --unit: calc(var(--pitch) / 80);
+
+  content: '';
+  position: absolute;
+  top: calc((var(--from) - var(--row) * 80) * var(--unit) - var(--drop, 0px));
+  left: calc(100% + (92 - var(--across) / 2 - var(--aside, 0)) * var(--unit));
+  width: calc(var(--across) * var(--unit));
+  height: calc(var(--tall) * var(--unit));
+}
+
+.socket.mirrored::before {
+  right: calc(100% + (92 - var(--across) / 2 - var(--aside, 0)) * var(--unit));
+  left: auto;
+}
+
+.socket[data-area='head'] {
+  --row: 0;
+  --from: 6;
+  --across: 48;
+  --tall: 62;
+}
+
+.socket[data-area='chest'] {
+  --row: 1;
+  --from: 74;
+  --across: 70;
+  --tall: 100;
+}
+
+.socket:is([data-area='left'], [data-area='right']) {
+  --row: 2;
+  --from: 134;
+  --across: 34;
+  --tall: 116;
+  --aside: 60;
+}
+
+.socket[data-area='belt'] {
+  --row: 4;
+  --from: 175;
+  --across: 70;
+  --tall: 26;
+}
+
+.socket[data-area='legs'] {
+  --row: 4;
+  --from: 202;
+  --across: 88;
+  --tall: 158;
 }
 
 /* The level start of the line. The rest is part of the drawing. */
@@ -1449,7 +1674,9 @@ span.gear-place:has(> small) {
   }
 
   .socket:not(.spare) {
-    top: calc(var(--pitch) * 0.675 - var(--seat) / 2);
+    --drop: calc(var(--pitch) * 0.675 - var(--seat) / 2);
+
+    top: var(--drop);
     display: grid;
     grid-template: var(--seat) minmax(0, 1fr) / minmax(0, 1fr);
     gap: 3px;
@@ -1626,6 +1853,14 @@ span.gear-place:has(> small) {
     transition: opacity 160ms ease-out;
   }
 
+  .piece.fresh {
+    animation: piece-builds 420ms ease-out;
+  }
+
+  .pulse {
+    animation: stand-pulses 420ms ease-out;
+  }
+
   .filled .art,
   .full .hand-art .art {
     animation: gear-seats 220ms var(--m-settle);
@@ -1641,6 +1876,34 @@ span.gear-place:has(> small) {
 
   .reading:popover-open {
     animation: reading-opens 160ms var(--m-settle);
+  }
+}
+
+@keyframes piece-builds {
+  0% {
+    clip-path: inset(100% -20% -20%);
+    filter: brightness(2);
+  }
+
+  60% {
+    clip-path: inset(-20%);
+    filter: brightness(1.6);
+  }
+
+  100% {
+    clip-path: inset(-20%);
+  }
+}
+
+@keyframes stand-pulses {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+
+  to {
+    transform: scale(1.25);
+    opacity: 0;
   }
 }
 

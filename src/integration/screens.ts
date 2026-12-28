@@ -3,7 +3,7 @@ import { concealed, type Notice } from '../adapters/controls'
 import type { PageMenu } from '../adapters/page-nav'
 import { includeStudies } from '../build-mode'
 import { screens, studies } from '../features/screens/registry'
-import type { Figure, Preferences, Theme } from '../settings/model'
+import type { Figure, Preferences } from '../settings/model'
 import screenCss from '../styles/screen.css?inline'
 import { Changes, createSurface, discardCopies } from './dom'
 
@@ -38,7 +38,6 @@ export interface ScreenController {
   readonly name: string
   readonly view: Component
   readonly model: ShallowRef<Reading>
-  readonly theme: Theme
   readonly figure: Figure
   /** Whether the player looks at the game's own page. */
   readonly original: Ref<boolean>
@@ -151,7 +150,6 @@ export function mountScreen(
       name: definition.name,
       view: definition.view,
       model,
-      theme,
       figure,
       original,
       showOriginal,

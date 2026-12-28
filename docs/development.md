@@ -38,7 +38,7 @@ pnpm run zip
 | CSS and Vue style blocks      | Oxfmt     | Stylelint                               |
 | HTML, Markdown, YAML and JSON | Oxfmt     |                                         |
 
-`zip` packs the extension and looks inside. It knows the pictures of the figure on Equipment by their checksum and refuses every other one, so that no art of the game gets in. If you change them, look at each one before you update the checksum in [`inspect-release.ts`](../scripts/inspect-release.ts).
+`zip` packs the extension and looks inside. It refuses photos and other pixel pictures, so that no art of the game gets in. Meridian's own drawings are SVG.
 
 VS Code suggests the matching extensions when you open the folder. CI runs the same checks on every push to `main`.
 

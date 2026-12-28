@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { unzipSync } from 'fflate'
@@ -72,12 +71,6 @@ const packed = unzipSync(readFileSync(archive), {
 })
 assert.equal(pending.size, 0, 'ZIP is missing unpacked files')
 
-/**
- * The checksum of every raster picture in the content script. These are the layers of the figure on
- * the Equipment screen. Look at each picture before changing it: game art must never get in.
- */
-const reviewedRasters = '5c9980feb4a95eecd2fe05af8c6ef3ad2064138ff4cde81b7f268bc9e1232fa8'
-
 const generated = /^(?:chunks\/[\w.-]+-[\w-]+\.js|assets\/[\w.-]+-[\w-]+\.(?:css|woff2|svg))$/
 const development =
   /127\.0\.0\.1|localhost|\[::1\]|@vite\/client|playwright-cli|\.private\/live|Aster Vale|meridianBuild|meridian:(?:mounted|review|update)|review-loader/i
@@ -112,9 +105,7 @@ for (const name of files) {
         'Missing bundled scene: ' + id,
       )
     }
-    const rasters = text.match(/data:image\/(?!svg)[^"'`)\s]+/gi) ?? []
-    const digest = createHash('sha256').update(rasters.toSorted().join('\n')).digest('hex')
-    assert.equal(digest, reviewedRasters, 'Unreviewed raster in content script')
+    assert(!/data:image\/(?:webp|jpe?g|png)/i.test(text), 'Unreviewed raster in content script')
     assert(text.includes('data:font/woff2'), 'Expected the bundled interface typeface')
   }
 }

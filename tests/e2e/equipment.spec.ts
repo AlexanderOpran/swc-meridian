@@ -195,6 +195,35 @@ test('Equipment dresses the figure in what is worn', async ({ page }) => {
   await expect(drawing.locator('.tie.aimed')).not.toHaveCount(0)
 })
 
+test('Equipment takes a press on the body like one on the place', async ({ page }) => {
+  await page.goto(url)
+  const drawing = page.locator('meridian-screen .mannequin')
+  const waist = async () => {
+    const box = await drawing.boundingBox()
+    if (!box) throw new Error('The figure has no box')
+    return [box.x + box.width / 2, box.y + (box.height * 188) / 400] as const
+  }
+  await page.mouse.move(...(await waist()))
+  await expect(drawing.locator('.belt.aimed')).toHaveCSS('opacity', '1')
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(place(page, belt)).toHaveClass(/filling/)
+  await expect(tally(page)).toHaveText('3 of 17 shown')
+})
+
+test('Equipment marks only what was just put on', async ({ page }) => {
+  await page.goto(url)
+  const fresh = page.locator('meridian-screen .piece.fresh')
+  await expect(page.locator('meridian-screen .piece.worn')).toHaveCount(5)
+  await expect(fresh).toHaveCount(0)
+  await pick(page, 'Blue forge').click()
+  await place(page, secondary).click()
+  await expect(page.locator('meridian-screen .left.worn')).toHaveCount(1)
+  // Without motion there is no animation whose end would clear the mark.
+  await expect(fresh).toHaveCount(1)
+  await expect(fresh).toHaveClass(/left/)
+})
+
 test('Equipment shows the figure that the Character page names', async ({ page }) => {
   await page.goto(url)
   const drawing = page.locator('meridian-screen .mannequin')

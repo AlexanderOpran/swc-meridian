@@ -2,11 +2,11 @@
 import { computed, provide } from 'vue'
 import type { ScreenController } from '../../integration/screens'
 import UiIcon from '../../ui/UiIcon.vue'
-import { wearerKey } from '../equipment/model'
+import { figureKey } from '../equipment/model'
 import PageNav from './PageNav.vue'
 
 const props = defineProps<{ screen: ScreenController }>()
-provide(wearerKey, props.screen)
+provide(figureKey, props.screen.figure)
 const model = computed(() => props.screen.model.value)
 const original = computed(() => props.screen.original.value)
 </script>

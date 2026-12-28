@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import BodyDrawing from './BodyDrawing.vue'
-import { seats, suits, type Area, type Gear, type Slot } from './model'
+import { seats, suits, type Area, type Gear, type Look, type Slot } from './model'
 import SlotFace from './SlotFace.vue'
 
 const props = defineProps<{
@@ -39,19 +39,19 @@ const takes = (slot: Slot) => !!props.held && !slot.gear && !shut(slot)
 
 /** The place under the pointer or with the keyboard on it. */
 const near = ref<number | null>(null)
-/** What the body shows for each place: it is pointed at or on offer, in use, or free. */
 const states = computed(
   () =>
-    new Map<Area, 'aimed' | 'worn' | 'locked' | 'free'>(
+    new Map<Area, Look>(
       places.value.flatMap(({ slot, seat }) => {
         if (!seat) return []
         const aimed =
-          takes(slot) ||
-          near.value === slot.code ||
-          props.filling?.code === slot.code ||
-          (!props.held && suits(props.sight, slot))
-        const state = slot.locked ? 'locked' : aimed ? 'aimed' : slot.gear ? 'worn' : 'free'
-        return [[seat.area, state] as const]
+          !slot.locked &&
+          (takes(slot) ||
+            near.value === slot.code ||
+            props.filling?.code === slot.code ||
+            (!props.held && suits(props.sight, slot)))
+        const use = slot.locked ? 'locked' : slot.gear ? 'worn' : 'free'
+        return [[seat.area, { use, aimed }] as const]
       }),
     ),
 )
@@ -137,6 +137,7 @@ defineExpose({ focus, offer })
         }"
         :style="side.name === 'attached' && seat ? { gridRow: seat.y + 1 } : undefined"
         :data-slot="slot.code"
+        :data-area="seat?.area"
         :tabindex="stop === slot.code ? 0 : -1"
         :aria-pressed="slot.gear ? slot.gear.key === held?.key : filling?.code === slot.code"
         :aria-disabled="shut(slot) || undefined"

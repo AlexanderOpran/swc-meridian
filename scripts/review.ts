@@ -26,7 +26,8 @@ async function compile() {
   const directory = path.resolve('.output', folder)
   await access(path.join(directory, 'manifest.json'))
   await access(path.join(directory, 'content-scripts', 'content.js'))
-  const loader = `(${installReviewLoader.toString()})(chrome.runtime.getURL("content-scripts/content.js"));\n`
+  const files = '"content-scripts/content.js", "revision.txt"'
+  const loader = `(${installReviewLoader.toString()})(...[${files}].map((file) => chrome.runtime.getURL(file)));\n`
   await writeFile(path.join(directory, 'review-loader.js'), loader)
   await writeFile(path.join(directory, 'revision.txt'), revision)
   console.log(`Unpacked development extension: ${directory}`)

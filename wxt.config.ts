@@ -36,11 +36,15 @@ export default defineConfig({
       if (mode === 'fixture' || mode === 'review-fixture') content.matches = ['http://127.0.0.1/*']
       if (mode !== 'review' && mode !== 'review-fixture') return
       if (!content.matches?.length) throw new Error('Review requires an explicit host match.')
-      // Chromium caches the scripts of the manifest until the extension is reloaded. A fixed loader
-      // imports the current build instead. Only the content script is exposed to the page.
-      content.js = ['review-loader.js']
+      // Chromium caches the scripts of the manifest until the extension is reloaded. They start at
+      // once, so the game's page stays covered. A loader then imports a newer build if there is one.
+      // Only the content script and the name of the build are exposed to the page.
+      content.js = ['review-loader.js', ...(content.js ?? [])]
       manifest.web_accessible_resources = [
-        { resources: ['content-scripts/content.js'], matches: content.matches },
+        {
+          resources: ['content-scripts/content.js', 'revision.txt'],
+          matches: content.matches,
+        },
       ]
     },
   },

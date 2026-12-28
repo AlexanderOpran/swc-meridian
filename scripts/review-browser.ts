@@ -1,39 +1,61 @@
 // Both functions are serialized, so they can't use anything from outside. The loader imports only
 // the extension's own bundle, never a URL or code from the page.
-export function installReviewLoader(bundle: string) {
+export function installReviewLoader(bundle: string, stamp: string) {
   const root = document.documentElement
   let busy = false
   let last = -Infinity
 
-  function apply(update: boolean) {
-    if (busy || (update && performance.now() - last < 500)) return
+  /** Resolves when the imported build has drawn its screen, or has failed to. */
+  function load() {
+    return new Promise<void>((resolve) => {
+      const { scrollX: left, scrollY: top } = window
+      const timeout = window.setTimeout(failed, 5000)
+
+      function end(result: string) {
+        root.removeEventListener('meridian:mounted', finish)
+        window.clearTimeout(timeout)
+        busy = false
+        root.dispatchEvent(new Event(result))
+        resolve()
+      }
+
+      function finish() {
+        window.scrollTo({ left, top, behavior: 'instant' })
+        end('meridian:reviewed')
+      }
+
+      function failed() {
+        end('meridian:review-failed')
+      }
+
+      root.addEventListener('meridian:mounted', finish)
+      import(/* @vite-ignore */ bundle + '?revision=' + crypto.randomUUID()).catch(failed)
+    })
+  }
+
+  function apply() {
+    if (busy || performance.now() - last < 500) return
     busy = true
     last = performance.now()
-    const { scrollX: left, scrollY: top } = window
-    const timeout = window.setTimeout(failed, 5000)
+    // The previous picture stays until the new build is ready, so the game's page never shows.
+    const swap = document.startViewTransition(load)
+    // A hidden tab changes without a transition.
+    swap.ready.catch(() => undefined)
+  }
 
-    function finish() {
-      root.removeEventListener('meridian:mounted', finish)
-      window.clearTimeout(timeout)
-      busy = false
-      if (update) window.scrollTo({ left, top, behavior: 'instant' })
-      root.dispatchEvent(new Event('meridian:reviewed'))
-    }
-
-    function failed() {
-      root.removeEventListener('meridian:mounted', finish)
-      window.clearTimeout(timeout)
-      busy = false
-      root.dispatchEvent(new Event('meridian:review-failed'))
-    }
-
-    root.addEventListener('meridian:mounted', finish)
-    import(/* @vite-ignore */ bundle + '?revision=' + crypto.randomUUID()).catch(failed)
+  /** Chromium starts the build it knew when the extension was last reloaded. */
+  async function renew() {
+    const response = await fetch(stamp, { cache: 'no-store' })
+    const newest = await response.text()
+    if (root.dataset.meridianBuild !== newest.trim()) apply()
   }
 
   root.dataset.meridianReview = '1'
-  root.addEventListener('meridian:update', () => apply(true))
-  apply(false)
+  root.addEventListener('meridian:update', apply)
+  // Only after the first build has drawn its screen, so that the page is covered until then.
+  root.addEventListener('meridian:mounted', () => void renew().catch(() => undefined), {
+    once: true,
+  })
 }
 
 // Runs in the approved tab through the named Playwright session. It returns a fixed word for the

@@ -102,7 +102,14 @@ export default defineContentScript({
       ui.remove()
     })
     try {
-      ctx.onInvalidated(storage.watch<Preferences>(viewKey, () => sync()))
+      const unwatch = storage.watch<Preferences>(viewKey, () => sync())
+      ctx.onInvalidated(() => {
+        try {
+          unwatch()
+        } catch {
+          // The extension was updated or reloaded, and the browser has already ended the watch.
+        }
+      })
     } catch {
       // Without change events the page still gets the settings it was opened with.
     }

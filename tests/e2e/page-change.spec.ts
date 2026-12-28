@@ -1,60 +1,21 @@
-import { chromium, expect, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { exposed, finishedPages, serve } from './arrival'
 import { test } from './fixture'
 
 // Used only in the extension's service worker.
 declare const chrome: Pick<typeof import('wxt/browser').browser, 'runtime' | 'storage'>
 
-// The practice pages build themselves with scripts. These tests need pages that arrive as finished
-// HTML, like the game's own, so they save what the scripts have built and serve that.
-const saved = new Map<string, string>()
-
+let pages: ReadonlyMap<string, string>
 test.beforeAll(async ({ baseURL }) => {
-  const browser = await chromium.launch({ channel: 'chromium' })
-  await Promise.all(
-    ['Party', 'Messages'].map(async (view) => {
-      const page = await browser.newPage()
-      await page.goto(`${baseURL}/native-screens.html?view=${view}`)
-      await expect(page.locator('.swc-content-left')).toBeVisible()
-      saved.set(
-        view,
-        await page.evaluate(() => {
-          for (const script of document.querySelectorAll('script')) script.remove()
-          return '<!doctype html>' + document.documentElement.outerHTML
-        }),
-      )
-    }),
-  )
-  await browser.close()
+  pages = await finishedPages(baseURL, ['Party', 'Messages'])
 })
 
-/** Notes for every painted frame whether the player could see the game's own page in it. */
-const watch = `<script>
-  window.exposed = 0
-  const look = () => {
-    const hidden = !document.body || getComputedStyle(document.body).opacity === '0'
-    if (!hidden && !document.querySelector('meridian-bridge')) window.exposed++
-    requestAnimationFrame(look)
-  }
-  requestAnimationFrame(look)
-</script>`
-
-async function serve(page: Page) {
-  await page.route('**/native-screens.html*', async (route) => {
-    const view = new URL(route.request().url()).searchParams.get('view') ?? ''
-    const body =
-      saved.get(view)?.replace('<head>', '<head>' + watch) ??
-      `<!doctype html><title>Other</title>${watch}<h1>Another page</h1><input autofocus>`
-    await route.fulfill({ contentType: 'text/html', body })
-  })
-}
 const open = (page: Page, view: string) => page.goto('/native-screens.html?view=' + view)
 const station = (page: Page, name: string) =>
   page.locator('meridian-stations').getByRole('link', { name })
-const exposed = (page: Page) =>
-  page.evaluate(() => (window as unknown as { exposed: number }).exposed)
 
 test('the page of the game is never seen before the screen of Meridian', async ({ page }) => {
-  await serve(page)
+  await serve(page, pages)
   await open(page, 'Party')
   await expect(page.locator('meridian-screen')).toBeVisible()
   await expect(page.locator('html')).not.toHaveAttribute('data-meridian-cover')
@@ -62,7 +23,7 @@ test('the page of the game is never seen before the screen of Meridian', async (
 })
 
 test('a page without a screen appears as it is and keeps its focus', async ({ page }) => {
-  await serve(page)
+  await serve(page, pages)
   await open(page, 'Other')
   await expect(page.getByRole('heading', { name: 'Another page' })).toBeVisible()
   await expect(page.locator('html')).not.toHaveAttribute('data-meridian-cover')
@@ -79,7 +40,7 @@ async function switchOff(popup: Page) {
 
 test('nothing is covered while Meridian is off', async ({ page, extension }) => {
   await switchOff(await extension.open('popup'))
-  await serve(page)
+  await serve(page, pages)
   await open(page, 'Party')
   await expect(page.locator('html')).not.toHaveAttribute('data-meridian-cover')
   await expect(page.locator('body')).toHaveCSS('opacity', '1')
@@ -92,7 +53,7 @@ test('the first page after a start of the browser is not left covered', async ({
   extension,
 }) => {
   await switchOff(await extension.open('popup'))
-  await serve(page)
+  await serve(page, pages)
   // The copy of the settings is missing then. The page asks for them, and the copy is written
   // before the answer arrives. Here every switch in it is off.
   await context.serviceWorkers()[0]?.evaluate(async () => {
@@ -108,8 +69,30 @@ test('the first page after a start of the browser is not left covered', async ({
   await expect(page.locator('body')).toHaveCSS('opacity', '1')
 })
 
+// The fixture fails a test for every error that nothing has caught.
+test('a page that outlives its extension goes back to the game without an error', async ({
+  context,
+  page,
+}) => {
+  await serve(page, pages)
+  await open(page, 'Party')
+  await expect(page.locator('meridian-screen')).toBeVisible()
+  const [worker] = context.serviceWorkers()
+  if (!worker) throw new Error('Missing service worker')
+  const closed = worker.waitForEvent('close')
+  await worker.evaluate(() => setTimeout(() => chrome.runtime.reload()))
+  await closed
+  await page.evaluate(() => {
+    history.pushState(null, '', location.search + '&more=1')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await expect(page.locator('meridian-bridge')).toHaveCount(0)
+  await expect(page.locator('.swc-content-left')).toBeVisible()
+  await expect(page.locator('body')).toHaveCSS('opacity', '1')
+})
+
 test('a press answers at once, and the wait ends when the player stops it', async ({ page }) => {
-  await serve(page)
+  await serve(page, pages)
   await open(page, 'Party')
   const next = station(page, 'Character')
   await expect(next).toBeVisible()
@@ -139,7 +122,7 @@ test('a press answers at once, and the wait ends when the player stops it', asyn
 })
 
 test('going back shows the finished page at the same place', async ({ page }) => {
-  await serve(page)
+  await serve(page, pages)
   await open(page, 'Party')
   await expect(page.locator('meridian-screen')).toBeVisible()
   await page.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }))

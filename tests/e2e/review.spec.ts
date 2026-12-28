@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium, expect, test } from '@playwright/test'
 import { requestReview } from '../../scripts/review-browser'
+import { exposed, finishedPages, serve } from './arrival'
 import { infotext } from './fixture'
 
 const folder = resolve('.output/chrome-mv3-review-fixture')
@@ -14,6 +15,37 @@ function compile() {
   return readFileSync(join(folder, 'revision.txt'), 'utf8').trim()
 }
 
+const launch = () =>
+  chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`],
+  })
+
+test('the review build never shows the page of the game before its own', async ({ baseURL }) => {
+  test.setTimeout(60_000)
+  const pages = await finishedPages(baseURL, ['Party'])
+  const first = compile()
+  const browser = await launch()
+  try {
+    const page = await browser.newPage()
+    await serve(page, pages)
+    const url = baseURL + '/native-screens.html?view=Party'
+    await page.goto(url)
+    await expect(page.locator('meridian-screen')).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-meridian-build', first)
+    expect(await exposed(page)).toBe(0)
+    // The browser still has the script of the first build. The loader brings the newer one.
+    const second = compile()
+    await page.goto(url)
+    await expect(page.locator('html')).toHaveAttribute('data-meridian-build', second)
+    await expect(page.locator('meridian-screen')).toBeVisible()
+    expect(await exposed(page)).toBe(0)
+  } finally {
+    await browser.close()
+  }
+})
+
 test('updates the approved review UI in place and leaves the native form intact', async ({
   baseURL,
 }) => {
@@ -21,11 +53,7 @@ test('updates the approved review UI in place and leaves the native form intact'
   const origin = baseURL
   test.setTimeout(60_000)
   const first = compile()
-  const browser = await chromium.launchPersistentContext('', {
-    channel: 'chromium',
-    headless: true,
-    args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`],
-  })
+  const browser = await launch()
   try {
     const page = await browser.newPage()
     const errors: Error[] = []

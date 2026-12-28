@@ -83,7 +83,7 @@ The [game UI brief](game-ui-brief.md) records the research and the choices. The 
 
 ## Reproduce the checks
 
-The local Windows review on 28 December 2026 used Node 24.22.3 and pnpm 12.21.0. All 657 unit and component tests and 515 Chromium tests passed. Each of the four negative tooling probes produced its expected diagnostic. The ZIP check compared the archive with the working build byte for byte.
+The local Windows review on 28 December 2026 used Node 24.22.3 and pnpm 12.21.0. All 657 unit and component tests and 517 Chromium tests passed. Each of the four negative tooling probes produced its expected diagnostic. The ZIP check compared the archive with the working build byte for byte.
 
 [Meridian CI](https://github.com/AlexanderOpran/swc-meridian/actions/workflows/ci.yml) runs the same checks on Ubuntu for pushes and pull requests to `main`. The tests of the notes require the tab to close on Space and its browser context to stay open. Chromium can acknowledge the key release after the tab has already closed. Both closing a saved note and confirming a discarded draft handle that ordering without retrying the test.
 

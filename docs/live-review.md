@@ -41,7 +41,7 @@ pnpm run live:refresh
 pnpm run live:inspect
 ```
 
-Approve one intended tab at the chooser. `live:refresh` compares the revision in `.output/chrome-mv3-dev/revision.txt` with `html[data-meridian-build]`. It asks the fixed development loader to import only this extension’s local content bundle. It preserves the document and its scroll position. A missing loader needs the first-time setup above. An open directory, dialog, focused Meridian control or active item search or comparison can defer an update. Let the player finish. Never force it.
+Approve one intended tab at the chooser. `live:refresh` compares the revision in `.output/chrome-mv3-dev/revision.txt` with `html[data-meridian-build]`. It asks the fixed development loader to import only this extension’s local content bundle. A page that opens later starts with the build from the last reload of the extension, which covers the game’s page at once, and then changes to the newest build by itself. It preserves the document and its scroll position. A missing loader needs the first-time setup above. An open directory, dialog, focused Meridian control or active item search or comparison can defer an update. Let the player finish. Never force it.
 
 For ongoing CSS and Vue work, run `pnpm run dev:live --refresh` in a separate terminal after attachment. Without `--refresh` the watcher only compiles. For a single rebuild and update, use `pnpm run dev:live --once --refresh`. Neither workflow continually queries the game. Stop with Ctrl+C. Changes to the manifest, worker or loader can require reloading the unpacked extension and then the page. Coordinate that with the player first.
 

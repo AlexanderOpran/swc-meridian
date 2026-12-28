@@ -28,6 +28,8 @@ import {
   type ReturnPoint,
   type Surface,
 } from './dom'
+import { station } from '../features/shell/stations'
+import { drawGlyph } from './draw'
 import { paintArt } from './paint'
 import { gamePopoverOpen, opensAsSheet, previewIntent, type Berth } from './floating'
 import { createBays } from './bays'
@@ -38,7 +40,7 @@ import { createDock, type Edge, type Notice } from './item-dock'
 type Preview = { key: number; anchor: HTMLElement }
 type Absent = { key: number; name: string; artwork: boolean; held: boolean }
 
-// The same height at which items.css lets the deck scroll away.
+// Same height as in items.css, where the deck scrolls away.
 const shortWindow = '(height < 560px)'
 
 export interface ItemSurfaces {
@@ -55,22 +57,22 @@ export interface ItemsController {
   placeFace: (label: string) => number
   layout: (byPlace: boolean) => void
   jump: (label: string) => void
-  /** The places in view. The one in use comes first. */
+  /** Labels of the places in view, the current one first. */
   here: () => string[]
-  /** Bring a card into view and put the focus on its check. */
+  /** Scroll a card into view and focus its checkbox. */
   locate: (key: number) => void
-  /** Take one item out of the selection, through the game's own check. */
+  /** Clear one check through the game's own checkbox. Returns false when that isn't possible. */
   drop: (key: number) => boolean
-  /** Bring a card into view and pin its reading. */
+  /** Scroll a card into view and open its reading. */
   visit: (key: number) => void
-  /** Light a card from its token in the tray, without moving the page. */
+  /** Highlight a card from the tray or the comparison, without scrolling. */
   sight: (key: number | null) => void
-  /** The item a player left behind with the last jump. */
+  /** Name of the item that `goBack` returns to. */
   recall: ShallowRef<string | null>
   goBack: () => void
-  /** What the game has just changed, so its token can answer together with its card. */
+  /** Keys of the items that the game changed last. Their tokens in the tray flash too. */
   changed: ShallowRef<readonly number[]>
-  /** Checked gear that a filter took off the page. The game says so, and an action includes it. */
+  /** Checked items that a filter removed from the page. An action still includes them. */
   away: ShallowRef<readonly Absent[]>
   stayHere: () => void
   tray: HTMLElement
@@ -78,25 +80,25 @@ export interface ItemsController {
   tucked: ShallowRef<boolean>
   unfolded: ShallowRef<boolean>
   edge: ShallowRef<Edge>
-  /** Where the columns of the plan end, in window pixels. */
+  /** Right edges of the card columns, in window pixels. */
   columns: () => number[]
   cover: (height: number) => void
   openActions: () => void
-  /** On a phone the game's own tools wait behind one key. */
+  /** True while the game's tools are folded behind one key on a phone. */
   folded: ShallowRef<boolean>
   foldTools: (away: boolean) => void
-  /** Press the game's filter key, wherever its row stands now. */
+  /** Press the game's own filter control. */
   openFilter: () => void
-  /** Where a reading stands beside its card. */
+  /** Where a reading opens for this trigger. */
   berth: (trigger: HTMLElement) => { reference: HTMLElement; berth: Berth }
   detail: HTMLElement
-  /** The game's own tools for the list. Null keeps the game's bar in view. */
+  /** The game's own tools for the list. When null, the game's bar stays visible. */
   kit: ShallowRef<InventoryTools | null>
   bar: HTMLElement
   anchor: ShallowRef<HTMLElement | null>
   preview: ShallowRef<Preview | null>
   endPreview: () => void
-  /** Keep the inspected card in the part of the window a sheet of this height leaves open. */
+  /** Scroll the inspected card into the space above a sheet of this height. */
   uncover: (height: number) => void
   search: (query: string) => void
   inspect: (inspection: Inspection, opener?: HTMLElement) => void
@@ -111,18 +113,18 @@ interface Entry {
   key: number
   source: ItemRow
   button: HTMLButtonElement
-  /** Write the card again, with only what the heading of its place leaves unsaid. */
-  settle: (face: number, shared: readonly Stop[]) => void
-  /** The words on the card for one part of the row. */
+  /** Draw the card without the facts that its heading already shows. */
+  settle: (face: number, shared: readonly Stop[], plan: boolean) => void
+  /** The visible words on the card for one part of the row. */
   shown: (part: Part) => HTMLElement | null
-  /** Let go of the height that open lines keep for their card. */
+  /** Drop the height that open lines reserve. */
   release: () => void
   /** Mark the tools again after the game changed this row. */
   nameTools: () => void
-  /** What the game changed here since the player last looked. */
+  /** Parts that the game changed since the player last pointed at or left the card. */
   news: string[]
   announce: (parts: readonly Part[]) => void
-  /** The player has seen it. */
+  /** Clear the marks for changed parts. */
   read: () => void
   dispose: () => void
 }
@@ -148,7 +150,7 @@ function decorate(
   button.addEventListener(
     'click',
     (event) => {
-      // This local control must never bubble into the game's delegated row action.
+      // Our button must not trigger the game's delegated row handler.
       event.stopPropagation()
       inspect({ kind: 'item', key }, button)
     },
@@ -168,15 +170,15 @@ function decorate(
   if (identity && !identity.matches('[title], :has(input, textarea, select, [contenteditable])'))
     triggers.push(identity)
   const removeIntent = triggers.map((node) => intent(key, node))
-  // The game's own word for a tool everyone knows. The plan has no room to repeat it on each card.
-  // A button that says something else for a while gets its words back.
+  // Icons replace the words of these tools, so the game's word moves to the title. A button that
+  // shows other words for a while gets them back.
   let tools = new Changes()
   function nameTools() {
     tools.close()
     tools = new Changes()
     for (const link of row.cells[5]?.querySelectorAll('a[href*="/travel/directed.php"]') ?? []) {
       tools.mark(link, 'tool', 'course')
-      // A mark in Meridian's hand takes the place of the picture that named this link.
+      // Our icon hides the picture in this link, so its title or alt text moves to the link.
       const picture = link.querySelector('img')
       tools.supply(link, 'title', picture?.title || picture?.alt || 'Set Destination')
     }
@@ -220,8 +222,8 @@ function decorate(
       bulletin.close()
       bulletin = new Changes()
     },
-    settle(place, shared) {
-      face.draw(entry.source, shared, world(place))
+    settle(place, shared, plan) {
+      face.draw(entry.source, shared, world(place), plan)
       if (pen && !pen.isConnected) row.cells[6]?.append(pen)
     },
     dispose() {
@@ -236,13 +238,13 @@ function decorate(
       changes.close()
     },
   }
-  // A look at the card is enough. The mark goes once the player moves on.
+  // Pointing at a card counts as seen. The mark goes when the pointer or the focus leaves.
   for (const event of ['pointerleave', 'focusout'])
     row.addEventListener(event, () => entry.read(), { signal })
   return entry
 }
 
-/** One key for the four things the game lets a player write on an item, each in its own editor. */
+/** One key opens all lines of an item that the game lets the player edit. */
 function drawPen(row: HTMLTableRowElement, name: string, changes: Changes, face: Face) {
   const identity = row.cells[2]
   if (!identity?.querySelector(':scope > .textInlineEdit')) return
@@ -264,7 +266,7 @@ function drawPen(row: HTMLTableRowElement, name: string, changes: Changes, face:
       event.stopPropagation()
       const shown = pen.ariaExpanded !== 'true'
       open(shown)
-      // A key press goes on to the first line. A pointer is already near the one it wants.
+      // `detail` is 0 for a key press. Only then move the focus to the first line.
       if (shown && !event.detail)
         identity.querySelector<HTMLElement>('.textInlineEdit')?.focus({ preventScroll: true })
     },
@@ -274,7 +276,7 @@ function drawPen(row: HTMLTableRowElement, name: string, changes: Changes, face:
     'keydown',
     (event) => {
       if (event.key !== 'Escape' || pen.ariaExpanded !== 'true') return
-      // An open editor of the game answers its own Escape first.
+      // The game's open editor handles its own Escape.
       if (event.target instanceof Element && event.target.matches('input, textarea, select')) return
       event.stopPropagation()
       open(false)
@@ -310,7 +312,10 @@ function changedParts(before: ItemRow, now: ItemRow): Part[] {
   return parts
 }
 
-/** Highlight matches in place. Native bulk actions must keep their original set of rows. */
+/**
+ * Highlight matches instead of hiding rows. The game's bulk actions must keep their full set of
+ * rows.
+ */
 export function enhanceItems(
   binding: ItemInventory,
   { deck: surface, detail, tray, bar }: ItemSurfaces,
@@ -328,7 +333,7 @@ export function enhanceItems(
   const changed = shallowRef<readonly number[]>([])
   let trail: { point: ReturnPoint; name: string; key: number }[] = []
   let latest: Element | null = null
-  /** Where the page stood when the player last used a card. */
+  /** Scroll position when a card last had the focus. */
   let berthed: ReturnPoint | null = null
   let returning = false
   const dock = createDock(form, tray, changes, scheduleSelection)
@@ -339,7 +344,7 @@ export function enhanceItems(
   let concealed: HTMLInputElement[] = []
   const hiddenCount = () => concealed.reduce((count, check) => count + Number(check.checked), 0)
   let query = ''
-  /** A place chosen in the plain list. */
+  /** Place chosen in the list, where items of one place aren't together. */
   let spot: string | null = null
   let filter = ''
   const folded = shallowRef(true)
@@ -371,12 +376,13 @@ export function enhanceItems(
         return
       const direction = bearings.find((key) => key === event.key)
       if (!direction) return
-      // From check to check, or from reading to reading. The hand stays on the same control.
+      // Arrow keys move between controls of the same kind: checkbox to checkbox, or Inspect to
+      // Inspect.
       const onCheck = entries.some(({ source }) => source.check === event.target)
       if (!onCheck && !entries.some(({ button }) => button === event.target)) return
       event.preventDefault()
       event.stopPropagation()
-      // Sample layout only when the player moves. No resize cache or pointer polling.
+      // Measure only on a key press, so nothing has to track the layout.
       const visible = entries.map(({ button, source }) => ({
         button: onCheck ? source.check : button,
         box: source.row.getBoundingClientRect(),
@@ -390,7 +396,7 @@ export function enhanceItems(
     },
     { signal },
   )
-  /** An editor of the game that the keyboard has just answered. */
+  /** The game's editor that just got Enter or Escape. */
   let answered: { row: HTMLTableRowElement; words: HTMLElement } | null = null
   table.addEventListener(
     'keydown',
@@ -403,7 +409,7 @@ export function enhanceItems(
     },
     { capture: true, signal },
   )
-  /** The game takes its field away with the focus in it. Go on from the line it belonged to. */
+  /** The game removes its field while it has the focus. Move the focus back to the edited line. */
   function resume() {
     if (!answered || answered.words.querySelector('input, textarea, select')) return
     const { row, words } = answered
@@ -423,11 +429,12 @@ export function enhanceItems(
     { signal },
   )
 
-  /** The part of the window between the header, a place heading and the dock. */
+  /** The free part of the window between the deck, a place heading and the dock, in pixels. */
   function clearing() {
     const header = surface.host.getBoundingClientRect().bottom
     return {
-      // A jump leaves 4px under the heading. That card still counts as completely in view.
+      // 50 is the height of a heading. A jump leaves 4px below it, and that card still counts as in
+      // view.
       top: Math.max(0, header) + (bays.grouped.value ? 50 : 0) + 2,
       bottom: innerHeight - Number(document.documentElement.dataset.meridianDock ?? 0) - 6,
     }
@@ -439,7 +446,7 @@ export function enhanceItems(
     return box.height > 0 && box.top >= top && box.bottom <= bottom
   }
 
-  /** Enough of a card shows to say that the player is there. */
+  /** True when at least a small part of the card is in view. */
   function showing(row: Element) {
     const box = row.getBoundingClientRect()
     const { top, bottom } = clearing()
@@ -453,7 +460,7 @@ export function enhanceItems(
   const animated = () =>
     window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches ?? false
 
-  /** Light settles back to the surface. Nothing changes size or place. */
+  /** Flash the background of an element. */
   function light(element: Element | null | undefined, duration: number) {
     if (animated())
       element?.animate?.([{ backgroundColor: 'var(--m-glow)' }, {}], {
@@ -463,8 +470,8 @@ export function enhanceItems(
   }
 
   /**
-   * The game can change a line at any time. Light that line once, and leave a mark until
-   * the player has looked at the card. A later change replaces the marks of an earlier one.
+   * Highlight the lines that the game changed and mark them until the player has seen the card.
+   * Changes within one second belong together. A later change clears older marks.
    */
   function publish(news: ReadonlyMap<Entry, readonly Part[]>) {
     if (!news.size) return
@@ -480,7 +487,7 @@ export function enhanceItems(
     changed.value = [...news.keys()].map(({ key }) => key)
   }
 
-  /** The line that changed fills with light from its start, holds it and lets it go. */
+  /** A tint fills the changed line from its start, holds and fades. */
   function register(words: HTMLElement | null, delay: number) {
     if (!words?.animate || !animated()) return
     const wide = words.getBoundingClientRect().width
@@ -497,7 +504,10 @@ export function enhanceItems(
     )
   }
 
-  /** A check that a hand has just made answers on the card itself. A bulk action stays quiet. */
+  /**
+   * Plays an effect on a card that the player just checked. Bulk actions fire no change event, so
+   * they don't play it.
+   */
   const chosen = new Map<Element, Changes>()
   function choose(event: Event) {
     const entry = entries.find(({ source }) => source.check === event.target)
@@ -519,7 +529,7 @@ export function enhanceItems(
   form.addEventListener('change', choose, { signal })
   signal.addEventListener('abort', () => chosen.forEach((mark) => mark.close()), { once: true })
 
-  /** The bearing shows where a jump ended. It fades in place, so it needs no motion. */
+  /** Show corner marks around the card where a jump ended, then fade them. */
   function arrive({ source }: Entry, hold = 1600) {
     light(source.row, hold / 2)
     if (source.row.hasAttribute('data-meridian-inspecting')) return
@@ -529,10 +539,11 @@ export function enhanceItems(
     )
   }
 
-  /** Travel somewhere on this page and keep the way back, if the page moved at all. */
+  /** Run a jump and remember the position before it, if the page scrolled. */
   function travel(go: () => void) {
     const used = entries.find(({ source }) => source.row.contains(latest))
-    // A short window keeps no deck in view. The way up to it is not where the player was.
+    // In a short window the player scrolls up to reach the deck. Return to the last used card, not
+    // to the top.
     const detour =
       used && berthed && !showing(used.source.row) && window.matchMedia?.(shortWindow).matches
     const home =
@@ -548,7 +559,7 @@ export function enhanceItems(
     remember()
   }
 
-  /** The way back floats over the page on a small window. The last row makes room for it. */
+  /** The attribute reserves space below the list for the floating “back” key. */
   function remember() {
     recall.value = trail.at(-1)?.name ?? null
     root.toggleAttribute('data-meridian-recall', trail.length > 0)
@@ -660,7 +671,7 @@ export function enhanceItems(
     )
   }
 
-  /** The list stays usable behind a comparison. Only the focus has to find its way back. */
+  /** Return the focus to the control that opened the comparison, or to a card in view. */
   function leaveComparison(saved: ReturnPoint | undefined) {
     const opener = saved?.opener
     const back =
@@ -682,11 +693,11 @@ export function enhanceItems(
   }
 
   function update() {
-    // A token that leaves under a resting pointer never says goodbye to its card.
+    // A token removed under the pointer sends no pointerleave, so clear its highlight here.
     if (lit !== null && !byKey.get(lit)?.source.check.checked) sight(null)
     const ordered = bays.grouped.value ? byLocation : entries
     const checked = ordered.filter(({ source }) => source.check.checked).map(({ key }) => key)
-    // A filter can hide a checked row for a while. It keeps its turn until the player clears it.
+    // A filter can hide a checked row for a while. Keep its position until its check is cleared.
     const cleared = new Set(
       ordered.filter(({ source }) => !source.check.checked).map(({ key }) => key),
     )
@@ -698,11 +709,11 @@ export function enhanceItems(
     const absent = dock.notice.value.text || hiddenCount() ? picked : []
     away.value = absent.flatMap((key) => {
       const source = byKey.has(key) ? undefined : carried.get(key)
-      // Only the game's own notice can vouch for a row that has left the page.
+      // For a row that has left the page, only the game's notice proves that it is still checked.
       const counts = dock.notice.value.text || (source?.check.isConnected && source.check.checked)
       if (!source || !counts) return []
       const { check, name, art } = source
-      // A row that the page still holds keeps its check, so it has the same way out.
+      // The row still exists, so its check can be cleared from the tray.
       const held = check.isConnected && check.checked && !check.disabled
       return [{ key, name, artwork: !!art, held }]
     })
@@ -715,7 +726,8 @@ export function enhanceItems(
       spot,
       filter,
     })
-    // A native editor may own the focus when an update removes the inspected row.
+    // An update can remove the inspected row while a game editor has the focus. Leave the focus
+    // there.
     const dismissed = inspection && !view.comparing && !view.active
     const returnFocus = dismissed && focusedInspection()
     const matches = new Set(view.matches.map((item) => item.key))
@@ -756,7 +768,7 @@ export function enhanceItems(
     }
   }
 
-  /** Mark the words that match. Checks and readings leave the marks as they are. */
+  /** Highlight the matching words. Skipped when neither the query nor the rows changed. */
   function paintMatches({ matches, spot: place }: ItemView) {
     if (!found) return
     const key = JSON.stringify([query, place, matches.map((item) => item.key), revision])
@@ -777,7 +789,7 @@ export function enhanceItems(
     const stepping = !!inspection && !opener
     if (!stepping) previous = rememberPosition(opener ?? null)
     const card = next.kind === 'item' ? byKey.get(next.key) : undefined
-    // A reading always stands beside the card it describes.
+    // The reading opens beside this card.
     anchor.value = card?.button ?? null
     inspection = next
     if (card && surface.container.contains(stepping ? deckFocus() : (opener ?? null))) hold()
@@ -790,7 +802,7 @@ export function enhanceItems(
       const root = panel.getRootNode()
       const focused = root instanceof ShadowRoot ? root.activeElement : null
       if (focused?.matches('.item-inspection button:enabled')) return
-      // The search field and the warning steps keep the focus, so the next step is one key away.
+      // The focus stays in the search field or on the step keys, so the next press steps on.
       if (card && surface.container.contains(stepping ? deckFocus() : (opener ?? null))) {
         if (!opensAsSheet()) return
       }
@@ -801,11 +813,13 @@ export function enhanceItems(
     })
   }
 
-  /** A page that scrolls to the next card must not carry the pressed button away. */
+  /**
+   * Fix the deck in place, so scrolling to the next card doesn't move the key under the pointer.
+   */
   function hold() {
     if (opensAsSheet() || surface.host.dataset.meridianHeld) return
     const { top } = surface.host.getBoundingClientRect()
-    // The gear and its reading need the height of a short window. The deck goes up at once there.
+    // Below 560px the deck scrolls away at once, because the card and its reading need the height.
     const place = Math.max(0, Math.min(top, window.innerHeight - 560))
     for (const part of [surface.host, root]) part.dataset.meridianHeld = String(place)
     if (top > place) window.scrollBy({ top: top - place, behavior: 'instant' })
@@ -824,7 +838,7 @@ export function enhanceItems(
   function reconcile({ rows, concealed: hidden }: ItemTable) {
     concealed = hidden
     revision++
-    // A value that is only chosen has not narrowed anything yet. The rows say when it has.
+    // A filter that is only chosen has no effect yet. Read it again when the set of rows changes.
     const known = new Set(entries.map(({ source }) => source.row))
     if (revision === 1 || rows.length !== known.size || rows.some(({ row }) => !known.has(row)))
       markFilter()
@@ -878,7 +892,7 @@ export function enhanceItems(
     const keys = bays.organize(items, (key) => byKey.get(key)?.source.row)
     for (const item of items) {
       const place = placeOf(item)
-      byKey.get(item.key)?.settle(bays.face(place), bays.settingOf(place))
+      byKey.get(item.key)?.settle(bays.face(place), bays.settingOf(place), bays.grouped.value)
     }
     byLocation = keys.flatMap((key) => {
       const entry = byKey.get(key)
@@ -886,7 +900,7 @@ export function enhanceItems(
     })
   }
 
-  /** The game says that nothing is here. Meridian adds why, and the tools for a choice step out. */
+  /** Add a reason below the game's own message for an empty list. */
   function explainEmpty() {
     const bare = !entries.length && !hiddenCount() && !dock.notice.value.text && !away.value.length
     const words = table.nextElementSibling
@@ -901,6 +915,12 @@ export function enhanceItems(
       const note = marks.own(document.createElement('p'))
       marks.mark(note, 'empty')
       words.after(note)
+      const sign = station('Items')
+      if (sign) {
+        const glyph = drawGlyph(sign, marks)
+        marks.mark(glyph, 'free')
+        words.prepend(glyph)
+      }
       empty = { note, marks }
     }
     const reason = filter
@@ -909,7 +929,7 @@ export function enhanceItems(
     if (empty.note.textContent !== reason) empty.note.textContent = reason
   }
 
-  /** Read the filter together with the rows it narrowed. Its key stays lit while it is on. */
+  /** Read which of the game's filters is active. */
   function markFilter() {
     const next = readFilter(root)
     if (next === filter) return
@@ -953,7 +973,7 @@ export function enhanceItems(
     discardCopies(records)
     const dirty = records.filter(
       (record) =>
-        // The place headings are ours. Counting matches there says nothing about the gear.
+        // Ignore changes inside our own headings.
         !bays.caption?.contains(record.target) &&
         !(
           record.attributeName &&
@@ -1001,13 +1021,13 @@ export function enhanceItems(
   for (const event of ['change', 'click']) {
     form.addEventListener(event, scheduleSelection, { signal })
   }
-  // The browser puts the first values back only after every listener has run.
+  // The browser restores the default values after all reset listeners have run.
   form.addEventListener('reset', () => setTimeout(scheduleSelection), { signal })
-  // So does a page that comes back with its old checks, without any event on the form.
+  // The browser can also restore old checks on page load or on Back, without an event on the form.
   for (const event of ['load', 'pageshow'])
     window.addEventListener(event, () => setTimeout(scheduleSelection), { signal })
 
-  /** Move the page and the focus to a card. The game's form, checks and search survive. */
+  /** Scroll to a card and focus one of its controls. Checks and search stay as they are. */
   function go(entry: Entry, target: HTMLElement) {
     if (inspection?.kind === 'item') {
       inspection = null
@@ -1021,7 +1041,7 @@ export function enhanceItems(
     })
   }
 
-  /** Focus that Meridian moves never opens a preview. */
+  /** Focus an element without opening its preview. */
   function focusQuietly(target: HTMLElement) {
     returning = true
     try {
@@ -1043,7 +1063,7 @@ export function enhanceItems(
     const check = (byKey.get(key)?.source ?? carried.get(key))?.check
     if (!check?.isConnected || !check.checked || check.disabled) return false
     check.click()
-    // The dock leaves with its last token. The keyboard goes back to the item's own check.
+    // Clearing the last check hides the dock, so move the focus to the item's own checkbox.
     if (!hiddenCount() && !entries.some(({ source }) => source.check.checked))
       check.focus({ preventScroll: true })
     return !check.checked
@@ -1056,7 +1076,7 @@ export function enhanceItems(
     inspect({ kind: 'item', key }, entry.button)
   }
 
-  /** The list keeps the game's order, so gear from one place is spread out. Pick it out instead. */
+  /** Highlight all items of a place in the list, where they aren't together. */
   function pickOut(label: string) {
     spot = label
     query = ''
@@ -1082,13 +1102,13 @@ export function enhanceItems(
           ? opener
           : (entries.find(({ source }) => inView(source.row))?.button ?? null),
       )
-      // The page can have another height by now. The way back still ends at the item it names.
+      // The page height can have changed since the jump, so make sure that the item is in view.
       const home = byKey.get(last.key)
       if (home && !showing(home.source.row)) {
         bringIntoView(home.source.row)
         focusQuietly(home.button)
       }
-      // The player knows this place. A short mark is enough.
+      // Shorter than for a jump, because the player knows this card.
       if (home) arrive(home, 900)
       stand()
     } finally {
@@ -1114,14 +1134,14 @@ export function enhanceItems(
     stand()
   }
 
-  /** Focus can arrive before the page is back in its place. Remember the place it settled in. */
+  /** Focus can move before the scroll position is restored. Store the final position. */
   function stand() {
     const used = document.activeElement
     if (used instanceof HTMLElement && table.contains(used)) berthed = rememberPosition(used)
   }
 
-  // Escape backs out one step at a time: a reading, then a comparison, then the last jump.
-  // A native editor or dialog keeps its own Escape, and so does the search field.
+  // Escape closes one thing at a time: a reading, then the comparison, then it undoes the last
+  // jump. The game's editors and dialogs and the search field keep their own Escape.
   const editors =
     'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]), textarea, ' +
     'select, [contenteditable], [role="textbox"], [role="combobox"], dialog, [role="dialog"]'
@@ -1165,7 +1185,7 @@ export function enhanceItems(
       preview.value = null
       spot = null
       forget()
-      // The other layout puts the same item somewhere else. Take the view along with it.
+      // Items have other positions in the other layout, so scroll to the card that was in use.
       const used = entries.find(({ source }) => source.row.contains(latest) && inView(source.row))
       const top = used ?? entries.find(({ source }) => window.scrollY > 0 && inView(source.row))
       for (const entry of entries) entry.release()
@@ -1182,7 +1202,7 @@ export function enhanceItems(
       const seen = (bays.grouped.value ? byLocation : entries).filter(({ source }) =>
         showing(source.row),
       )
-      // The last used card says where the player is, as long as some of it shows.
+      // The last used card counts as the current one while part of it is in view.
       const home = seen.find(({ source }) => source.row.contains(latest))
       return [...new Set([...(home ? [home] : []), ...seen].map((entry) => placeOf(toItem(entry))))]
     },
@@ -1196,10 +1216,11 @@ export function enhanceItems(
         const first = key === undefined ? undefined : byKey.get(key)
         if (!first) return
         const gear = byLocation.filter((entry) => placeOf(toItem(entry)) === label)
-        // A sticky heading reports the place where it is stuck. Its first card does not move.
+        // Scroll to the first card. A sticky heading would report the position where it is stuck.
         if (!gear.every(({ source }) => inView(source.row)))
           first.source.row.scrollIntoView({ block: 'start', behavior: 'instant' })
-        // The headings live in one caption. Resume Tab order inside the chosen shelf.
+        // All headings share one caption, so move the focus to the first card to keep the Tab
+        // order.
         focusQuietly(first.button)
       })
     },
@@ -1243,15 +1264,15 @@ export function enhanceItems(
         within: root,
         below: () => surface.host.getBoundingClientRect().bottom,
       }
-      // On the plan a reading takes the width and the place of the card next door.
-      // It also covers that card's heading. Under it, the item would seem to be in that place.
+      // In the layout by location a reading covers the next card and its heading. Below that
+      // heading, the item would seem to be in the wrong place.
       if (bays.grouped.value) {
         const heading = table.querySelector<HTMLElement>('h2[data-meridian-bay]')?.offsetHeight
         const lift = heading ? heading + 2 : 0
         return { reference: row, berth: { ...berth, width: [300, 360], gap: 12, lift } }
       }
-      // In the list it opens under its own row and leaves the other names in view.
-      // In the wide list the cell hands its place in the grid to its words.
+      // In the list it opens below its own row and leaves the names visible. In a wide list the
+      // cell has no box (display: contents), so measure its words.
       const under = row.cells[3]?.querySelector('[data-meridian-face]') ?? row.cells[3]
       return {
         reference: row,
@@ -1271,7 +1292,7 @@ export function enhanceItems(
       const box = row.getBoundingClientRect()
       const above = box.top - top
       const below = box.bottom - bottom
-      // A card taller than the open part of the window shows its name and its slot.
+      // For a card taller than the free space, keep its top in view.
       if (above < 0 || below > 0)
         window.scrollBy({ top: above < 0 ? above : Math.min(above, below), behavior: 'instant' })
     },

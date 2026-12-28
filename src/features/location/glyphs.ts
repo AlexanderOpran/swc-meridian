@@ -1,6 +1,6 @@
 import type { Side } from './model'
 
-// Pictograms for the uses of a room that the rules name. Same grid and stroke as the actions.
+// Signs for the room types of the game's rules, on the same 24-unit grid as the action icons.
 const rooms: Readonly<Record<string, string>> = {
   entrance: 'M14 4h5v16h-5 M4 12h10 M10 8l4 4-4 4',
   cockpit: 'M5 6v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V6 M12 15v5 M8.5 20h7',
@@ -31,6 +31,6 @@ export const arrows: Readonly<Record<Side, string>> = {
   west: 'M20 12H5 M11 6l-6 6 6 6',
 }
 
-/** The page writes “Entrance/Exit”. A name of the player's own has no sign. */
+/** Ignores what follows a slash, as in “Entrance/Exit”. Names given by players have no sign. */
 export const roomSign = (name: string): string | undefined =>
   rooms[name.toLowerCase().replace(/\s*\/.*$/u, '')]

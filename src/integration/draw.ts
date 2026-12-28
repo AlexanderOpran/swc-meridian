@@ -3,7 +3,7 @@ import type { Changes } from './dom'
 
 const ns = 'http://www.w3.org/2000/svg'
 
-/** The same marks as SolidGlyph.vue, for the few places where they sit in game markup. */
+/** The same glyphs as SolidGlyph.vue, as SVG elements for use in the game's own markup. */
 export function drawGlyph(art: Glyph, changes: Changes): SVGSVGElement {
   const svg = changes.own(document.createElementNS(ns, 'svg'))
   changes.mark(svg, 'tone', art.tone)

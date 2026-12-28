@@ -70,7 +70,7 @@ const bodies = {
   },
 } satisfies Record<string, Glyph>
 
-/** Gear is as often on somebody or in a craft as on a world. */
+/** Glyphs for places that aren't worlds: people, ships and buildings. */
 const holders = {
   carrier: {
     base: 'M16.7 7.3a4.7 4.7 0 1 1-9.4 0 4.7 4.7 0 1 1 9.4 0 M2.9 21.6q.3-8 9.1-8t9.1 8z',
@@ -88,29 +88,29 @@ const holders = {
   },
 } satisfies Record<string, Omit<Glyph, 'tone'>>
 
-/** The emblems tell places apart on this page. They make no claim about a planet's type. */
+/** Glyphs that tell places apart on this page. They don't show the real type of a planet. */
 export const worlds: readonly Glyph[] = Object.values(bodies)
 
-/** The world behind a place. Every place has one, whatever its own mark is. */
+/** Large picture behind a place. A place without a world of its own still gets one. */
 export function backdrop(face: number): Glyph {
   return worlds[face % worlds.length] ?? bodies.ringed
 }
 
-/** The mark of a place: a world, or the shape of whoever or whatever holds the gear. */
+/** Small glyph of a place: a world, a person, a ship or a building. */
 export function world(face: number): Glyph {
   const behind = backdrop(face)
   const holder = face >= 200 ? holders.craft : face >= 100 ? holders.carrier : undefined
   return holder ? { tone: behind.tone, ...holder } : behind
 }
 
-/** Keeps the emblem and says what kind of place it stands for. */
+/** Pack the kind of place and its glyph into one number. */
 export function faceFor(role: Stop['role'] | undefined, place: number): number {
   return place + (role === 'carrier' ? 104 : role === 'craft' ? 200 : 0)
 }
 
 /**
- * A place keeps its emblem from one visit to the next, wherever it stands in the list.
- * Two places on one page only share an emblem once all of them are in use.
+ * Pick a glyph from the name of a place, so it stays the same between visits. Two places share one
+ * only when all are taken.
  */
 export function emblem(label: string, taken: ReadonlySet<number>): number {
   let hash = 2_166_136_261

@@ -1,5 +1,5 @@
-/* One light for every station and place. A theme recolors the metal, never the drawing.
- * The hull stays dark in daylight, so its marks keep the brighter set. */
+/* Colors of the station and place glyphs. The drawings are the same in every theme. Rail and bar
+ * are dark in every theme and always use this brighter set. */
 :host,
 html[data-meridian-ui],
 .hull,
@@ -19,7 +19,10 @@ html[data-meridian-ui],
 }
 
 :host([data-meridian-theme='daywatch']),
-:host([data-meridian-theme='daywatch']) .hull [aria-current],
+:host([data-meridian-theme='daywatch'])
+  .hull
+  [aria-current]:not(.destinations:has([data-meridian-going]) *),
+:host([data-meridian-theme='daywatch']) .stations [data-meridian-going],
 html[data-meridian-ui][data-meridian-theme='daywatch'],
 html[data-meridian-theme='daywatch']
   [data-meridian-shell]
@@ -91,7 +94,7 @@ html[data-meridian-theme='eclipse'] [data-meridian-shell] > .swc-content-rightme
   --tone: var(--g-sand);
 }
 
-/* On a pale surface this part of the lamp has no hull behind it. */
+/* The bright part of a glyph, darker on a light surface. */
 [data-meridian-flare] {
   --bulb: var(--g-flare);
 }
@@ -113,7 +116,7 @@ svg[data-meridian-tone] path:nth-child(4) {
   transition: fill var(--m-ease);
 }
 
-/* The lamp comes on at once and fades when attention leaves. */
+/* The bright part lights up at once and fades when the pointer or the focus leaves. */
 .lit svg[data-meridian-tone] path:nth-child(4),
 svg.lit[data-meridian-tone] path:nth-child(4),
 :is(a, button):is(

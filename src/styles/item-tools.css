@@ -1,5 +1,5 @@
-/* The game's own tools for a list of items, drawn as keys. They stand above the gear and scroll
- * away with it: whose items, then what narrows, arranges and picks them, then the rare ones. */
+/* The game's own tools for the list, drawn as keys above the items. They scroll away with the page.
+ * */
 .item-tools {
   display: flex;
   flex-wrap: wrap;
@@ -11,7 +11,6 @@
   font: 480 14px/1.4 var(--m-font);
 }
 
-.item-range,
 .item-pages {
   display: flex;
   gap: 4px;
@@ -52,7 +51,7 @@
   color: var(--m-accent);
 }
 
-/* Whose items these are. One rail with a lit part, because one of them is always on. */
+/* One rail with a lit part, because one of these lists is always open. */
 .item-tools .whose {
   display: flex;
   gap: 2px;
@@ -67,7 +66,7 @@
   place-items: center;
   min-height: 30px;
   padding: 0 12px;
-  border-radius: calc(var(--m-key-round) - 2px);
+  border-radius: inherit;
   color: var(--m-soft);
   font-weight: 520;
   text-decoration: none;

@@ -15,59 +15,59 @@ import type {
   View,
 } from './ledger/model'
 
-/** One line of the game's location block, with the coordinates that stand behind the name. */
+/** One line of the page's location block, such as “System: Name (-3, 41)”. */
 export interface Spot {
   readonly label: string
-  /** Empty for a stretch without a name, such as an atmosphere. */
+  /** Empty when the page gives only coordinates, as for an atmosphere. */
   readonly name: string
   readonly at: string
-  /** The page's own link to its map. */
+  /** The page's link to its map. `apart` opens a new tab. */
   readonly map: { readonly href: string; readonly apart: boolean } | null
 }
 
 export interface Ship extends Entry {
-  /** The number that the game shows for it, with the page's own link. */
+  /** The ID that the page shows, with its link. */
   readonly tag: { readonly text: string; readonly href: string } | null
-  /** The game's own large picture, which opens over the page. */
+  /** Opens the game's large picture over the page. */
   readonly enlarge: (() => void) | null
-  /** What its people wrote about it. */
+  /** The text that the owner wrote about it. */
   readonly info: string
   /** From near to far. */
   readonly spots: readonly Spot[]
   readonly gauges: readonly Gauge[]
-  /** Two different people. Empty when the page says that nobody is assigned, null when it says nothing. */
+  /** Empty when nobody is assigned, null when the page doesn't say. */
   readonly commander: string | null
   readonly pilot: string | null
-  /** Labelled lines that Meridian has no place of its own for. */
+  /** Labelled lines of the page that have no field of their own here. */
   readonly lines: readonly Line[]
-  /** What the status icons say, such as who may come aboard. */
+  /** The titles of the status icons, such as “Open to Crewlist”. */
   readonly marks: readonly string[]
   readonly notes: readonly { readonly text: string; readonly warning: boolean }[]
   readonly steps: readonly Step[]
-  /** Its row holds a control that only the original page shows. */
+  /** The original row has a control that this screen doesn't show. */
   readonly more: boolean
 }
 
 export interface ShipsModel extends Reading {
   readonly noun: Noun
   readonly ships: readonly Ship[]
-  /** The game's own words where the list has nothing. */
+  /** The page's own words for an empty list. */
   readonly empty: string
-  /** What the game's own filter says while it narrows the list. */
+  /** The game's own filter, while it is on. */
   readonly filter: string
-  /** Which part of the whole list this page holds. Empty when it is all of it. */
+  /** Which part of the list this page holds. Empty when it holds all of it. */
   readonly range: string
   readonly pages: readonly { readonly label: string; readonly href: string }[]
-  /** The game's own ways to check many at once: all of them, or everything with a tag. */
+  /** The page's own controls that check many at once: all, or all with one tag. */
   readonly sets: readonly { readonly label: string; readonly choose: () => void }[]
   readonly selectNone: (() => void) | null
   readonly reach: Reach | null
   readonly action: GroupAction | null
-  /** Tells when a check may have changed on the original page. */
+  /** Calls back when a check may have changed on the original page. */
   readonly watch: (changed: () => void) => () => void
 }
 
-/** A maximum of zero means that the ship has none. Only a lost value is a breach. */
+/** A maximum of zero means that the ship has none of it, which is no fault. */
 const lost = (load: Load) => load.max > 0 && load.now <= 0
 
 const known: Readonly<Record<string, { name: string; form: Form; alarm: (load: Load) => string }>> =
@@ -85,7 +85,7 @@ const known: Readonly<Record<string, { name: string; form: Form; alarm: (load: L
     ionic: { name: 'Ionic', form: 'cells', alarm: (load) => (lost(load) ? 'No ionic power' : '') },
   }
 
-/** The bars of the page, each with its own form and with what is wrong with it. */
+/** Turns a bar of the page into a gauge. An unknown bar gets a plain one. */
 export function gaugeOf(title: string, load: Load): Gauge {
   const entry = known[title.toLowerCase()]
   return entry
@@ -95,13 +95,13 @@ export function gaugeOf(title: string, load: Load): Gauge {
 
 const figure = (value: number) => value.toLocaleString('en-US')
 
-/** What is on its way back up, such as shields after a fight. Said in the figures of the page. */
+/** The first value below its maximum that isn't a fault, such as shields after a fight. */
 export function low(gauges: readonly Gauge[]): string {
   const part = gauges.find(({ load, alarm }) => !alarm && load.now < load.max)
   return part ? `${part.name} ${figure(part.load.now)} of ${figure(part.load.max)}` : ''
 }
 
-/** One word for “is it fit to fly”, over the values that it stands for. */
+/** Null when the page states no condition at all. */
 export function fitness({ alarms, gauges }: Ship): Cell | null {
   if (!alarms.length && !gauges.length) return null
   return { kind: 'condition', alarms, state: low(gauges), gauges }
@@ -110,7 +110,7 @@ export function fitness({ alarms, gauges }: Ship): Cell | null {
 const words = (text: string, note = ''): Cell | null =>
   text || note ? { kind: 'words', text: text || note, note: text ? note : '' } : null
 
-/** “Atmosphere 8, 4” or “Docking Bay 2”: the nearest thing that the page can say about where it is. */
+/** The nearest position that the page states, such as “Atmosphere 8, 4” or “Docking Bay 2”. */
 export function berth({ spots, place }: Ship): { text: string; at: string } {
   const near = spots.find(({ name, at }) => at || name !== place.at(-1)) ?? spots[0]
   if (!near) return { text: '', at: '' }
@@ -136,7 +136,6 @@ const crew = (role: 'pilot' | 'commander', name: string): Column<Ship> => ({
 })
 const pilot = crew('pilot', 'Pilot')
 const commander = crew('commander', 'Commander')
-/** What a player does with a ship from here. */
 const next: Column<Ship> = {
   name: 'Next step',
   room: 'step',
@@ -145,7 +144,7 @@ const next: Column<Ship> = {
     return step ? { kind: 'step', step } : null
   },
 }
-/** The same way out of every row, small enough to stand beside everything else. */
+/** Only an icon, because every row offers the same step. */
 const course: Column<Ship> = {
   name: 'Course',
   room: 'key',
@@ -172,10 +171,7 @@ const extra = (column: Column<Ship>): Column<Ship> => ({ ...column, extra: true 
 const opens = /^open to\s+/iu
 export const opening = (mark: string) => opens.test(mark)
 
-/**
- * The views stand in the same order as the questions they answer. Where the heading of a group
- * doesn't name the place, the column does.
- */
+/** Without groups no heading names the place, so the position column does. */
 export function viewsOf(grouped: boolean): readonly [View<Ship>, ...View<Ship>[]] {
   const position: Column<Ship> = {
     name: grouped ? 'Position' : 'Place',
@@ -229,13 +225,12 @@ export const facts: readonly Fact<Ship>[] = [
 
 const order = ['course', 'stats', 'garrison']
 
-/** The same order for every ship, whatever order the page uses. */
 export function sortedSteps(steps: readonly Step[]): readonly Step[] {
   const rank = ({ id }: Step) => (order.includes(id) ? order.indexOf(id) : order.length)
   return steps.toSorted((a, b) => rank(a) - rank(b))
 }
 
-/** The way to the ship is what a player most often wants of it. */
+/** “Set Destination”, if the page offers it. It is the main action of a ship. */
 export function leadStep(steps: readonly Step[]): Step | undefined {
   return steps.find(({ id, enabled }) => id === 'course' && enabled)
 }

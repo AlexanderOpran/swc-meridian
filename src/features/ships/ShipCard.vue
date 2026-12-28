@@ -7,14 +7,12 @@ import ShipFigure from './ShipFigure.vue'
 import ShipPeople from './ShipPeople.vue'
 import ShipPlace from './ShipPlace.vue'
 
-// A few ships don't need a list. Each gets a card that answers everything at once: what it is, how
-// it is, where it is, who has it, what can be done.
 const props = defineProps<{ ship: Ship; face: number; alone: boolean; checked: boolean }>()
 const emit = defineEmits<{ check: [] }>()
 const steps = computed(() => sortedSteps(props.ship.steps))
 const lead = computed(() => leadStep(props.ship.steps))
 
-/** The original box decides. This one only repeats what it says. */
+// The page can refuse a check, so the box always repeats the state of the original.
 function toggle(event: Event) {
   emit('check')
   if (event.target instanceof HTMLInputElement)

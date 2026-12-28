@@ -3,13 +3,14 @@ import { includeStudies } from '../build-mode'
 import { readFleetStudy } from './fleet-study'
 import { detectItems } from '../adapters/items'
 import { acceptsFrame, detectFrame, type PageScope } from '../adapters/game-shell'
-import type { Layout, Preferences } from '../settings/model'
+import type { Choice, Preferences } from '../settings/model'
 import GameDeck from './GameDeck.vue'
-import { Changes, createSurface, discardCopies, holdView, type Surface } from './dom'
+import { Changes, createSurface, discardCopies, holdView, startStill, type Surface } from './dom'
 import type { InventoryController } from './inventory'
 import { enhanceItems, type ItemsController } from './items'
 import { awaitScreen, findScreen, mountScreen, type ScreenController } from './screens'
 import { enhanceFrame, type ShellController } from './shell'
+import { watchLeaving } from './page-change'
 import { needsRebuild } from './structure'
 import { wearTypeface } from './typeface'
 import nativeCss from '../styles/native.css?inline'
@@ -28,16 +29,19 @@ export interface Panels {
   screen: HTMLElement | null
 }
 
-/** A single Vue tree owns the controls and its isolated Teleport destinations. */
+/**
+ * Finds out what page this is, builds Meridian's interface on it and returns a function that takes
+ * everything away again. One Vue app fills all shadow roots through teleports.
+ */
 export function connectPage(
   surface: Surface,
   settings: Preferences,
   openLog: () => Promise<void>,
   scope: PageScope = 'verified',
-  keepLayout?: (layout: Layout) => void,
+  keep?: (choice: Choice) => void,
 ): () => void {
-  // The game can replace its form at any time. The new one opens the way the player left it.
-  let layout = settings.layout
+  // Kept here, because the game can replace its form and the new one needs the same settings.
+  let { layout, figure } = settings
   let stop: (() => void) | undefined
   let activeTable: HTMLTableElement | undefined
   let fleetExample = false
@@ -45,8 +49,8 @@ export function connectPage(
     let known: boolean | undefined
     const readable = () => (known ??= !!detectItems(document))
     if (records.some((record) => needsRebuild(record, activeTable, fleetExample, readable))) {
-      // Adapters handle their own row and link mutations. A replacement of
-      // the entire form or frame has to be cleaned before its first read.
+      // Changes inside a row or a menu are handled there. Here the game has replaced the whole form
+      // or frame, possibly with a copy that still carries Meridian's marks.
       if (surface.host.isConnected || activeTable) discardCopies(records)
       rebuild()
     }
@@ -58,7 +62,7 @@ export function connectPage(
     stop?.()
     activeTable = undefined
     fleetExample = false
-    // WXT inserts the host before onMount. Leave no empty element on an unknown page.
+    // WXT has already inserted the host. An unknown page must not keep an empty element.
     surface.host.remove()
     const changes = new Changes()
     let inventory: InventoryController | undefined
@@ -80,7 +84,7 @@ export function connectPage(
         document.querySelector('input[type="password"]')
       )
         return
-      // The frame has its own evidence. A valid route never implies a compatible table.
+      // The frame and the table are checked separately. A page can have one without the other.
       const personal = detectItems(document)
       const candidate = detectFrame(document)
       const frame =
@@ -99,6 +103,7 @@ export function connectPage(
         document.head.append(style)
       }
       wearTypeface(changes)
+      startStill(surface.host)
       changes.mark(surface.host, 'owned')
       changes.mark(surface.host, 'theme', settings.theme)
       const panels: Panels = {
@@ -131,7 +136,13 @@ export function connectPage(
           if (!personal) {
             const found = findScreen(frame.column)
             if (found) {
-              const mounted = mountScreen(found, changes, settings.theme, rebuild)
+              // Only the Character page says it, so it is remembered for the others.
+              const said = found.first.figure
+              if (said && said !== figure) {
+                figure = said
+                keep?.(`figure-${figure}`)
+              }
+              const mounted = mountScreen(found, changes, { ...settings, figure }, rebuild)
               panels.screen = mounted.container
               screen = mounted.controller
             } else awaitScreen(frame.column, changes, rebuild)
@@ -150,7 +161,7 @@ export function connectPage(
             byPlace: layout === 'places',
             keep(byPlace) {
               layout = byPlace ? 'places' : 'list'
-              keepLayout?.(layout)
+              keep?.(`layout-${layout}`)
             },
           })
         }
@@ -216,7 +227,9 @@ export function connectPage(
     }
   }
   rebuild()
+  const stopWatching = settings.enabled && settings.redesign ? watchLeaving() : undefined
   return () => {
+    stopWatching?.()
     observer.disconnect()
     const settle = holdView()
     stop?.()

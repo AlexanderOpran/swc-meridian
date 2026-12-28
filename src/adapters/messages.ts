@@ -17,17 +17,16 @@ import { concealed, controlOf, fill, localKeys, wordsOf } from './controls'
 import { pageLink, type PageLink, type PageMenu } from './page-nav'
 import { lineOf, proseOf } from './prose'
 
-// Seen on the player's own pages: the list of received messages and the personal events. The sent
-// messages, a history and the other event lists share the class names. What differs there leaves
-// the original page as it is.
+// Verified with received messages and personal events. Sent messages, a history and the other event
+// lists share the class names, and the page stays as it is where they differ.
 
 const inert = 'script, style, template, noscript, map, input[type="hidden"], [data-meridian-owned]'
 const live = 'a[href], button, input, select, textarea, .ui-ajax-call'
 
-// A letter keeps its key when Meridian reads the page anew, so the player finds the same one open.
+// Shared by all readings, so an open letter stays open when the screen is built again.
 const keyOf = localKeys()
 
-/** The game's own clock, to the minute. It ticks elsewhere, so this only tells which day it is. */
+/** The game's clock to the minute. It only tells which day it is. */
 function presentOf(page: Document): number | null {
   const [year = '', day = '', hour = '', minute = ''] = ['year', 'day', 'hour', 'minute'].map(
     (part) => wordsOf(page.querySelector('#clock' + part)),
@@ -36,8 +35,8 @@ function presentOf(page: Document): number | null {
 }
 
 /**
- * Words beside the parts that an adapter knows. Null when a control is among them, because the
- * screen would hide it.
+ * Text beside the parts that an adapter knows. Null when it contains a control, because the screen
+ * would hide it.
  */
 function leftovers(parent: Element, known: (element: Element) => boolean): string[] | null {
   const notes: string[] = []
@@ -54,12 +53,12 @@ function leftovers(parent: Element, known: (element: Element) => boolean): strin
 const linksIn = (root: Element | null, selector = 'a') =>
   Array.from(root?.querySelectorAll<HTMLAnchorElement>(selector) ?? [])
 
-/** “[Next Page]” and “Show More.” without what the page draws around them. */
+/** The label of “[Next Page]” or “Show More.” without brackets and full stop. */
 const bare = (link: HTMLAnchorElement) => wordsOf(link).replace(/^\[\s*|\s*\]$|\.$/gu, '')
 
 const modeOf = (search: string) => new URLSearchParams(search).get('mode') ?? ''
 
-/** The three mailboxes. The page folds this row away where it draws them as a picture. */
+/** Reads the links to the three mailboxes. The page can hide this row and draw it as a picture. */
 function readBoxes(root: Element): PageMenu[] {
   const { pathname, search } = root.ownerDocument.location
   return linksIn(root, ':scope > .messages-small-menu a[href]').flatMap((link) => {
@@ -110,7 +109,7 @@ function readLetter(bubble: HTMLElement): Letter | null {
     remove,
     ways,
     reveal() {
-      // Clear of the bar that stays at the top of the window.
+      // 64 px keep the letter clear of the bar at the top of the window.
       const top = bubble.getBoundingClientRect().top + window.scrollY - 64
       window.scrollTo({ top, behavior: 'instant' })
     },
@@ -130,7 +129,7 @@ function bindMailbox(root: HTMLElement): ScreenBinding | null {
       (bubble) => !concealed(bubble, root),
     )
     const letters = bubbles.map(readLetter).filter((letter): letter is Letter => letter !== null)
-    // A letter that this view can't show would be hidden by it.
+    // Refuse the page instead of leaving out a letter that can't be read.
     if (!around || !inside || letters.length !== bubbles.length) return null
     const archive = form.querySelector('.messages-archive-note')
     const more = archive?.querySelector('a') ?? null
@@ -153,7 +152,7 @@ function bindMailbox(root: HTMLElement): ScreenBinding | null {
   return { root, read }
 }
 
-/** The heading says “Showing Personal Events (1 - 50)”. The tab with that name is the current one. */
+/** Finds the current tab by the heading, such as “Showing Personal Events (1 - 50)”. */
 function readTabs(menu: Element, showing: string): Tab[] | null {
   const tabs = linksIn(menu).map((link): Tab | null => {
     const entry = pageLink(link)
@@ -171,6 +170,7 @@ function readTabs(menu: Element, showing: string): Tab[] | null {
   return known.length === tabs.length ? known : null
 }
 
+/** The options are addresses. Their parameter tells what the list changes. */
 function readChoice(select: HTMLSelectElement): Choice {
   const first = select.options[0]?.value ?? ''
   return {
@@ -191,7 +191,7 @@ function readChoice(select: HTMLSelectElement): Choice {
 function readEvent(row: HTMLElement): Occurrence | null {
   const { eventid } = row.dataset
   const text = row.querySelector(':scope > .eventtext')
-  // One of the two dates is always folded away. Both say the same.
+  // The page shows one of two dates and hides the other. Both say the same.
   const date = row.querySelector(':scope > .eventdate')?.textContent?.trim() ?? ''
   const { phrase, words } = splitPhrase(text ? lineOf(text) : [])
   if (!eventid || !date || !words.length) return null
@@ -209,7 +209,7 @@ function readEvent(row: HTMLElement): Occurrence | null {
   }
 }
 
-/** The links carry the moment of the last visit in seconds of game time. */
+/** The last visit in minutes of game time. The links carry it in seconds. */
 function seenIn(root: Element): number | null {
   const address = root.querySelector<HTMLOptionElement>('option[value*="lastRead="]')?.value ?? ''
   const seconds = Number(/[?&]lastRead=(\d+)/u.exec(address)?.[1] ?? 0)
@@ -240,7 +240,7 @@ function bindEvents(column: HTMLElement): ScreenBinding | null {
   if (!root || !menu || !bar) return null
   const forms = Array.from(column.querySelectorAll<HTMLFormElement>(':scope > form'))
   const paging = forms.find((form) => form.querySelector('input[name="min"][type="text"]')) ?? null
-  // The export opens a small form of its own, over the original list.
+  // The export has a small form of its own above the list.
   const exporting = forms.find((form) => form.matches('.js-download-dialog')) ?? null
 
   function read(): EventsModel | null {
@@ -278,6 +278,10 @@ function bindEvents(column: HTMLElement): ScreenBinding | null {
   return { root, also: [menu, bar, paging, exporting].filter((part) => part !== null), read }
 }
 
+/**
+ * Reads received messages and personal events. Refuses the page when a letter, an event or a
+ * control beside them can't be read.
+ */
 export function bindMessages(column: HTMLElement): ScreenBinding | null {
   const mailboxes = column.querySelectorAll<HTMLElement>(':scope > .messages-panel')
   const mailbox = mailboxes.length === 1 ? mailboxes[0] : undefined

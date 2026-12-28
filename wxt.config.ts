@@ -32,13 +32,12 @@ export default defineConfig({
       const { mode } = wxt.config
       const content = manifest.content_scripts?.[0]
       if (!content) return
-      // Only dedicated fixture builds can run on loopback.
+      // Only the test builds run on this computer's own address.
       if (mode === 'fixture' || mode === 'review-fixture') content.matches = ['http://127.0.0.1/*']
       if (mode !== 'review' && mode !== 'review-fixture') return
       if (!content.matches?.length) throw new Error('Review requires an explicit host match.')
-      // Chromium caches manifest scripts until the extension is reloaded.
-      // Keep that script fixed. Only expose the compiled UI to the matched
-      // review origin, never the popup, worker or private log.
+      // Chromium caches the scripts of the manifest until the extension is reloaded. A fixed loader
+      // imports the current build instead. Only the content script is exposed to the page.
       content.js = ['review-loader.js']
       manifest.web_accessible_resources = [
         { resources: ['content-scripts/content.js'], matches: content.matches },

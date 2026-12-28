@@ -57,7 +57,7 @@ const yard = `Passenger in: Shipyard <em>Kestrel Yard</em> (<a href="/yard">#902
 const deep = `Sector: <a href="/rules/?map=4" target="_blank">Lower Mere</a><br>
   System: <a href="/rules/?map=5" target="_blank">Silver Thread</a> (104, -96)`
 
-/** The game's own element, and the bar that it puts inside once it has run. */
+/** The game's custom element with the bar that its script puts inside. */
 function bar(tag: string, title: string, load: string) {
   const [now, max] = load.split('/')
   return `<div><${tag}-bar3 ${tag}="${now}" ${tag}-max="${max}"><coloured-status-bar3
@@ -167,7 +167,7 @@ function page(change: (html: string) => string = (html) => html, body = rows.joi
       ${list(body)}${actions}${tabs('Ships')}</form></div></div>`)
   const column = document.querySelector<HTMLElement>('#column')
   if (!column) throw new Error('No column')
-  // The game opens the pane of the action. It has none for some of them.
+  // The game shows the pane of the action. Some actions have none.
   const select = column.querySelector<HTMLSelectElement>('#eActionType')
   select?.addEventListener('change', () => {
     for (const part of column.querySelectorAll('.action_pane'))
@@ -237,7 +237,7 @@ describe('ships page', () => {
       ['System', 'Aster Vale', '-3, 41'],
       ['Sector', 'Tessaly', ''],
     ])
-    // The way to the map is the page's own, and it opens where the page opens it.
+    // The link keeps its target.
     expect(tern.spots[1]?.map).toEqual({
       href: new URL('/rules/?map=3', location.href).href,
       apart: true,
@@ -272,7 +272,7 @@ describe('ships page', () => {
     expect(cells(tern, 'condition')[0]).toBeNull()
     expect(cells(tern, 'overview')[2]).toBeNull()
     expect(tern.notes).toEqual([{ text: 'Hull unknown', warning: false }])
-    // Nobody is only somebody that the page calls nobody.
+    // Null means that the page doesn't say. Only an empty name means that nobody is assigned.
     expect(facts.find(({ id }) => id === 'unpiloted')?.test(tern)).toBe(false)
   })
 
@@ -388,7 +388,7 @@ describe('ships page', () => {
       ['Condition', 'Position', 'System', 'Sector', 'Next step'],
       ['Condition', 'Position', 'Pilot', 'Commander', 'Open to'],
     ])
-    // A narrow row leaves some out and never changes the order of the rest.
+    // A narrow row leaves out the extra columns and keeps the order of the others.
     const small = views.map(({ columns }) =>
       slots(columns)
         .filter(({ slot }) => slot !== 'extra')
@@ -466,7 +466,7 @@ describe('ships page', () => {
   })
 
   it('leaves an unfamiliar page alone', () => {
-    // Other kinds and other people's lists use the same form.
+    // Other inventories use the same form.
     for (const [from, to] of [
       [/My (\w+) Ships/gu, 'My $1 Vehicles'],
       [/My Owned Ships/gu, 'Faction Ships'],
@@ -529,7 +529,7 @@ describe('ships action', () => {
     fields[2]?.set('Mail')
     expect(part<HTMLInputElement>(column, '#who').value).toBe('Bram Holt')
     expect(part<HTMLInputElement>(column, '#as_pilot').checked).toBe(true)
-    // The list of names that typing opens would stand beside the hidden field.
+    // The page's list of suggestions would open beside its hidden field.
     expect(heard).toEqual([
       'change who',
       'input as_pilot',
@@ -562,7 +562,7 @@ describe('ships action', () => {
       text: 'The game asks: Confirm Asset Makeover. Answer it on the original page.',
       warning: true,
     })
-    // So does a pane that asks for something new.
+    // A pane with an unknown field needs the original page as well.
     const other = page((html) =>
       html.replace('maxlength="12"', '').replace('id="who" type="text"', 'id="who" type="file"'),
     )
@@ -590,7 +590,7 @@ describe('ships action', () => {
     vi.useFakeTimers()
     const column = page()
     const box = part<HTMLInputElement>(column, '.id-selector')
-    // The game answers after everybody else has heard the press.
+    // The game answers after all other listeners.
     const answer = () => {
       box.checked = true
     }
@@ -630,6 +630,16 @@ describe('ships screen', () => {
     expect(many.findAll('[data-row]')).toHaveLength(4)
   })
 
+  it('draws the condition only of ships that are not at full strength', () => {
+    const screen = screenOf(page())
+    const drawn = screen
+      .findAll('[data-row]')
+      .filter((row) => row.find('.trio').exists())
+      .map((row) => row.get('.row-name').text())
+    expect(drawn).toEqual(['Patient Heron,', 'Kindly Weather,'])
+    expect(screen.get('[data-row] .cell').text()).toBe('Sound')
+  })
+
   it('checks a ship on its card through the original box', async () => {
     const column = page(undefined, rows[0])
     const screen = screenOf(column)
@@ -643,7 +653,7 @@ describe('ships screen', () => {
     const column = page()
     part<HTMLElement>(column, '.id-selector').click()
     choose(column, '1')
-    // This page writes names in capitals and refuses the box without a word.
+    // This page changes the name to capitals and refuses the box without a message.
     const name = part<HTMLInputElement>(column, '#who')
     name.addEventListener('change', () => {
       name.value = name.value.toUpperCase()
@@ -687,7 +697,7 @@ describe('ships screen', () => {
     await ways()[1]?.trigger('click')
     expect(state()).toEqual([true, false, true, false])
     expect(focused()).toBe('Deselect Patient Heron')
-    // The last in the row hands the focus back.
+    // After the last token, focus moves back to the one before it.
     await ways()[1]?.trigger('click')
     expect(focused()).toBe('Deselect Morning Tern')
     await ways()[0]?.trigger('click')

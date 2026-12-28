@@ -1,8 +1,7 @@
 @import url('./base.css');
 @import url('./glyphs.css');
 
-/* What every new screen shares: its heading, the way back to the original page, gauges and
- * the pieces a hand learns once. Each screen brings its own layout. */
+/* Shared by all screens: heading, page menus, "Original page", gauges, destination marks. */
 :host(meridian-screen) {
   container-type: inline-size;
 }
@@ -23,7 +22,7 @@
   color: var(--m-text);
 }
 
-/* The original page follows right below its heading. */
+/* While the original page is shown, only the heading of the screen remains above it. */
 .screen:has(.original[aria-pressed='true']) {
   min-height: 0;
 }
@@ -60,7 +59,7 @@
   color: var(--m-accent);
 }
 
-/* The divider ends a part, so a line never begins with one. */
+/* The divider belongs to the part before it, so a wrapped line never starts with one. */
 .screen-place span:not(:last-child)::after {
   content: '/';
   margin-inline-start: 7px;
@@ -80,7 +79,7 @@
   font-size: 14px;
 }
 
-/* The page's own menus. The rail has the rest. */
+/* The page's own menus, without the links that the rail already has. */
 .page-nav {
   display: flex;
   align-items: center;
@@ -88,7 +87,7 @@
   margin-inline-start: auto;
   min-width: 0;
 
-  /* More links than the line has room for run on under the finger. */
+  /* Links that don't fit are reached by scrolling sideways. */
   padding-block: 2px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -110,7 +109,7 @@
   white-space: nowrap;
 }
 
-/* The page that is open keeps its key down. */
+/* The current page */
 .page-nav .key[aria-current] {
   background: var(--m-key-on);
   box-shadow: var(--m-key-on-rim);
@@ -182,7 +181,7 @@
   color: var(--m-accent);
 }
 
-/* A gauge states its numbers first. The bar only repeats them. */
+/* A gauge: figures first, the bar below repeats them. */
 .load {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -236,7 +235,7 @@
   background: var(--m-gauge);
 }
 
-/* What a choice would add stands out against what is already there. */
+/* The part of a gauge that the current choice would add or take away. */
 .load-ghost {
   background: repeating-linear-gradient(
     115deg,
@@ -257,12 +256,12 @@
   color: var(--m-warn);
 }
 
-/* Where to go is one choice out of several, so it never wears the box of a set. An open sight waits
- * beside every place. The chosen one closes its ring, fills and sets its bearings. */
+/* Marks a destination. Only one can be chosen, so it is round like a radio button and not a box
+ * like a check. Chosen, the open ring closes and fills. */
 .pin {
   --pin-line: var(--m-soft);
   --pin-lit: var(--m-accent);
-  --pin-well: var(--m-lens);
+  --pin-well: var(--m-socket);
   --pin-ink: var(--m-check-ink);
   --pin-shade: rgb(0 5 10 / 72%);
   --pin-gloss: rgb(240 255 250 / 62%);
@@ -292,7 +291,7 @@
   stroke-dashoffset: -4.5;
 }
 
-/* Light from above: a shadow inside the open sight, a gloss on the closed one. */
+/* A shadow inside the open ring, a highlight on the filled one. */
 .pin .pin-shade {
   d: path('M6.7 10.4a5.5 5.5 0 0 1 10.6 0');
   stroke: var(--pin-shade);
@@ -325,7 +324,7 @@
   }
 }
 
-/* Printed: one even line and flat color. */
+/* Daywatch: even lines, flat color. */
 :host([data-meridian-theme='daywatch']) .pin {
   --pin-line: var(--m-dim);
   --pin-shade: transparent;
@@ -341,7 +340,7 @@
   }
 }
 
-/* Cut: the same sight without a curve. */
+/* Eclipse: the same mark without curves. */
 :host([data-meridian-theme='eclipse']) .pin {
   --pin-shade: transparent;
   --pin-gloss: rgb(255 255 255 / 68%);
@@ -390,7 +389,7 @@
   }
 }
 
-/* What closes a thing stands in its upper right corner, and it is a key like any other. */
+/* Closes a panel. Always in its upper right corner. */
 .close-key {
   position: relative;
   display: grid;
@@ -402,7 +401,7 @@
   padding: 0 0 1px;
 }
 
-/* A thumb gets more than it sees. */
+/* A larger touch target than the visible key. */
 @media (pointer: coarse), (width <= 600px) {
   .close-key::after {
     content: '';
@@ -428,7 +427,7 @@
   }
 }
 
-/* The name of the craft keeps its line. The keys beside it run on under the finger. */
+/* The name of the craft keeps its line. The keys beside it scroll sideways. */
 @container (620px <= width < 1000px) {
   .screen-place:has(+ .page-nav) {
     flex: none;
@@ -473,5 +472,68 @@
   .page-nav .key,
   .page-links :is(a, button) {
     min-height: 44px;
+  }
+}
+
+/* A list without entries: a row of free slots that fades to both sides, then the game's words. */
+.empty-view {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 260px;
+  padding: 36px 20px 40px;
+  color: var(--m-soft);
+  font-size: 15px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.empty-view.on-panel {
+  --slot-ground: var(--m-panel);
+}
+
+.empty-view > .lead {
+  color: var(--m-text);
+  font-size: 18px;
+  font-weight: 580;
+  letter-spacing: -0.014em;
+}
+
+.empty-view > :is(a, button) {
+  margin-block-start: 14px;
+}
+
+.free-slots {
+  --near: color-mix(in srgb, var(--m-plate-edge) 82%, transparent);
+  --far: color-mix(in srgb, var(--m-plate-edge) 42%, transparent);
+
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-block-end: 18px;
+  border-radius: var(--m-round-part);
+  corner-shape: var(--m-cut);
+  background: var(--m-well);
+  box-shadow:
+    inset 0 0 0 1px var(--m-control),
+    80px 0 0 -1px var(--m-plate),
+    80px 0 0 var(--near),
+    -80px 0 0 -1px var(--m-plate),
+    -80px 0 0 var(--near),
+    160px 0 0 -1px var(--slot-ground, var(--m-ink)),
+    160px 0 0 var(--far),
+    -160px 0 0 -1px var(--slot-ground, var(--m-ink)),
+    -160px 0 0 var(--far);
+}
+
+.free-slots .station {
+  opacity: 0.62;
+}
+
+@container (width < 460px) {
+  .free-slots {
+    clip-path: inset(-1px -86px);
   }
 }

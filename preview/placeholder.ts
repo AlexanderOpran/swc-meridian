@@ -1,5 +1,5 @@
-// Only the preview draws these marks. Their aspect ratio and hatch distinguish
-// the six fixture types when checking that a row and its inspector agree.
+// Draws one of six placeholder pictures. Their lines differ, so a row
+// can be compared with its detail panel.
 export function paintPlaceholder(canvas: HTMLCanvasElement, index: number) {
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Canvas is required for inventory previews.')

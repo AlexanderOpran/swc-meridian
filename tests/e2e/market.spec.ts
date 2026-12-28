@@ -33,7 +33,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse'])
       await audit(page, 'meridian-screen')
       expect(await overflow(page)).toBeLessThanOrEqual(0)
 
-      // Everything from here on works with what is already on the page.
+      // From here on nothing may request anything.
       const requests: string[] = []
       page.on('request', (request) => {
         if (!request.url().startsWith('data:')) requests.push(request.url())
@@ -89,7 +89,7 @@ test('a list and a type of the Market open through the links of the page', async
   await expect(button(page, 'Most listed')).toHaveCount(0)
   await offers(page).filter({ hasText: 'Survey Droid' }).click()
   await expect(page).toHaveURL(/entity_type=13&type_id=\d+/)
-  // Nobody has seen how single offers look, so that page stays as the game made it.
+  // The markup of single offers is unknown, so that page stays as it is.
   await expect(page.locator('.market-fixture')).toBeVisible()
   await expect(page.locator('.horizontal-menu')).toBeVisible()
   await expect(screen(page)).toHaveCount(0)
@@ -108,7 +108,7 @@ test('a picture of the Market opens large through one press on the page', async 
   await expect(page.getByRole('dialog', { name: 'Large picture' })).toContainText('Aster Moss')
   await expect(page.locator('body')).toHaveAttribute('data-presses', '1')
   await expect(page).toHaveURL(new RegExp('view=Market$'))
-  // The game has no large picture of this one, so nothing pretends to open it.
+  // The game has no large picture of this one.
   await expect(button(page, 'Large picture of Burn Gel')).toHaveCount(0)
   const rules = page.getByRole('link', { name: 'Trophy, rules on Aster Moss' })
   await expect(rules).toHaveAttribute('href', /\/rules\/\?Trophy&ID=\d+$/)
@@ -159,7 +159,7 @@ test('Market controls stay in place in every state', async ({ page }) => {
     expect(await box(control)).toBe(rest)
     await page.mouse.down()
     expect(await box(control)).toBe(rest)
-    // Let go somewhere else, so nothing is opened.
+    // Release elsewhere, so that nothing opens.
     await page.mouse.move(700, 82)
     await page.mouse.up()
     await control.focus()

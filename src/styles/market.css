@@ -1,5 +1,3 @@
-/* The market is a hall of lists. Its totals stand at the entrance, then why nobody bids from here,
- * then everything that is on offer: one card per type, with its picture and how many there are. */
 .market {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -14,7 +12,7 @@
   list-style: none;
 }
 
-/* The lists and their totals */
+/* The lists of the market and their totals */
 
 .halls {
   display: grid;
@@ -63,7 +61,7 @@
   box-shadow: var(--m-key-on-rim);
 }
 
-.hall[aria-current] :is(.hall-name, .hall-count) {
+.hall[aria-current] .hall-name {
   color: var(--m-accent);
 }
 
@@ -71,10 +69,13 @@
   box-shadow: var(--m-key-down);
 }
 
-/* Nothing in it. It keeps its place and still opens. */
-.hall.none:not([aria-current], :hover, :focus-visible) {
+/* An empty list lies flat. It still opens, so it becomes a key under the pointer. */
+.hall.none:not([aria-current], :hover, :focus-visible, :active) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--m-plate-edge);
+
   & .glyph {
-    opacity: 0.45;
+    opacity: 0.4;
   }
 
   & :is(.hall-name, .hall-count) {
@@ -86,7 +87,7 @@
   }
 }
 
-/* Why nobody bids from here */
+/* Notices of the page */
 
 .standing {
   display: grid;
@@ -113,7 +114,7 @@
   font-weight: 580;
 }
 
-/* What is on offer. The search starts where the goods do. */
+/* The board. Its head uses the columns below it, so the search starts where the goods do. */
 
 .board {
   --head: 60px;
@@ -148,7 +149,7 @@
   background: var(--m-panel);
 }
 
-/* A line under it once the goods pass below. */
+/* A line while the goods scroll below it. */
 .board-head::after {
   content: '';
   position: absolute;
@@ -201,7 +202,6 @@
   display: none;
 }
 
-/* The way back to everything stands in the field that narrows it. */
 .find-all {
   position: absolute;
   inset: 5px 5px auto auto;
@@ -210,20 +210,38 @@
   font-size: 13px;
 }
 
+/* Both orders share one slot. The key in it marks the one in use. */
 .orders {
   flex: none;
   display: flex;
-  gap: 6px;
+  gap: 2px;
   justify-self: end;
+  padding: 3px;
+  border-radius: var(--m-key-round);
+  background: var(--m-well);
+  box-shadow: inset 0 0 0 1px var(--m-plate-edge);
 }
 
-.orders .key {
-  padding: 7px 13px 9px;
+.orders button {
+  min-height: 34px;
+  padding: 5px 12px 6px;
+  border-radius: var(--m-check-round);
+  color: var(--m-soft);
   font-size: 14px;
   white-space: nowrap;
 }
 
-/* The kinds stay beside the list, however far it runs. */
+.orders button:is(:hover, :focus-visible) {
+  background: var(--m-plate-lit);
+  color: var(--m-text);
+}
+
+.orders [aria-pressed='true'],
+.orders [aria-pressed='true']:is(:hover, :focus-visible) {
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+  color: var(--m-accent);
+}
 
 .kinds {
   position: sticky;
@@ -231,7 +249,7 @@
   grid-area: kinds;
   align-self: start;
   display: grid;
-  gap: 4px;
+  gap: 2px;
   max-height: calc(100dvh - var(--head));
   margin: -2px;
   padding: 2px 2px 10px;
@@ -239,14 +257,21 @@
   scrollbar-width: thin;
 }
 
+/* A quiet index. Only the chosen kind is lit. */
 .kind {
   justify-content: space-between;
   gap: 10px;
-  min-height: 32px;
-  padding: 4px 11px 6px;
+  min-height: 33px;
+  padding: 5px 11px 6px;
   color: var(--m-soft);
   font-size: 14px;
   white-space: nowrap;
+}
+
+.kind:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+  color: var(--m-text);
 }
 
 .kind-count {
@@ -255,15 +280,25 @@
   font-weight: 480;
 }
 
-.kind[aria-pressed='true'] .kind-count {
-  color: inherit;
+.kind[aria-pressed='true'] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+
+  &:is(:hover, :focus-visible) {
+    background: var(--m-key-on-lit);
+  }
+
+  & .kind-count {
+    color: inherit;
+  }
 }
 
 .kind.none:not([aria-pressed='true']) {
   color: var(--m-dim);
 }
 
-/* One card per type. All of it leads to the offers, except its picture and its kind. */
+/* One card for each type. All of it opens the offers, except the picture and the kind. */
 
 .goods {
   display: grid;
@@ -271,7 +306,7 @@
   gap: 10px;
 }
 
-/* A lamp hangs over the moulded lockers of Nightwatch. The other two are flat material. */
+/* Only Nightwatch is lit from above. */
 :host([data-meridian-theme='nightwatch']) .goods {
   --rest: linear-gradient(var(--m-plate-top), var(--m-plate) 64%);
 }
@@ -281,14 +316,14 @@
   isolation: isolate;
   overflow: clip;
   display: grid;
-  grid-template: auto auto 1fr / 100px minmax(0, 1fr);
-  min-height: 100px;
+  grid-template: auto auto 1fr / 112px minmax(0, 1fr);
+  min-height: 112px;
   border-radius: var(--m-round-part);
   background: var(--rest, var(--m-plate));
   box-shadow: var(--m-cast);
 }
 
-/* The edge of the card. It lies above the picture, so the light runs all the way round. */
+/* The edge of the card */
 .good::after {
   content: '';
   position: absolute;
@@ -320,7 +355,7 @@
   grid-area: 1 / 2 / 4 / 3;
   display: grid;
   grid-template: subgrid / minmax(0, 1fr) auto;
-  padding: 9px 10px 7px 12px;
+  padding: 9px 11px 7px 7px;
   color: var(--m-text);
   outline: none;
   text-decoration: none;
@@ -345,6 +380,7 @@
 .good-count {
   grid-area: 3 / 1;
   align-self: end;
+  margin-block-start: 4px;
   color: var(--m-dim);
   font-size: 13px;
   line-height: 22px;
@@ -368,12 +404,12 @@
   color: var(--m-accent);
 }
 
-/* The kind leads to its chapter in the rules, so it reads as a link and not as a fact. */
+/* A link to the rules. Its padding widens the target and its margins take that back. */
 .good-kind {
   z-index: 2;
   grid-area: 2 / 2;
   justify-self: start;
-  margin: -1px 10px 0 8px;
+  margin: -1px 10px 0 3px;
   padding: 3px 4px;
   color: var(--m-soft);
   font-size: 13px;
@@ -392,7 +428,7 @@
 
 .good-rest {
   grid-column: 2;
-  padding: 0 12px 8px;
+  padding: 0 11px 8px 7px;
   color: var(--m-soft);
   font-size: 13px;
 }
@@ -402,19 +438,25 @@
   color: var(--m-find-ink);
 }
 
+/* The game's pictures have a black background. An even margin makes each one a framed picture, also
+ * on white. */
 .good-art {
   z-index: 2;
   position: relative;
   grid-area: 1 / 1 / 4 / 2;
+  align-self: start;
+  overflow: clip;
   display: grid;
   place-items: center;
-  min-height: 0;
+  width: 100px;
+  height: 100px;
+  margin: 6px;
   padding: 0;
-  border-radius: 0;
+  border-radius: var(--m-check-round);
   background: color-mix(in srgb, var(--m-hull) 46%, #000);
 }
 
-/* The game's own size, so nothing is blurred. */
+/* The size of the game's thumbnails, so nothing is blurred. */
 .good-art .art {
   width: 100px;
   height: 100px;
@@ -424,7 +466,7 @@ span.good-art {
   z-index: auto;
 }
 
-/* The lens says that a press shows the picture and not the offers. */
+/* A press on the picture opens it large. A press anywhere else opens the offers. */
 .good-lens {
   position: absolute;
   inset: auto 6px 6px auto;
@@ -463,17 +505,9 @@ button.good-art:not(:disabled):active {
 }
 
 .stock-none {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  min-height: 200px;
+  padding: 40px 20px;
   color: var(--m-soft);
   text-align: center;
-}
-
-.stock-mark {
-  opacity: 0.4;
 }
 
 @media (hover: none) {
@@ -482,7 +516,7 @@ button.good-art:not(:disabled):active {
   }
 }
 
-/* A narrow deck: the kinds become a row that a thumb can push. */
+/* No room for the kinds on the left. They become a row that scrolls sideways. */
 @container (width < 900px) {
   .board {
     grid-template: 'head' auto 'kinds' auto 'stock' 1fr / minmax(0, 1fr);
@@ -507,13 +541,13 @@ button.good-art:not(:disabled):active {
     min-height: 40px;
   }
 
-  /* A kind without a match would only hide the ones that have some. */
+  /* In a row, kinds without a match would push the others out of view. */
   .kind.none:not([aria-pressed='true']) {
     display: none;
   }
 }
 
-/* A low window keeps the search and gives the rest to the goods. */
+/* In a low window only the search stays on the screen. */
 @media (height < 480px) {
   @container (width < 900px) {
     .kinds {
@@ -522,7 +556,7 @@ button.good-art:not(:disabled):active {
   }
 }
 
-/* Eight in one row need a lean form, and so do four on a phone: the mark stands above its name. */
+/* Narrow tiles: the glyph stands above its name. */
 @container (width < 620px) or (760px <= width < 1080px) {
   .hall {
     grid-template: auto auto auto / minmax(0, 1fr);
@@ -560,7 +594,7 @@ button.good-art:not(:disabled):active {
     gap: 6px;
   }
 
-  /* The title leaves with the page. The search and the kinds stay. */
+  /* The title scrolls away. The search and the kinds stay. */
   .board-head {
     grid-template: 50px / minmax(0, 1fr) auto;
     min-height: 0;

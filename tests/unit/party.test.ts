@@ -126,7 +126,7 @@ describe('reading the Party page', () => {
       { name: 'NPCs', members: [{ name: 'Dara Winslow', side: 'Neutral' }], empty: '' },
       { name: 'Creatures', members: [], empty: 'Nobody else is here.', unread: false },
     ])
-    // A line of another shape is told as it stands.
+    // A line that the adapter doesn't know is kept as it is.
     expect(named(model, 'Dara Winslow').rest).toEqual(['Follows: Corin Vale'])
   })
 
@@ -141,7 +141,7 @@ describe('reading the Party page', () => {
       page((html) => html.replace('<div>Nobody else is here.</div>', '<table><tr><td>Ox</table>')),
     )
     expect(list.near[1]).toMatchObject({ name: 'Creatures', empty: '', unread: true })
-    // Someone without a heading is still there, because a check reaches them too.
+    // Someone without a heading is still listed, because an order can reach them.
     const stray = read(page((html) => html.replace('<h2>NPCs</h2>', '')))
     expect(everyone(stray).map(({ name }) => name)).toContain('Dara Winslow')
   })
@@ -171,7 +171,7 @@ describe('reading the Party page', () => {
     ).toEqual({ text: 'Too far away.', warning: true })
     const plain = bindParty(page())
     expect(plain?.also).toHaveLength(1)
-    // A question that turns up later sends the page back to a fresh look.
+    // A dialog that appears later makes the reading stale.
     find('#flashmsgArea').innerHTML = '<div class="flash-msg">Sure? <button>Yes</button></div>'
     expect(plain?.read()).toBeNull()
     expect(bindParty(page(answer('<a href="/">Undo</a>')))?.also).toEqual([])

@@ -10,24 +10,24 @@ import type { Column, Entry, Slot } from './model'
 const props = defineProps<{
   entry: T
   columns: readonly (Column<T> & { slot: Slot })[]
-  /** The one row that Tab reaches. */
+  /** Tab reaches only this row. The arrow keys move on from it. */
   current: boolean
   pinned: boolean
-  /** The reading shows it, pinned or not. */
+  /** The reading shows this row, as a preview or pinned. */
   shown: boolean
   checked: boolean
 }>()
 const emit = defineEmits<{ pin: []; check: []; peek: []; leave: [] }>()
 const opener = useTemplateRef<HTMLButtonElement>('opener')
 
-/** The original box decides. This one only repeats what it says. */
+// The page can refuse a check, so the box always repeats the state of the original.
 function toggle(event: Event) {
   emit('check')
   if (event.target instanceof HTMLInputElement)
     event.target.checked = props.entry.check?.on() ?? false
 }
 
-// A walk along the rows opens nothing. The focus has to rest first, like a hand does.
+// Focus has to rest on a row before its preview opens, so walking along the rows opens nothing.
 let rest: number | undefined
 function settle() {
   const focused = opener.value?.matches(':focus-visible') && !opener.value.matches(':hover')
@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
       />
     </span>
     <span class="row-head" role="rowheader">
-      <!-- The whole row opens the reading. Only this button carries it. -->
+      <!-- CSS stretches this button over the whole row. -->
       <button
         ref="opener"
         class="row-open"

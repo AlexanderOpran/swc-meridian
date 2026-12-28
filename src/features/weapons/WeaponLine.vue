@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import ArtCanvas from '../screens/ArtCanvas.vue'
+import ReadoutRow from './ReadoutRow.vue'
 import { damageOf, restOf, type Readout, type Weapon } from './model'
 
 const props = defineProps<{ weapon: Weapon; mount: string; readouts: readonly Readout[] }>()
 const damage = computed(() => damageOf(props.weapon))
 const rest = computed(() => restOf(props.weapon))
-
-/** Up to so many points each get a cell of their own, so they can be counted. */
-const countable = (max: number) => max <= 24
 </script>
 
 <template>
@@ -25,27 +23,6 @@ const countable = (max: number) => max <= 24
         ><span v-for="fact in rest" :key="fact.label">{{ fact.label }}: {{ fact.value }}</span>
       </p>
     </div>
-    <dl class="readouts">
-      <div
-        v-for="readout in readouts"
-        :key="readout.label"
-        class="readout"
-        :class="{ cells: countable(readout.max), unread: !readout.text }"
-        :style="{
-          '--from': readout.from / readout.max,
-          '--to': readout.to / readout.max,
-          '--max': readout.max,
-        }"
-      >
-        <dt>{{ readout.label }}</dt>
-        <dd>
-          <template v-if="readout.text">{{ readout.text }}</template
-          ><template v-else
-            ><span aria-hidden="true">–</span><span class="spoken">not stated</span></template
-          >
-        </dd>
-        <i class="readout-bar" aria-hidden="true"></i>
-      </div>
-    </dl>
+    <ReadoutRow :readouts="readouts" />
   </li>
 </template>

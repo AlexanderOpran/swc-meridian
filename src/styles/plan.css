@@ -1,5 +1,5 @@
-/* The plan: every place side by side, with its gear in cards under it. Shared parts live in
- * stowage.css. The grid lines come from measured heights in bays.ts. Each place is one block. */
+/* The layout by location: places side by side with their cards below. Shared parts are in
+ * stowage.css. bays.ts sets the grid lines from measured heights. */
 [data-meridian-items] [data-meridian-item-list][data-meridian-bays] {
   display: grid;
   grid-template-columns: repeat(attr(data-meridian-columns type(<integer>), 1), minmax(0, 1fr));
@@ -25,13 +25,13 @@
     align-self: start;
   }
 
-  /* The ground under a whole place. Only a theme that prints its places on paper shows it. */
+  /* Background of a whole place. Only Daywatch shows it. */
   & [data-meridian-sheet] {
     display: none;
     pointer-events: none;
   }
 
-  /* A native filter may hide its row only. Leave its body measurable to the adapter. */
+  /* A filter can hide the row inside a tbody. Hide the empty tbody too, but keep it in the DOM. */
   & > tbody:not([data-meridian-bay]) {
     position: absolute;
     overflow: hidden;
@@ -40,7 +40,7 @@
     clip-path: inset(50%);
   }
 
-  /* A heading is a window on its place. The world itself rises behind the name. */
+  /* The heading of a place, with a picture of its world behind the name. */
   & h2[data-meridian-bay] {
     position: sticky;
     top: calc(var(--m-deck) - var(--m-deck-away));
@@ -51,7 +51,7 @@
     gap: 9px;
     min-height: var(--m-bay-head);
     margin: 0;
-    padding: 3px 10px 6px 8px;
+    padding: 5px 12px 7px 10px;
     overflow: clip;
     border-radius: var(--m-round-part);
     background:
@@ -63,7 +63,7 @@
       var(--m-berth);
     box-shadow: var(--m-berth-cut);
     color: var(--m-text);
-    font: 620 18px/1.25 var(--m-font);
+    font: 620 18px/21px var(--m-font);
     letter-spacing: -0.02em;
     text-align: start;
     overflow-wrap: anywhere;
@@ -74,15 +74,17 @@
     min-width: 0;
   }
 
-  /* What all of its gear shares is said here once, and on no card below. */
+  /* The rest of the location, which no card repeats. A name that doesn't fit wraps to a second
+   * line, and the fixed height hides it. */
   & h2[data-meridian-bay] > span > em {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 4px;
+    height: 17px;
     overflow: hidden;
     color: var(--m-soft);
-    font: 450 13px/18px var(--m-font);
+    font: 450 13px/17px var(--m-font);
     letter-spacing: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   & h2[data-meridian-bay] > svg[data-meridian-horizon] {
@@ -95,14 +97,14 @@
     mask-image: linear-gradient(#000 6%, transparent 34%);
   }
 
-  /* A star has no edge to rise. It shines from the middle of the window. */
+  /* A star shows whole, not as a horizon. */
   & h2[data-meridian-bay] > svg[data-meridian-horizon][data-meridian-tone='slate'] {
     inset: -34px 2px auto auto;
     opacity: 0.3;
     mask-image: none;
   }
 
-  /* No gear here matches, or a filter hides all of it. The place keeps its berth. */
+  /* A place without a match, or with all items filtered out. */
   & h2[data-meridian-idle] {
     color: var(--m-dim);
     font-weight: 500;
@@ -112,7 +114,7 @@
     opacity: 0.4;
   }
 
-  /* The line between the place and its gear. The place in use has its light on. */
+  /* The line below the heading. It is stronger for the place in use. */
   & h2[data-meridian-bay]::after {
     content: '';
     position: absolute;
@@ -170,10 +172,15 @@
     white-space: nowrap;
   }
 
-  /* A card is a surface with one compartment. The object and the key that opens it are on the
-   * left. The rest answers a player's questions in the order they come up: what is it, is it all
-   * right, where is it. The key that chooses it has the corner to itself. The two rare tools share
-   * the last line. */
+  & h2[data-meridian-bay] > span > em > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Art and Inspect are on the left. On the right are name and type, then state, slot and notes,
+   * then the room with the two tools. */
   & [data-meridian-item] {
     --m-bay: 77px;
     --m-corner: 42px;
@@ -213,11 +220,15 @@
     outline-offset: -2px;
   }
 
+  /* The box is 26px wide in a control of 40px, so it stands 7px from the edge and nothing of the
+   * control is cut off. Its middle is on the first line of the name. */
   & [data-meridian-item] > td:nth-child(1) {
     grid-area: check;
     z-index: 1;
     justify-self: end;
-    margin-block-end: -8px;
+    margin: 2px 0 -10px;
+
+    --check-width: 40px;
   }
 
   & [data-meridian-item] > td:nth-child(2) {
@@ -248,15 +259,15 @@
 
   & [data-meridian-item] > td:nth-child(3) {
     grid-area: 1 / 2 / 2 / -1;
-    padding: 8px 6px 0 10px;
+    padding: 10px 10px 0 12px;
   }
 
-  /* Only the first line of a name makes room for the key in the corner. */
+  /* Keeps the name clear of the check, which is taller than one line. */
   & [data-meridian-item] > td:nth-child(3) > strong::before {
     content: '';
     float: inline-end;
-    width: calc(var(--m-corner) - 6px);
-    height: 20px;
+    width: calc(var(--m-corner) - 8px);
+    height: 25px;
   }
 
   &
@@ -269,16 +280,16 @@
     content: none;
   }
 
-  & :is([data-meridian-face='type'], [data-meridian-part='note']) {
+  & [data-meridian-face='type'] {
     display: block;
   }
 
-  /* Gear that nobody has named is called what it is. Once is enough. */
+  /* An item without a name of its own is called by its type. Show that once. */
   & [data-meridian-face='type'][data-meridian-same] {
     display: none;
   }
 
-  /* The heading has already named the place. A card only adds where it differs. */
+  /* Hide what the heading already says. */
   & [data-meridian-part='place'],
   & [data-meridian-part='stop'][data-meridian-shared] {
     display: none;
@@ -287,12 +298,21 @@
   & [data-meridian-item] > td:nth-child(4) {
     grid-area: room;
     align-self: center;
-    padding: 0 0 7px 10px;
+    padding: 0 0 7px 12px;
+  }
+
+  & [data-meridian-part='stop'] {
+    color: var(--m-text);
+    font-weight: 480;
   }
 
   & [data-meridian-item] > td:nth-child(5) {
     grid-area: state;
-    padding: 0 8px 7px 10px;
+    padding: 0 8px 7px 12px;
+  }
+
+  & [data-meridian-item] > td > [data-meridian-face='state'] {
+    padding-block: 1px 3px;
   }
 
   & [data-meridian-item] > td:is(:nth-child(6), :nth-child(7)) {
@@ -306,7 +326,7 @@
     white-space: nowrap;
   }
 
-  /* With nothing to add about the place, the state takes its line beside the tools. */
+  /* Without a room to show, the state moves down beside the tools. */
   &
     [data-meridian-item]:not(:has([data-meridian-part='stop']:not([data-meridian-shared])))
     > td:nth-child(5) {
@@ -326,8 +346,9 @@
         / var(--m-bay) minmax(0, 1fr) 40px 44px;
     }
 
+    /* The larger socket keeps 8px to both edges. */
     & [data-meridian-item] > td:nth-child(1) {
-      margin-block-end: -14px;
+      margin: 1px 0 -15px;
     }
 
     & [data-meridian-item] > td:nth-child(2) {
@@ -335,12 +356,11 @@
     }
 
     & [data-meridian-item] > td:nth-child(3) {
-      padding-block-start: 11px;
+      padding-block-start: 14px;
     }
 
-    /* The larger key reaches down to the second line of a name. */
     & [data-meridian-item] > td:nth-child(3) > strong::before {
-      height: 26px;
+      height: 28px;
     }
 
     & [data-meridian-item] > td:is(:nth-child(6), :nth-child(7)) {

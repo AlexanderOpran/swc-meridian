@@ -23,7 +23,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse']) {
         await document.fonts.ready
       })
       await north.press('ArrowRight')
-      // The same plan in every theme, so an arrow key always leads to the same gear.
+      // The layout is equal in all themes, so arrow keys lead to the same items.
       await expect(button(page, 'Inspect Deepwell')).toBeFocused()
       await expect(page.getByRole('tooltip').getByRole('heading')).toHaveText('Deepwell')
       await page.keyboard.press('ArrowDown')
@@ -76,7 +76,7 @@ test('Alt+K finds current gear without navigating or clearing the separate highl
   await field.press('ArrowDown')
   await expect(result).toBeFocused()
   await result.press('Enter')
-  // The result says Inspect, so it ends at the pinned reading beside the card.
+  // The result is labelled “Inspect”, so it opens the pinned reading.
   const trigger = button(page, 'Inspect Deepwell')
   const reading = page.getByRole('dialog', { name: 'Item details' })
   await expect(reading.getByRole('heading')).toHaveText('Deepwell')
@@ -134,7 +134,7 @@ test('a check sends one bounded glint along the dock, with no animation under re
     await Promise.all(el.getAnimations().map((anim) => anim.finished))
   })
   await expect(glint).toHaveCSS('opacity', '0')
-  // Clearing a check stays quiet: the finished glint is still the same element.
+  // A new check replaces the element to restart the animation. Clearing a check must not.
   const last = await glint.elementHandle()
   await select(page, 'Deepwell').check()
   expect(await glint.evaluate((el, before) => el === before, last)).toBe(false)

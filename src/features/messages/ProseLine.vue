@@ -3,7 +3,7 @@ import type { Line, Span } from './model'
 
 const props = defineProps<{ line: Line }>()
 
-/** The site stands behind the last words of a link, unless the words already name it. */
+/** A link can have several parts. The site follows the last one, unless the text names it. */
 function siteAfter(span: Span, index: number): string {
   const { link } = span
   if (!link?.away || props.line[index + 1]?.link === link) return ''

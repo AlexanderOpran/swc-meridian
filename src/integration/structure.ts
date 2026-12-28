@@ -1,7 +1,9 @@
 import { includeStudies } from '../build-mode'
 
-/** Only changes to a screen's identity can replace the whole UI. A new
- * table in an announcement, for example, has no bearing on the manifest. */
+/**
+ * The parts of the page frame. A change elsewhere, such as a new table in an
+ * announcement, doesn't rebuild the interface.
+ */
 const frameClasses = [
   'swc-grid',
   'swc-content',
@@ -41,8 +43,8 @@ function contains(node: Node, selector: string) {
 }
 
 /**
- * The range, such as “[ 1 - 15 ]”, stands beside the tabs and changes with every filter. New words
- * in it say nothing about whose inventory this is.
+ * True when only the range beside the tabs changed, such as “[ 1 - 15 ]”. Every filter changes it,
+ * and it doesn't tell whose inventory this is.
  */
 function onlyRange({ attributeName }: MutationRecord, target: Element, nodes: readonly Node[]) {
   const part = target.closest(tabs + ' > *')
@@ -54,6 +56,7 @@ function onlyRange({ attributeName }: MutationRecord, target: Element, nodes: re
   )
 }
 
+/** True when a change to the page means that everything has to be read and mounted again. */
 export function needsRebuild(
   record: MutationRecord,
   table: HTMLTableElement | undefined,
@@ -71,7 +74,7 @@ export function needsRebuild(
   )
     return true
   const nodes = [...record.addedNodes, ...record.removedNodes]
-  // A sign-in prompt can also appear inside the active table.
+  // A sign-in field can also appear inside the active table.
   if (table?.contains(target)) return nodes.some((node) => contains(node, 'input[type="password"]'))
   if (attributeName === 'class' && identityChanged(target, oldValue)) return true
   if (
@@ -86,8 +89,8 @@ export function needsRebuild(
   )
     return true
 
-  // The adapter inside the table handles hot row changes. After an incomplete update releases the
-  // table, watch for the follow-up that makes it valid. Rows of another inventory never do.
+  // The items adapter handles changes inside its table. Without a table, an unfinished update may
+  // become readable. Rows of another inventory never do.
   if (!table && target.closest('#inventory-form > table')) return readable()
   if (table && onlyRange(record, target, nodes)) return !readable()
   if (
@@ -102,7 +105,7 @@ export function needsRebuild(
     return true
   if (nodes.some((node) => contains(node, anchors))) return true
 
-  // The separate, fictional fleet has a different document structure.
+  // The fictional fleet page has a different structure.
   if (!includeStudies || !fleetExample) return false
   return (
     !!target.closest('nav[aria-label="Game" i], main > h1') ||

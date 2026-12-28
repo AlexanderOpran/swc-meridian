@@ -3,7 +3,7 @@ import { figure, type Kind } from './model'
 
 defineProps<{
   kinds: readonly Kind[]
-  /** What the search leaves of each kind. */
+  /** The number of listings of each kind that match the search. */
   left: ReadonlyMap<string, number>
   total: number
   chosen: string
@@ -13,7 +13,7 @@ const emit = defineEmits<{ choose: [kind: string] }>()
 
 <template>
   <div class="kinds" role="group" aria-label="Kind">
-    <button class="key kind" type="button" :aria-pressed="!chosen" @click="emit('choose', '')">
+    <button class="kind" type="button" :aria-pressed="!chosen" @click="emit('choose', '')">
       <span>All kinds</span>
       <span class="kind-count"
         ><span class="spoken">, </span>{{ figure(total) }}<span class="spoken"> listed</span></span
@@ -22,7 +22,7 @@ const emit = defineEmits<{ choose: [kind: string] }>()
     <button
       v-for="{ name } in kinds"
       :key="name"
-      class="key kind"
+      class="kind"
       :class="{ none: !left.has(name) }"
       type="button"
       :aria-pressed="chosen === name"

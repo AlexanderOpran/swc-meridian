@@ -28,8 +28,8 @@ export interface ItemInventory extends ItemTable {
 
 const headings = ['select', 'type', 'assign to', 'location', 'status', '', 'options']
 
-// Keep real IDs inside this adapter. A native sort or rename keeps the same
-// key, while a game update recycling a checkbox for different gear retires it.
+// Real ids never leave this adapter. A row keeps its key when the game sorts or renames it. It gets
+// a new one when the game reuses its checkbox for another item.
 const identities = new WeakMap<HTMLInputElement, { value: string; key: number }>()
 let sequence = 0
 function localKey(check: HTMLInputElement): number {
@@ -45,19 +45,19 @@ function single<T extends Element>(nodes: ArrayLike<T>): T | null {
 }
 
 interface Line extends ItemStatus {
-  /** The part that the game emphasizes, which is a name. */
+  /** The text in `<em>`, which the game uses for names. */
   name: string
   link: HTMLAnchorElement | null
 }
 
-/** Preserve explicit line breaks without scraping editor values, tooltip text or attributes. */
+/** Splits a cell at its line breaks. Form fields, tooltips and hidden parts are skipped. */
 function readLines(root: Element): Line[] {
   const result: Line[] = []
   let line = ''
   let warning = false
   let name = ''
   let link: HTMLAnchorElement | null = null
-  // Meridian draws these cells anew and keeps the game's own words out of sight. They still count.
+  // Meridian hides the game's words in cells that it draws itself. They still have to be read.
   const drawn = !!root.closest('[data-meridian-drawn]')
   function flush() {
     const text = line.trim().replace(/\s+/gu, ' ')
@@ -74,7 +74,7 @@ function readLines(root: Element): Line[] {
       )
     )
       return
-    // A break separates two facts even where a layout sets them side by side.
+    // A break separates two facts even when a layout hides it to put them side by side.
     if (element.tagName === 'BR') {
       flush()
       return
@@ -114,7 +114,7 @@ const roles: readonly [Stop['role'], RegExp][] = [
   ['room', /^room$/iu],
   ['world', /^(?:surface|ground|atmosphere|orbit|planet|system|sector)$/iu],
 ]
-/** The game starts with the sector. A player wants the nearest world first, and where on it. */
+/** From the nearest place outward. The game lists them the other way round. */
 const outward = ['planet', 'surface', 'ground', 'atmosphere', 'orbit', 'system', 'sector']
 const distance = ({ role, label }: Stop) =>
   role === 'world' ? outward.indexOf(label.toLowerCase()) : -1
@@ -139,7 +139,7 @@ function readLocation(cell: Element): Stop[] {
     .sort((a, b) => distance(a) - distance(b))
 }
 
-/** The game writes these as “Quartermaster: None”, each with an editor of its own. */
+/** Reads lines such as “Quartermaster: None”. Each value has its own inline editor. */
 function readNotes(cell: Element): Note[] {
   const notes: Note[] = []
   let label = ''
@@ -157,7 +157,7 @@ function readNotes(cell: Element): Note[] {
   return notes
 }
 
-/** Only the game's visible selection announcements can describe off-page scope. */
+/** The game's messages about how much is selected. Only they know about items on other pages. */
 export function selectionNotices(form: HTMLFormElement) {
   const messages = form.querySelectorAll<HTMLElement>(
     ':scope > .tableheader:is(#divSelectMsg, #inventory-page-selected, #inventory-page-selected-too-big, #inventory-all-selected)',
@@ -213,14 +213,14 @@ function readItem(row: HTMLTableRowElement, cached?: ItemRow): ItemRow | null {
   const pictures = image.querySelectorAll<HTMLImageElement>(':scope > a > img.blockImage')
   const nameLabel =
     single(labels.querySelectorAll(':scope > strong .textInlineEdit')) ??
-    // An editor can take the place of the words it edits.
+    // While a name is edited, a field takes the place of the element that holds it.
     labels.querySelector(':scope > strong:has(input, textarea)')
   if (!nameLabel || pictures.length > 1) return null
   const art = pictures[0] ?? null
-  // The observer drops changed rows from the cache. Always recheck structural identity.
+  // Changed rows are dropped from the cache. Check that this is still the same row and item.
   const key = localKey(check)
   if (cached?.row === row && cached.key === key && cached.art === art) return cached
-  // While the game edits a name in place, the row still says which item it is.
+  // While a name is edited, the attribute of the row still has it.
   const name =
     lines(nameLabel).join(' ') ||
     (nameLabel.querySelector('input, textarea, [contenteditable]')
@@ -242,8 +242,8 @@ function readItem(row: HTMLTableRowElement, cached?: ItemRow): ItemRow | null {
 }
 
 /**
- * The value that narrows this list, in the game's own words. Read it together with the rows:
- * a value that is chosen but not applied has not changed them yet.
+ * The filter that narrows the list, in the game's own words. Read it together with the rows,
+ * because a value that isn't applied yet has not changed them.
  */
 export function readFilter(root: HTMLElement): string {
   const form = root.querySelector<HTMLFormElement>(':scope > form#filter-form')
@@ -261,6 +261,10 @@ export function readFilter(root: HTMLElement): string {
   return used.length === 1 && used[0] ? used[0] : used.length ? 'Filter on' : ''
 }
 
+/**
+ * Reads the list of items. Null when it has an unknown heading, row or nested table, or when two
+ * rows share a checkbox value.
+ */
 export function readItemTable(
   table: HTMLTableElement,
   cache?: ReadonlyMap<HTMLTableRowElement, ItemRow>,
@@ -288,7 +292,7 @@ export function readItemTable(
     first.children.length !== 1 ||
     !header?.matches('tr.header') ||
     excluded(header) ||
-    // The grouped layout clips this heading row. Never bury native actions or filters.
+    // Meridian hides this heading row, so it must not contain a control.
     header.matches('[tabindex], [contenteditable], [onclick]') ||
     header.querySelector(
       'a, input, button, select, textarea, [tabindex], [contenteditable], [onclick], [role="button"], [role="link"]',
@@ -302,14 +306,13 @@ export function readItemTable(
 
   const rows: ItemRow[] = []
   const concealed: HTMLInputElement[] = []
-  // Reject duplicate checkbox values during validation. No identifier goes into the model.
   const seen = new Set<string>()
   for (const body of table.tBodies) {
     if (body === first) continue
     const row = single(body.rows)
     if (!row || body.children.length !== 1) return null
-    // Measure visibility once. A filter may leave checked controls in this
-    // form. Count those controls without reading the hidden object's details.
+    // A filter can hide checked rows that still belong to the
+    // form. Count them without reading them.
     if (excluded(body) || excluded(row)) {
       for (const check of row.querySelectorAll<HTMLInputElement>(
         'input.id-selector[type="checkbox"]',
@@ -326,9 +329,8 @@ export function readItemTable(
   return { header, rows, concealed }
 }
 
-// The player's own gear, what is assigned to them and what they carry share one page. Allow the
-// native brackets, an optional count and decorative chevrons. An extra word can change whose
-// inventory this is, even if the core label matches.
+// Owned, assigned and carried items share one page. Brackets, chevrons and a count are allowed, but
+// an extra word could mean another person's inventory.
 function personalTab(tab: Element): boolean {
   let label = lines(tab).join(' ').trim()
   if (
@@ -339,7 +341,10 @@ function personalTab(tab: Element): boolean {
   return /^my\s+(?:owned|assigned|carried)\s+items(?:\s*\(\d+(?:,\d{3})*\))?$/i.test(label)
 }
 
-/** Scope this adapter to the two matching active tabs on the player's own Items screen. */
+/**
+ * Reads the player's own Items page. Refuses it when a tab names another inventory or when a part
+ * of the form is missing or doubled.
+ */
 export function detectItems(document: Document): ItemInventory | null {
   const form = single(
     document.querySelectorAll<HTMLFormElement>('div.inventory > form#inventory-form'),
@@ -363,7 +368,7 @@ export function detectItems(document: Document): ItemInventory | null {
     form.querySelectorAll<HTMLTableElement>(':scope > table.inventory_list_table'),
   )
   if (!table) return null
-  // The headings of the plan are a caption of Meridian's own. Any other one is a page nobody knows.
+  // Meridian adds a caption of its own to the table. Any other caption means an unknown page.
   const caption = table.caption?.hasAttribute('data-meridian-owned') ? table.caption : null
   const content = readItemTable(table, undefined, caption)
   return content ? { root, form, table, ...content } : null

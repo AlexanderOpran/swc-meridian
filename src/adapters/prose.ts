@@ -10,8 +10,8 @@ const dressed =
   '[style], [bgcolor], [background], [color], [border], font, center, marquee, img, svg, picture, video, audio, iframe, object, embed'
 
 /**
- * A link that another player wrote. Only a web address survives, and one that leaves the game names
- * its site. A link that does more than lead somewhere stays on the original page.
+ * Reads a link that a player may have written. Only web addresses are accepted, and one that leaves
+ * the game names its site. Links with a script or a download are refused.
  */
 function linkOf(link: HTMLAnchorElement): TextLink | null {
   if (plainLink(link)) return { href: link.href, target: '', away: '' }
@@ -36,7 +36,7 @@ const unseen = (element: Element) =>
 
 const endsOpen = (line: Line) => line.length > 0 && !line.at(-1)?.text.endsWith(' ')
 
-/** A line without the space that the markup leaves at its end. */
+/** Drops the space that the markup leaves at the end of a line. */
 function trimmed(line: readonly Span[]): Line {
   const last = line.at(-1)
   if (!last) return line
@@ -44,7 +44,9 @@ function trimmed(line: readonly Span[]): Line {
   return text ? [...line.slice(0, -1), { ...last, text }] : trimmed(line.slice(0, -1))
 }
 
-/** Reads a text that the game or another player wrote. Only words and links leave the page. */
+/**
+ * Reads a formatted text by the game or a player. Keeps only words and links and counts pictures.
+ */
 export function proseOf(root: Element): Prose {
   const blocks: Block[] = []
   let lines: Span[][] = [[]]
@@ -61,7 +63,7 @@ export function proseOf(root: Element): Prose {
       line[line.length - 1] = { ...last, text: last.text + text }
     else line.push({ text, strong, link })
   }
-  /** Ends a paragraph. One short line in bold is a heading by its looks. */
+  /** Ends a paragraph. A single short line in bold counts as a heading. */
   function close() {
     const own = lines.map(trimmed).filter((line) => line.length)
     lines = [[]]
@@ -73,7 +75,7 @@ export function proseOf(root: Element): Prose {
       first.reduce((sum, span) => sum + span.text.length, 0) <= 80
     blocks.push({ kind: kind === 'text' && bold ? 'heading' : kind, lines: own })
   }
-  /** One break starts a line, and the second one a paragraph. */
+  /** The first break starts a new line, the second one a new paragraph. */
   function turn() {
     if (lines.at(-1)?.length) lines.push([])
     else close()
@@ -113,7 +115,6 @@ export function proseOf(root: Element): Prose {
   }
 }
 
-/** A text that belongs on one line. */
 export function lineOf(root: Element): Line {
   const line: Span[] = []
   for (const block of proseOf(root).blocks) {

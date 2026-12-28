@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { button, compact, fixedDate } from './fixture'
 
-// Exercise the ephemeral preview here. The extension's private repository is
-// covered separately by log.spec.ts.
+// Uses the preview, which keeps its notes in memory. log.spec.ts covers the extension's storage.
 test.use({ reducedMotion: 'reduce', timezoneId: 'UTC' })
 
 test.beforeEach(async ({ baseURL, page }) => {

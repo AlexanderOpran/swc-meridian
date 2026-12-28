@@ -9,13 +9,13 @@ const props = defineProps<{
   craft: string
   here: Square | null
   goal?: Square | null
-  /** The two fields that a square on this map stands for. A number on the edge sets one of them. */
+  /** The fields that the numbers on the edge fill. Without them the numbers are plain text. */
   x?: Field | null
   y?: Field | null
 }>()
 const emit = defineEmits<{ set: [field: Field, value: string] }>()
 
-/** Only on a planet is it known that the first square is 0, 0. */
+// Only the map of a planet is known to start at 0, 0.
 const numbered = computed(() => /^planet:/iu.test(props.chart.title))
 const looking = ref<Square | null>(null)
 const read = computed(() => looking.value ?? props.goal ?? null)
@@ -24,7 +24,7 @@ const edges = computed(() => [
   { name: 'X', axis: 'x' as const, field: props.x, numbers: count(props.chart.columns) },
   { name: 'Y', axis: 'y' as const, field: props.y, numbers: count(props.chart.rows) },
 ])
-/** Many squares leave no room for a key on each number, and a finger needs more room than a mouse. */
+// Above 12 squares, and for a finger, the numbers are too small to press.
 const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false
 const roomy = computed(() => Math.max(props.chart.columns, props.chart.rows) <= 12)
 const pressable = computed(() => roomy.value && !touch)

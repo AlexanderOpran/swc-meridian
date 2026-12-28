@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
-import { rangeOf, type Axis, type Spot, type Walk } from './model'
+import { arrows } from '../location/glyphs'
+import SignGlyph from '../location/SignGlyph.vue'
+import { rangeOf, same, words, type Axis, type Spot, type Walk } from './model'
 
 const props = defineProps<{
   walk: Walk
-  /** What the two fields hold now. */
+  /** The text in the page's two fields. */
   held: { readonly x: string; readonly y: string }
-  goal: Spot | null
+  /** The square in the fields. Null while they hold no valid square. */
+  target: Spot | null
+  /** False while the fields still hold the page's start values. */
+  chosen: boolean
   here: Spot | null
 }>()
-const emit = defineEmits<{ set: [axis: 'x' | 'y', value: string] }>()
+const emit = defineEmits<{ set: [axis: 'x' | 'y', value: string]; pick: [spot: Spot] }>()
 
 const axes = computed(() =>
   (['x', 'y'] as const).map((name) => {
@@ -20,8 +25,21 @@ const axes = computed(() =>
   }),
 )
 const range = computed(() =>
-  props.goal && props.here ? rangeOf(props.here, props.goal) : undefined,
+  props.chosen && props.target && props.here ? rangeOf(props.here, props.target) : undefined,
 )
+/** Go is the main key only for a picked square that the player isn't on. */
+const lit = computed(() => props.chosen && props.target && range.value !== 0)
+/** The squares on the border straight ahead. From there the player can walk on to the next square. */
+const edges = computed(() => {
+  const { here, walk } = props
+  if (!here) return []
+  return [
+    { side: 'west' as const, name: 'Left edge', spot: { x: walk.x.min, y: here.y } },
+    { side: 'north' as const, name: 'Upper edge', spot: { x: here.x, y: walk.y.min } },
+    { side: 'south' as const, name: 'Lower edge', spot: { x: here.x, y: walk.y.max } },
+    { side: 'east' as const, name: 'Right edge', spot: { x: walk.x.max, y: here.y } },
+  ]
+})
 function type(name: 'x' | 'y', { currentTarget }: Event) {
   if (currentTarget instanceof HTMLInputElement) emit('set', name, currentTarget.value)
 }
@@ -31,11 +49,11 @@ function type(name: 'x' | 'y', { currentTarget }: Event) {
   <section class="walk-card" aria-label="Walk">
     <header>
       <h2>Walk to</h2>
-      <p v-if="range === undefined">Choose a square on the map</p>
+      <p v-if="!chosen || !target">Choose a square on the map</p>
       <p v-else-if="range === 0">You are here</p>
-      <p v-else>Range {{ range }}</p>
+      <p v-else-if="range !== undefined">Range {{ range }}</p>
     </header>
-    <div class="walk-fields">
+    <div class="walk-fields" :class="{ unset: !chosen }">
       <div v-for="{ name, axis, now, low, high } in axes" :key="name" class="coordinate">
         <button
           class="key"
@@ -56,7 +74,7 @@ function type(name: 'x' | 'y', { currentTarget }: Event) {
             :min="axis.min"
             :max="axis.max"
             :value="held[name]"
-            :aria-invalid="goal ? undefined : 'true'"
+            :aria-invalid="target ? undefined : 'true'"
             @input="type(name, $event)"
         /></label>
         <button
@@ -70,13 +88,30 @@ function type(name: 'x' | 'y', { currentTarget }: Event) {
           >
         </button>
       </div>
+      <div v-if="edges.length" class="edges" role="group" aria-label="Edge of this square">
+        <span class="edges-name" aria-hidden="true">To the edge</span>
+        <button
+          v-for="{ side, name, spot } in edges"
+          :key="side"
+          class="key"
+          type="button"
+          :disabled="same(here, spot)"
+          :aria-label="`${name}, ${words(spot)}`"
+          :aria-pressed="chosen && same(target, spot)"
+          :title="`${name}: ${words(spot)}`"
+          @click="emit('pick', spot)"
+        >
+          <SignGlyph :d="arrows[side]" :size="18" />
+        </button>
+      </div>
       <button
-        class="primary go"
+        class="go"
+        :class="lit ? 'primary' : chosen ? 'key' : 'key waiting'"
         type="button"
-        :disabled="!walk.enabled || !goal"
+        :disabled="!walk.enabled || !target"
         @click="walk.press()"
       >
-        {{ walk.label }}<template v-if="goal"> to {{ goal.x }}, {{ goal.y }}</template>
+        {{ walk.label }}<template v-if="target"> to {{ target.x }}, {{ target.y }}</template>
       </button>
     </div>
   </section>

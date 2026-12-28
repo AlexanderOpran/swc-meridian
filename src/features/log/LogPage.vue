@@ -3,8 +3,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } fr
 import type { PreferencesStore } from '../../settings/model'
 import { useDocumentTheme } from '../../settings/useDocumentTheme'
 import { usePreferences } from '../../settings/usePreferences'
-import CrestMark from '../../ui/CrestMark.vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import StationMark from '../shell/StationMark.vue'
 import { exportNotes, limits, type LogRepository, type Note } from './model'
 import { useLog } from './useLog'
 
@@ -42,6 +42,9 @@ const {
   retry,
 } = useLog(props.repository, enabled, props.demo?.receipt)
 
+/** The note is being read or written, or it can't be read. */
+const fixed = computed(() => loading.value || pending.value || !!readIssue.value)
+
 const title = ref<HTMLInputElement>()
 const body = ref<HTMLTextAreaElement>()
 const index = ref<HTMLElement>()
@@ -63,8 +66,8 @@ const intent = shallowRef<Intent | null>(null)
 const deleting = computed(() => intent.value?.kind === 'delete')
 const dates = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' })
 
-// The first line can supply a missing title. Keep long entries out of the
-// list button's accessible name and avoid repeating the same text twice.
+// A note without a title is listed by its first line. The texts are cut because a screen reader
+// reads all of them as the name of the row.
 const rows = computed(() =>
   filtered.value.map((note) => {
     const text = note.body.trim().slice(0, 280)
@@ -74,6 +77,13 @@ const rows = computed(() =>
     return { note, heading, excerpt: excerpt.slice(0, 180) }
   }),
 )
+
+// The browser ignores typing beyond the limit without saying why, so the count shows near it.
+const room = computed(() => {
+  const left = limits.body - draft.value.body.length
+  if (left > 1000) return ''
+  return left === 1 ? '1 character left' : `${left} characters left`
+})
 
 function rememberField(event: Event) {
   const field = event.target
@@ -90,7 +100,7 @@ async function showDraft() {
 async function showList() {
   if (pending.value) return
   showEditor.value = false
-  // The compact list is hidden until Vue has applied the new layout.
+  // On a phone the list is hidden until Vue has updated the page.
   await nextTick()
   const target = resumeButton.value ?? newButton.value
   if (target?.disabled) search.value?.focus()
@@ -143,10 +153,10 @@ async function submit(copy = false) {
   const origin = document.activeElement
   const saved = await save(copy)
   await nextTick()
-  // Saved notes move to the top of the index, even when editing an older entry.
+  // A saved note moves to the top of the list, so show that end of it.
   if (saved && index.value) index.value.scrollTop = 0
-  // Read-only fields retain their selection during the write. Only replace focus
-  // when a disabled or removed button has dropped it back onto the document.
+  // The browser drops the focus of a button that is disabled or removed during the save. A field
+  // is only read-only in that time and keeps both focus and selection.
   if (document.activeElement !== document.body) return
   if (!saved && stale.value) copyButton.value?.focus()
   else if (origin instanceof HTMLButtonElement && origin.isConnected && !origin.disabled)
@@ -227,7 +237,7 @@ onUnmounted(() => {
 <template>
   <div class="journal">
     <header class="journal-head">
-      <span class="brand"><CrestMark /></span>
+      <span class="brand"><StationMark class="lit" label="Log" :size="34" /></span>
       <h1>Captain’s Log</h1>
       <span class="privacy"
         ><UiIcon name="private" :size="16" />{{
@@ -249,12 +259,16 @@ onUnmounted(() => {
         :disabled="pending"
         @click="request({ kind: 'close' })"
       >
-        <UiIcon name="back" /> Close log
+        <UiIcon name="close" /> Close log
       </button>
     </header>
-    <main v-if="!enabled" class="unavailable">
+    <main
+      v-if="!enabled"
+      class="unavailable"
+      :class="{ waiting: settings.pending.value && !settings.issue.value }"
+    >
       <p v-if="settings.issue.value" role="alert" class="error">{{ settings.issue.value }}</p>
-      <p v-else-if="settings.pending.value">Checking settings…</p>
+      <p v-else-if="settings.pending.value" class="late">Checking settings…</p>
       <p v-else>
         Turn on Meridian and Personal tools in the extension toolbar to use your log. Your saved
         notes are still here.
@@ -264,13 +278,14 @@ onUnmounted(() => {
       </button>
     </main>
     <main v-else class="log-main" :class="{ editing: showEditor }">
-      <p v-if="exportIssue" class="problem" role="alert">{{ exportIssue }}</p>
+      <p v-if="exportIssue" class="problem" role="alert">
+        <UiIcon name="warning" />{{ exportIssue }}
+      </p>
       <div v-if="readIssue" class="problem" role="alert">
-        <span>{{ readIssue }}</span>
+        <UiIcon name="warning" />{{ readIssue }}
         <button type="button" class="secondary" @click="retry">Retry</button>
       </div>
-      <div v-if="loading && !readIssue" role="status">Opening your log…</div>
-      <div v-else class="book">
+      <div class="book" :aria-busy="loading && !readIssue">
         <section ref="index" class="index" aria-label="Saved notes">
           <div class="index-actions">
             <label class="text-field">
@@ -287,7 +302,7 @@ onUnmounted(() => {
               ref="newButton"
               class="secondary"
               type="button"
-              :disabled="pending || !!readIssue"
+              :disabled="fixed"
               @click="request({ kind: 'edit', note: null })"
             >
               <UiIcon name="plus" /> New note
@@ -303,13 +318,16 @@ onUnmounted(() => {
               <UiIcon name="log" /> Resume draft
             </button>
           </div>
-          <p v-if="!filtered.length && !readIssue" class="no-notes">
-            {{
-              notes.length
-                ? 'No matching notes. Try a different name or label.'
-                : 'No saved notes yet. Start a note to keep track of a ship, a route or your next task.'
-            }}
-          </p>
+          <div v-if="!filtered.length && !readIssue && !loading" class="no-notes">
+            <StationMark label="Log" :size="40" />
+            <p>
+              {{
+                notes.length
+                  ? 'No matching notes. Try a different name or label.'
+                  : 'No saved notes yet. Start a note to keep track of a ship, a route or your next task.'
+              }}
+            </p>
+          </div>
           <ul v-else>
             <li v-for="{ note, heading, excerpt } in rows" :key="note.id">
               <button
@@ -342,50 +360,44 @@ onUnmounted(() => {
           @input="rememberField"
           @submit.prevent="submit()"
         >
-          <div class="editor-head">
-            <button class="quiet to-list" type="button" :disabled="pending" @click="showList">
-              <UiIcon name="left" /> Notes
-            </button>
-            <span v-if="original">Last saved {{ dates.format(original.updatedAt) }}</span>
-            <span v-else>New note</span>
-          </div>
-          <div class="titles">
+          <button class="quiet to-list" type="button" :disabled="pending" @click="showList">
+            <UiIcon name="left" /> Notes
+          </button>
+          <input
+            ref="title"
+            v-model="draft.title"
+            class="note-heading"
+            type="text"
+            aria-label="Title"
+            placeholder="Note title"
+            :maxlength="limits.title"
+            :readonly="fixed"
+          />
+          <label class="label-input">
+            <UiIcon name="tag" :size="16" />
             <input
-              ref="title"
-              v-model="draft.title"
-              class="note-heading"
-              type="text"
-              aria-label="Title"
-              placeholder="Note title"
-              :maxlength="limits.title"
-              :readonly="pending || !!readIssue"
+              v-model="draft.label"
+              aria-label="Label"
+              placeholder="Ship or label (optional)"
+              :maxlength="limits.label"
+              :readonly="fixed"
             />
-            <label class="text-field label-input">
-              <UiIcon name="tag" :size="17" />
-              <input
-                v-model="draft.label"
-                aria-label="Label"
-                placeholder="Ship or label (optional)"
-                :maxlength="limits.label"
-                :readonly="pending || !!readIssue"
-              />
-            </label>
-          </div>
+          </label>
           <textarea
             ref="body"
             v-model="draft.body"
             aria-label="Note"
-            placeholder="Write a note…"
+            :aria-describedby="room ? 'note-room' : undefined"
+            :placeholder="readIssue ? undefined : 'Write a note…'"
             :maxlength="limits.body"
-            :readonly="pending || !!readIssue"
+            :readonly="fixed"
           ></textarea>
-          <p v-if="issue" class="error" role="alert">{{ issue }}</p>
+          <p v-if="issue" class="error" role="alert"><UiIcon name="warning" />{{ issue }}</p>
           <div v-if="stale" class="conflict" role="alert">
             <p>
-              This note changed in another tab. Keep your draft as a new note or reload the latest
-              version.
+              <UiIcon name="warning" />This note changed in another tab. Keep your draft as a new
+              note or reload the latest version.
             </p>
-            <button class="secondary" type="button" @click="reloadDraft">Reload latest</button>
             <button
               ref="copyButton"
               class="primary"
@@ -395,10 +407,11 @@ onUnmounted(() => {
             >
               Save as new
             </button>
+            <button class="secondary" type="button" @click="reloadDraft">Reload latest</button>
           </div>
         </form>
 
-        <!-- The list remains visible after a compact deletion, while the editor is hidden. -->
+        <!-- Outside the form: on a phone it reports a deletion while the form is hidden. -->
         <div class="editor-foot">
           <template v-if="!stale">
             <button class="primary" type="submit" form="note-editor" :disabled="!canSave">
@@ -409,8 +422,13 @@ onUnmounted(() => {
                 <UiIcon name="check" :size="19" />{{ status }}
               </span>
               <template v-else>{{ progress }}</template>
+              <span v-if="loading && !readIssue" class="late">Opening your log…</span>
+            </span>
+            <span v-if="original && !progress && !status" class="saved-on">
+              Last saved {{ dates.format(original.updatedAt) }}
             </span>
           </template>
+          <span v-if="room" id="note-room" class="room">{{ room }}</span>
           <button
             v-if="original"
             type="button"

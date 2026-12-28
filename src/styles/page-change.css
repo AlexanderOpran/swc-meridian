@@ -1,0 +1,107 @@
+/* From one page of the game to the next */
+@view-transition {
+  navigation: auto;
+}
+
+/* A press during the crossfade reaches the new page. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The bar and the rail have pictures of their own, so they can stay while the content is missing. */
+meridian-bridge[data-meridian-owned] {
+  view-transition-name: meridian-bar;
+}
+
+meridian-stations[data-meridian-owned] {
+  view-transition-name: meridian-rail;
+}
+
+/* The new page fades in over the old one, so everything both have in common keeps its color. */
+::view-transition-group(*) {
+  animation-duration: 130ms;
+}
+
+::view-transition-old(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(*) {
+  animation: meridian-arrive 130ms linear both;
+  mix-blend-mode: normal;
+}
+
+@keyframes meridian-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The previous page stays in full view until Meridian has drawn this one. */
+html[data-meridian-cover]::view-transition-new(root) {
+  animation-play-state: paused;
+}
+
+/* If that takes too long, its content gives way to the empty frame. The browser ends a transition
+   without animations, so a paused one keeps the bar and the rail. */
+html[data-meridian-cover='slow']::view-transition-old(root) {
+  opacity: 0;
+}
+
+html[data-meridian-cover='slow']::view-transition-new(root) {
+  animation: meridian-stay 1s paused;
+}
+
+@keyframes meridian-stay {
+  from {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms;
+  }
+}
+
+/* The server is working on the next page. Quick answers come before the line is visible. */
+html[data-meridian-ui]:is([data-meridian-leaving], [data-meridian-cover])::after {
+  content: '';
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0 0 auto;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--m-hull-ring) 55%, #fff);
+  transform-origin: 0 0;
+  animation: meridian-wait-shown 160ms 180ms both;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      meridian-wait-shown 160ms 180ms both,
+      meridian-wait 9s 180ms cubic-bezier(0.1, 0.7, 0.2, 1) both;
+  }
+}
+
+html[data-meridian-leaving] {
+  cursor: progress;
+}
+
+@keyframes meridian-wait-shown {
+  from {
+    opacity: 0;
+  }
+}
+
+/* It slows down and never reaches the end, because the real progress is unknown. */
+@keyframes meridian-wait {
+  from {
+    transform: scaleX(0.04);
+  }
+
+  to {
+    transform: scaleX(0.94);
+  }
+}

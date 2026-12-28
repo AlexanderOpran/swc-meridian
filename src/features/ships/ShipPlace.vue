@@ -3,11 +3,9 @@ import { computed } from 'vue'
 import WorldMark from '../items/WorldMark.vue'
 import type { Ship } from './model'
 
-// Where it is, from near to far. The name of the place leads, and every stretch around it keeps the
-// coordinates that the page gives.
 const props = defineProps<{ ship: Ship; face: number; size?: number }>()
 const title = computed(() => props.ship.place.at(-1) ?? '')
-/** The heading names one of them already. */
+/** The spot that the heading already names. Its line shows only the coordinates. */
 const lead = computed(() => props.ship.spots.find(({ name }) => name && name === title.value))
 </script>
 

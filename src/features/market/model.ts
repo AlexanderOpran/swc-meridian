@@ -2,7 +2,7 @@ import type { Control } from '../../adapters/controls'
 import type { Reading } from '../../integration/screens'
 import type { Painter } from '../../integration/paint'
 
-/** One of the market's own lists, such as Ships or Items. */
+/** One list of the market, such as Ships or Items. */
 export interface Category {
   readonly name: string
   readonly href: string
@@ -10,28 +10,28 @@ export interface Category {
   readonly listed: number | null
 }
 
-/** Everything of one type that is on offer. The page shows no price before its own list opens. */
+/** All offers of one type. The page shows prices only in the list of its offers. */
 export interface Goods {
   readonly key: number
   readonly name: string
   /** The chapter of the game's rules that describes it, such as “Medical Items”. */
   readonly kind: string
-  /** Where that chapter is. Empty when the page has no link to it. */
+  /** The link to that chapter. Empty when the page has none. */
   readonly rules: string
   readonly listed: number
-  /** Lines of the page that Meridian has no place for, in the game's words. */
+  /** Other lines of the page, in its own words. */
   readonly rest: readonly string[]
-  /** All offers of this type. */
+  /** The link to the offers. */
   readonly href: string
   readonly paint: Painter
-  /** Opens the large picture. Null when the game has none. */
+  /** Opens the game's large picture. Null when it has none. */
   readonly enlarge: Control | null
 }
 
-/** Whether a player can bid from here, as the page says it. */
+/** What the page says about bidding from here. */
 export interface Standing {
   readonly text: string
-  /** What it takes. */
+  /** What the player needs in order to bid. */
   readonly terms: string
   readonly warning: boolean
 }
@@ -43,10 +43,10 @@ export interface MarketModel extends Reading {
   /** The name of the open one. Empty when the page doesn't tell. */
   readonly current: string
   readonly goods: readonly Goods[]
-  /** What the page says around its list. */
+  /** Text of the page around its list. */
   readonly words: readonly string[]
   readonly standing: Standing | null
-  /** There are bids. Their markup is unknown, so they stay on the original page. */
+  /** The player has bids. Their markup is unknown, so only the original page shows them. */
   readonly bids: boolean
   /** The page has a part or a control that this screen doesn't show. */
   readonly more: boolean
@@ -64,7 +64,7 @@ export type Order = 'name' | 'listed'
 export const figure = (value: number) => value.toLocaleString('en-US')
 export const typesOf = (count: number) => `${figure(count)} ${count === 1 ? 'type' : 'types'}`
 
-/** The same order as in the rail, so a hand that knows one of them knows both. */
+/** The same order as in the rail. */
 const rail = [
   'Items',
   'Ships',
@@ -81,10 +81,10 @@ export function arranged(categories: readonly Category[]): Category[] {
   return categories.toSorted((a, b) => seat(a.name) - seat(b.name))
 }
 
-/** The mark of its station. The rail says Raw Materials where the market says Materials. */
+/** The name of its glyph. The rail says Raw Materials where the market says Materials. */
 export const markOf = (category: string) => (category === 'Materials' ? 'Raw Materials' : category)
 
-/** By name. Goods without a kind belong to none of them. */
+/** All kinds by name. Goods without a kind are left out. */
 export function kindsOf(goods: readonly Goods[]): Kind[] {
   const kinds = new Map<string, Kind>()
   for (const { kind: name, listed } of goods) {
@@ -97,7 +97,7 @@ export function kindsOf(goods: readonly Goods[]): Kind[] {
 
 const wordsIn = (query: string) => query.toLowerCase().split(/\s+/u).filter(Boolean)
 
-/** Every word has to be somewhere in the name or the kind. */
+/** Goods whose name or kind contains every word. */
 export function found(goods: readonly Goods[], query: string): Goods[] {
   const words = wordsIn(query)
   return goods.filter(({ name, kind }) => {
@@ -106,7 +106,7 @@ export function found(goods: readonly Goods[], query: string): Goods[] {
   })
 }
 
-/** The page's own order is by name, so it is kept as it came. */
+/** The page already sorts by name. */
 export function ordered(goods: readonly Goods[], order: Order): Goods[] {
   return order === 'name' ? [...goods] : goods.toSorted((a, b) => b.listed - a.listed)
 }
@@ -116,13 +116,13 @@ export interface Piece {
   readonly hit: boolean
 }
 
-/** A name cut at the words that were searched for. */
+/** Splits a name at the words of the search, to mark them. */
 export function pieces(name: string, query: string): Piece[] {
   const words = wordsIn(query)
     .toSorted((a, b) => b.length - a.length)
     .map((word) => word.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`))
   if (!words.length) return [{ text: name, hit: false }]
-  // The odd parts of a split are what its group has caught.
+  // Splitting by a group puts the matches at the odd positions.
   return name
     .split(new RegExp(`(${words.join('|')})`, 'giu'))
     .map((text, index) => ({ text, hit: index % 2 === 1 }))

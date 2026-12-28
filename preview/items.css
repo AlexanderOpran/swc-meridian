@@ -1,4 +1,4 @@
-/* Use a bundled face on every test host, including before Meridian is enabled. */
+/* The bundled font makes screenshots equal on every machine, also before Meridian starts. */
 @font-face {
   font-family: 'Fixture Sans';
   font-weight: 100 700;

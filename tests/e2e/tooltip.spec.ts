@@ -3,7 +3,7 @@ import { button, capture, infotext, picture, receipt, rename, row, select, test 
 
 async function open(page: Page) {
   await page.goto('/native-items.html')
-  // A first movement needs a place to come from. Without one it looks like a resting pointer.
+  // Start with a move. Without a previous position, the first one looks like a resting pointer.
   await page.mouse.move(1, 1)
   const host = page.locator('meridian-item-detail')
   const trigger = button(page, 'Inspect Deepwell')
@@ -38,7 +38,7 @@ test('a preview stays under the pointer without taking space, focus or selection
   const checked = select(page, 'Northline 4')
   await checked.check()
   await checked.focus()
-  // The game's picture brings its own title. A second card never opens on top of that one.
+  // The game's picture has its own title. Our preview must not open as well.
   await expect(image).toHaveAttribute('title', /Deepwell/)
   await image.hover()
   await page.waitForTimeout(400)
@@ -52,7 +52,7 @@ test('a preview stays under the pointer without taking space, focus or selection
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   await expect(detail).toHaveCount(0)
   await tooltip.hover()
-  // The pointer is over the reading for longer than the 200ms crossing allowance.
+  // Longer than the 200ms that the pointer may take to cross the gap.
   await page.waitForTimeout(300)
   await expect(tooltip).toBeVisible()
   await expect(checked).toBeFocused()
@@ -62,7 +62,7 @@ test('a preview stays under the pointer without taking space, focus or selection
   await expect(checked).toBeChecked()
   await expect(select(page, 'Deepwell')).not.toBeChecked()
   await expect(checked).toBeFocused()
-  // The picture stays the game's own link. One press on it is the game's to answer.
+  // The picture stays the game's link, and one click reaches it once.
   const presses = await image.evaluateHandle((link) => {
     const seen = { count: 0 }
     link.addEventListener('click', (event) => {
@@ -108,7 +108,7 @@ for (const [layout, width, item, side, block] of [
     const from = await trigger.boundingBox()
     const to = await tooltip.boundingBox()
     if (!from || !to) throw new Error('Missing inspection trigger or preview')
-    // Cross edge to edge, spending longer than the ordinary hide delay in the gap.
+    // Cross the gap more slowly than the normal hide delay.
     const dx = side === 'right' ? 1 : side === 'left' ? -1 : 0
     const dy = side === 'bottom' ? 1 : side === 'top' ? -1 : 0
     const startX = from.x + from.width / 2 + dx * (from.width / 2 - 2)
@@ -166,7 +166,7 @@ for (const [width, item, side] of [
         }),
       )
     const before = await facts()
-    // Gear that is all right has no state to read.
+    // An item without a warning or a condition has no state block.
     expect(before).toHaveLength(item === 'Gannet' ? 2 : 3)
     await beacon.click()
     await expect(detail).toBeInViewport({ ratio: 1 })
@@ -177,7 +177,7 @@ for (const [width, item, side] of [
         ),
     )
     expect(await detail.getAttribute('data-placement')).toBe(side)
-    // Pinning changes the last row only. Whatever was being read stays where it was.
+    // Pinning changes only the last row. The facts keep their position.
     expect(await facts()).toEqual(before)
     if (side === 'bottom') {
       // The card stays in view above its reading.
@@ -219,12 +219,12 @@ test('keyboard preview opens in place and Escape restores the opener without reo
   await expect(button(page, 'Back to items')).toBeFocused()
   expect(await form.boundingBox()).toEqual(before)
   await page.keyboard.press('ArrowRight')
-  // Next follows the current shelf, even when the game interleaves locations.
+  // Next follows the visual order, even when the game mixes places.
   await expect(detail.getByRole('heading')).toHaveText('Winter light')
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-  // A programmatic return must not start another delayed preview.
+  // Focus that Meridian returns must not open a preview.
   await page.waitForTimeout(300)
   await expect(host.locator('[popover]')).toHaveCount(0)
   expect(await form.boundingBox()).toEqual(before)
@@ -267,7 +267,7 @@ test('the reading stays inside both viewport edges and switches to a sheet at re
 }) => {
   await page.setViewportSize({ width: 1100, height: 800 })
   const { detail, host } = await open(page)
-  // Give the last shelf room to pass the top edge, even in the densest layout.
+  // Extra space, so the last card can scroll past the top edge in every layout.
   await page.addStyleTag({ content: 'body { padding-bottom: 110vh }' })
   const long = page.getByRole('button', { name: /^Inspect DockworkerColdWeather/ })
   await long.click()
@@ -297,7 +297,7 @@ test('the reading stays inside both viewport edges and switches to a sheet at re
         node.scrollWidth <= node.clientWidth && node.getBoundingClientRect().bottom === innerHeight,
     ),
   ).toBe(true)
-  // Chromium captures the wrong document offset after tab zoom on a deeply scrolled page.
+  // Chromium takes the picture at a wrong offset when a zoomed page is scrolled.
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(detail).toBeInViewport({ ratio: 1 })
   await capture(page, 'item-sheet-zoom-200')

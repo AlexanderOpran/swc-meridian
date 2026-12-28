@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test as base, type Locator, type Page } from '@playwright/test'
 
-// Only used inside the isolated extension service worker, on the fixture tab.
+// Used only in the extension's service worker, for the tab with the fixture.
 declare const chrome: Pick<typeof import('wxt/browser').browser, 'tabs'>
 
 export const compact = { width: 390, height: 844 }
@@ -13,7 +13,7 @@ export const fixedDate = '2026-03-19'
 interface Extension {
   zoom200(page: Page): Promise<void>
   open(view: 'popup' | 'log'): Promise<Page>
-  /** Choose a theme in the settings and come back once it has been stored. */
+  /** Chooses a theme in the settings and returns once it is stored. */
   theme(name: string, page: Page): Promise<Page>
   launchLog(trigger: Locator): Promise<Page>
 }
@@ -86,7 +86,7 @@ export const test = base.extend<{ extension: Extension; productionBuild: boolean
       async theme(name, page) {
         const settings = await this.open('popup')
         await settings.getByRole('radio', { name }).check()
-        // The page repaints only after the choice is stored. Closing it earlier could lose it.
+        // The page repaints after the choice is stored, so wait for that before it can be closed.
         await expect(settings.locator('html')).toHaveAttribute(
           'data-meridian-theme',
           name.toLowerCase(),
@@ -111,12 +111,11 @@ export function select(page: Page, name: string) {
   return page.getByRole('checkbox', { name: `Select ${name}`, exact: true })
 }
 
-/** The count of checked gear in the dock, in its own words. */
+/** The number of checked items in the dock, as text. */
 export function tally(page: Page, words: string) {
   return page.getByRole('region', { name: 'Checked gear' }).getByText(words, { exact: true })
 }
 
-/** One item as the game lists it. */
 export function row(page: Page, name: string) {
   return page.locator(`tr.inventory_entity_row[data-name="${name}"]`)
 }
@@ -126,7 +125,7 @@ export function picture(page: Page, name: string) {
   return row(page, name).locator('.inventory_image').getByRole('link')
 }
 
-/** The game's action for everything that is checked: write one line on each of them. */
+/** Chooses the game's action that writes a line on every checked item, and returns its field. */
 export async function infotext(page: Page) {
   await page.locator('#eActionType').selectOption({ label: 'Set Infotext' })
   return page.getByRole('textbox', { name: 'Infotext', exact: true })
@@ -137,14 +136,14 @@ export function receipt(page: Page) {
   return page.getByRole('status', { name: 'Inventory feedback' })
 }
 
-/** Lay the game's own lines over a card and open the editor of its name. */
+/** Shows the game's own lines of an item and opens the editor of its name. */
 export async function rename(page: Page, name: string) {
   await button(page, `Edit ${name}`).click()
   await row(page, name).getByRole('button', { name, exact: true }).click()
   return page.getByRole('textbox', { name: 'Item name', exact: true })
 }
 
-/** Open the game's own filter panel. A small window keeps its key behind another one. */
+/** Opens the game's filter panel. In a small window its button is behind another one. */
 export async function openFilter(page: Page) {
   const tools = button(page, 'Filter, sort and select')
   if ((await tools.isVisible()) && (await tools.getAttribute('aria-expanded')) === 'false')
@@ -155,7 +154,7 @@ export async function openFilter(page: Page) {
   return panel
 }
 
-/** Choose what the filter should leave on the page. Nothing changes before its own button. */
+/** Chooses a filter value. The list changes only when the filter's own button is pressed. */
 export async function chooseStatus(
   panel: Locator,
   status: 'All items' | 'Ready' | 'Needs attention',
@@ -185,8 +184,8 @@ export async function closeLog(log: Page, action: 'Close log' | 'Discard changes
   await control.focus()
   await expect(control).toBeFocused()
   await log.keyboard.down('Space')
-  // The tab can close before Chromium acknowledges key-up. Require the actual
-  // close event in either order and fail if the whole browser context went away.
+  // The tab can close before Chromium confirms the key release. Wait for the close event and fail
+  // when the whole browser has closed.
   await Promise.all([
     log.waitForEvent('close'),
     log.keyboard.up('Space').catch((error: unknown) => {
@@ -206,7 +205,9 @@ export async function inventory(page: Page) {
   await expect(page.locator('tbody [data-art-ready="true"]')).toHaveCount(24)
 }
 
-/** A sticky dock covers the controls that lie under it right now. Judge those in the open. */
+/**
+ * Checks each target again after scrolling it to the middle, because the sticky dock can cover it.
+ */
 async function tooSmall(page: Page, targets: string[][]): Promise<string[]> {
   const [path, ...others] = targets
   if (!path) return []
@@ -225,11 +226,11 @@ async function tooSmall(page: Page, targets: string[][]): Promise<string[]> {
 }
 
 export async function audit(page: Page, ...surfaces: string[]) {
-  // Axe's default rules omit the WCAG 2.2 minimum target size check.
+  // By default axe doesn't check the minimum target size of WCAG 2.2.
   const { passes, violations } = await new AxeBuilder({ page })
     .options({ rules: { 'target-size': { enabled: true } } })
     .analyze()
-  // Verify that axe actually traversed each shadow root or extension page.
+  // Check that axe really looked into each shadow root or extension page.
   const targets = passes.flatMap((rule) => rule.nodes.flatMap((node) => node.target.flat()))
   for (const selector of surfaces) expect(targets).toContain(selector)
   const small = violations.find(({ id }) => id === 'target-size')?.nodes ?? []
@@ -267,15 +268,15 @@ export async function capture(page: Page, name: string) {
     .locator('html, body, nav, main, fieldset, form, aside, tr, td, strong, h1, h2, button')
     .evaluateAll((nodes) =>
       nodes
-        // Words that only a screen reader gets are one pixel wide on purpose.
+        // Text that is only for screen readers is one pixel wide on purpose.
         .filter((node) => node.clientWidth > 1 && node.scrollWidth > node.clientWidth + 1)
         .map((node) => node.outerHTML.slice(0, 120)),
     )
   expect(clipped).toEqual([])
-  // Generated review images stay under test-results. Never update tracked baselines.
+  // Review images go to test-results. Never update tracked images.
   const path = test.info().outputPath(`${name}.png`)
-  // With browser zoom, page.screenshot() cuts a scrolled page at the wrong place and can come out
-  // empty. The browser's own picture of the window is right.
+  // With browser zoom, `page.screenshot()` cuts scrolled pages wrongly or returns an empty picture,
+  // so take the picture through the browser's protocol.
   if (await page.evaluate(() => devicePixelRatio > 1 && scrollY > 0)) {
     const session = await page.context().newCDPSession(page)
     const { data } = await session.send('Page.captureScreenshot', { format: 'png' })

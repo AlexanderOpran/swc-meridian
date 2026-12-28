@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// The markup follows two saved pages, Ground Travel and the scanner, before and during a fight with
-// one group of animals, and Ground Travel on the way to another square. A crowd, an empty plain and
-// the answers are guesses in its pattern.
+// The markup follows saved pages of Ground Travel and the Scanner, with and without a fight and
+// during a walk. The crowd, the empty plain and the game's answers are guesses.
 import { computed, ref } from 'vue'
 import GroundBoard from './GroundBoard.vue'
 import { picture, place, side } from './ground-data'

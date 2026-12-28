@@ -27,11 +27,11 @@ const isKey = (element: Element) =>
   element.matches('input, button') || !!element.querySelector('input, button')
 
 /**
- * The page folds its tabs, its side panel and its lists of people away. What is in them works all
- * the same, so only what is hidden inside the given part counts as hidden.
+ * Clicks the control inside an element. The page folds lists and panels away and their controls
+ * still work, so only what is hidden inside `within` counts as hidden.
  */
 export function pressOf(element: HTMLElement, within: Element) {
-  // A player hits the innermost part, and the page listens around it.
+  // A real click lands on the innermost element, and the page listens on the ones around it.
   const target = element.querySelector<HTMLElement>('input, button') ?? element
   const enabled = () =>
     target.isConnected &&
@@ -46,7 +46,7 @@ export function pressOf(element: HTMLElement, within: Element) {
   }
 }
 
-/** The lines of a cell in a folded row, where a break ends each of them. */
+/** Splits a cell at its breaks. The row can be folded away, so visibility isn't checked. */
 function linesIn(cell: Element): string[] {
   const lines = ['']
   for (const node of cell.childNodes) {
@@ -74,13 +74,13 @@ function markOf(image: HTMLElement | null): Mark | null {
   }
 }
 
-/** The square that the game lights on its map while the pointer is over this row. */
+/** The square that the game highlights on its map while the pointer is over this row. */
 function spotOf(row: Element): Spot | null {
   const [, x, y] = /^\[\[(\d+),\s*(\d+)/u.exec(row.getAttribute('data-pos') ?? '') ?? []
   return x === undefined || y === undefined ? null : { x: Number(x), y: Number(y) }
 }
 
-/** Reads who and what the player can see, the same way in a room and on the ground. */
+/** Reads the people and things in view. Room Travel and the Scanner share this markup. */
 export function sightsOf(key: (name: string) => number) {
   function readAction(element: HTMLElement, within: Element): Action | null {
     const label = labelOf(element)
@@ -93,14 +93,14 @@ export function sightsOf(key: (name: string) => number) {
     }
     if (element instanceof HTMLAnchorElement && element.hasAttribute('href')) {
       if (!safeDestination(element)) return null
-      // A link that asks first is pressed where it stands, so the game still asks.
+      // A link that asks first is clicked on the original, so the game still asks.
       if (plainLink(element))
         return { ...action, href: element.href, enabled: true, press: () => undefined }
     }
     return { ...action, href: '', ...pressOf(element, within) }
   }
 
-  /** The game draws its keys as inputs, with a link around those that lead somewhere. */
+  /** The game draws its buttons as inputs and wraps a link around those that lead somewhere. */
   const actionsIn = (within: Element) =>
     Array.from(within.querySelectorAll<HTMLElement>(keys))
       .filter((element) => !element.parentElement?.closest('a'))
@@ -108,7 +108,7 @@ export function sightsOf(key: (name: string) => number) {
       .flatMap((element) => readAction(element, within) ?? [])
 
   function readSight(row: Element, within: string, index: number): Sight | null {
-    // The cell of a folded row holds a table of its own.
+    // A folded row holds its details in a nested table.
     const card = row.querySelector('table')
     const title = card?.querySelector('th')
     if (!card || !title) return null
@@ -133,10 +133,10 @@ export function sightsOf(key: (name: string) => number) {
           (each) => wordsOf(each) === value && plainLink(each),
         )
         if (label) facts.push({ label, value, href: source?.href ?? '' })
-        // The square stands beside the name of the group.
+        // The group already shows the coordinates, so they are dropped here.
         else kind.push(value.replace(/\s+at \(\d+, \d+\)$/u, ''))
       }
-    // Any other mark beside the name says what it means on hover.
+    // The other icons beside the name have no text except their tooltip.
     for (const icon of icons?.querySelectorAll('img[title]') ?? [])
       if (!flag?.contains(icon)) kind.push(icon.getAttribute('title')?.trim() ?? '')
     const id = flag?.dataset.entityuid ?? `${name} ${index}`
@@ -161,7 +161,7 @@ export function sightsOf(key: (name: string) => number) {
       actions: cells
         .filter((cell) => !cell.contains(art))
         .flatMap(actionsIn)
-        // What sends someone away stands last.
+        // “Kick” comes last.
         .toSorted((a, b) => Number(a.grave) - Number(b.grave)),
     }
   }
@@ -174,7 +174,7 @@ export function sightsOf(key: (name: string) => number) {
       return list
     }
     for (const part of summary?.children ?? []) {
-      // Reports of a fight are links of their own, not somebody to see.
+      // Combat reports are links, not something in view.
       if (part.matches('.combat_reports')) continue
       if (!(part instanceof HTMLTableElement)) {
         const text = wordsOf(part)
@@ -212,7 +212,7 @@ export function sightsOf(key: (name: string) => number) {
         list.groups.push({ key: id, name, count, at, sights, unread })
       }
     }
-    // A heading alone doesn't say that nobody is there, so neither does Meridian.
+    // A heading without content doesn't prove that nobody is there, so it is left out.
     return found.filter(({ notes, groups }) => notes.length || groups.length)
   }
 

@@ -2,17 +2,21 @@ import { storage } from 'wxt/utils/storage'
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root'
 import { fixtureBuild } from '../build-mode'
-import { acceptsOrigin, getView, keepLayout, openLog, signalKey } from '../settings/messages'
-import { inactive, type Preferences } from '../settings/model'
+import { acceptsOrigin, getView, keepChoice, openLog, viewKey } from '../settings/messages'
+import { inactive, sameInterface, type Preferences } from '../settings/model'
 import { connectPage, shadowCss } from '../integration/page'
+import { coverPage, pageBuilt } from '../integration/page-change'
 import { loadTypeface } from '../integration/typeface'
 
 export default defineContentScript({
   matches: ['https://www.swcombine.com/*'],
-  runAt: 'document_idle',
+  // Early enough to cover the game's page before it is painted.
+  runAt: 'document_start',
   noScriptStartedPostMessage: true,
   async main(ctx) {
     if (!acceptsOrigin(location.href)) return
+    const cover = coverPage()
+    ctx.onInvalidated(() => cover.lift())
     // Reviewers must be able to tell "no matching adapter" from "extension not loaded".
     if (__MERIDIAN_BUILD__) {
       const root = document.documentElement
@@ -20,8 +24,11 @@ export default defineContentScript({
         if (root.dataset.meridianBuild === __MERIDIAN_BUILD__) delete root.dataset.meridianBuild
       })
     }
+    const built = pageBuilt()
     let preferences: Preferences = inactive
     let revision = 0
+    // Set until the page has the interface it needs, also when a newer call takes over the work.
+    let stale = true
 
     const ui = await createShadowRootUi(ctx, {
       name: 'meridian-deck',
@@ -34,24 +41,32 @@ export default defineContentScript({
           preferences,
           openLog,
           fixtureBuild ? 'fixtures' : 'verified',
-          (layout) => {
-            // The page keeps the new layout even if it can't be stored.
-            keepLayout(layout).catch(() => undefined)
+          (choice) => {
+            // The page keeps its new layout even if it can't be stored.
+            keepChoice(choice).catch(() => undefined)
           },
         )
       },
       onRemove: (dispose) => dispose?.(),
     })
 
-    const refresh = async () => {
+    async function refresh() {
       const token = ++revision
       const next = await getView().catch(() => inactive)
-      // Without it the page still works, in a typeface of the system.
-      if (next.enabled) await loadTypeface().catch(() => undefined)
+      if (ctx.isInvalid || token !== revision) return
+      if (!stale && sameInterface(next, preferences)) return
+      const active = next.enabled && (next.redesign || next.tools)
+      if (active && next.redesign) cover.paint(next.theme)
+      else cover.lift()
+      // Both take their time while the page is still arriving. Without the typeface the page
+      // works in one of the system.
+      await Promise.all([active && loadTypeface().catch(() => undefined), built])
       if (ctx.isInvalid || token !== revision) return
       ui.remove()
       preferences = next
-      if (next.enabled && (next.redesign || next.tools)) ui.mount()
+      stale = false
+      cover.lift()
+      if (active) ui.mount()
       if (__MERIDIAN_BUILD__) {
         const root = document.documentElement
         root.dataset.meridianBuild = __MERIDIAN_BUILD__
@@ -59,24 +74,12 @@ export default defineContentScript({
       }
     }
 
-    const sync = () => {
-      refresh().catch(() => ui.remove())
-    }
-    let unsubscribe: (() => void) | undefined
-    function activate() {
-      if (ctx.isInvalid || unsubscribe) return
-      try {
-        unsubscribe = storage.watch<string>(signalKey, sync)
-        sync()
-      } catch {
+    function sync() {
+      refresh().catch(() => {
+        stale = true
         ui.remove()
-      }
-    }
-    function deactivate() {
-      revision++
-      unsubscribe?.()
-      unsubscribe = undefined
-      ui.remove()
+        cover.lift()
+      })
     }
     // Both events can fire for a single in-page Actions link. Replacing the
     // layout then would discard the query and undo the browser's anchor scroll.
@@ -85,13 +88,24 @@ export default defineContentScript({
       const next = location.pathname + location.search
       if (next === route) return
       route = next
+      stale = true
       sync()
     }
-    ctx.addEventListener(window, 'pagehide', deactivate)
-    ctx.addEventListener(window, 'pageshow', activate)
     ctx.addEventListener(window, 'popstate', navigate)
     ctx.addEventListener(window, 'hashchange', navigate)
-    ctx.onInvalidated(deactivate)
-    activate()
+    // A page from the history is still complete. Only changed settings give it a new interface.
+    ctx.addEventListener(window, 'pageshow', (event) => {
+      if (event.persisted) sync()
+    })
+    ctx.onInvalidated(() => {
+      revision++
+      ui.remove()
+    })
+    try {
+      ctx.onInvalidated(storage.watch<Preferences>(viewKey, () => sync()))
+    } catch {
+      // Without change events the page still gets the settings it was opened with.
+    }
+    sync()
   },
 })

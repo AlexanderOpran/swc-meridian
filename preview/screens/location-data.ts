@@ -6,12 +6,12 @@ export interface FictionalRoom {
   id: number
   column: number
   row: number
-  /** The page names only the room that the player is in. */
+  /** The page shows this only for the player's room. */
   name: string
-  /** The word on the overlay of the map, such as “Cockpit”. Most rooms have none. */
+  /** Text on the map, such as “Cockpit”. Most rooms have none. */
   use: string
   about: string
-  /** The room behind each door, and whether the map draws the door open. */
+  /** The rooms behind the doors, and whether the map draws each door open. */
   doors: Partial<Record<Side, { to: number; open: boolean }>>
 }
 
@@ -24,14 +24,14 @@ export interface Bar {
 export interface Neighbor {
   uid: string
   name: string
-  /** Player characters have no page of their own here. */
+  /** Missing for player characters, whose name is no link. */
   page: boolean
   race: string
   job: string
   owner: string
   mark: string
   bars: Bar[]
-  /** The room that this one stands in. */
+  /** Id of the room that this person is in. */
   at: number
   talks: boolean
   guest: boolean
@@ -43,7 +43,7 @@ export interface Scene {
   seats: number
   rooms: FictionalRoom[]
   at: number
-  /** Rooms that the left column lists by name. */
+  /** Rooms of the “Move to” links. */
   shortcuts: number[]
   people: Neighbor[]
   party: string
@@ -52,7 +52,7 @@ export interface Scene {
 
 const you = 'Ilen Marsh'
 
-/** Letters are rooms. A line between two of them is an open door, “x” is a door that is shut. */
+/** Letters are rooms, a line between two of them is an open door, “x” a closed one. */
 function draw(plan: string, legend: Record<string, [name: string, use?: string, about?: string]>) {
   const lines = plan.split('\n').filter((line) => line.trim())
   const at = (x: number, y: number) => lines[y]?.[x]?.trim() ?? ''
@@ -214,7 +214,7 @@ const shades = {
   Enemy: ['Orange', 'Amber', 'Salmon', 'Maroon'],
   Neutral: ['Plum', 'Tan', 'Lavender', 'Clay'],
 }
-/** The hover panel of a mark: each stance on its own, then its shades. */
+/** The game's hover panel for a mark: every stance, each followed by its shades. */
 export const marks = Object.entries(shades).map(([stance, names]) =>
   [stance].concat(names.map((shade) => `${stance}: ${shade}`)),
 )

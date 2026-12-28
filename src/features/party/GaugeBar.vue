@@ -9,7 +9,7 @@ const words = computed(
 </script>
 
 <template>
-  <!-- The page fades its own bar from green to red. So does this one, in the colors of the theme. -->
+  <!-- Its color fades from good to bad with the value, like the bar on the page. -->
   <span
     class="gauge"
     role="meter"

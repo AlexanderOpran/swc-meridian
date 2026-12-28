@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, useTemplateRef } from 'vue'
 import GearCard from './GearCard.vue'
-import { excess, sectionsOf, type EquipmentModel, type Gear } from './model'
+import { excess, placesFor, sectionsOf, type EquipmentModel, type Gear } from './model'
 
 const props = defineProps<{
   model: EquipmentModel
@@ -29,7 +29,7 @@ function focus(key: number) {
     card?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }).catch(reportError)
 }
-/** The dock rises over the lower edge. The card that raised it stays clear of it. */
+/** Scrolls a card out from under the dock, which appears with the first check. */
 function reveal(key: number) {
   nextTick(() => {
     reach(key)?.closest('li')?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
@@ -59,6 +59,7 @@ defineExpose({ focus, reveal })
           :checked="checked.has(gear.key)"
           :sighted="sight?.key === gear.key"
           :read="reading === gear.key"
+          :fits="placesFor(model.slots, gear)"
           :over="excess(model, gear)"
           @pick="emit('pick', gear, $event)"
           @check="emit('check', gear)"

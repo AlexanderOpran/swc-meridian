@@ -1,4 +1,4 @@
-// Original 24-unit symbols. Share the same paths with inline decorations on verified links.
+// Original icons on a 24-unit grid. Decorated links of the game's page use the same paths.
 export const icons = {
   bearing: 'M15 2v3M2 15h3M8 20a8 8 0 1 0-4-10 M5 19l4-9 10-5-5 10z',
   stow: 'M3 4.5h8M3 8.5h8v11H3zM14 4.5h7M14 8.5h7v11h-7z',

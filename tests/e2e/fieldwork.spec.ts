@@ -34,7 +34,7 @@ for (const { theme, zoom } of [
     const warnings = button(page, '4 with warnings')
     await warnings.click()
     const detail = page.getByRole('dialog', { name: 'Item details' })
-    // A phone turns its sheet. A wider window turns the reading from the deck.
+    // On a phone the sheet has the paging keys. In a wider window they are in the toolbar.
     const next = button(page, zoom ? 'Next warning' : 'Next item')
     await expect(next).toBeInViewport({ ratio: 1 })
     const target = await next.boundingBox()
@@ -62,23 +62,22 @@ for (const { theme, zoom } of [
     } else {
       await capture(page, zoom ? 'warnings-zoom-200' : 'warnings-compact')
     }
-    // Two sound field cases stand under the warning. Each is a stop of its own.
+    // The two field cases without a warning are listed below it. Each has its own tab stop.
     await detail.getByRole('button', { name: /^Hearthlight/ }).focus()
     await page.keyboard.press('Tab')
     await expect(detail.getByRole('button', { name: /^Field notes/ })).toBeFocused()
-    // The way back is the first stop, so one step before it leaves the reading.
+    // Back to items is the first tab stop, so one step before it leaves the details.
     await button(page, 'Back to items').press('Shift+Tab')
     await expect(warnings).toBeFocused()
     await expect(detail).toHaveCount(0)
     await expect(select(page, 'Northline 4')).toBeChecked()
     await expect(select(page, 'Deepwell')).toBeChecked()
     await gear.press('Enter')
-    // On a phone these facts fit, so they are no stop of their own. At 200% zoom the name keeps its
-    // full height, and the last line scrolls.
+    // The facts only have a tab stop when they scroll. On a phone they fit, at 200% zoom they don't.
     const facts = detail.getByRole('group', { name: 'Facts' })
     await expect(facts).toHaveCount(zoom ? 1 : 0)
     await expect(detail.getByRole('heading', { name: 'Northline 4' })).toBeInViewport({ ratio: 1 })
-    // The places are links, and the widest one is the last stop.
+    // The places are links, and the largest one is the last tab stop.
     const last = detail.getByRole('link', { name: 'Tarn Reach' })
     await expect(last).toHaveCount(1)
     await last.press('Tab')
@@ -152,7 +151,7 @@ test('Eclipse differentiates inventory routes, every game menu and one-character
   const query = page.getByRole('searchbox', { name: 'Find a destination or item' })
   await query.fill('4')
   const results = page.getByRole('region', { name: 'Items on this page' })
-  // The digit is in a few places and coordinates as well. The name that holds it comes first.
+  // Some places and coordinates contain the digit too. The name with it comes first.
   await expect(results.getByRole('button').first()).toContainText('Northline 4')
   await expect(results.getByRole('button', { name: /Gannet/ })).toHaveCount(0)
   await query.press('Escape')
@@ -169,7 +168,7 @@ test('the picker carries place marks over from their shelves', async ({ page, ex
       'data-meridian-theme',
       name.toLowerCase(),
     )
-    // One mark is its silhouette and its painted color, in this theme.
+    // A mark is told apart by its shape and by its color in this theme.
     const marks = (scope: Locator) =>
       scope
         .locator('svg[data-meridian-tone]:not([data-meridian-horizon])')
@@ -179,7 +178,7 @@ test('the picker carries place marks over from their shelves', async ({ page, ex
             return base && [base.getAttribute('d'), getComputedStyle(base).fill].join(' ')
           }),
         )
-    // The large view behind a heading is scenery. The mark beside the name is what counts.
+    // Only the mark beside the name counts, not the picture behind the heading.
     const shelves = [...new Set(await marks(page.locator('h2[data-meridian-bay]')))]
     expect(shelves).toHaveLength(4)
     await button(page, 'Jump to location, 4 locations').click()
@@ -211,13 +210,14 @@ test('a lamp follows the words of the game’s own icon and goes out with them',
   const lamp = page
     .getByRole('navigation', { name: 'News and messages' })
     .getByRole('link', { name: /^Messages/ })
-  // The bar shows all of it, so the original strip waits out of sight.
+  // The bar shows all of it, so the original strip is hidden.
   await expect(strip).toHaveCSS('clip-path', 'inset(50%)')
   await expect(lamp).toHaveAccessibleName('Messages')
   await expect(lamp).toHaveAttribute('title', 'No New Messages')
   await say('2 New Messages')
   await expect(lamp).toHaveAccessibleName('Messages, 2 New Messages')
   await expect(lamp).toContainText('Messages')
+  await expect(lamp).toHaveAttribute('data-count', '2')
   await say('No New Messages')
   await expect(lamp).toHaveAccessibleName('Messages')
   await expect(lamp).toHaveText('')

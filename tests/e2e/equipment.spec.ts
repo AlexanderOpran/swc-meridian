@@ -3,7 +3,7 @@ import { audit, compact, test } from './fixture'
 
 const url = '/native-screens.html?view=Equipment'
 
-/** Every state of the original page that a press could change. */
+/** Everything on the original page that a press could change. */
 const original = (page: Page) =>
   page.evaluate(() => {
     const cards = [...document.querySelectorAll<HTMLElement>('#pv_form .item_box')]
@@ -21,7 +21,7 @@ const original = (page: Page) =>
 
 const body = (page: Page) => page.getByRole('group', { name: 'On the body' })
 const place = (page: Page, code: number) => body(page).locator(`[data-slot="${code}"]`)
-const [chest, back, secondary, belt, primary] = [4, 2, 8, 32, 16]
+const [chest, back, secondary, belt, primary, implant] = [4, 2, 8, 32, 16, 2048]
 const check = (page: Page, name: string) =>
   page.getByRole('checkbox', { name: 'Select ' + name, exact: true })
 const card = (page: Page, name: string) =>
@@ -45,11 +45,11 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse'])
       await audit(page, 'meridian-screen')
       await pick(page, 'Blue forge').click()
       await expect(hand(page)).toContainText('Blue forge')
-      // Its height can end on a part of a pixel.
+      // Heights can be fractions of a pixel.
       await expect(hand(page)).toBeInViewport({ ratio: 0.98 })
       expect(await original(page)).toMatchObject({ held: 'Blue forge' })
       await audit(page, 'meridian-screen')
-      // On a phone the body is far away, so the hand itself names the free places.
+      // On a phone the body can be out of view, so the hand offers the free places as keys.
       const target =
         viewport === compact
           ? hand(page).getByRole('button', { name: 'Secondary' })
@@ -79,7 +79,7 @@ test('Equipment keeps the checked set apart from the thing in hand', async ({ pa
     held: 'Storm lantern',
     checked: ['Northline 4', 'Harbor pip'],
   })
-  // What the list no longer shows is still named.
+  // Checked gear that a filter hides is still named.
   await page.getByRole('searchbox', { name: 'Find gear' }).fill('harbor')
   await expect(dock(page)).toContainText('1 out of view')
   await dock(page).getByRole('button', { name: 'Deselect Northline 4' }).click()
@@ -102,13 +102,19 @@ test('Equipment works from the keyboard and returns to where the hand was', asyn
   await page.goto(url)
   await place(page, chest).focus()
   await page.keyboard.press('ArrowDown')
-  await expect(place(page, belt)).toBeFocused()
-  await page.keyboard.press('ArrowUp')
-  await page.keyboard.press('ArrowRight')
   await expect(place(page, primary)).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(place(page, secondary)).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(place(page, belt)).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(place(page, implant)).toBeFocused()
+  await place(page, primary).focus()
   await page.keyboard.press('Enter')
   await expect(hand(page)).toContainText('Coastal survey')
-  // The keyboard waits at the first free place.
+  // The focus is on the first free place.
   await expect(place(page, secondary)).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(hand(page)).toContainText('Nothing in hand')
@@ -151,10 +157,61 @@ test('Equipment shows where gear could go before anything is moved', async ({ pa
   expect(await original(page)).toEqual(before)
 })
 
+test('Equipment draws what belongs in each empty place', async ({ page }) => {
+  await page.goto(url + '&case=empty')
+  const signs = page.locator('meridian-screen .socket .slot-sign')
+  await expect(signs).toHaveCount(15)
+  // Only Utility #1 and #2, and Custom #1 and #2, share a picture.
+  const pictures = await signs.evaluateAll((nodes) =>
+    nodes.map((node) =>
+      [...node.querySelectorAll('g path')].map((path) => path.getAttribute('d')).join(),
+    ),
+  )
+  expect(new Set(pictures).size).toBe(13)
+  await expect(page.locator('meridian-screen .piece.worn')).toHaveCount(0)
+})
+
+test('Equipment dresses the figure in what is worn', async ({ page }) => {
+  await page.goto(url)
+  const drawing = page.locator('meridian-screen .mannequin')
+  // Head, back, chest and the right hand are in use. The pack has a second layer for its straps.
+  await expect(drawing.locator('.tie.worn')).toHaveCount(4)
+  await expect(drawing.locator('.tie.locked')).toHaveCount(2)
+  await expect(drawing.locator('.piece.worn')).toHaveCount(5)
+  await expect(drawing.locator('.aimed')).toHaveCount(0)
+  await place(page, belt).hover()
+  await expect(drawing.locator('.tie.aimed')).toHaveCount(1)
+  await expect(drawing.locator('.belt.aimed')).toHaveCSS('opacity', '1')
+  // The keyboard shows a piece as well.
+  await page.mouse.move(1, 1)
+  await expect(drawing.locator('.aimed')).toHaveCount(0)
+  await place(page, belt).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(drawing.locator('.legs.aimed')).toHaveCSS('opacity', '1')
+  await expect(drawing.locator('.belt')).toHaveCSS('opacity', '0')
+  // With gear in hand, every place that takes it is lit.
+  await pick(page, 'Emberhand').click()
+  await expect(place(page, secondary)).toHaveClass(/open/)
+  await expect(drawing.locator('.tie.aimed')).not.toHaveCount(0)
+})
+
+test('Equipment shows the figure that the Character page names', async ({ page }) => {
+  await page.goto(url)
+  const drawing = page.locator('meridian-screen .mannequin')
+  await expect(drawing).toHaveClass(/\bman\b/)
+  await page.goto('/native-screens.html?view=Character')
+  await expect(page.locator('meridian-screen')).toContainText('Female Human')
+  await page.goto(url)
+  await expect(drawing).toHaveClass(/\bwoman\b/)
+  // It stays that way in the next visit too.
+  await page.reload()
+  await expect(drawing).toHaveClass(/\bwoman\b/)
+})
+
 test('Equipment leaves what it cannot know alone while something is in hand', async ({ page }) => {
   await page.goto(url)
   await pick(page, 'Harbor pip').click()
-  // The game may stow it there or take the pack instead. Only the original page shows which.
+  // The game may put it into the pack or pick up the pack. Only the original page shows which.
   await expect(pick(page, 'Long haul')).toBeDisabled()
   await pick(page, 'Long haul').dispatchEvent('click')
   await expect(place(page, 512)).toBeDisabled()
@@ -177,12 +234,12 @@ test('Equipment states a limit before the attempt and leaves the answer to the g
   await expect(hand(page)).toContainText('5.6 kg over the limit')
   await expect(hand(page).getByRole('button', { name: 'View Contents' })).toBeVisible()
   await place(page, 256).click()
-  // The refusal comes to the hand, in the game's own words, and stays until the player goes on.
+  // The hand shows the game's refusal until the player's next move.
   await expect(hand(page)).toContainText(`You cannot carry ${name}. It is too heavy.`)
   await expect(page.locator('#flashmsgArea')).toBeHidden()
   await hand(page).getByRole('button', { name: 'Close message' }).click()
   await expect(hand(page)).toContainText('Nothing in hand')
-  // The same refusal twice is still an answer.
+  // The same refusal a second time is shown again.
   await pick(page, name).click()
   await place(page, 256).click()
   await expect(hand(page)).toContainText(`You cannot carry ${name}. It is too heavy.`)
@@ -233,6 +290,22 @@ for (const width of [390, 1024, 1366, 1920])
         .map((name) => name.textContent)
     })
     expect(outside).toEqual([])
+    // Each square stands at the outer edge of its side, and its line starts beside it.
+    const crooked = await page
+      .locator('meridian-screen .socket:not(.spare)')
+      .evaluateAll((sockets) =>
+        sockets.flatMap((socket) => {
+          const right = socket.classList.contains('mirrored')
+          const row = socket.getBoundingClientRect()
+          const seat = socket.querySelector('.seat')?.getBoundingClientRect()
+          if (!seat) return ['no seat']
+          const line = getComputedStyle(socket, '::after')
+          const gap = Number.parseFloat(right ? line.right : line.left) - seat.width
+          const edge = right ? row.right - seat.right : seat.left - row.left
+          return Math.abs(edge) < 1 && gap > 0 ? [] : [`${socket.textContent}: ${edge}, ${gap}`]
+        }),
+      )
+    expect(crooked).toEqual([])
   })
 
 test('the original Equipment page is one press away and an unknown one stays as it is', async ({
@@ -277,7 +350,7 @@ test('Equipment controls stay in place in every state', async ({ page }) => {
   await touch(place(page, chest))
   await touch(pick(page, 'Gannet'))
   await touch(check(page, 'Work vest'))
-  // Taking something up moves nothing either.
+  // Picking something up moves nothing either.
   await pick(page, 'Work vest').click()
   await page.mouse.move(1, 1)
   expect(await places()).toEqual(before)

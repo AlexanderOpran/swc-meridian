@@ -12,7 +12,8 @@ const category = params.get('entityType')
 const screen =
   params.get('view') ?? (category === 'RawMaterials' ? 'Raw Materials' : category) ?? 'Items'
 const scenario = params.get('case')
-// The first native page keeps one body that no adapter knows. The second has every known one.
+// native-items.html contains a body that no adapter knows. native-screens.html contains every known
+// one.
 const unknown = location.pathname.endsWith('/native-items.html')
 const native = unknown || location.pathname.endsWith('/native-screens.html')
 const view = unknown ? undefined : fixtureScreens[screen]
@@ -22,7 +23,7 @@ const placeholder =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#8ea3b3"/></svg>',
   )
-// The game names each lamp in full. “lit” holds the ones with something new.
+// Titles as in the game. `lit` holds the indicators with something new.
 const lit = new Map<string, string>(scenario === 'news' ? [['Messages', '2 New Messages']] : [])
 const lamps = [
   { view: 'Sim News', words: 'Sim News' },
@@ -49,7 +50,7 @@ const controls = [
   {
     section: 'Control',
     links: [
-      // On the ground the game has another name for walking, and no cockpit.
+      // On the ground the game says “Ground Travel” and has no cockpit link.
       outside ? 'Ground Travel' : 'Room Travel',
       'Equipment',
       'Party',
@@ -66,7 +67,7 @@ const controls = [
     ].map((view) => ({ view, words: view })),
   },
 ]
-// The four menus are pictures of words. One is open at a time.
+// The game shows these menu names as pictures. One menu is open at a time.
 const swapper = {
   community: 'Community Menu',
   members: 'Members Menu',
@@ -75,8 +76,8 @@ const swapper = {
 }
 const opened = ref<keyof typeof swapper>('members')
 const factionGear = ref(false)
-// The game listens on plain words and pictures. This page does the same, so a test meets the same
-// elements that a player does.
+// The game puts click handlers on plain text and pictures. A directive does the same here and
+// avoids button elements that the game doesn't have.
 const presses = new WeakMap<Element, (event: MouseEvent) => void>()
 const vPress: Directive<HTMLElement, (event: MouseEvent) => void> = {
   mounted(el, { value }) {
@@ -87,7 +88,7 @@ const vPress: Directive<HTMLElement, (event: MouseEvent) => void> = {
     presses.set(el, value)
   },
 }
-// The native form repeats its controls immediately before and after the listing.
+// The game repeats its controls above and below the list.
 const sections = ['header', 'above', 'listing', 'below', 'actions', 'footer'] as const
 const data = ref(scenario === 'empty' ? [] : items())
 const selected = ref<string[]>([])
@@ -102,7 +103,7 @@ const editor = ref<{ id: string; line: Line; text: string } | null>(null)
 
 type Line = 'name' | 'info' | 'quartermaster'
 
-/** The game numbers the columns in the order of the presses. */
+/** The game numbers the sort columns in the order in which they were pressed. */
 const columns = [
   { key: 'id', words: 'ID' },
   { key: 'name', words: 'NAME' },
@@ -157,7 +158,7 @@ function toggle(name: string) {
   panel.value = panel.value === name ? '' : name
 }
 
-/** The game puts its panels in the middle of the window. */
+/** The game centers its panels in the window. */
 const placed = (name: string, width: number) => ({
   position: 'absolute' as const,
   zIndex: 102,
@@ -189,7 +190,7 @@ function check(event: Event) {
   selected.value = event.target.value === 'ALL' ? data.value.map(({ id }) => id) : []
 }
 
-/** Each action writes one line of every checked item. An empty line takes it away. */
+/** Each action sets one line of every checked item. An empty value clears the line. */
 const acts: Readonly<Record<string, { line: Line; label: string; id: string }>> = {
   1: { line: 'quartermaster', label: 'Name', id: 'autocomplete_ap1' },
   2: { line: 'name', label: 'New Name', id: 'strNewName' },

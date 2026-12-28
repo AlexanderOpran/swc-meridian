@@ -1,6 +1,8 @@
+import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bindGround } from '../../src/adapters/ground'
 import { Fight, type Palette } from '../../src/features/ground/fight'
+import WalkForm from '../../src/features/ground/WalkForm.vue'
 import {
   byThreat,
   fightLines,
@@ -107,7 +109,7 @@ describe('Ground Travel', () => {
     expect(ground.seen).toEqual([{ x: 1, y: 3, width: 3, height: 1 }])
     expect(party).toBe('1 + 1')
     expect(conditions).toEqual([{ label: 'Environmental Status', value: 'Safe', good: true }])
-    // The page speaks of a map that stands elsewhere now.
+    // This line of the page refers to the original map, which the screen replaces.
     expect(notes).toEqual(['You can walk.'])
   })
 
@@ -146,6 +148,47 @@ describe('Ground Travel', () => {
   })
 })
 
+describe('the way to the edge', () => {
+  function edges(here: { x: number; y: number } | null) {
+    const { walk } = known(page(map(), form()))
+    if (!walk) throw new Error('No form')
+    const press = vi.spyOn(walk, 'press')
+    const view = mount(WalkForm, {
+      props: { walk, held: { x: '0', y: '0' }, target: { x: 0, y: 0 }, chosen: false, here },
+    })
+    return { view, press, keys: view.findAll('.edges button') }
+  }
+
+  it('picks the square straight ahead and never walks', async () => {
+    const { view, press, keys } = edges({ x: 2, y: 3 })
+    expect(keys.map((key) => key.attributes('aria-label'))).toEqual([
+      'Left edge, 0, 3',
+      'Upper edge, 2, 0',
+      'Lower edge, 2, 9',
+      'Right edge, 9, 3',
+    ])
+    await Promise.all(keys.map((key) => key.trigger('click')))
+    expect(view.emitted('pick')).toEqual([
+      [{ x: 0, y: 3 }],
+      [{ x: 2, y: 0 }],
+      [{ x: 2, y: 9 }],
+      [{ x: 9, y: 3 }],
+    ])
+    expect(press).not.toHaveBeenCalled()
+  })
+
+  it('offers no way to the edge where the player stands, or without a known place', () => {
+    const { keys } = edges({ x: 0, y: 9 })
+    expect(keys.map((key) => key.attributes('disabled') !== undefined)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ])
+    expect(edges(null).keys).toEqual([])
+  })
+})
+
 describe('a walk under way', () => {
   const under = (more = '') => `<div class="cockpit_card"><div class="cockpit_card_header">
       Travelling</div>You are walking to 5, 3.
@@ -171,7 +214,7 @@ describe('a walk under way', () => {
       enabled: true,
     })
     expect(notes).toEqual([])
-    // The way is drawn like the player's own square, and its end twice.
+    // The page marks the route like the player's square and lists its end twice.
     expect(ground.here).toEqual({ x: 2, y: 3 })
     expect(ground.path.map(({ x }) => x)).toEqual([2, 3, 4, 5])
   })
@@ -211,7 +254,7 @@ describe('the scanner', () => {
     ])
     expect(lists[0]?.groups[0]?.sights[0]).toMatchObject({
       name: 'Hound',
-      // The square stands beside the group already, and a bar is no line of text.
+      // The position belongs to the group, and the text of a bar is no fact.
       kind: 'Hound, AI: Idle',
       facts: [{ label: 'Range', value: '5' }],
       meters: [{ label: 'Hull', value: 40, max: 80 }],

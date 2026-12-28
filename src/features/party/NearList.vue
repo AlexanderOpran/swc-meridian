@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import { useScreenKeys } from '../screens/keys'
 import UiIcon from '../../ui/UiIcon.vue'
+import EmptyView from '../screens/EmptyView.vue'
 import MemberPlate from './MemberPlate.vue'
 import { matching, type Act, type Member, type PartyModel } from './model'
 
@@ -16,7 +17,7 @@ const query = defineModel<string>('query', { required: true })
 const total = computed(() =>
   props.model.near.reduce((sum, section) => sum + section.members.length, 0),
 )
-/** A short list needs no search. Words from a longer one must not empty it unseen. */
+/** A short list has no search field, and then a leftover query must not filter it. */
 const searching = computed(() => total.value > 6)
 const sections = computed(() =>
   props.model.near.map((section) => {
@@ -25,7 +26,7 @@ const sections = computed(() =>
   }),
 )
 
-/** Up and down lead to the same control of the next person. */
+/** Up and down move to the same control of the next person. */
 const list = useTemplateRef<HTMLElement>('list')
 useScreenKeys((event) => {
   const way = { ArrowDown: 1, ArrowUp: -1 }[event.key]
@@ -94,6 +95,7 @@ useScreenKeys((event) => {
         <button class="quiet" type="button" @click="query = ''">Show all</button>
       </p>
       <p v-else-if="section.unread" class="nobody">This list is on the original page only.</p>
+      <EmptyView v-else-if="sections.length === 1" mark="Party" :lines="[section.empty]" />
       <p v-else class="nobody">{{ section.empty }}</p>
     </section>
   </section>

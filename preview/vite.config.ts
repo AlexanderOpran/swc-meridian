@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => ({
     host: '127.0.0.1',
     port: 4173,
     hmr: mode !== 'fixture',
-    // A test run keeps the files it started with.
+    // A test run must not reload when a source file changes.
     ...(mode === 'fixture' ? { watch: null } : {}),
     strictPort: true,
     fs: { allow: [resolve(import.meta.dirname, '..')], deny },

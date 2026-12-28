@@ -11,8 +11,8 @@ import {
 } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import { emblem } from '../items/worlds'
+import EmptyView from '../screens/EmptyView.vue'
 import { useScreenKeys } from '../screens/keys'
-import StationMark from '../shell/StationMark.vue'
 import { kept } from './kept'
 import LedgerBoard from './ledger/LedgerBoard.vue'
 import LedgerDock from './ledger/LedgerDock.vue'
@@ -32,7 +32,7 @@ const board = useTemplateRef<{
   rowOf: (key: number) => HTMLElement | null | undefined
 }>('board')
 
-// The same view, filters and ship after a look at the original page.
+// A look at the original page unmounts this screen, so its state starts from what was kept.
 const view = ref(kept.view)
 const grouped = ref(kept.grouped)
 const on = ref<readonly string[]>(kept.on)
@@ -42,7 +42,7 @@ const pinned = ref<number | null>(
     ?.key ?? null,
 )
 
-/** Up to three ships stand side by side in full. A list would leave most of the page empty. */
+/** Up to three ships get a full card each. A list would leave most of the page empty. */
 const few = computed(() => props.model.ships.length <= 3 && !props.model.pages.length)
 const subject = computed(() => props.model.noun.one.replace(/^./u, (first) => first.toUpperCase()))
 const views = computed(() => viewsOf(grouped.value))
@@ -64,7 +64,7 @@ const faces = computed(() => {
 })
 const face = (place: string) => faces.value.get(place) ?? 0
 
-// Checks live on the original page. This only counts how often to look again.
+// The checks live on the original page. Raising this counter makes Vue read them again.
 const pulse = ref(0)
 const checked = computed(
   () =>
@@ -74,7 +74,7 @@ const checked = computed(
 )
 const picked = computed(() => props.model.ships.filter((ship) => checked.value.has(ship.key)))
 
-// The reading belongs to its row. It leaves with a row that a filter hides.
+// The reading closes when a filter hides its row.
 const peeked = ref<number | null>(null)
 const inList = (key: number | null) => shown.value.find((ship) => ship.key === key)
 const held = computed(() => inList(pinned.value))
@@ -94,7 +94,7 @@ watch(held, (ship) => {
   if (!ship) pinned.value = null
 })
 
-/** A reading that was closed stays closed until the hand or the focus leaves its row. */
+/** The row of a reading that was just closed. It opens again only after the pointer or focus left. */
 let hushed: number | null = null
 function peek(ship: Ship) {
   if (held.value || hushed === ship.key) return
@@ -122,7 +122,7 @@ function check(ship: Ship) {
   pulse.value++
   if (ship.check?.on()) keepInView(ship.key)
 }
-/** One ship out of the set. The dock leaves with the last, and the hand goes back to its row. */
+/** Deselects one ship. The last one closes the dock, so focus goes back to its row. */
 function drop(ship: Ship) {
   if (!ship.check?.on()) return
   ship.check.press()
@@ -132,7 +132,7 @@ function drop(ship: Ship) {
   else board.value?.focus(ship.key, 'check')
 }
 const cardOf = ({ key }: Ship) => root.value?.querySelector<HTMLElement>(`[data-ship="${key}"]`)
-/** The dock and the sheet rise over the lower rows. The row that raised them stays in view. */
+/** The dock and the sheet cover the lower rows, so the row that opened them scrolls into view. */
 function keepInView(key: number) {
   nextTick()
     .then(() => {
@@ -164,7 +164,7 @@ function measure() {
   const dock = foot.value?.offsetHeight ?? 0
   node.style.setProperty('--foot', `${dock}px`)
   node.style.setProperty('--sheet', `${window.innerWidth <= 600 ? sheet.value : 0}px`)
-  // From here on a reading keeps clear of the dock.
+  // `floatBeside` reads this to keep a reading clear of the dock.
   document.documentElement.dataset.meridianDock = String(dock)
   const row = node.querySelector<HTMLElement>('[data-row]')
   const cells = row?.querySelectorAll<HTMLElement>('.cell') ?? []
@@ -223,7 +223,7 @@ watch([view, grouped, on, query, held], () => {
   })
 })
 
-// An answer of the page can take away the control that asked for it.
+// An answer of the page can remove or disable the control that had the focus.
 watch(
   () => props.model,
   () => {
@@ -323,10 +323,12 @@ watch(
         }}</a>
       </nav>
     </template>
-    <div v-else class="nothing vacant-harbor">
-      <StationMark :label="model.title" :size="64" />
-      <p>{{ model.empty || `No ${model.noun.many} in this list.` }}</p>
-    </div>
+    <EmptyView
+      v-else
+      class="vacant-harbor"
+      :mark="model.title"
+      :lines="[model.empty || `No ${model.noun.many} in this list.`]"
+    />
     <ShipReading
       v-if="reading && anchor"
       ref="panel"

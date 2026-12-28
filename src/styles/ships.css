@@ -17,13 +17,13 @@
 }
 
 @media (width <= 760px) {
-  /* The compact grid exposes the row surface around its individual header cells. */
+  /* In the compact grid the header row shows between its cells, so it needs their color. */
   [data-meridian-theme='daywatch'] [data-meridian-ships] thead tr {
     background: var(--m-deep);
   }
 }
 
-/* The fictional manifest owns its own navigation and document layout. */
+/* The inventory of the ship study, a preview page with its own navigation and layout. */
 html[data-meridian-ui]:has([data-meridian-inventory]) {
   color-scheme: var(--m-scheme);
   background: var(--m-ink);
@@ -361,7 +361,7 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
   margin-top: 3px;
 }
 
-/* Keep wrapped names and class lines aligned past the bottom of the art. */
+/* A wrapped name keeps its left edge below the picture. */
 [data-meridian-ships]
   [data-meridian-cell='ship']:has(> :is(canvas, img))
   > :is(strong, b, a, small) {
@@ -671,7 +671,7 @@ html[data-meridian-ui]:has([data-meridian-inventory]) body {
   }
 }
 
-/* Preserve the first search result under the scope warning at high zoom. */
+/* Keeps the first result visible below the scope warning at high zoom. */
 @media (height <= 480px) and (width <= 920px) {
   [data-meridian-nav] meridian-brand {
     padding-block: 4px;

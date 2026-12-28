@@ -13,28 +13,27 @@ import WorldMark from '../../items/WorldMark.vue'
 import ArtCanvas from '../../screens/ArtCanvas.vue'
 import { count, type Entry, type Field, type GroupAction, type Noun, type Reach } from './model'
 
-// Always in this order: how many. Which ones, each with its own way out. The way out for all of
-// them. What happens to them.
+// The order is fixed: count, checked ships, “Clear selection”, then the page's group action.
 const props = defineProps<{
   checked: readonly T[]
   shown: readonly T[]
   action: GroupAction | null
   selectNone: (() => void) | null
-  /** A selection that reaches further than this page, in the game's own words. */
+  /** What the page says about a selection beyond this page of the list. */
   reach: Reach | null
   noun: Noun
-  /** An emblem for a place. */
+  /** The emblem number of a place. */
   face: (place: string) => number
 }>()
 const emit = defineEmits<{ find: [entry: T]; drop: [entry: T] }>()
 
-/** A narrow window shows the action only when it is asked for. */
+/** Only a narrow window folds the action behind a key. */
 const open = ref(false)
 const dock = useTemplateRef<HTMLElement>('dock')
 const toggle = useTemplateRef<HTMLButtonElement>('toggle')
 const visible = computed(() => new Set(props.shown.map((entry) => entry.key)))
 const away = computed(() => props.checked.filter((entry) => !visible.value.has(entry.key)))
-/** Those that the list doesn't show come first. They are easy to forget. */
+/** Ships that a filter hides come first, because they are easy to forget. */
 const tokens = computed(() => [
   ...away.value,
   ...props.checked.filter((entry) => visible.value.has(entry.key)),
@@ -51,9 +50,9 @@ watchPostEffect((cleanup) => {
   observer.observe(list)
   cleanup(() => observer.disconnect())
 })
-/** A named token, one that shows only its picture, and the number of those left out. */
+/** Widths in px: a token with its name, a token with only its picture, and the “+3” at the end. */
 const sizes = { name: 168, card: 34, more: 44 }
-/** When names no longer fit, the earlier ones step back to their picture. */
+/** When the names don't fit, all tokens but the last one shown shrink to their picture. */
 const hand = computed(() => {
   const amount = tokens.value.length
   if (amount * sizes.name <= width.value + 8) return { cards: 0, seen: tokens.value }
@@ -62,7 +61,7 @@ const hand = computed(() => {
   return { cards, seen: tokens.value.slice(0, cards + 1) }
 })
 
-// The next token takes the place of the one that left, and the keyboard follows it.
+// After a token is dropped, focus moves to the token that takes its place.
 let follow = -1
 function drop(entry: T, event: MouseEvent) {
   const ways = [...(strip.value?.querySelectorAll('.drop') ?? [])]
@@ -82,7 +81,7 @@ watch(
   { flush: 'post' },
 )
 
-// The page may keep a choice to itself, without a change that Meridian could see.
+// The page can refuse a choice without any event, so the select keeps a state of its own.
 const chosen = ref('')
 watch(
   () => props.action,
@@ -103,7 +102,7 @@ function choose(event: Event) {
   props.action?.choose(event.target.value)
   chosen.value = event.target.value
 }
-// A property that the page changes tells nobody. Every answer to a press is read once more.
+// Changes to a property of the page's field fire no event. This counter makes Vue read it again.
 const written = ref(0)
 const held = (field: Field) => (written.value < 0 ? '' : field.value())
 function fill(field: Field, event: Event) {
@@ -117,7 +116,7 @@ function fill(field: Field, event: Event) {
   const box = target instanceof HTMLInputElement && field.kind === 'check' ? target : null
   field.set(box ? (box.checked ? 'on' : '') : target.value)
   written.value++
-  // The page decides what it took. Nothing else may stand here.
+  // The page can shorten or refuse the value, so show what its own field holds.
   const taken = field.value()
   if (box) box.checked = !!taken
   else if (field.kind !== 'pick' && target.value !== taken) target.value = taken
@@ -173,7 +172,6 @@ onBeforeUnmount(() => dock.value?.removeEventListener('keydown', fold))
             ><template v-else>Out of view</template></span
           >
         </button>
-        <!-- One press on one check, the way it came in. -->
         <button
           v-if="index >= hand.cards && entry.check?.enabled"
           class="drop"
@@ -202,7 +200,7 @@ onBeforeUnmount(() => dock.value?.removeEventListener('keydown', fold))
     >
       Action<UiIcon name="down" :size="15" />
     </button>
-    <!-- Not a form. Enter in a field of the page does nothing there, so it does nothing here. -->
+    <!-- Not a <form>: Enter in the page's own fields does nothing, so it does nothing here. -->
     <div v-if="action" class="deed">
       <label class="deed-choice">
         <span class="spoken">Action for {{ count(checked.length, noun) }}</span>
@@ -214,7 +212,6 @@ onBeforeUnmount(() => dock.value?.removeEventListener('keydown', fold))
         </select>
         <UiIcon name="down" :size="15" />
       </label>
-      <!-- What the action asks for opens above it. The keys of the dock stay where they are. -->
       <div v-if="form" class="deed-form">
         <p v-if="action.elsewhere" class="deed-note warning">
           <UiIcon name="external" :size="16" />{{ action.elsewhere }}

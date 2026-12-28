@@ -10,7 +10,7 @@
         <path d="M-4-99H4L0-93ZM-4 99H4L0 93Z" />
       </g>
     </svg>
-    <!-- A square item and a wide ship share the same trajectories, measured from their own edges. -->
+    <!-- Positions are in percent, so the dust fits square items and wide ships. -->
     <svg class="starlight" fill="currentColor">
       <g class="dust">
         <circle cx="5%" cy="28%" r="max(1.7px, 0.68%)" />

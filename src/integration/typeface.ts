@@ -4,8 +4,8 @@ import type { Changes } from './dom'
 let face: FontFace | undefined
 
 /**
- * The typeface is ready before the first card is measured, so nothing moves again when it arrives.
- * It comes from the bundle as bytes and asks the page for nothing.
+ * Loads Inter from the bundle, without a request. Cards are measured after that, so they don't
+ * have to be laid out again when the typeface arrives.
  */
 export async function loadTypeface(): Promise<void> {
   if (face || typeof FontFace === 'undefined') return

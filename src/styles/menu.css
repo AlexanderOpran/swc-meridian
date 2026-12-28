@@ -1,7 +1,8 @@
 /* The game's own menu, in the panel beside the rail. Its links, counters and clocks are the
- * originals. Only their dress is Meridian's: who the player is, where they are, what they own. */
+ * originals, so these rules only restyle them. Every line shares two edges: marks, labels and
+ * headings start at 15px, the names of links at 49px. */
 [data-meridian-shell] > .swc-content-rightmenu {
-  /* Four menus in one place. The game draws their names as pictures. */
+  /* The game draws the names of its four menus as pictures. Text replaces them below. */
   & > .menuswapper:has(> li[data-menu-target]) {
     display: grid;
     grid-template-columns: repeat(4, auto);
@@ -62,7 +63,6 @@
     content: 'Contacts' / '';
   }
 
-  /* A heading needs no picture, and no blue bar. */
   & .rightmenuheader:not([data-meridian-stations]) > .header:has(> img + .menuheaderoffset) {
     height: auto;
     padding: 12px 14px 4px;
@@ -72,7 +72,7 @@
   & .rightmenuheader > .header > img:has(+ .menuheaderoffset) {
     display: none;
 
-    /* The game holds the picture's place with a margin and two spaces. */
+    /* The game makes room for the hidden picture with a margin and two spaces. */
     & + .menuheaderoffset {
       position: static;
       display: block;
@@ -82,7 +82,7 @@
     }
   }
 
-  /* The picture and the name below say who this is. */
+  /* The name of the player follows right below this heading. */
   & .rightmenuheader > .header.header:has(+ ul.menu > li > span[title='General']) {
     display: none;
   }
@@ -120,7 +120,9 @@
     align-items: center;
     height: auto;
     min-height: 30px;
-    padding: 3px 10px 3px 58px;
+    margin-inline: 8px;
+    padding: 3px 10px 3px 55px;
+    border-radius: var(--m-key-round);
     background: transparent;
     color: var(--m-hull-dim);
     font: 480 13px/1.35 var(--m-font);
@@ -132,7 +134,7 @@
     color: #fff;
   }
 
-  /* The player: a picture, a name, and four numbers under them. */
+  /* The player: picture and name, then the figures as rows. */
   & .rightmenuheader .menucell > div:has(> [class~='blockImage']) {
     display: grid;
     grid-template-columns: 60px minmax(0, 1fr);
@@ -223,7 +225,7 @@
     }
   }
 
-  /* The game sizes and colors its bar on the element itself. A picture covers those colors. */
+  /* The game sets the size and the colors of its bar inline. A background image covers them. */
   & .menucell coloured-status-bar3 {
     display: block;
     min-width: 100%;
@@ -258,8 +260,8 @@
     text-indent: 0;
   }
 
-  /* The game opens these beside its menu. Here that would be behind the rail, so they stay in
-   * the list, one step in. */
+  /* The game opens these lists beside its menu, where the rail would cover them. Here they stay
+   * in the list, one step further in. */
   & .menucontentarea :is(ul.menu, ul.menudark) > li > ul {
     position: static;
     display: block;
@@ -289,7 +291,7 @@
     }
   }
 
-  /* Personal or faction: the same kind of switch as the four menus above. */
+  /* The switch between personal and faction gear looks like the four menus above. */
   & :is(#innerinventory-personal, #innerinventory-faction) {
     padding-inline: 14px;
   }
@@ -348,7 +350,7 @@
     border: 0;
     background: transparent;
 
-    /* It leads where the word beside it leads. */
+    /* The name beside this picture leads to the same page. */
     & > [class~='inventoryIcon'] {
       display: none;
     }
@@ -361,7 +363,7 @@
       width: auto;
       height: auto;
       min-height: 36px;
-      padding: 0 11px 0 44px;
+      padding: 0 18px 0 49px;
     }
 
     & > .inventory-data-area > div {
@@ -384,7 +386,7 @@
     }
   }
 
-  /* Links that Meridian has no mark for stand in line with the others. */
+  /* Links without a mark start where the names of the others do. */
   & .menucontentarea :is(ul.menu, ul.menudark) {
     height: auto;
     margin: 0;
@@ -398,11 +400,12 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    width: 100%;
+    width: calc(100% - 16px);
     height: auto;
     min-height: 36px;
-    margin: 0;
-    padding: 5px 10px 5px 44px;
+    margin: 0 8px;
+    padding: 5px 10px 5px 41px;
+    border-radius: var(--m-key-round);
     background: transparent;
     color: var(--m-hull-copy);
     font: 500 14px/1.35 var(--m-font);

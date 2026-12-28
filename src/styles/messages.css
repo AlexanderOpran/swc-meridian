@@ -1,16 +1,4 @@
-/* What Messages and Events share, and the mailbox: a letter is read beside its list. */
-
-/* The list that is open stays down, like every key that is on. */
-.tab[aria-current] {
-  background: var(--m-key-on);
-  box-shadow: var(--m-key-on-rim);
-  color: var(--m-accent);
-}
-
-.tab[aria-current]:is(:hover, :focus-visible) {
-  background: var(--m-key-on-lit);
-}
-
+/* Shared by Messages and Events */
 .mail,
 .log {
   height: calc(100dvh - 114px);
@@ -50,7 +38,7 @@
   font-size: 13px;
 }
 
-/* A link by another player names its site before it is pressed. */
+/* The site behind a link that another player wrote. */
 .site {
   color: var(--m-dim);
   font-size: 13px;
@@ -80,22 +68,7 @@
   box-shadow: var(--m-key-down);
 }
 
-.empty {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  min-height: 240px;
-  padding: 32px 20px;
-  color: var(--m-soft);
-  text-align: center;
-}
-
-.empty svg {
-  color: var(--m-control);
-}
-
-/* The face of a sender. The initials stay below it until the picture is there. */
+/* The initials show until the picture above them has loaded. */
 .face {
   position: relative;
   display: grid;
@@ -121,7 +94,7 @@
   object-fit: cover;
 }
 
-/* Mailbox */
+/* Messages: the list beside the open letter */
 .mail {
   display: grid;
   grid-template: minmax(0, 1fr) / clamp(330px, 32cqi, 470px) minmax(0, 1fr);
@@ -132,7 +105,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.mail.bare .empty {
+.mail.bare .empty-view {
   border-radius: var(--m-round);
   background: var(--m-panel);
 }
@@ -182,19 +155,18 @@
   background: var(--m-panel);
 }
 
-/* A row lies flat until a hand is on it. The open one stays pressed in and lit. */
 .row {
   --face: 42px;
   --face-round: var(--m-key-round);
 
   display: grid;
   grid-template: auto auto / var(--face) minmax(0, 1fr) auto;
-  place-content: start stretch;
+  place-content: center stretch;
   align-items: start;
   gap: 1px 12px;
   width: 100%;
-  min-height: 78px;
-  padding: 9px 12px 9px 10px;
+  min-height: 72px;
+  padding: 6px 12px 7px 10px;
   scroll-margin: 40px 0 8px;
   font-weight: 430;
   text-align: start;
@@ -202,7 +174,7 @@
 
 .row .face {
   grid-row: 1 / -1;
-  margin-block-start: 2px;
+  align-self: center;
 }
 
 .row-who {
@@ -228,7 +200,7 @@
   -webkit-line-clamp: 2;
   color: var(--m-soft);
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 18px;
   overflow-wrap: anywhere;
 }
 
@@ -284,18 +256,16 @@
   font-size: 14px;
 }
 
-/* A letter */
+/* The open letter. Its sheet is as high as the text, up to the height of the window. */
 .letter {
-  --face: 64px;
+  --face: 56px;
   --face-round: var(--m-round-part);
-  --side: max(24px, calc((100% - 840px) / 2));
+  --side: 20px;
 
-  /* A sheet is as long as its words, up to the height of the window. The answer follows them. */
   align-self: start;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-height: min(100%, 336px);
   max-height: 100%;
 }
 
@@ -316,8 +286,8 @@
   grid-template: auto auto / var(--face) minmax(0, 1fr) auto;
   align-content: center;
   align-items: end;
-  gap: 2px 18px;
-  padding: 20px var(--side) 16px;
+  gap: 2px 16px;
+  padding: 18px var(--side) 12px;
 }
 
 .letter-head .face {
@@ -352,9 +322,10 @@
   font-size: 14px;
 }
 
-.letter-facts span + span::before {
+/* The divider ends a part, so a wrapped line never begins with one. */
+.letter-facts span:not(:last-child)::after {
   content: '/';
-  margin-inline-end: 9px;
+  margin-inline-start: 9px;
   color: var(--m-control);
 }
 
@@ -371,7 +342,7 @@
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 4px var(--side) 30px;
+  padding: 4px var(--side) 28px;
   scrollbar-width: thin;
 }
 
@@ -379,10 +350,10 @@
   outline-offset: -3px;
 }
 
-/* The words line up with the name above them. */
+/* The text starts below the name of the sender. */
 .letter-column {
   max-width: 676px;
-  margin-inline-start: calc(var(--face) + 18px);
+  margin-inline-start: calc(var(--face) + 16px);
   color: var(--m-text);
   font-size: 16px;
   line-height: 1.62;
@@ -445,26 +416,30 @@
   margin-block-start: 0.3em;
 }
 
-.letter-foot {
+/* The keys stand in one line with the search of the list. A letter of any length keeps them there. */
+.letter-keys {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-block-start: auto;
-  padding: 12px var(--side) 14px;
-  padding-inline-start: calc(var(--side) + var(--face) + 18px);
-  border-block-start: 1px solid var(--m-rule);
+  gap: 8px;
+  padding: 11px 12px 10px;
+  border-block-end: 1px solid var(--m-rule);
 }
 
-.letter-foot .primary {
-  min-width: 116px;
-}
-
-.letter-foot .danger {
-  margin-inline-start: auto;
+.letter-keys :is(.way, button) {
+  min-height: 36px;
+  padding: 6px 14px;
   font-size: 14px;
 }
 
-/* One thing at a time: the list, or the letter in its place. The page scrolls. */
+.letter-keys .primary {
+  min-width: 104px;
+}
+
+.letter-keys .danger {
+  margin-inline-start: auto;
+}
+
+/* The list and the letter take turns, and the page scrolls instead of its parts. */
 @container (width < 760px) {
   .mail {
     display: block;
@@ -484,7 +459,7 @@
     scroll-margin: 100px 0 16px;
   }
 
-  /* No letter is open yet, so no row says that one is. */
+  /* The first letter counts as current, but nothing is open here yet. */
   .mail:not(.chosen) .row[aria-current]:not(:hover, :focus-visible) {
     background: transparent;
     box-shadow: none;
@@ -496,7 +471,6 @@
 
   .letter {
     --face: 52px;
-    --side: 18px;
 
     min-height: calc(100dvh - 130px);
     max-height: none;
@@ -535,22 +509,23 @@
     margin-inline-start: 0;
   }
 
-  /* The answer stays in reach of a thumb. */
-  .letter-foot {
-    gap: 8px;
+  /* The keys stay in reach of a thumb. */
+  .letter-keys {
     position: sticky;
     bottom: 0;
+    margin-block-start: auto;
     padding: 10px var(--side) 12px;
-    border-radius: 0 0 var(--m-round) var(--m-round);
+    border-block: 1px solid var(--m-rule);
+    border-block-end: 0;
     background: var(--m-panel);
   }
 
-  .letter-foot :is(.way, button) {
+  .letter-keys :is(.way, button) {
     min-height: 44px;
     padding-inline: 12px;
   }
 
-  .letter-foot .primary {
+  .letter-keys .primary {
     min-width: 96px;
   }
 

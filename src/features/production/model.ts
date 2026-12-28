@@ -5,7 +5,7 @@ export type Flow = 'running' | 'paused' | 'halted' | 'aborting' | 'idle'
 
 export interface Store {
   readonly name: string
-  /** Null when a project asks for something that the page doesn't list. */
+  /** Null when a project needs a material that the page doesn't list. */
   readonly held: number | null
   readonly unit: string
 }
@@ -19,18 +19,18 @@ export interface Need {
 export interface Field {
   readonly label: string
   readonly kind: 'number' | 'choice'
-  /** Read from the original each time. Typing there changes no markup that could be observed. */
+  /** Read from the original each time, because typing changes no markup that could be observed. */
   readonly value: string
   readonly least: number | null
   readonly most: number | null
   readonly options: readonly { readonly value: string; readonly label: string }[]
   readonly enabled: boolean
-  /** Why the browser would hold this value back. */
+  /** The browser's reason to reject the value, or an empty string. */
   readonly problem: string
   readonly write: (value: string) => void
 }
 
-/** The page's own form, either for a new project or for one that changes. */
+/** The page's form for a new project or for changing one. */
 export interface ProjectForm {
   readonly fields: readonly Field[]
   readonly takes: string
@@ -44,12 +44,12 @@ export interface Project {
   readonly name: string
   readonly quantity: string
   readonly workers: string
-  /** Percent done, only when the page states it. */
+  /** Percent done, or null when the page doesn't state it. */
   readonly share: number | null
   readonly due: string
   readonly remaining: string
   readonly takes: string
-  /** What it still has to take. A project that has begun lists nothing. */
+  /** Materials that the project still has to take. Empty once it has begun. */
   readonly needs: readonly Need[]
   readonly paint: (canvas: HTMLCanvasElement) => () => void
   readonly earlier: Control | null
@@ -77,24 +77,24 @@ export interface ProductionModel extends Reading {
   readonly crew: string
   readonly stores: readonly Store[]
   readonly add: ProjectForm | null
-  /** Why nothing can be added. */
+  /** Why no project can be added, or an empty string. */
   readonly full: string
   readonly materials: { readonly label: string; readonly href: string } | null
 }
 
-/** What one project takes out of one store. */
+/** What one project takes from the stock of one material. */
 export interface Draw {
   readonly before: number
   readonly need: number
   readonly after: number
   readonly short: number
-  /** The page doesn't list this material, so nobody can say whether it is enough. */
+  /** True when the page doesn't list this material, so nobody can tell whether it is enough. */
   readonly unknown: boolean
 }
 
 /**
- * Projects begin one after the other and take their materials then. This only subtracts the
- * needed amounts from the held ones, in the order of the queue.
+ * Subtracts the needed amounts from the stock in the order of the queue, because each project takes
+ * its materials when it begins.
  */
 export function drawdown(
   stores: readonly Store[],
@@ -126,8 +126,8 @@ export interface ShownStore extends Store {
 const tones = ['teal', 'blue', 'iris', 'mint', 'rose', 'slate']
 
 /**
- * The name of a material gives it its color, so it looks the same on every visit and wherever it
- * stands. Two names that ask for the same color part, always in the same way.
+ * Derives a color from the name of each material, so it is the same on every visit. When two names
+ * lead to one color, the later name takes the next free color.
  */
 function tonesOf(names: readonly string[]): ReadonlyMap<string, string> {
   const given = new Map<string, string>()
@@ -140,13 +140,13 @@ function tonesOf(names: readonly string[]): ReadonlyMap<string, string> {
   return given
 }
 
-/** The page's own order, so a material stands in the same place after every change to the line. */
+/** The materials in the page's order, each with its color. */
 export function shown(stores: readonly Store[]): readonly ShownStore[] {
   const colors = tonesOf(stores.map(({ name }) => name))
   return stores.map((store) => ({ ...store, tone: colors.get(store.name) ?? '' }))
 }
 
-/** How many projects of the line the materials cover for certain. */
+/** How many projects the stock certainly covers. */
 export function covered(draws: readonly (readonly Draw[])[]): number {
   const dry = draws.findIndex((row) => row.some((draw) => draw.short > 0 || draw.unknown))
   return dry < 0 ? draws.length : dry
@@ -157,8 +157,8 @@ export function amount(value: number): string {
 }
 
 /**
- * The content of a glass from the top edge to the bottom one. Each step is one project high and
- * narrows where that project takes its part. Widths run from 0 to 1.
+ * SVG path for the content of one glass, 10 units high per project. Each step narrows to what is
+ * left after that project, with widths from 0 to 1.
  */
 export function glassPath(widths: readonly number[], left = 0): string {
   const x = (value: number) => Number((value * 100).toFixed(2))

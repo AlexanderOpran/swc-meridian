@@ -10,7 +10,7 @@ import {
 } from '@floating-ui/dom'
 
 const sheetQuery = '(width <= 600px)'
-/** On a phone a reading takes the lower part of the window instead of a place beside its card. */
+/** On a phone a detail panel opens as a sheet at the bottom of the window. */
 export const opensAsSheet = () => window.matchMedia?.(sheetQuery).matches ?? false
 
 const previews = new WeakMap<HTMLElement, { panel: HTMLElement; signal: AbortSignal }>()
@@ -18,19 +18,23 @@ const escapeOwners =
   'input, textarea, select, [contenteditable], [role="textbox"], [role="searchbox"], ' +
   '[role="combobox"], dialog, [role="dialog"], [role="alertdialog"]'
 
-/** An open popover of the game's own closes first. Meridian keeps its own in shadow roots. */
+/**
+ * True while one of the game's own popovers is open, because Escape closes that one first.
+ * Meridian's are in shadow roots, so this query doesn't find them.
+ */
 export function gamePopoverOpen(): boolean {
   for (const panel of document.querySelectorAll('[popover]'))
     if (panel.matches(':popover-open')) return true
   return false
 }
 
-/** Leave the native form and other dialogs in charge of their own Escape key. */
+/** True when Escape belongs to something else: a form field, a dialog or a popover of the game. */
 function handlesEscape(event: KeyboardEvent, panel: HTMLElement): boolean {
   if (gamePopoverOpen()) return true
   for (const target of event.composedPath()) {
     if (target === panel) break
-    // A hover preview can appear while a previous selection still has focus.
+    // A checkbox or button can keep the focus while a hover
+    // preview is open. Escape still closes it.
     if (
       target instanceof HTMLInputElement &&
       (target.type === 'checkbox' || target.type === 'button') &&
@@ -43,22 +47,25 @@ function handlesEscape(event: KeyboardEvent, panel: HTMLElement): boolean {
 }
 
 export interface Berth {
-  /** Line up both top edges, so a preview grows downward into the pinned reading. */
+  /** Aligns the top edges, so a preview grows downward when it turns into the full panel. */
   align?: 'start'
-  /** Take the width of the card, within these limits. */
+  /** Takes the width of the card, within these limits in pixels. */
   width?: readonly [least: number, most: number]
-  /** Stay clear of what lies outside this element, such as the rail. */
+  /** Keeps the panel right of this element's left edge and above the dock inside it. */
   within?: Element
-  /** Stay below this edge, in window pixels. The controls above it can turn the reading. */
+  /** Keeps the panel below this edge, in window pixels. The controls above it stay usable. */
   below?: () => number
-  /** Open below the row instead, clear of what stands before this part of it. */
+  /** Opens the panel below the row, no further left than this part of it. */
   under?: Element
   gap?: number
-  /** Start this much above the card, over the heading of the place next door. */
+  /** Starts the panel this many pixels above the card. */
   lift?: number
 }
 
-/** A manual popover escapes the manifest's clipping without moving its shadow content. */
+/**
+ * Places a panel beside its card and returns a function that lets go of it. A manual popover sits
+ * in the top layer, so no scroll container cuts it off.
+ */
 export function floatBeside(
   anchor: HTMLElement,
   panel: HTMLElement,
@@ -69,7 +76,7 @@ export function floatBeside(
   const listeners = new AbortController()
   const { signal } = listeners
   const sheet = window.matchMedia?.(sheetQuery)
-  // A reading may cover the list but never the checked gear and its actions.
+  // A panel can cover the list, but never the checked items and their actions.
   const clear = () => {
     const dock = within?.querySelector('[data-meridian-docked]')?.getBoundingClientRect()
     return {
@@ -78,19 +85,19 @@ export function floatBeside(
       right: 12,
       bottom: Math.max(
         12 + Number(document.documentElement.dataset.meridianDock ?? 0),
-        // At the end of the page the dock stands above the footer.
+        // At the end of the page the dock is above the footer, not at the edge of the window.
         dock?.height ? innerHeight - dock.top + 8 : 0,
       ),
     }
   }
-  // From a shared top edge a preview grows downward into the pinned reading.
   const beside = (side: Side): Placement => (align ? `${side}-${align}` : side)
   const middleware = [
     offset(({ placement, rects }) =>
       under
         ? {
             mainAxis: 4,
-            // The key that opened it stays right above it, so a hand goes straight down into it.
+            // Keep the button that opened the panel right above it, so
+            // the pointer can move straight down.
             crossAxis:
               Math.max(
                 under.getBoundingClientRect().left,
@@ -102,8 +109,8 @@ export function floatBeside(
     flip(({ rects, placement }) => ({
       padding: clear(),
       crossAxis: false,
-      // When neither side fits, use the larger vertical gap. A taller pinned
-      // reading must not cause another flip back onto the shelf.
+      // When neither side fits, use the larger vertical space. A taller
+      // panel must not flip back over the list.
       mainAxis: !!under || placement.startsWith('right') || placement.startsWith('left'),
       fallbackPlacements: under
         ? [beside('top')]
@@ -113,14 +120,14 @@ export function floatBeside(
             ? [beside('left'), beside('top')]
             : [beside('left'), beside('bottom')],
     })),
-    // Let long readings scroll within the space above/below the item before
-    // allowing a very short window to shift the panel over its source.
+    // Limit a long panel to the space above or below the item, so it
+    // scrolls before it is shifted over the item.
     size(() => ({
       padding: clear(),
       apply({ availableHeight, placement }) {
         if (signal.aborted || compact) return
         const stacked = placement.startsWith('top') || placement.startsWith('bottom')
-        // With little height the picture steps back first. What to do next stays in view.
+        // With little height the picture shrinks first, so the actions stay visible.
         panel.toggleAttribute('data-tight', stacked && availableHeight < 420)
         if (stacked) panel.style.setProperty('--m-reading-space', `${availableHeight}px`)
         else if (below) {
@@ -161,7 +168,7 @@ export function floatBeside(
       })
   }
 
-  /** A reading points at its card, wherever the window made room for it. */
+  /** Puts the panel's pointer level with its card, wherever the panel was placed. */
   function point(x: number, y: number) {
     const { top } = reference.getBoundingClientRect()
     const level = Math.min(Math.max(top + 18, y + 18), y + panel.offsetHeight - 18)
@@ -196,13 +203,13 @@ export function floatBeside(
   if (panel.getAttribute('role') === 'tooltip') previews.set(anchor, { panel, signal })
   arrange()
   sheet?.addEventListener('change', arrange, { signal })
-  // Browser zoom can change the CSS viewport before the query's change event.
+  // Browser zoom can change the viewport before the media query fires its change event.
   window.addEventListener('resize', arrange, { signal })
   panel.ownerDocument.addEventListener(
     'pointerdown',
     (event) => {
       const path = event.composedPath()
-      // The steps through a set of cards belong to the reading they turn.
+      // The buttons that step through several cards belong to this panel.
       const stepping = path.some(
         (node) => node instanceof Element && node.matches('.warning-steps'),
       )
@@ -219,7 +226,7 @@ export function floatBeside(
     { signal },
   )
 
-  // A panel that only moves to another card stays open, and the focus inside it survives.
+  // With `keepOpen` the panel moves to another card without closing, so it keeps the focus.
   return (keepOpen = false) => {
     if (signal.aborted) return
     listeners.abort()
@@ -230,8 +237,17 @@ export function floatBeside(
   }
 }
 
-/** Watch only the crossing. An invisible bridge would intercept the game's controls. */
-function crossing(trigger: HTMLElement, exit: PointerEvent, advance: () => void) {
+/**
+ * Follows the pointer from the trigger to its preview. An invisible bridge would block the game's
+ * controls. `inside` is the last movement on the trigger. With `exit` it gives the direction,
+ * because the browser reports no movement for the event of leaving.
+ */
+function crossing(
+  trigger: HTMLElement,
+  inside: PointerEvent | undefined,
+  exit: PointerEvent,
+  advance: () => void,
+) {
   const preview = previews.get(trigger)
   if (!preview || preview.panel.getAttribute('role') !== 'tooltip') return
   const { panel, signal } = preview
@@ -241,6 +257,7 @@ function crossing(trigger: HTMLElement, exit: PointerEvent, advance: () => void)
   }
   let closest = distance(exit)
   if (!closest) return
+  if (inside && distance(inside) > closest) advance()
 
   const stop = () => panel.ownerDocument.removeEventListener('pointermove', move, true)
   function move(event: PointerEvent) {
@@ -260,16 +277,16 @@ function crossing(trigger: HTMLElement, exit: PointerEvent, advance: () => void)
   return stop
 }
 
-/** Scrolling and jumps carry the gear under a pointer that rests. */
+/** Scrolling moves cards under a still pointer, which fires pointer events without movement. */
 const resting = ({ movementX, movementY }: PointerEvent) => movementX === 0 && movementY === 0
 
-/** Give the pointer time to cross the gap from the trigger to its preview. */
-// While a player browses from card to card, the next preview takes the place of the last one.
-// A pointer on its way into the open preview is not browsing.
+// The next preview opens sooner while the pointer goes from card to card,
+// unless it is on its way into the open one.
 let lastLeft = -Infinity
 let lastApproach = -Infinity
 const browsing = () => performance.now() - lastLeft < 260
 
+/** Opens a preview on hover or keyboard focus and leaves time to cross the gap to it. */
 export function previewIntent(
   trigger: HTMLElement,
   show: () => void,
@@ -281,6 +298,7 @@ export function previewIntent(
   let hovered = false
   let focused = false
   let revealed = false
+  let inside: PointerEvent | undefined
   let stopCrossing: (() => void) | undefined
   function cancel() {
     window.clearTimeout(timer)
@@ -299,26 +317,22 @@ export function previewIntent(
     cancel()
     if (!revealed) return
     lastLeft = performance.now()
-    let approaching = false
-    if (event)
-      stopCrossing = crossing(trigger, event, () => {
-        approaching = true
-        lastApproach = performance.now()
-      })
-    function check() {
-      if (approaching) {
-        approaching = false
-        timer = window.setTimeout(check, 200)
-        return
-      }
+    function close() {
       cancel()
       revealed = false
       hide()
     }
-    timer = window.setTimeout(check, 200)
+    timer = window.setTimeout(close, 200)
+    if (!event) return
+    stopCrossing = crossing(trigger, inside, event, () => {
+      lastApproach = performance.now()
+      // Every step towards the preview starts the time anew, so a slow hand gets there too.
+      window.clearTimeout(timer)
+      timer = window.setTimeout(close, 300)
+    })
   }
 
-  /** A preview answers a hand that moves, never a page that moves under it. */
+  /** Waits for a movement of the pointer, because scrolling can also bring a card under it. */
   function wake(event: PointerEvent) {
     if (resting(event)) return
     trigger.removeEventListener('pointermove', wake)
@@ -334,6 +348,7 @@ export function previewIntent(
     if (event.pointerType !== 'mouse' || event.buttons || window.matchMedia?.(sheetQuery).matches)
       return
     hovered = true
+    inside = undefined
     cancel()
     trigger.addEventListener('pointermove', wake, { signal, passive: true })
     wake(event)
@@ -360,6 +375,7 @@ export function previewIntent(
   }
 
   trigger.addEventListener('pointerenter', enter, { signal })
+  trigger.addEventListener('pointermove', (event) => (inside = event), { signal, passive: true })
   trigger.addEventListener('pointerleave', exit, { signal })
   trigger.addEventListener('focus', focus, { signal })
   trigger.addEventListener('blur', blur, { signal })

@@ -14,7 +14,9 @@ import {
   test,
 } from './fixture'
 
-/** Nothing of Meridian's is left in the inventory. The bar around the page may stay. */
+/**
+ * Expects no marks or elements of Meridian in the inventory. The header around the page may stay.
+ */
 async function expectOriginal(page: Page) {
   await expect(
     page.locator(
@@ -46,7 +48,7 @@ test('warns again at native actions and separates matches from checked items', a
     '0 of 3 selected match',
   )
   await search.fill('')
-  // A phone keeps the game's tools behind one key. The list starts higher that way.
+  // On a phone the game's tools are folded behind one key.
   const tools = button(page, 'Filter, sort and select')
   await expect(tools).toHaveAttribute('aria-expanded', 'false')
   const panel = await openFilter(page)
@@ -54,11 +56,11 @@ test('warns again at native actions and separates matches from checked items', a
   await chooseStatus(panel, 'Ready')
   await panel.getByRole('button', { name: 'Filter', exact: true }).click()
   await expect(panel).toBeHidden()
-  // The gear, its warning and the native action travel together. Nothing has to be found again.
+  // The checked item, its warning and the game's action share one pane.
   const actions = page.locator('#actions')
   const scope = actions.locator('[data-meridian-item-scope]')
   await expect(scope).toBeInViewport({ ratio: 0.99 })
-  // The game took that row off the page. The tray still knows its name and counts it.
+  // The filter removed this row from the page. The tray still counts and names it.
   await expect(scope.getByText('3 selected', { exact: true })).toBeVisible()
   await expect(scope.getByText('1 out of view')).toBeVisible()
   await expect(scope.getByText('Deepwell', { exact: true })).toBeVisible()
@@ -119,7 +121,7 @@ for (const target of ['row', 'group']) {
       await expect(row).toBeHidden()
       await expect(deck.getByText('14 shown')).toBeVisible()
       const scope = page.locator('#actions [data-meridian-item-scope]')
-      // Actions still reach the hidden row, so the total counts it.
+      // An action still includes the hidden row, so the total counts it.
       await expect(scope.getByText('2 selected', { exact: true })).toBeVisible()
       await expect(scope.getByText('1 out of view')).toBeVisible()
       await expect(deck.getByRole('status').filter({ hasText: 'out of view' })).toHaveText(
@@ -265,7 +267,7 @@ test('item popup keeps warnings separate from selection and closes for compariso
   await expect(sheet).toBeInViewport({ ratio: 1 })
   await expect(sheet.getByRole('columnheader')).toHaveText([/Northline 4/, /Hearthlight/])
   await expect(sheet.getByText('Deepwell')).toHaveCount(0)
-  // Comparing is not a separate page. The deck stays where it was.
+  // The deck stays visible during a comparison.
   await expect(deck.getByRole('searchbox')).toBeInViewport({ ratio: 1 })
   await page.keyboard.press('Escape')
   await expect(compare).toBeFocused()
@@ -298,7 +300,7 @@ test('moving an inspection between layouts preserves its object, control and ret
   await expect(detail).toBeInViewport({ ratio: 1 })
   await expect(detail.getByRole('heading')).toHaveText('Coastal survey')
   await expect(detail).toBeInViewport({ ratio: 1 })
-  // Only the sheet has this control. Its focus moves to the one that both forms share.
+  // Only the phone sheet has this key. The focus moves to the close key, which both forms have.
   await expect(next).toBeHidden()
   await expect(back).toBeFocused()
   await page.setViewportSize(compact)

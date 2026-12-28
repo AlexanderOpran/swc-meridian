@@ -23,7 +23,7 @@ const screen = useTemplateRef<HTMLElement>('screen')
 const query = ref('')
 const chosen = ref<string | null>(null)
 
-// Checks and the chosen order change without a trace in the document. Look after every press.
+// The page's checkboxes and its select don't report changes, so they are read after every press.
 const checks = shallowRef<ReadonlySet<number>>(new Set())
 const current = ref('')
 function look() {
@@ -40,7 +40,7 @@ function press(run: () => void) {
 const checked = computed(() =>
   everyone(props.model).filter((member) => checks.value.has(member.key)),
 )
-/** The page starts on “Kick from Party”. Here an order counts once the player has chosen it. */
+/** The page preselects “Kick from Party”, so an order only counts once the player has chosen it. */
 const order = computed(
   () =>
     props.model.orders?.list.find(
@@ -52,7 +52,7 @@ function choose({ value }: Order) {
   press(() => props.model.orders?.choose(value))
 }
 
-/** Pointing at someone who could join shows them in line. */
+/** While the pointer is on someone who could join, the seats they would take light up. */
 const aim = ref<number | null>(null)
 const guest = computed(() => {
   const member = everyone(props.model).find(({ key }) => key === aim.value)
@@ -72,9 +72,9 @@ function show({ key }: Member) {
   }).catch(reportError)
 }
 
-// The answer takes the pressed key away. Then the hand goes on with whoever stands there now.
+// Joining or leaving removes the pressed key. The focus then moves to whoever takes that place.
 let left: { key: number; list: string; index: number } | null = null
-/** Whoever just got up is still in the document for a moment, but out of sight. */
+/** Whoever just left stays in the document, hidden, until the transition ends. */
 const plates = (list: string) =>
   Array.from(screen.value?.querySelectorAll<HTMLElement>(list) ?? []).filter(
     (plate) => !plate.matches('.seat-leave-active'),
@@ -102,7 +102,7 @@ watch(
     }).catch(reportError)
   },
 )
-// An order that the page has answered is done.
+// The page has answered, so the order is done.
 watch(
   () => props.model.notice?.text,
   () => {
@@ -115,6 +115,12 @@ useScreenKeys((event) => {
   query.value = ''
   event.preventDefault()
 })
+/** With nobody to select, the orders would only be in the way. */
+const anyone = computed(
+  () =>
+    props.model.members.length > 0 ||
+    props.model.near.some(({ members, unread }) => members.length > 0 || unread),
+)
 </script>
 
 <template>
@@ -186,7 +192,7 @@ useScreenKeys((event) => {
       @aim="aim = $event?.key ?? null"
     />
     <OrderBar
-      v-if="model.orders"
+      v-if="model.orders && anyone"
       :orders="model.orders"
       :order="order"
       :checked="checked"

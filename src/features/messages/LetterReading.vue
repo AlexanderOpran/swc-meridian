@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import LetterKeys from './LetterKeys.vue'
 import ProseLine from './ProseLine.vue'
 import SenderFace from './SenderFace.vue'
-import WayKey from './WayKey.vue'
 import { clock, counted, dayName, nearDay, type Letter } from './model'
 
 const props = defineProps<{
@@ -25,6 +25,22 @@ defineExpose({
   top: () => text.value?.scrollTo({ top: 0, behavior: 'instant' }),
 })
 
+const bar = useTemplateRef<HTMLElement>('bar')
+const head = useTemplateRef<HTMLElement>('head')
+/** True while the letter fills the screen. The keys then stand below it, in reach of a thumb. */
+const narrow = ref(false)
+// The stylesheet shows the bar only in a narrow window, so the width limit is written only there.
+function measure() {
+  if (bar.value) narrow.value = getComputedStyle(bar.value).display !== 'none'
+}
+let watcher: ResizeObserver | undefined
+onMounted(() => {
+  measure()
+  if (!head.value || typeof ResizeObserver === 'undefined') return
+  watcher = new ResizeObserver(measure)
+  watcher.observe(head.value)
+})
+onBeforeUnmount(() => watcher?.disconnect())
 const when = computed(() => {
   const { at, time } = props.letter
   if (at === null) return time
@@ -34,7 +50,7 @@ const when = computed(() => {
 
 <template>
   <article ref="paper" class="letter" tabindex="-1" :aria-label="`${letter.says} ${letter.who}`">
-    <div class="letter-bar">
+    <div ref="bar" class="letter-bar">
       <button class="quiet" type="button" @click="emit('back')">
         <UiIcon name="left" :size="17" />Messages
       </button>
@@ -45,7 +61,8 @@ const when = computed(() => {
         Older
       </button>
     </div>
-    <header class="letter-head">
+    <LetterKeys v-if="!narrow" :letter="letter" @remove="emit('remove')" />
+    <header ref="head" class="letter-head">
       <SenderFace :key="letter.key" :name="letter.who" :face="letter.face" />
       <h2>
         <a v-if="letter.profile" :href="letter.profile">{{ letter.who }}</a>
@@ -65,7 +82,7 @@ const when = computed(() => {
         <UiIcon name="external" :size="15" />Original letter
       </button>
     </header>
-    <!-- A long letter scrolls inside its sheet, so the keyboard has to reach it. -->
+    <!-- A long letter scrolls inside its sheet, so the keyboard needs a stop here. -->
     <div ref="text" class="letter-text" tabindex="0" role="region" aria-label="Text">
       <div class="letter-column">
         <template v-for="(block, index) in letter.blocks" :key="index">
@@ -79,20 +96,6 @@ const when = computed(() => {
         <p v-if="!letter.blocks.length" class="none">This letter has no words, only pictures.</p>
       </div>
     </div>
-    <footer class="letter-foot">
-      <WayKey v-if="letter.reply" class="primary" :way="letter.reply"
-        ><UiIcon name="edit" :size="16"
-      /></WayKey>
-      <WayKey v-for="way in letter.ways" :key="way.label" class="secondary" :way="way" />
-      <button
-        v-if="letter.remove"
-        class="key danger"
-        type="button"
-        :disabled="!letter.remove.enabled"
-        @click="$event.detail > 1 || emit('remove')"
-      >
-        <UiIcon name="delete" :size="16" />{{ letter.remove.label }}
-      </button>
-    </footer>
+    <LetterKeys v-if="narrow" :letter="letter" @remove="emit('remove')" />
   </article>
 </template>

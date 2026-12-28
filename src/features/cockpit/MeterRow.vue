@@ -6,9 +6,9 @@ import { figure } from './model'
 const props = defineProps<{
   label: string
   meter: Meter
-  /** What the page says about the rest of it. */
+  /** The amount that is left, such as “18 T”. */
   left?: string
-  /** A low value is a loss here. A low load is not. */
+  /** Marks a value below half as a warning. Leave it off for loads, where low is fine. */
   guard?: boolean
 }>()
 const words = computed(() => figure(props.meter.text))

@@ -238,7 +238,7 @@ test('compact keyboard order follows navigation, new messages and inventory acti
   await expect(bridge.getByRole('button', { name: 'Game menu' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(bridge.getByRole('button', { name: 'Captain’s Log' })).toBeFocused()
-  // A phone has room for the lamps that are lit, and only for those.
+  // A phone only shows the lamps that are lit.
   await page.keyboard.press('Tab')
   const lamps = bridge.getByRole('navigation', { name: 'News and messages' }).getByRole('link')
   await expect(lamps).toHaveCount(1)
@@ -246,7 +246,7 @@ test('compact keyboard order follows navigation, new messages and inventory acti
   await expect(lamps).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: /4 with warnings/ })).toBeFocused()
-  // The arrangement shares the first line with the title. The search has the second one.
+  // The layout keys share the first line with the title. The search has the second one.
   await page.keyboard.press('Tab')
   await expect(button(page, 'By location')).toBeFocused()
   await page.keyboard.press('Tab')
@@ -323,7 +323,7 @@ for (const viewport of [...viewports, { width: 1280, height: 641 }, { width: 683
     await menu.press('Enter')
     await expect(menu).toHaveAttribute('aria-expanded', 'true')
     expect(await geometry(page)).toEqual(before)
-    // Both halves meet without a gap, and each is the topmost thing where it lies.
+    // Both halves meet without a gap, and nothing covers them.
     const [left, right] = [await activities.boundingBox(), await pages.boundingBox()]
     if (!left || !right) throw new Error('Expected both game menus')
     if (viewport.width < 600) expect(right.y).toBeCloseTo(left.y + left.height, 0)
@@ -342,7 +342,7 @@ for (const viewport of [...viewports, { width: 1280, height: 641 }, { width: 683
     const personal = activities.locator('#inventorypersonal')
     await personal.getByText('Personal', { exact: true }).click()
     await expect(menu).toHaveAttribute('aria-expanded', 'true')
-    // The end of the bar is free ground. A press there belongs to the page again.
+    // The end of the bar is empty, so a press there closes the menu.
     await page.mouse.click(viewport.width - 3, 20)
     await expect(menu).toHaveAttribute('aria-expanded', 'false')
     expect(await geometry(page)).toEqual(before)
@@ -475,4 +475,37 @@ test('a phone names the current activity and keeps its three keys on screen', as
   await directory.getByRole('link', { name: 'Equipment', exact: true }).click()
   await expect(place).toHaveText('Equipment')
   await expect(place).toBeInViewport({ ratio: 1 })
+})
+
+test('the weapons pages are named in the bar, lit in the rail and one menu apart', async ({
+  page,
+}) => {
+  await page.goto('/native-screens.html?view=Weapons%20Overview')
+  const activities = page.getByRole('navigation', { name: 'Game activities' })
+  const opener = activities.getByRole('button', { name: 'Weapons Overview' })
+  await expect(opener).toBeVisible()
+  await expect(
+    page.locator('meridian-stations').getByRole('link', { name: 'Weapons Overview' }),
+  ).toHaveAttribute('aria-current', 'page')
+  await opener.press('ArrowDown')
+  await expect(activities.getByRole('link', { name: 'Weapons Targeting' })).toBeFocused()
+  await expect(activities.getByRole('link', { name: 'Weapons Overview' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+})
+
+test('the account key keeps the name of the player where only its mark has room', async ({
+  page,
+}) => {
+  await page.goto(items)
+  const account = page.getByRole('navigation', { name: 'Account' }).getByRole('button')
+  const name = account.getByText(/\S/)
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await expect(name).toBeInViewport({ ratio: 1 })
+  const label = (await name.textContent()) ?? ''
+  const wide = await account.boundingBox()
+  await page.setViewportSize({ width: 1170, height: 605 })
+  await expect.poll(async () => (await account.boundingBox())?.width).toBeLessThan(wide?.width ?? 0)
+  await expect(account).toHaveAccessibleName(label)
 })

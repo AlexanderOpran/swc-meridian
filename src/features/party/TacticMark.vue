@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-/** Many targets or one. A tactic without a drawing of its own shows none. */
+/** Draws many targets or one. A tactic with an unknown id gets no drawing. */
 const props = defineProps<{ id: string }>()
 const drawings: Readonly<Record<string, string>> = {
   spread:

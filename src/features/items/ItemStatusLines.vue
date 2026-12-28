@@ -6,7 +6,7 @@ import type { ItemStatus } from './model'
 
 const props = defineProps<{
   lines: readonly ItemStatus[]
-  /** All lines of the item, where only some of them are listed here. */
+  /** All status lines of the item, when `lines` holds only some of them. */
   all?: readonly ItemStatus[]
 }>()
 const readings = computed(() =>

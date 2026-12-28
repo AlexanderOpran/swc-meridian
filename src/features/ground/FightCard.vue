@@ -10,6 +10,8 @@ const props = defineProps<{
   calls: readonly PageLink[]
 }>()
 const lines = computed(() => fightLines(props.map))
+/** Weapons Targeting is the urgent link during a fight. */
+const urgent = ({ label }: PageLink) => /targeting/iu.test(label)
 </script>
 
 <template>
@@ -27,10 +29,11 @@ const lines = computed(() => fightLines(props.map))
           v-for="call in calls"
           :key="call.href"
           class="key"
+          :class="{ alarm: urgent(call) }"
           :href="call.href"
           :title="call.note"
-          >{{ call.label }}</a
-        >
+          >{{ call.label }}<UiIcon v-if="urgent(call)" name="right" :size="16"
+        /></a>
       </nav>
     </header>
     <ul v-if="reports.length" class="reports">

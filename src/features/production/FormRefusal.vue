@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import UiIcon from '../../ui/UiIcon.vue'
 
-/** The page's own words are already read out by the screen, so only new ones speak up. */
+/**
+ * The screen already announces the page's own answer, so only Meridian's own messages are an alert.
+ */
 defineProps<{ refusal: { readonly text: string; readonly own: boolean } | null }>()
 </script>
 

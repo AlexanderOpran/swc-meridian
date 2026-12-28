@@ -1,8 +1,6 @@
 <script setup lang="ts">
-// The structure of the real market as it looks from outside one: the row of lists, one table per
-// type, and beside them the totals, the warning and the box of current bids. Everything in it is
-// invented. The list behind “View All Of This Type” and the bids only stand for pages that nobody
-// has shown to Meridian yet.
+// The structure of the real market for a player who isn't in one. All content is invented. The page
+// behind “View All Of This Type” and the box of bids are guesses, because their markup is unknown.
 import { ref } from 'vue'
 import { categories, listed } from './market-data'
 
@@ -14,7 +12,7 @@ const kinds = listed(category, props.scenario)
 const single = kinds.find(({ id }) => String(id) === address.get('type_id'))
 const picture = ref('')
 
-/** A link of this page. The theme and the case of the preview come along. */
+/** A link that keeps the theme and the case of the preview. */
 function to(entity: number, type?: number) {
   const next = new URLSearchParams(location.search)
   next.set('view', 'Market')
@@ -172,7 +170,7 @@ function total(entity: number) {
   }
 }
 
-/* The game shows it over everything else on the page. */
+/* The game shows the large picture over the page. */
 .fixture-lightbox {
   position: fixed;
   z-index: 9999;

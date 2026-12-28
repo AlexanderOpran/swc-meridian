@@ -5,17 +5,17 @@ import UiIcon from '../../ui/UiIcon.vue'
 import type { IconName } from '../../ui/icons'
 import ToolMenu, { type ToolEntry } from './ToolMenu.vue'
 
-/** The game's own tools for the list, as keys. Each press is one press on the original. */
+/** The game's own tools for the list. Each press is one press on the original control. */
 const props = defineProps<{
   kit: InventoryTools
-  /** The filter that is on. Its key stays lit. */
+  /** Name of the active filter. Empty when none is on. */
   filter: string
-  /** Nothing can be chosen from an empty list. */
+  /** True when the list has no items to select. */
   empty: boolean
 }>()
 
 const icons: Readonly<Record<string, IconName>> = { Filter: 'filter', Sort: 'sort' }
-/** First narrow the list, then arrange it. The rest is rare. */
+/** Filter and Sort get their own keys. Other panels go into the “…” menu. */
 const keys = computed(() =>
   ['Filter', 'Sort'].flatMap(
     (name) => props.kit.panels.find(({ label }) => label === name) ?? ([] as ToolPanel[]),
@@ -79,6 +79,5 @@ const choices = computed(() =>
       <span aria-current="page">{{ kit.range }}</span>
       <a v-for="page in kit.pages" :key="page.label" :href="page.href">{{ page.label }}</a>
     </nav>
-    <p v-else class="item-range">{{ kit.range }}</p>
   </div>
 </template>

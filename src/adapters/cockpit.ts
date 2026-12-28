@@ -35,7 +35,7 @@ import { safeDestination } from './navigation'
 import { readPageNav } from './page-nav'
 import { factOf, isBlank, readMeter } from './swc'
 
-/** The page opens the galaxy map in a window of its own. The copy of the link does the same. */
+/** A link with its target, because the page opens the galaxy map in a new window. */
 function wayOf(link: HTMLAnchorElement | null | undefined): Way | null {
   if (!link?.hasAttribute('href') || !safeDestination(link)) return null
   if (link.onclick || link.matches('[onclick], [ping]')) return null
@@ -46,8 +46,8 @@ const quiet = 'script, style, template, noscript, input, select, textarea, butto
 const blocks = 'div, p, li, tr, h1, h2, h3, h4'
 
 /**
- * The lines of one box in the side panel, each with its first link. The game folds this panel away
- * on request. What it says is still true then, so only parts inside the box can be hidden.
+ * Splits one box of the side panel into lines, each with its first link. The game can fold the
+ * whole panel away, so only parts hidden inside the box are skipped.
  */
 function linesIn(box: Element): Line[] {
   const lines: Line[] = []
@@ -79,7 +79,7 @@ function linesIn(box: Element): Line[] {
   return lines
 }
 
-/** “Aster Vale (7, 9)” is a name and two coordinates. */
+/** Splits “Aster Vale (7, 9)” into a name and its coordinates. */
 function spotOf({ label, value, way }: Line): Spot {
   const [, name = value, at = ''] =
     /^(.*?)\s*\((-?\d+\s*,\s*-?\d+)\)$/u.exec(value) ?? ([] as string[])
@@ -90,22 +90,23 @@ const worlds = /^(?:sector|system|planet|moon|atmosphere|surface|ground|city|sta
 
 const lineOf = ({ label, value }: Line) => (label ? `${label}: ${value}` : value)
 
-/** The lines about the way, and what else the same box says. */
+/** Reads the voyage from a box and returns the other lines of the same box as `rest`. */
 function readVoyage(
   box: Element,
   lines: readonly Line[],
 ): { voyage: Voyage; rest: readonly string[] } | null {
   const words = lines.map(lineOf)
   const goal = words.find((line) => /^destination\b/iu.test(line)) ?? ''
-  // The game counts the time down in place. Its words are taken as they stand.
+  // The game counts this time down in place, so its text is used as it is.
   const clock = wordsOf(box.querySelector('[data-minutes][data-seconds]'))
   const timed = words.find((line) => clock && line.includes(clock)) ?? ''
   if (!goal && !timed) return null
   const first = timed || (words.find((line) => line !== goal) ?? '')
   const at = timed ? timed.indexOf(clock) : first.length
-  // The time can have a line of its own, below the words about the way.
+  // The time can be on a line of its own, below the text about the voyage.
   const above = timed && timed === clock ? (words[words.indexOf(timed) - 1] ?? '') : ''
   const lead = first.slice(0, at).trim()
+  // The word “in” before the time is shown with the time.
   const joint = timed ? (/\s(in)$/iu.exec(lead)?.[1] ?? '') : ''
   return {
     voyage: {
@@ -120,7 +121,7 @@ function readVoyage(
   }
 }
 
-/** What a player could press in a part that this view only quotes. */
+/** Names of the controls in a box that this screen only shows as text. */
 function controlNames(box: Element): string[] {
   return Array.from(
     box.querySelectorAll<HTMLElement>('a[href], button, input:not([type="hidden"]), select'),
@@ -141,7 +142,7 @@ interface Side {
   readonly elsewhere: readonly string[]
 }
 
-/** The column beside the window: the ship, its people, its company, its place and its way. */
+/** Reads the side panel: the ship, its people and party, its location and its voyage. */
 function readSide(area: Element): Side | null {
   let name = ''
   let picture: HTMLImageElement | null = null
@@ -200,7 +201,7 @@ function readSide(area: Element): Side | null {
   }
 }
 
-/** The game keeps some words as markup in an attribute. Only their text is wanted. */
+/** The text of markup that the game keeps in an attribute. */
 function plainText(markup: string): string {
   return wordsOf(new DOMParser().parseFromString(markup, 'text/html').body)
 }
@@ -226,7 +227,7 @@ const markOf = (image: HTMLImageElement): Line => ({
   way: wayOf(image.closest('a')),
 })
 
-/** Null when a row holds something else than bars, words and pictures with a name. */
+/** Null when the card has no title, holds a form control or has a meter that can't be read. */
 function readCard(card: Element): Card | null {
   const head = card.querySelector('.cockpit_card_header')
   const title = wordsOf(head)
@@ -255,7 +256,7 @@ function readCard(card: Element): Card | null {
     const text = others.map(wordsOf).filter(Boolean).join(' ')
     if (meters.length) rows.push({ label, meters, text: '' })
     else if (label && text) rows.push({ label, meters: [], text })
-    // A row of the same picture says one thing, such as a range.
+    // A row can repeat one picture to show a level, such as a range. Its name is shown once.
     else if (label && pictures.length)
       rows.push({
         label,
@@ -276,7 +277,10 @@ const layerOf = (element: Element): Tile['layer'] => {
   return element.matches('.drawMapTargetHalo') ? 'target' : 'sign'
 }
 
-/** The game lays its map out of pictures with fixed places. Null when the ground can't be read. */
+/**
+ * Reads the map, which is made of pictures at fixed positions. Null when it isn't an even grid or
+ * has no ground picture.
+ */
 function readChart(region: Element): Chart | null {
   const board = region.querySelector<HTMLElement>('.drawmap')
   if (!board) return null
@@ -321,7 +325,7 @@ function readSight(pane: Element | null, key: (id: string) => number): Sight | n
   if (!pane) return null
   const chart = readChart(pane)
   if (chart) return { kind: 'map', chart }
-  // A map of the ground says so. A map of stars that nobody has seen yet must not pass for one.
+  // Only a ground map has layer 0. Any other map that can't be read isn't shown as ground.
   const map = pane.querySelector('.drawmap[data-layer="0"]') && readMap(pane, key)
   if (map) return { kind: 'ground', title: wordsOf(pane.querySelector('h1, h2, h3')), map }
   if (pane.querySelector('.drawmap')) return null
@@ -334,7 +338,7 @@ type Options = Field['options']
 
 const plainOption = (text: string) => text.replace(/^-+\s*|\s*-+$/gu, '')
 
-// The list of sectors is long, and the page is read again with every tick of its clock.
+// The page is read again on every tick of its clock, so the long list of sectors is kept.
 const lists = new WeakMap<HTMLSelectElement, { first: unknown; last: unknown; options: Options }>()
 function optionsOf(select: HTMLSelectElement): Options {
   const { options: source } = select
@@ -384,12 +388,12 @@ const depths: Readonly<Record<string, Depth>> = {
   groundX: 'ground',
 }
 
-/** A name of the list carries its coordinates. It counts while the fields hold the same ones. */
+/** The chosen name of a list, but only while the coordinate fields still match it. */
 function nameOf(list: HTMLSelectElement | null, form: HTMLFormElement): string {
   const option = list?.selectedOptions[0]
   if (!option) return ''
   const facts = Object.entries(option.dataset)
-  // Without coordinates it is either the first line of the list or a sector, which has a number.
+  // An option without coordinates is the placeholder or a sector, whose value is a number.
   if (!facts.length) return /^\d+$/u.test(option.value) ? wordsOf(option) : ''
   const held = (name: string) =>
     Array.from(form.elements).find(
@@ -399,7 +403,10 @@ function nameOf(list: HTMLSelectElement | null, form: HTMLFormElement): string {
   return facts.every(([name, value]) => held(name.toLowerCase()) === value) ? wordsOf(option) : ''
 }
 
-/** Every control of the form needs a counterpart, or the plan would carry something unseen. */
+/**
+ * Reads the planner form. Null when it has a control that the screen doesn't show, because the form
+ * would send it unseen.
+ */
 function readPlanner(form: HTMLFormElement, main: Element): Planner | null {
   const known = new Set<Element>()
   const levels: Level[] = []
@@ -423,7 +430,7 @@ function readPlanner(form: HTMLFormElement, main: Element): Planner | null {
     const depth = depths[x?.name ?? list?.id ?? '']
     if (!depth) return null
     const title = label.replace(/^select\s+/iu, '')
-    // The page hides the lines that the kind of travel has no use for.
+    // The page hides the fields that the chosen kind of travel doesn't use.
     if (concealed(group, form)) {
       if (x && y) spare.push(fieldOf(x, `${title} X`), fieldOf(y, `${title} Y`))
       continue
@@ -464,7 +471,10 @@ function readPlanner(form: HTMLFormElement, main: Element): Planner | null {
   }
 }
 
-/** A card with a single list acts as soon as another line is chosen, so its words come along. */
+/**
+ * Reads a card with a single list. Choosing an option acts at once, so the card's explanation is
+ * shown with it.
+ */
 function readSetting(card: Element): Setting | null {
   const title = wordsOf(card.querySelector('.cockpit_card_header'))
   const [list, ...others] = Array.from(
@@ -474,6 +484,10 @@ function readSetting(card: Element): Setting | null {
   return { title, field: fieldOf(list, title), note: wordsOf(card.querySelector('p')) }
 }
 
+/**
+ * Reads the Cockpit and the Travel Planner. Refuses a page without a named ship, a cockpit without
+ * ship stats and a planner with an unknown control.
+ */
 export function bindCockpit(column: HTMLElement): ScreenBinding | null {
   const roots = column.querySelectorAll<HTMLElement>(':scope > .cockpit_layout')
   const root = roots[0]
@@ -487,7 +501,7 @@ export function bindCockpit(column: HTMLElement): ScreenBinding | null {
     if (!root?.isConnected || !area || !main) return null
     const boxes = Array.from(main.querySelectorAll('.cockpit_card'))
     const form = main.querySelector('select[name="travelClass"]')?.closest('form') ?? null
-    // Room Travel, Equipment and Party share this frame. They have neither of the two.
+    // Room Travel, Equipment and Party use the same frame, but have no planner and no ship stats.
     if (!form && !boxes.some((box) => /^ship stats/iu.test(wordsOf(box.firstElementChild))))
       return null
     const side = readSide(area)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The game's shared inventory form as its Graphic view writes it for ships: the same parts, classes
-// and attributes, filled with invented ships. A small handler answers in place of the game.
+// The game's inventory form in its Graphic view, with the same classes and attributes. The ships are
+// invented, and small handlers answer in place of the game.
 import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { defaults } from '../../src/settings/model'
 import { paintPlaceholder } from '../placeholder'
@@ -19,11 +19,11 @@ const flash = ref('')
 const panel = ref('')
 const search = ref('')
 const filter = ref('')
-/** What the game says when a selection is longer than the page: nothing, this page, everything. */
+/** How far the selection of a long list reaches: only some, this page, or all pages. */
 const reach = ref<'' | 'page' | 'all'>('')
 const numbers = ref(false)
 
-// Neutral marks in place of the game's pictures, square and small as they are there.
+// Neutral placeholders in the size of the game's thumbnails.
 const pictures = new Map<string, string>()
 function picture({ type }: Craft) {
   const known = pictures.get(type)
@@ -44,7 +44,7 @@ function picture({ type }: Craft) {
 const native = location.pathname.endsWith('/native-screens.html')
 const link = (view: string) =>
   native || previewTheme === defaults.theme ? '?view=' + view : previewLink('?view=' + view)
-/** The game draws these controls. A plain square stands in for each of them. */
+/** Stands in for the game's icons. */
 const icon =
   'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path d="M5 5h14v14H5z" fill="none" stroke="%238ea3b3" stroke-width="2"/></svg>'
 const tabs = ['Owned', 'Assigned', 'Piloted']
@@ -78,7 +78,7 @@ const field = (name: string) => {
 const ticked = (id: string) =>
   !!form.value?.querySelector<HTMLInputElement>('#' + CSS.escape(id))?.checked
 
-// The game sets the boxes from its own code, so no box tells anybody that it changed.
+// Like the game, this sets the boxes from code, so they fire no change event.
 function select(event: Event) {
   if (!(event.target instanceof HTMLSelectElement)) return
   const { value } = event.target
@@ -96,7 +96,7 @@ function clearAll() {
 function toggle(target: string) {
   panel.value = panel.value === target ? '' : target
 }
-// The game hears presses on its pictures and bare links from one place, and so does this.
+// Like the game, one listener handles all pictures and links without an address.
 onMounted(() =>
   form.value?.addEventListener('click', ({ target }) => {
     if (!(target instanceof Element)) return

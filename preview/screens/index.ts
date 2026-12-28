@@ -9,9 +9,10 @@ import MessagesPage from './MessagesPage.vue'
 import PartyPage from './PartyPage.vue'
 import ProductionPage from './ProductionPage.vue'
 import ShipsPage from './ShipsPage.vue'
+import VendorsPage from './VendorsPage.vue'
 import WeaponsPage from './WeaponsPage.vue'
 
-/** Fictional bodies by the name of their destination. */
+/** The fictional pages by the name of their destination. */
 export const fixtureScreens: Readonly<Record<string, Component>> = {
   Equipment: EquipmentPage,
   'Room Travel': LocationPage,
@@ -25,6 +26,7 @@ export const fixtureScreens: Readonly<Record<string, Component>> = {
   Messages: MessagesPage,
   Events: MessagesPage,
   Market: MarketPage,
+  Vendors: VendorsPage,
   Production: ProductionPage,
   'Weapons Targeting': WeaponsPage,
   'Weapons Overview': WeaponsPage,

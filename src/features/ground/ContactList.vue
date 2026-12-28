@@ -6,7 +6,7 @@ import { byThreat, rangeOf, same, words, type GroundMap, type Spot } from './mod
 const props = defineProps<{
   map: GroundMap
   goal: Spot | null
-  /** A press on a row sets the goal. During a walk the rows only tell who is where. */
+  /** Rows are buttons that set the goal. False during a walk, when they only inform. */
   sets: boolean
 }>()
 const lit = defineModel<Spot | null>('lit', { required: true })

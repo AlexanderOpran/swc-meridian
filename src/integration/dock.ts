@@ -12,7 +12,10 @@ function reachable(control: HTMLElement) {
   return control.checkVisibility({ checkVisibilityCSS: true })
 }
 
-/** Only our two hosts move into the game. The original task menu stays in its form and tree. */
+/**
+ * Move only Meridian's own hosts into the game's page. The game's menus stay where they are in the
+ * DOM.
+ */
 export function arrangeDock(
   frame: GameFrame,
   bridge: HTMLElement,
@@ -31,7 +34,7 @@ export function arrangeDock(
   header.insertBefore(bridge, header.querySelector(':scope > .header_alertcontainer'))
   grid.prepend(spine)
 
-  // One mark opens both native menus as a panel over the page. Their styles do the rest.
+  // One attribute opens both of the game's menus as a panel. The styles do the rest.
   function setMenu(open: boolean) {
     if (near.value === open) return
     raised.close()
@@ -54,7 +57,7 @@ export function arrangeDock(
     return host.shadowRoot?.querySelector<HTMLButtonElement>('.game-menu') ?? null
   }
 
-  // Once the player presses or focuses anything else, the panel would only be in the way of it.
+  // Close the panel on a press or focus anywhere else.
   function leaveMenu(event: Event) {
     if (!near.value) return
     const path = event.composedPath()
@@ -63,7 +66,7 @@ export function arrangeDock(
   }
 
   function closeMenu(event: KeyboardEvent) {
-    // A game field inside the menu keeps its own Escape.
+    // A game field inside the menu handles its own Escape.
     const [source] = event.composedPath()
     if (source instanceof Element && source.matches('input, select, textarea')) return
     event.preventDefault()
@@ -71,7 +74,7 @@ export function arrangeDock(
     opener()?.focus()
   }
 
-  // The button and the two menus are far apart in the page. Tab follows what the player sees.
+  // The button and the two menus are far apart in the DOM, so Tab is routed in visual order.
   function walkMenu(event: KeyboardEvent) {
     const button = opener()
     const [source] = event.composedPath()
@@ -87,7 +90,7 @@ export function arrangeDock(
       target.focus()
       return
     }
-    // Past either end the browser itself goes on from the button.
+    // Past either end, close the panel and let the browser move on from the button.
     setMenu(false)
     button.focus()
   }
@@ -102,7 +105,7 @@ export function arrangeDock(
   arrange()
   narrow?.addEventListener('change', arrange, { signal })
   window.addEventListener('resize', arrange, { signal })
-  // Going back in history must show the page and not a menu left open on it.
+  // The browser can keep this page for Back. It must not return with an open menu.
   window.addEventListener('pagehide', () => setMenu(false), { signal })
   document.addEventListener('keydown', steerMenu, { signal })
   document.addEventListener('focusin', leaveMenu, { signal })

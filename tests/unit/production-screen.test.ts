@@ -164,7 +164,7 @@ describe('the key that saves a project', () => {
     add.fields[0]?.write('1')
     settle()
     expect(ready.value).toBe(true)
-    // Whether a number is right is for the game to say. An empty one is not a number.
+    // The game decides whether a number is valid, but an empty field is not a number.
     add.fields[1]?.write('90')
     settle()
     expect(ready.value).toBe(true)
@@ -211,7 +211,7 @@ describe('materials along the line', () => {
     const draws = drawdown(unlisted, asked)
     expect(draws.map((row) => row[2]?.unknown)).toEqual([false, true, false])
     expect(draws[1]?.[2]?.short).toBe(0)
-    // Nobody can say whether it is enough, so what is certain ends before that project.
+    // The second project needs an unlisted material, so only the first one is certainly covered.
     expect(covered(draws)).toBe(1)
   })
 

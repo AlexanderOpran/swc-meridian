@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The markup of the real personal events, with fictional ones in it. An empty list is a guess.
+// Markup of the real page with fictional events. The empty list is a guess.
 import { computed, ref } from 'vue'
 import { previewLink } from '../theme'
 import {
@@ -24,7 +24,7 @@ const period = ref(2)
 const kind = ref(0)
 const from = ref('1')
 const to = ref('50')
-/** What the game would answer with, once for each time that the page asked. */
+/** Counts the requests that the real page would send, so a test can check there is one. */
 const asked = ref<string[]>([])
 
 const rows = computed(() => {
@@ -33,7 +33,7 @@ const rows = computed(() => {
   return all.filter(([ago, own]) => ago <= hours && (!name || own === name))
 })
 const kindOf = (name: string) => kinds.find((one) => one.name === name)?.id ?? 1
-/** “[Farwater]” is a link and “*Aster Vale*” is strong. */
+/** “[Farwater]” becomes a link and “*Aster Vale*” bold. */
 const piecesOf = (text: string) =>
   text.split(/(\[[^\]]+\]|\*[^*]+\*)/u).map((piece) => ({
     text: piece.replace(/^[[*]|[\]*]$/gu, ''),
@@ -41,7 +41,7 @@ const piecesOf = (text: string) =>
     strong: piece.startsWith('*'),
   }))
 
-/** The real page goes to the address in the option. This one answers in place. */
+/** The real page opens the address in the option. This one only filters its list. */
 function jump(event: Event) {
   if (!(event.target instanceof HTMLSelectElement)) return
   asked.value.push(event.target.value)

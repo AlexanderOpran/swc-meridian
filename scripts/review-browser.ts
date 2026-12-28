@@ -1,6 +1,5 @@
-// These two self-contained functions run in different worlds. The loader is a
-// fixed file in the unpacked review build. The CLI can only ask it to import
-// that same extension file, never a URL, source string or option from the page.
+// Both functions are serialized, so they can't use anything from outside. The loader imports only
+// the extension's own bundle, never a URL or code from the page.
 export function installReviewLoader(bundle: string) {
   const root = document.documentElement
   let busy = false
@@ -37,8 +36,8 @@ export function installReviewLoader(bundle: string) {
   apply(false)
 }
 
-// Sent through the named Playwright Extension session only. Return a fixed
-// outcome, never the URL, DOM, account details, selections or field contents.
+// Runs in the approved tab through the named Playwright session. It returns a fixed word for the
+// result, never the address, page content or account details.
 export async function requestReview(revision: string, origin: string, inspectOnly = false) {
   const root = document.documentElement
   const equipment =
@@ -96,7 +95,6 @@ export async function requestReview(revision: string, origin: string, inspectOnl
       if (
         bridges.length !== 1 ||
         !bar ||
-        !active ||
         active.length !== 1 ||
         active[0]?.href !== location.href ||
         active[0].textContent?.trim() !== 'Equipment' ||
@@ -125,7 +123,7 @@ export async function requestReview(revision: string, origin: string, inspectOnl
       document.querySelectorAll('meridian-deck').length !== 1
     )
       return 'inactive'
-    // With gear checked the pane stands in front of the list on purpose, at the window's edge.
+    // With checked items the action pane covers the end of the list on purpose.
     const docked = actions.hasAttribute('data-meridian-docked')
     if (
       root.scrollWidth > root.clientWidth + 1 ||

@@ -9,7 +9,7 @@ import { arrange, isGrave, reach, type Member, type Order, type Orders } from '.
 
 const props = defineProps<{
   orders: Orders
-  /** What the page's own list stands on, once the player has chosen it here. */
+  /** The order selected on the page, but only once the player has chosen it here. */
   order: Order | null
   checked: readonly Member[]
   party: readonly Member[]
@@ -34,7 +34,7 @@ const who = computed(() => {
   if (now.whole) return `Your whole party: ${names(now.reached) || 'nobody yet'}`
   return now.reached.length ? 'For ' + names(now.reached) : ''
 })
-/** Nobody to follow it is plain to see, so the key lies flat. Everything else is for the game. */
+/** Without anyone to follow it, an order can't be sent. The game checks everything else. */
 const ready = computed(
   () =>
     !!props.order && props.orders.send.enabled && (range.value?.whole || !!props.checked.length),
@@ -45,7 +45,7 @@ const tone = computed(() => {
 })
 const busy = computed(() => !!props.checked.length || !!props.order)
 
-/** In a small window the orders wait behind one key. */
+/** Only in a small window, where the orders fold behind one key. */
 const open = ref(false)
 const opener = useTemplateRef<HTMLElement>('opener')
 function choose(order: Order) {
@@ -64,7 +64,7 @@ useScreenKeys((event) => {
 </script>
 
 <template>
-  <section class="console" aria-label="Orders">
+  <section class="console" :class="{ idle: !checked.length }" aria-label="Orders">
     <p v-if="notice" class="answer" :class="{ warning: notice.warning }">
       <UiIcon :name="notice.warning ? 'warning' : 'check'" :size="16" />{{ notice.text }}
     </p>

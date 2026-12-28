@@ -9,6 +9,8 @@ import StationMark from './StationMark.vue'
 import StatusStrip from './StatusStrip.vue'
 import type { GameStrip } from '../../adapters/game-strip'
 import { activityName, best, directory, quickLinks, type Destination } from './directory'
+import { occupied, quickKeys } from './quick-keys'
+import { pageName, withNearbyPages } from '../../adapters/nearby-pages'
 import ItemPortrait from '../items/ItemPortrait.vue'
 import WorldMark from '../items/WorldMark.vue'
 import { matchingItems, type Item } from '../items/model'
@@ -38,8 +40,13 @@ const toggle = useTemplateRef<HTMLButtonElement>('toggle')
 const field = useTemplateRef<HTMLInputElement>('field')
 const surface = useTemplateRef<HTMLDialogElement>('surface')
 const results = useTemplateRef<HTMLElement>('results')
-const quick = computed(() => quickLinks(props.links))
-const matches = computed(() => directory(props.links, query.value))
+const destinations = computed(() => withNearbyPages(props.links, document))
+const activity = computed(() => destinations.value.find((link) => link.current))
+const here = computed(() =>
+  activity.value ? activityName(activity.value) : pageName(document.title),
+)
+const quick = computed(() => quickLinks(destinations.value))
+const matches = computed(() => directory(destinations.value, query.value))
 const count = computed(() => matches.value.reduce((sum, group) => sum + group.matches.length, 0))
 /** 2 for the whole name, 1 for the starts of words in it, 0 for a match anywhere else. */
 function named({ name }: Pick<Item, 'name'>, needle: string) {
@@ -50,7 +57,7 @@ function named({ name }: Pick<Item, 'name'>, needle: string) {
 const equipment = computed(() => {
   const needle = query.value.trim().toLowerCase()
   if (!needle || !props.items?.length) return []
-  // A name wins even if an earlier item has those words in its room or type.
+  // A match in the name comes before one in the room or the type.
   return matchingItems(props.items, needle).sort((a, b) => named(b, needle) - named(a, needle))
 })
 const grounds = computed(() => {
@@ -58,7 +65,7 @@ const grounds = computed(() => {
   if (!needle || !props.items?.length) return []
   return locations(props.items).filter(({ label }) => named({ name: label }, needle))
 })
-/** The log is not a page of the game, but a player looks for it here as well. */
+/** The log isn't a page of the game, so no link leads to it. */
 const noted = computed(() => {
   const needle = query.value.trim().toLowerCase()
   const words = ['captain’s', "captain's", 'log', 'notes', 'notebook']
@@ -68,21 +75,21 @@ const noted = computed(() => {
     needle.split(/\s+/).every((term) => words.some((word) => word.startsWith(term)))
   )
 })
-/** “Ember” starts a name on this page. That beats the middle of a word in the menus. */
+/** The order of the result groups. The start of a name on this page beats a middle in the menus. */
 const parts = computed(() => {
   const needle = query.value.trim().toLowerCase()
   const item = equipment.value[0]
   const called = grounds.value.length || (item && named(item, needle))
-  // A name that starts with these words comes before a place, and a place before a mention.
+  // First an item with a matching name, then places, then items that only mention the words.
   const page =
     item && named(item, needle) ? (['items', 'places'] as const) : (['places', 'items'] as const)
   const found =
-    called && best(props.links, needle) > 2 * needle.split(/\s+/).length
+    called && best(destinations.value, needle) > 2 * needle.split(/\s+/).length
       ? ([...page, 'routes'] as const)
       : (['routes', ...page] as const)
   return noted.value ? (['log', ...found] as const) : found
 })
-/** The result that Enter opens straight from the field. */
+/** The result that Enter opens from the search field. */
 const first = computed(() => {
   if (!query.value.trim()) return ''
   const leads = {
@@ -105,9 +112,10 @@ const tally = computed(() =>
     .flatMap(([number, name]) => (number ? `${number} ${name}${number === 1 ? '' : 's'}` : []))
     .join(' · '),
 )
+/** What Enter does. Without a search it only steps into the list, which needs no hint. */
 const verb = computed(() => {
   if (result.value) return result.value
-  if (first.value === '') return 'Focus'
+  if (first.value === '') return ''
   if (typeof first.value === 'number') return 'Inspect'
   return first.value?.startsWith('place:') ? 'Go there' : 'Open'
 })
@@ -115,9 +123,10 @@ const searchLabel = computed(() =>
   props.items?.length ? 'Find a destination or item' : 'Find a destination',
 )
 const inSpine = computed(() => props.mode === 'spine')
-const activity = computed(() => props.links.find((link) => link.current))
+/** The number of a destination in the rail. */
+const numbers = computed(() => (inSpine.value ? quickKeys(destinations.value) : []))
 const settings = computed(() => props.links.find(({ label }) => label === 'Settings')?.href)
-/** What Enter does to the result in focus. Empty while the field itself has it. */
+/** The verb of the focused result. Empty while the search field has the focus. */
 const result = ref('')
 let origin: HTMLElement | null = null
 
@@ -127,7 +136,7 @@ function close() {
   result.value = ''
   query.value = ''
   surface.value?.close?.()
-  // The opener can be gone by now, or inside a game menu that has closed in the meantime.
+  // The opener may be gone, or hidden in a game menu that has closed since.
   for (const back of [origin, toggle.value]) {
     back?.focus({ preventScroll: true })
     if (back?.matches(':focus')) break
@@ -171,7 +180,7 @@ async function unfold(from?: HTMLElement) {
   field.value?.focus({ preventScroll: true })
 }
 
-// A held modifier must never turn Enter or an arrow in a game editor into navigation.
+// Keys with a held modifier belong to the game's editors. Ours are Alt+K and the numbers of the rail.
 function routeKeys(event: KeyboardEvent) {
   if (
     event.defaultPrevented ||
@@ -188,14 +197,7 @@ function routeKeys(event: KeyboardEvent) {
       event.code !== 'KeyK' ||
       event.repeat ||
       !toggle.value ||
-      (!expanded.value &&
-        (source.isContentEditable ||
-          (source.closest(
-            'input:not([type="checkbox"], [type="radio"]), textarea, [role="textbox"], [role="combobox"], [contenteditable]',
-          ) &&
-            // Meridian's own search fields have no use for this key.
-            !source.closest('[data-meridian-finder]')) ||
-          document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')))
+      (!expanded.value && occupied(source))
     )
       return
     event.preventDefault()
@@ -215,8 +217,8 @@ function routeKeys(event: KeyboardEvent) {
   )
     return
   if (inSearch && !['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return
-  // Follow the rendered columns, including a one-column directory at high zoom.
-  // Read geometry only for a navigation key, never for a search keystroke.
+  // The number of columns depends on the width and the zoom, so the arrows follow the rendered
+  // positions. Reading them forces a layout, which is too slow for every search keystroke.
   const sections = Array.from(results.value?.children ?? [])
   const links = sections
     .flatMap((section, part) =>
@@ -229,7 +231,7 @@ function routeKeys(event: KeyboardEvent) {
   const anchors = links.map(({ link }) => link)
   const index = anchors.findIndex((link) => link === source)
   if (!inSearch && index === -1) return
-  // Enter opens the result that is lit. Without a search it only steps into the list.
+  // Enter opens the first result. Without a search it only steps into the list.
   if (event.key === 'Enter' && inSearch && first.value !== '') {
     event.preventDefault()
     event.stopPropagation()
@@ -268,9 +270,10 @@ onBeforeUnmount(() => {
 <template>
   <div class="game-header" :class="inSpine ? 'docked' : 'compact'">
     <div class="game-bar hull">
-      <ActivityMenu v-if="inSpine && activity" :links="links" :activity="activity" />
+      <!-- The rail beside the bar already shows the brand. -->
+      <ActivityMenu v-if="inSpine" :links="destinations" :activity="activity" :page="here" />
       <BrandMark v-else>
-        <span v-if="activity" class="activity">{{ activityName(activity) }}</span>
+        <span v-if="here" class="activity">{{ here }}</span>
       </BrandMark>
       <nav
         v-if="mode === 'compact' && quick.length"
@@ -288,7 +291,7 @@ onBeforeUnmount(() => {
         </a>
       </nav>
       <button
-        v-if="links.length || expanded"
+        v-if="destinations.length || expanded"
         ref="toggle"
         type="button"
         class="navigate"
@@ -349,6 +352,7 @@ onBeforeUnmount(() => {
               ref="field"
               v-model="query"
               type="search"
+              data-meridian-finder=""
               :aria-label="searchLabel"
               :placeholder="searchLabel"
               maxlength="100"
@@ -387,10 +391,22 @@ onBeforeUnmount(() => {
                       :href="link.href"
                       :class="{ 'lit-result': first === link.label }"
                       :aria-current="link.current ? 'page' : undefined"
+                      :aria-keyshortcuts="
+                        numbers.includes(link.label)
+                          ? `Alt+${numbers.indexOf(link.label) + 1}`
+                          : undefined
+                      "
                     >
                       <StationMark :label="link.label" />
                       {{ link.label }}
+                      <!-- The style writes the keys, so the text of a link stays its name. -->
                       <UiIcon v-if="link.current" name="bearing" :size="17" />
+                      <kbd
+                        v-else-if="numbers.includes(link.label)"
+                        class="route-key"
+                        aria-hidden="true"
+                        :data-keys="`Alt ${numbers.indexOf(link.label) + 1}`"
+                      ></kbd>
                       <UiIcon v-else class="route-arrow" name="right" :size="16" />
                     </a>
                   </li>
@@ -534,7 +550,7 @@ onBeforeUnmount(() => {
             ><kbd><UiIcon name="down" :size="13" /><span class="key-name">Down</span></kbd>
             Move</span
           >
-          <span v-if="tally"><kbd>Enter</kbd> {{ verb }}</span>
+          <span v-if="tally && verb"><kbd>Enter</kbd> {{ verb }}</span>
           <span><kbd>Esc</kbd> Close</span>
         </div>
       </nav>

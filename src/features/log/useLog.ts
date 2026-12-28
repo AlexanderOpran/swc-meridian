@@ -136,7 +136,7 @@ export function useLog(
   async function reportWriteError(error: unknown) {
     const conflict = error instanceof LogError && error.code === 'conflict'
     if (conflict) await refresh()
-    // The conflict actions already explain stale revisions. Keep unrelated errors visible.
+    // The page explains a conflict beside the keys that solve it, so no second message is needed.
     issue.value = conflict && revisionChanged.value ? '' : failure(error)
   }
 
@@ -166,7 +166,7 @@ export function useLog(
 
   async function remove(target: NoteVersion): Promise<boolean> {
     if (!enabled.value || readIssue.value || pending.value || stale.value) return false
-    // Another tab can replace the selected revision while confirmation is open.
+    // Another tab can change the note while the question is open.
     if (target.id !== original.value?.id || target.revision !== original.value.revision) {
       issue.value = 'The note changed in another tab. Review the latest version before deleting.'
       return false

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { acceptsFrame, detectFrame, readDestinations } from '../../src/adapters/game-shell'
+import { acceptsFrame, detectFrame, openTab, readDestinations } from '../../src/adapters/game-shell'
 import { directory, quickLinks } from '../../src/features/shell/directory'
 import { Changes } from '../../src/integration/dom'
 import { enhanceFrame } from '../../src/integration/shell'
@@ -150,7 +150,7 @@ describe('separate shell and activity evidence', () => {
     expect(quickLinks(links).map(({ label }) => label)).toContain('Ground Travel')
     expect(links.map(({ label }) => label)).toContain('Scanner')
     expect(links.map(({ label }) => label)).not.toContain('Room Travel')
-    // A page that acts is never a destination.
+    // A link that performs an action is never offered as a destination.
     expect(JSON.stringify(links)).not.toContain('Attack')
   })
 
@@ -158,7 +158,7 @@ describe('separate shell and activity evidence', () => {
     history.replaceState(null, '', '/members/unknown/')
     expect(acceptsFrame(frame(), 'verified', false)).toBe(true)
     expect(routes().some(({ current }) => current)).toBe(false)
-    // Without the menus of a signed-in player there is nothing to navigate with.
+    // Without the menus of a signed-in player there are no links to use.
     find('.menucontentarea').replaceChildren()
     expect(acceptsFrame(frame(), 'verified', false)).toBe(false)
   })
@@ -337,7 +337,7 @@ describe('the game menu over the page', () => {
       expect(document.activeElement).toBe(stop)
       expect(press(stop, 'Tab')).toBe(index < stops.length - 1)
     }
-    // The browser moves on from the button after the last link.
+    // The focus is back on the button, so the browser itself moves on from there.
     expect(closed()).toBe(true)
     expect(button.matches(':focus')).toBe(true)
     open()
@@ -374,4 +374,29 @@ it('offers a screen without a verified route on a fictional page only', () => {
     readDestinations(frame(), scope, false).some(({ link }) => link.label === 'Production')
   expect(offered('verified')).toBe(false)
   expect(offered('fixtures')).toBe(true)
+})
+
+describe('the tab of the open page', () => {
+  /** The tests run at one address, so `here` is a link to it. */
+  const here = () => location.pathname + location.search
+  const column = (html: string) => {
+    const box = document.createElement('div')
+    box.innerHTML = html
+    return box
+  }
+  const tabs = (...links: string[]) =>
+    `<div class="tablecell horizontal-menu">${links.map((href) => `<a href="${href}">Tab</a>`).join('')}</div>`
+
+  it('is the one tab that leads here', () => {
+    const page = column(tabs('/vendors/?view=public', here()))
+    expect(openTab({ column: page })).toBe(page.querySelectorAll('a')[1])
+  })
+
+  it.each([
+    ['no tab leads here', () => tabs('/vendors/?view=public')],
+    ['two tabs lead here', () => tabs(here(), here())],
+    ['the row lies deeper in the page', () => `<div>${tabs(here())}</div>`],
+  ])('is unknown when %s', (_, html) => {
+    expect(openTab({ column: column(html()) })).toBeNull()
+  })
 })

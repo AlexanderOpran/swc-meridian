@@ -17,7 +17,7 @@ test('master switch restores original controls and event handlers in every tab',
   await capture(popup, 'settings')
   await audit(popup, 'button[aria-label="Meridian enabled"]')
 
-  // Capture native controls and user input before the first enhancement.
+  // Holds the game's own controls and an input from before Meridian is turned on.
   await master.press('Space')
   await expect(master).not.toBeChecked()
   const second = await context.newPage()

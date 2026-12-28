@@ -1,6 +1,6 @@
 import { paintPlaceholder } from './placeholder'
 
-// Keep ordinary img elements. Only encode a fresh, preview-owned canvas.
+// The pages need ordinary image elements, so the drawing becomes a data URL.
 function placeholder(index: number) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 400

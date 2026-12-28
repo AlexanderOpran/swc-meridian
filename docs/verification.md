@@ -6,7 +6,7 @@ Meridian redraws the shared game frame and sixteen kinds of pages. Fifteen of th
 
 The signed-in review took place on 28 December 2026 in one approved Chromium tab in Nightwatch, at 1920 × 879 and later at 1170 × 605. The player asked for it and allowed the pages to be opened for them. Pages were opened one at a time through ordinary links. No form was sent, no game control was pressed and nothing on the account was changed. Opening the lists of events and of the inventory does clear the game's own lamps for new entries, as it does for any reader.
 
-**Seen live** means the finished screen was looked at on the real page.
+**Seen live** means the screen was looked at on the real page. A later round on the same day polished every screen, redesigned the checkboxes and changed how pages appear. That round was checked on fictional pages and on saved copies of the real ones, not in the signed-in tab.
 
 | Surface                        | Signed-in review | Not seen yet                                                                                                               |
 | ------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -46,7 +46,9 @@ The [game UI brief](game-ui-brief.md) records the research and the choices. The 
 | Inspection and comparison                         | [Comparison](images/eclipse-compare.png) · [List](images/items-list.png) · [Empty](images/items-empty.png) · [Partial update](images/items-updated.png)                                        |
 | Personal tools                                    | [Log](images/log.png) · [Settings](images/settings.png)                                                                                                                                        |
 
-**Room for equipment.** At 1366 × 768 all four places and 14 of the 15 fictional items are fully in view, against 12 items in three places with the previous design. At 1920 × 1080 all 15 are. The first item starts at 194px. On a phone it starts at 247px, where it used to start at 399px, because the game's own tools fold behind one key. Before the redesign the header alone moved its controls when something was checked. Now nothing in the deck moves for a check, a search or a warning. In a window of 683 × 384, a laptop at 200% zoom, the same key brings it from 271 to 183px.
+**Room for equipment.** At 1366 × 768 all four places and 14 of the 15 fictional items are fully in view, against 12 items in three places with the previous design. At 1920 × 1080 all 15 are. The first item starts at 210px, on a phone as well, where it used to start at 399px, because the game's own tools fold behind one key. Before the redesign the header alone moved its controls when something was checked. Now nothing in the deck moves for a check, a search or a warning. In a window of 683 × 384, a laptop at 200% zoom, the same key brings it from 271 to 158px.
+
+**The old page is never seen.** The content script used to start after the game's page was painted. A film of the tab, on fictional pages from a local server with an answer after 250 ms, showed the game's own page for about 190 ms on every change and for 107 ms on the way back. It also lost the scroll position on the way back. Now no frame shows it: the previous page stays, the pressed station lights up within one frame, and the finished screen fades in. Going back shows the complete page at the old position in its first frame. A test looks at every painted frame. Others cover a page without a screen, Meridian switched off, the first page after a start of the browser, a stopped page change and the way back. Slow servers and slow pages were filmed but have no test.
 
 **The first picture is the final one.** The typeface comes out of the bundle as bytes and is ready before the first card is measured. Before that, the cards took their places in three steps within 180 ms of every page load. A script that logs the position of every card on each frame now sees one step.
 
@@ -58,17 +60,23 @@ The [game UI brief](game-ui-brief.md) records the research and the choices. The 
 
 **Motion.** A pinned item closes its brackets in 260ms. A check raises the dock in 220ms and sends one band of light through its card. Nothing moves at rest. Reduced motion shows the final state at once, and a test confirms that the light stays off in that mode. See the [design rules](../DESIGN.md).
 
+**Quick keys.** Browser tests hold Alt and press a number in all three themes. Exactly one page opens, nothing on the rail moves, and nothing happens while a text field has the focus or the rail is hidden. Whether Windows still opens the browser's own menu after a long press of Alt has not been tried by hand.
+
+**Pages without a screen.** The margins, tables and tabs were compared before and after on private saved copies of twelve real pages, and are tested on one invented page. The new layout has not been seen on the live site yet. The same is true for the edge keys of Ground Travel, the empty lists, the weapon columns of the Cockpit and the new figure on Equipment.
+
+**The Equipment figure.** Tests check that each empty place has its picture, that worn gear is put on the figure and a free place shows its piece under the pointer and the keyboard, that the figure becomes a woman after a visit to the page of a female character and stays one, that the arrow keys reach the places by their position, and that no name is cut at four widths. It was looked at in all three themes at 1366 × 768, 1920 × 1080 and 390 × 844, at 200% zoom, and on a saved copy of the real page. Its 44 pictures add 230 kB to the content script, which took Node 1.3 ms longer to compile.
+
 **Order.** Tests compare the order of the rail, the activity menu, Navigate and the game's own menu, and the order of facts in a list row, a comparison and a reading. Others read the toolbars of Ships, Equipment and Market from left to right.
 
 **Contrast.** Every pair of text and ground in the theme tokens measures at least 4.5:1, with the light of a pressed or hovered key included. The lowest are 4.51 in Nightwatch, 4.57 in Daywatch and 4.52 in Eclipse, each the accent on a lit key under the pointer. Ordinary facts and labels measure 4.8:1 or more.
 
 **Large inventories.** An independent code review expanded the fictional table to 250 rows. Memory stayed flat over 24 reconnections and 450 changes to rows, and the submitted form data was identical with the dock and the comparison open.
 
-**Stored locally.** The extension keeps its switches, the theme and the choice between By location and List in its own storage, beside the notes of the Log. Nothing about an item, a place or a search is stored.
+**Stored locally.** The extension keeps its switches, the theme, the choice between By location and List, and whether the figure on Equipment is a man or a woman in its own storage, beside the notes of the Log. A copy of these settings, without the notes, is in session storage, so that a page can read them before its first paint. The game can read neither. Nothing about an item, a place or a search is stored.
 
 ## Reproduce the checks
 
-The local Windows review on 28 December 2026 used Node 24.22.3 and pnpm 12.21.0. All 593 unit and component tests and 454 Chromium tests passed. Each of the four negative tooling probes produced its expected diagnostic. The ZIP check compared the archive with the working build byte for byte.
+The local Windows review on 28 December 2026 used Node 24.22.3 and pnpm 12.21.0. All 627 unit and component tests and 493 Chromium tests passed. Each of the four negative tooling probes produced its expected diagnostic. The ZIP check compared the archive with the working build byte for byte.
 
 [Meridian CI](https://github.com/AlexanderOpran/swc-meridian/actions/workflows/ci.yml) runs the same checks on Ubuntu for pushes and pull requests to `main`. The Log tests require the tab to close on Space and its browser context to stay open. Chromium can acknowledge the key release after the tab has already closed. Both closing a saved note and confirming a discarded draft handle that ordering without retrying the test.
 
@@ -87,7 +95,7 @@ pnpm run zip
 - `check` runs formatting verification, Vue and TypeScript checking, three lint passes, the unit and component suites and a production build. `test:tooling` creates and removes two temporary files under `src`. It checks the exact diagnostics for a floating promise, an unknown Vue template property, a missing list key and an invalid CSS property.
 - The Chromium suite uses temporary profiles. A release test loads the unmodified production build, checks it leaves the fixture page alone and verifies Daywatch and Log persistence. A separate loopback manifest enables the page interaction tests. The clock, locale, font and sample names stay fixed. A test opens the private Log from an inspection, saves and reloads a note, then returns to the same selection, scroll and keyboard position. Other tests restore native form values, withdraw ambiguous links and reject malformed stored data.
 - Axe checks include minimum target size and assertions that the scanner reached each intended extension surface. Tests also use real browser zoom, confirm columns line up and check for clipped elements. Browser images land in `test-results/`. Review them deliberately before replacing any tracked reference. An automated scan cannot certify every screen reader, physical touch device or native SWC screen.
-- `zip` verifies the archive against the unpacked file tree byte for byte. It checks the manifest, exact host match and permissions, rejects development files and scans for fixture strings. The release has a single content script matching `https://www.swcombine.com/*` and asks only for `storage`. Every study, its adapter and its keyboard handlers are excluded at build time. The release inspection checks for their absence, the bundled typeface and the three local scenes. It rejects embedded raster art in the content script.
+- `zip` verifies the archive against the unpacked file tree byte for byte. It checks the manifest, exact host match and permissions, rejects development files and scans for fixture strings. The release has a single content script matching `https://www.swcombine.com/*` and asks only for `storage`. Every study, its adapter and its keyboard handlers are excluded at build time. The release inspection checks for their absence, the bundled typeface and the three local scenes. The only raster pictures in the content script are the layers of the figure on Equipment. The inspection knows their checksum and rejects any other.
 
 ## What still needs direct evidence
 

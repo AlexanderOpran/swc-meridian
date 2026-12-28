@@ -4,7 +4,7 @@ import { Changes, type Surface } from './dom'
 import { opensAsSheet } from './floating'
 
 export interface Notice {
-  /** The game's own words about the selection, including rows this page does not show. */
+  /** The game's own message about the selection. It can include rows that aren't on this page. */
   text: string
   review: (() => void) | null
 }
@@ -16,9 +16,9 @@ export interface Edge {
 }
 
 /**
- * Keep the native action pane in reach while something is checked. The pane,
- * its fields and its position in the form are the game's. Only a tray with the
- * checked gear goes in front, and only CSS holds the pane at the lower edge.
+ * Keep the game's action pane at the lower edge of the window while something is checked. The pane
+ * keeps its fields and its position in the form. Meridian adds a tray with the checked items before
+ * it.
  */
 export function createDock(
   form: HTMLFormElement,
@@ -31,11 +31,11 @@ export function createDock(
   const root = form.ownerDocument.documentElement
   const notices = selectionNotices(form)
   const notice = shallowRef<Notice>({ text: '', review: null })
-  /** On a small screen only the tray stays in view. */
+  /** True when the pane is too tall, so only the tray stays in view. */
   const tucked = shallowRef(false)
-  /** The player has the game's own controls out, above the tray. */
+  /** True while the player has the game's controls open above the tray. */
   const unfolded = shallowRef(false)
-  /** Where a sheet above the dock may open, in window pixels. */
+  /** Free area for a sheet above the dock, in window pixels. */
   const edge = shallowRef<Edge>({ left: 0, right: 0, bottom: 0 })
   let raised: Changes | undefined
   let size = new Changes()
@@ -46,10 +46,10 @@ export function createDock(
   const host = changes.own(tray.host)
   changes.mark(host, 'item-scope')
   host.hidden = true
-  // These controls are ours. A click must not reach a handler the game keeps on its form.
+  // Our controls must not trigger click handlers that the game keeps on its form.
   host.addEventListener('click', (event) => event.stopPropagation(), { signal })
   pane?.prepend(host)
-  // The game's list of actions has no name of its own. Its first line says what it is.
+  // The game's action list has no label. Use the text of its empty option.
   for (const list of pane?.querySelectorAll<HTMLSelectElement>(
     '.inventory_action_selector select',
   ) ?? []) {
@@ -75,7 +75,7 @@ export function createDock(
     notice.value = { text, review: target ? () => target.focus() : null }
   }
 
-  /** Let the tray stay and the rest of a tall pane rest below the edge. Read sizes, never styles. */
+  /** Fold the part of a tall pane that is below the tray. Sizes are read only. */
   function measure() {
     if (!raised || !pane) {
       size.close()
@@ -85,11 +85,11 @@ export function createDock(
     }
     const { top, height } = pane.getBoundingClientRect()
     const strip = host.getBoundingClientRect().bottom - top
-    // One row of controls always stays. More than that may take a quarter of a larger window. A
-    // phone keeps them behind their key, because a chosen action adds its own fields to them.
+    // 88px fits one row of controls. A larger window may give the pane up to 24% of its height. On
+    // a phone the limit stays, because a chosen action adds fields.
     const tall = height > (opensAsSheet() ? 88 : Math.max(88, innerHeight * 0.24))
     const { activeElement } = form.ownerDocument
-    // Fields that arrive with a choice never fold away under the hand that made it.
+    // Don't fold the pane while a control in it has the focus.
     if (tall && !tucked.value && pane.contains(activeElement) && !host.contains(activeElement))
       unfolded.value = true
     tucked.value = tall
@@ -107,7 +107,7 @@ export function createDock(
     if (covering && strip > 0) uncover(pane)
   }
 
-  /** At the end of the page the dock rests above the footer, and an open sheet goes with it. */
+  /** At the end of the page the dock moves up with the footer. An open sheet follows it. */
   function follow() {
     if (!raised || !pane) return
     const { top, left, right } = pane.getBoundingClientRect()
@@ -117,7 +117,7 @@ export function createDock(
       edge.value = next
   }
 
-  // Only move the page if the dock would cover the control that raised it.
+  // Scroll only when the dock would cover the row that has the focus.
   function uncover(edge: HTMLElement) {
     covering = false
     const row = form.ownerDocument.activeElement?.closest('tr')
@@ -138,11 +138,11 @@ export function createDock(
       raised.mark(pane, 'docked')
     }
     covering = show
-    // The pane reports its new size once, after the tray has drawn its gear.
+    // With a ResizeObserver, `measure` runs once the tray has drawn its items.
     if (!sizes) measure()
   }
 
-  /** The controls come out above the tray, so the key that called them stays where it was pressed. */
+  /** Show or fold the game's controls. They open above the tray, so its keys don't move. */
   function unfold(open: boolean) {
     if (unfolded.value === open) return
     unfolded.value = open
@@ -159,7 +159,7 @@ export function createDock(
     },
     { signal },
   )
-  // The keyboard reaches a folded control before the eye does. It comes out for it.
+  // The keyboard can reach a folded control. Open the pane for it.
   pane?.addEventListener(
     'focusin',
     ({ target }) => {
@@ -167,7 +167,8 @@ export function createDock(
     },
     { signal },
   )
-  // A press on the list puts them away. A sheet that stands on the dock must not move under a hand.
+  // A press on the list folds the controls. A press on our own panels doesn't, because an open
+  // sheet would move.
   form.ownerDocument.addEventListener(
     'pointerdown',
     ({ target }) => {
@@ -178,14 +179,15 @@ export function createDock(
     { signal, capture: true },
   )
 
-  /** Another window can give the pane a single row again. Decide from its natural size. */
+  /** Measure again without our own marks, because they change the height of the pane. */
   function refit() {
     size.close()
     size = new Changes()
     measure()
   }
 
-  // A receipt floats above the dock for as long as it takes to read, or to rest a pointer on it.
+  // The game's answer to an action floats above the dock for seven seconds. It stays while the
+  // pointer is on it.
   const refusal = '.warning, .error, [role="alert"]'
   const receipts = new Map<Element, Animation>()
   let spent = new Changes()
@@ -194,7 +196,7 @@ export function createDock(
     spent.close()
     spent = new Changes()
     if (!receipt.textContent?.trim() || !receipt.animate) return
-    // A refusal stays until the next answer.
+    // An error stays until the next answer.
     if (receipt.matches(refusal) || receipt.querySelector(refusal)) return
     const stay = receipt.animate({}, { duration: 7000 })
     receipts.set(receipt, stay)
@@ -211,7 +213,7 @@ export function createDock(
   const observer = new MutationObserver(() => {
     read()
     render()
-    // A native bulk action can set checked properties without firing change events.
+    // The game's bulk actions can set `checked` without a change event.
     onNoticeChange()
   })
   for (const { element } of notices) {
@@ -249,12 +251,12 @@ export function createDock(
     unfolded,
     edge,
     tray: tray.container,
-    /** A sheet on the dock hides more of the list. Keep focus and jumps clear of it. */
+    /** Height of a sheet above the dock. Focus and jumps keep clear of it. */
     cover(height: number) {
       sheet = height
       measure()
     },
-    /** The number of checks on this page, including rows a filter hides. */
+    /** Number of checks on this page, including rows hidden by a filter. */
     show(count: number) {
       checked = count
       render()

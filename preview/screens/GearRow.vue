@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { cubic, ids, kilograms, places, room, type Thing } from './equipment-data'
 
-// One card of the gear list, with the fold behind its Info key.
+// One card of the page's gear list, with the part that its Info link opens.
 const props = defineProps<{ thing: Thing; held: boolean }>()
 
 const place = computed(() => places.find(({ code }) => code === props.thing.at)?.name ?? '')

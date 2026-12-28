@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Way } from './model'
 
-/** Words of the page. They keep the page's own link, and the window that it opens. */
+/** Text from the page, with the page's own link and target when it has one. */
 defineProps<{ way: Way | null }>()
 </script>
 

@@ -1,9 +1,7 @@
-/* The list: a dense manifest. Shared parts live in stowage.css.
- * One line per item in the game's order: what is it, is it all right, where is it.
- * The ground behind the rows and the face behind each row only reserve their place here.
- * Every theme gives them its own material. */
+/* The list, one row per item in the game's order. Shared parts are in stowage.css. The two ::before
+ * elements are backgrounds that each theme styles. */
 [data-meridian-items] [data-meridian-item-list]:not([data-meridian-bays]) {
-  /* The share of the first column that a name takes. Its type has the rest. */
+  /* Width of the name in its column. The type gets the rest. */
   --m-named: 100%;
   --m-line: 42px 40px minmax(0, 5fr) minmax(0, 4fr) minmax(0, 5fr) 66px 30px 34px;
   --m-edit-from: 98px;
@@ -11,7 +9,7 @@
   position: relative;
   padding: 0 var(--m-tools-pad) 24px;
 
-  /* It reaches a little past the rows on every side. */
+  /* The background extends 6px past the rows. */
   &::before {
     content: '';
     position: absolute;
@@ -43,7 +41,7 @@
     background: var(--m-ink);
   }
 
-  /* The game heads every column but the first fact. Its own words follow, over their columns. */
+  /* The game has no heading for the name column, so add one. */
   & tr.header::before {
     content: 'Name' / '';
     grid-area: 1 / name;
@@ -123,10 +121,6 @@
     flex: 0 0 100%;
   }
 
-  & [data-meridian-part='note'] {
-    margin-inline-end: 14px;
-  }
-
   & [data-meridian-item] > td:nth-child(4) {
     grid-area: room;
     padding-block: 4px;
@@ -143,22 +137,9 @@
     padding-block: 4px;
   }
 
-  /* The slot starts at the same edge in every row, and so does the measure of its state. */
-  & [data-meridian-face='state'] {
-    column-gap: 12px;
-  }
-
-  /* No heading speaks for a row here, so the whole way there is on its line. */
+  /* Rows have no heading above them, so each one shows its whole location. */
   & [data-meridian-part='stop'] + [data-meridian-part='stop']::before {
     content: ' · ' / '';
-  }
-
-  & [data-meridian-part='fact'] {
-    flex: 0 0 108px;
-  }
-
-  & [data-meridian-part='meter'] {
-    flex: 0 1 112px;
   }
 
   & [data-meridian-item] > td:nth-child(6) {
@@ -170,7 +151,7 @@
     grid-area: edit;
   }
 
-  /* Editing has a key on each row, so nothing stands under these two. */
+  /* Every row has its own edit key, so these two headings have nothing to label. */
   & tr.header > td:is(:nth-child(3), :last-child),
   & tr.header > td > span[data-meridian-owned] {
     position: absolute;
@@ -195,14 +176,14 @@
     grid-area: 1 / state;
   }
 
-  /* A finger needs taller rows than a pointer does. */
+  /* Taller rows for touch. */
   @media (pointer: coarse) {
     & [data-meridian-item] {
       grid-template-rows: minmax(52px, auto);
     }
 
     & [data-meridian-item] > td:nth-child(1) {
-      margin-inline: -1px;
+      margin-inline: -3px;
     }
 
     & [data-meridian-item] > td:nth-child(2) > button[data-meridian-owned] {
@@ -216,14 +197,50 @@
   }
 }
 
-/* With room to spare every fact sits in one straight column. */
+/* In a wide list every fact has its own column. */
 @container (width >= 1010px) {
   [data-meridian-items] [data-meridian-item-list]:not([data-meridian-bays]) {
     --m-named: 58%;
-    --m-line: 42px 40px minmax(0, 40fr) minmax(0, 25fr) minmax(0, 38fr) 66px 30px 34px;
+    --m-line: 42px 40px minmax(0, 40fr) minmax(216px, 25fr) minmax(0, 38fr) 66px 30px 34px;
 
-    & [data-meridian-item] > td:nth-child(3) > [data-meridian-face='type'] {
-      flex-basis: calc(100% - var(--m-named));
+    /* The type is centered beside the name and its notes. The outer rows are equal, so the shorter
+     * side is centered too. */
+    &
+      [data-meridian-item]:where(
+        :not([data-meridian-editing], :has(> td:nth-child(3) :is(input, textarea, select)))
+      )
+      > td:nth-child(3) {
+      display: grid;
+      grid-template: 1fr auto auto 1fr / var(--m-named) minmax(0, 1fr);
+      align-items: center;
+
+      & > strong {
+        grid-area: 2 / 1;
+      }
+
+      & > [data-meridian-face='notes'] {
+        grid-area: 3 / 1;
+      }
+
+      & > [data-meridian-face='type'] {
+        grid-area: 1 / 2 / -1 / 3;
+      }
+    }
+
+    /* State on the left and slot on the right, each with its own straight edge. */
+    & [data-meridian-item] > td:nth-child(5) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 100px;
+      column-gap: 8px;
+      align-items: center;
+
+      & > [data-meridian-face='state'] {
+        grid-area: 1 / 1;
+      }
+
+      & > [data-meridian-face='facts'] {
+        grid-area: 1 / 2;
+      }
     }
 
     & tr.header > td:nth-child(2) {
@@ -231,7 +248,7 @@
     }
 
     & [data-meridian-face='where'] {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+      grid-template-columns: minmax(114px, 4fr) minmax(0, 6.5fr);
     }
   }
 }
@@ -258,7 +275,7 @@
       display: inline;
     }
 
-    /* The plan's slot on one continuous sheet, with the marks beside it. */
+    /* On a phone a row is laid out like a card, with the checkbox on the left. */
     & [data-meridian-item] {
       grid-template:
         'check art name name name' auto
@@ -271,8 +288,9 @@
       reading-flow: grid-rows;
     }
 
+    /* The control for touch is 48px wide, so its cell also takes the gap beside it. */
     & [data-meridian-item] > td:nth-child(1) {
-      margin-top: -6px;
+      margin: -6px -6px 0 0;
     }
 
     & [data-meridian-item] > td:nth-child(2) {

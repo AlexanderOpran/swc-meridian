@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import UiIcon from '../../ui/UiIcon.vue'
 import FieldView from '../ground/FieldView.vue'
 import ArtCanvas from '../screens/ArtCanvas.vue'
 import ChartMap from './ChartMap.vue'
@@ -8,13 +9,22 @@ import MeterRow from './MeterRow.vue'
 import ShipCard from './ShipCard.vue'
 import WayLink from './WayLink.vue'
 import WeaponList from './WeaponList.vue'
-import { armsOf, cargoOf, conditionOf, hereOn, isGuard, loadsOf, type CockpitModel } from './model'
+import {
+  armsOf,
+  cargoOf,
+  conditionOf,
+  hereOn,
+  isGuard,
+  loadsOf,
+  type CockpitModel,
+  type Line,
+} from './model'
 
 const props = defineProps<{ model: CockpitModel }>()
 const view = computed(() => (props.model.sight?.kind === 'window' ? props.model.sight.layers : []))
 const chart = computed(() => (props.model.sight?.kind === 'map' ? props.model.sight.chart : null))
 const ground = computed(() => (props.model.sight?.kind === 'ground' ? props.model.sight.map : null))
-/** Without a way the place itself is the news. */
+// Without a course the place where the ship is becomes the headline.
 const headline = computed(
   () =>
     props.model.voyage?.text ||
@@ -27,6 +37,11 @@ const lines = computed(() => props.model.notes.filter((note) => note !== headlin
 const condition = computed(() => conditionOf(props.model.cards))
 const guards = computed(() => condition.value?.rows.filter(isGuard) ?? [])
 const motion = computed(() => condition.value?.rows.filter((row) => !isGuard(row)) ?? [])
+/** The page shows two kinds of picture without a figure: what the ship can do, and links to news. */
+const traits = computed(() => condition.value?.marks.filter(({ way }) => !way) ?? [])
+const news = computed(() => condition.value?.marks.filter(({ way }) => way) ?? [])
+/** False for a title such as “No New Event”. */
+const affirms = ({ value }: Line) => !/^no\b/iu.test(value)
 const cargo = computed(() => {
   const card = cargoOf(props.model.cards)
   return card && { title: card.title, ...loadsOf(card) }
@@ -49,11 +64,7 @@ const others = computed(() =>
         <p v-if="model.voyage?.time" class="time">{{ model.voyage.time }}</p>
         <p v-for="line in lines" :key="line" class="word">{{ line }}</p>
       </div>
-      <CourseLine
-        :spots="model.spots"
-        :bound="model.voyage?.text ?? ''"
-        :destination="model.voyage?.destination ?? ''"
-      />
+      <CourseLine :spots="model.spots" :destination="model.voyage?.destination ?? ''" />
       <div v-if="view.length" class="window" role="img" aria-label="View out of the window">
         <ArtCanvas v-for="(layer, index) in view" :key="index" :paint="layer" />
       </div>
@@ -72,8 +83,18 @@ const others = computed(() =>
     </section>
     <div class="desk">
       <section v-if="condition" class="condition" aria-labelledby="condition">
-        <h2 id="condition">{{ condition.title }}</h2>
-        <div class="guards">
+        <header>
+          <h2 id="condition">{{ condition.title }}</h2>
+          <WayLink
+            v-for="item in news"
+            :key="item.value"
+            class="news"
+            :class="{ fresh: affirms(item) }"
+            :way="item.way"
+            ><UiIcon name="clock" :size="15" />{{ item.value }}</WayLink
+          >
+        </header>
+        <div class="gauges guards">
           <template v-for="row in guards" :key="row.label">
             <MeterRow
               v-for="(meter, index) in row.meters"
@@ -84,7 +105,7 @@ const others = computed(() =>
             />
           </template>
         </div>
-        <div class="motion">
+        <div class="gauges motion">
           <template v-for="row in motion" :key="row.label">
             <MeterRow
               v-for="(meter, index) in row.meters"
@@ -93,15 +114,15 @@ const others = computed(() =>
               :label="row.label"
               :meter="meter"
             />
-            <div v-if="row.text" class="gauge plain">
+            <div v-if="row.text" class="gauge">
               <span class="gauge-name">{{ row.label }}</span
               ><span class="gauge-value"><b class="gauge-now">{{ row.text }}</b></span>
             </div>
           </template>
         </div>
-        <ul v-if="condition.marks.length" class="marks">
-          <li v-for="mark in condition.marks" :key="mark.value">
-            <WayLink :way="mark.way">{{ mark.value }}</WayLink>
+        <ul v-if="traits.length" class="traits">
+          <li v-for="trait in traits" :key="trait.value" :class="{ lacking: !affirms(trait) }">
+            <UiIcon :name="affirms(trait) ? 'check' : 'close'" :size="15" />{{ trait.value }}
           </li>
         </ul>
       </section>
@@ -114,7 +135,7 @@ const others = computed(() =>
           :meter="load.meter"
           :left="load.left"
         />
-        <dl v-if="cargo.rest.length" class="facts">
+        <dl v-if="cargo.rest.length" class="facts sizes">
           <div v-for="row in cargo.rest" :key="row.label">
             <dt>{{ row.label }}</dt>
             <dd>{{ row.text }}</dd>

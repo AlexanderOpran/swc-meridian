@@ -6,8 +6,8 @@ import { build } from 'wxt'
 import { installReviewLoader } from './review-browser.ts'
 import { refreshReview } from './refresh.ts'
 
-// Standard WXT development reloads matching tabs. The review build can
-// request an in-place UI refresh only through the already approved session.
+// WXT's development mode reloads matching tabs. This build updates the interface in place, and only
+// through the approved session.
 const fixture = process.argv.includes('--fixture')
 const refresh = process.argv.includes('--refresh')
 const once = process.argv.includes('--once')

@@ -1,0 +1,61 @@
+/* The figures of a weapon, in columns that all weapons share. Weapons Overview and the Cockpit use
+ * them. --compare is the lit part of the thin bar below a figure, --unlit the rest. */
+:host {
+  --compare: #5c7c8c;
+  --unlit: #1b303e;
+}
+
+:host([data-meridian-theme='daywatch']) {
+  --compare: #7fa39e;
+  --unlit: #e3ebe9;
+}
+
+:host([data-meridian-theme='eclipse']) {
+  --compare: #71738a;
+  --unlit: #26272d;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(var(--instruments), minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.readout {
+  display: grid;
+  gap: 5px;
+}
+
+.readout dt {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.readout dd {
+  font-size: 18px;
+  font-weight: 620;
+  line-height: 22px;
+}
+
+.unread dd {
+  color: var(--m-dim);
+}
+
+.readout-bar {
+  height: 4px;
+  border-radius: var(--bar-round, 2px);
+  background: linear-gradient(
+    90deg,
+    var(--unlit) calc(var(--from) * 100%),
+    var(--compare) 0 calc(var(--to) * 100%),
+    var(--unlit) 0
+  );
+}
+
+/* An empty bar would read as zero. */
+.unread .readout-bar {
+  visibility: hidden;
+}

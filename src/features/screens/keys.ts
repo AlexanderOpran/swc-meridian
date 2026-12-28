@@ -1,9 +1,8 @@
 import { getCurrentInstance, onBeforeUnmount, onMounted } from 'vue'
 
 /**
- * Keys for a whole screen. They work from anywhere in it, and when nothing has the focus, because
- * the control that had it may be gone. A form of the game that a screen has taken in belongs to it.
- * A key in a menu or a field elsewhere on the page is not ours.
+ * Shortcuts of a screen. They work inside it, in a form of the game that it has taken in, and while
+ * nothing has the focus. Keys pressed elsewhere on the page are left alone.
  */
 export function useScreenKeys(handle: (event: KeyboardEvent) => void): void {
   const screen = getCurrentInstance()

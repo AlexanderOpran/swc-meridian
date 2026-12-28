@@ -10,7 +10,7 @@ const letter = (page: Page, name: string) =>
   page.getByRole('article', { name: `Message from ${name}`, exact: true })
 const original = (page: Page) => page.locator('.messages-panel, #events_panel')
 const bubbles = (page: Page) => page.locator('.messagebubble')
-/** How often the page itself was asked for something. */
+/** How many requests the original page would have sent. */
 const asked = (page: Page) =>
   page.locator('.horizontal-menu[data-asked]').getAttribute('data-asked')
 const sideways = (page: Page) =>
@@ -49,7 +49,6 @@ test('a decorated letter shows its words, and its original is one press away', a
   await expect(poster.getByRole('heading', { name: 'WHAT WE OFFER' })).toBeVisible()
   await expect(poster).toContainText('2 pictures')
   await expect(poster.locator('.letter-text').locator('img, table, [style]')).toHaveCount(0)
-  // A link of another player names the site that it leads to.
   const away = poster.getByRole('link', { name: 'SIGN ON NOW' })
   await expect(away).toHaveAttribute('href', 'https://trust.example.org/join')
   await expect(away.locator('xpath=following-sibling::small[1]')).toHaveText('trust.example.org')
@@ -60,7 +59,6 @@ test('a decorated letter shows its words, and its original is one press away', a
   await toggle.click()
   await expect(original(page)).toBeHidden()
   await expect(poster).toBeVisible()
-  // A letter of pictures alone says so.
   await row(page, /^Pell Outfitters.*No words, see the original$/).click()
   await expect(letter(page, 'Pell Outfitters')).toContainText('no words, only pictures')
 })
@@ -80,7 +78,7 @@ test('Reply and View History stay the links of the page', async ({ page }) => {
   await row(page, /^Ada Renn\W+11:22/).click()
   await ada.getByRole('link', { name: 'Reply' }).click()
   await expect(page).toHaveURL(/mode=dialog&tHand=Ada/)
-  // The page for writing was never seen, so it stays as the game shows it.
+  // Meridian has no screen for writing, so the page of the game stays.
   await expect(page.locator('.messages-panel textarea')).toBeVisible()
 })
 
@@ -173,11 +171,14 @@ test('Events tells what is new and never changes the words of the game', async (
     )
   const words = await page.locator('.eventmsg .eventtext').first().textContent()
   expect(said).toBe(words?.trim())
-  // The part that only points at the news is spoken and in the title, not shown.
+  // Only a screen reader gets the words around the amount. The title has the whole sentence.
   const phrase = lines.locator('.event-phrase').first()
   await expect(phrase).toHaveAttribute('title', words?.trim() ?? '')
-  await expect(phrase.locator('.spoken')).toHaveText('with the following message:')
-  expect((await phrase.locator('.spoken').boundingBox())?.width).toBeLessThanOrEqual(1)
+  await expect(phrase.locator('.spoken')).toHaveText(['You gained', 'with the following message:'])
+  const widths = await phrase
+    .locator('.spoken')
+    .evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect().width))
+  expect(widths).toEqual([1, 1])
   await page.goto(`${events}&case=read`)
   await expect(page.getByText('Nothing new since Day 32, 12:40')).toBeVisible()
   await page.goto(`${events}&case=empty`)
@@ -191,7 +192,7 @@ test('the period, the filter and the range each ask the game once', async ({ pag
   await day.click()
   await expect(day).toHaveAttribute('aria-pressed', 'true')
   expect(await asked(page)).toBe('1')
-  // The chosen one is already there.
+  // Pressing the chosen period again asks for nothing.
   await day.click()
   expect(await asked(page)).toBe('1')
   await page

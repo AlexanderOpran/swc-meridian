@@ -1,4 +1,4 @@
-/** “A, B and C”. */
+/** Joins names to “A, B and C”. */
 export function listed(names: readonly string[]): string {
   return names.length < 2
     ? (names[0] ?? '')

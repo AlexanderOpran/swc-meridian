@@ -5,7 +5,7 @@ import ArtCanvas from '../screens/ArtCanvas.vue'
 import LoadMeter from '../screens/LoadMeter.vue'
 import type { Gear } from './model'
 
-// What the game folds under Info. It is on the page already, so nothing is asked for.
+// The facts that the game folds under Info. They are in the page already, so nothing is requested.
 const props = defineProps<{ gear: Gear | null; opener: HTMLElement | null }>()
 const emit = defineEmits<{ close: [] }>()
 const panel = useTemplateRef<HTMLElement>('panel')

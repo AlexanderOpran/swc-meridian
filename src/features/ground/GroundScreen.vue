@@ -5,7 +5,7 @@ import SightLists from '../location/SightLists.vue'
 import ContactList from './ContactList.vue'
 import FightCard from './FightCard.vue'
 import FieldView from './FieldView.vue'
-import type { GroundModel, Spot } from './model'
+import { same, type GroundModel, type Spot } from './model'
 import TripCard from './TripCard.vue'
 import WalkForm from './WalkForm.vue'
 
@@ -13,7 +13,7 @@ const props = defineProps<{ model: GroundModel }>()
 const lit = ref<Spot | null>(null)
 const lists = useTemplateRef<HTMLElement>('lists')
 
-// The original fields get every change at once, so what is read here is what Go sends.
+// Changes go straight into the page's own fields. This copy makes them reactive.
 const held = ref({ x: '', y: '' })
 watch(
   () => props.model.walk,
@@ -22,9 +22,9 @@ watch(
   },
   { immediate: true },
 )
-const goal = computed<Spot | null>(() => {
+/** The square in the page's form, or the end of the walk under way. */
+const target = computed<Spot | null>(() => {
   const { walk, trip } = props.model
-  // A walk under way has its goal already. The scanner draws only the way there.
   if (!walk) return trip?.to ?? props.model.map.path.at(-1) ?? null
   if (!held.value.x.trim() || !held.value.y.trim()) return null
   const spot = { x: Number(held.value.x), y: Number(held.value.y) }
@@ -34,13 +34,19 @@ const goal = computed<Spot | null>(() => {
   )
   return fits ? spot : null
 })
-/** The page starts with 0, 0. The line below the map speaks of a goal once the player set one. */
-const chosen = ref(false)
+/** The page's form starts at 0, 0. Until the player picks a square, that is not shown as a goal. */
+const picked = ref(false)
+const chosen = computed(() => {
+  const { walk } = props.model
+  const start = walk && { x: walk.x.min, y: walk.y.min }
+  return picked.value || !same(target.value, start)
+})
+const goal = computed(() => (chosen.value ? target.value : null))
 function set(axis: 'x' | 'y', value: string) {
   const field = props.model.walk?.[axis]
   if (!field) return
   field.set(value)
-  chosen.value = true
+  picked.value = true
   held.value = { ...held.value, [axis]: field.value }
 }
 function press(spot: Spot) {
@@ -69,10 +75,10 @@ function press(spot: Spot) {
         :map="model.map"
         :goal="goal"
         :walks="!!model.walk"
-        :chosen="chosen"
+        chosen
         :hint="
           model.walk
-            ? 'Press a square to walk there next.'
+            ? 'Press a square to choose where you walk.'
             : 'Point at a square or press it to read it.'
         "
         @press="press"
@@ -100,9 +106,11 @@ function press(spot: Spot) {
         v-if="model.walk"
         :walk="model.walk"
         :held="held"
-        :goal="goal"
+        :target="target"
+        :chosen="chosen"
         :here="model.map.here"
         @set="set"
+        @pick="press"
       />
       <TripCard v-if="model.trip" :trip="model.trip" :here="model.map.here" />
       <ContactList

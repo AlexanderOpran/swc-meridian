@@ -1,4 +1,4 @@
-/* Preserve actual links and station controls in their native parents. */
+/* Restyles the game's own frame. Its links and controls stay where the game put them. */
 [data-meridian-shell] meridian-bridge[data-meridian-owned],
 [data-meridian-shell] > .swc-content-left > meridian-deck {
   display: block;
@@ -6,7 +6,7 @@
   scroll-margin-top: 8px;
 }
 
-/* This marker is only installed after Vue has successfully mounted the switcher. */
+/* The marker is set after the bar has mounted, so a failure never leaves the page without either. */
 [data-meridian-shell] > .swc_header > [data-meridian-scenery] {
   display: none;
 }
@@ -126,7 +126,7 @@
   font-family: var(--m-font);
 }
 
-/* Retain native toggle targets as well as situational links and game status variants. */
+/* The heading can be the game's own switch, so it is restyled and never replaced. */
 [data-meridian-shell] .rightmenuheader > .header:has(> .menuheaderoffset) {
   background-color: var(--m-hull);
   background-image: none;
@@ -160,10 +160,12 @@
   font: 500 14px/1.35 var(--m-font);
   min-height: 36px;
   height: auto;
-  width: 100%;
+  width: calc(100% - 16px);
+  margin-inline: 8px;
   white-space: normal;
   overflow-wrap: anywhere;
-  padding: 7px 10px;
+  padding: 7px;
+  border-radius: var(--m-key-round);
   color: var(--m-hull-copy);
   text-decoration: none;
 }
@@ -220,11 +222,12 @@
 }
 
 [data-meridian-shell] [data-meridian-stations] > ul.menu > li > a:only-child[data-meridian-route] {
+  width: 100%;
+  margin-inline: 0;
   font-size: 13px;
   text-align: center;
   justify-content: center;
   padding: 6px 2px;
-  border-radius: var(--m-key-round);
   gap: 6px;
   line-height: 1.16;
 }
@@ -236,7 +239,6 @@
   > a:only-child[data-meridian-route] {
   flex-direction: column;
   justify-content: flex-start;
-  width: 100%;
   white-space: normal;
   text-wrap: balance;
 }
@@ -269,11 +271,12 @@
   align-items: center;
   position: relative;
   box-sizing: border-box;
+  width: auto;
   min-height: 36px;
   height: auto;
   margin: 1px 8px;
   padding: 1px 4px;
-  gap: 5px;
+  gap: 2px;
   background-color: var(--m-hull);
   border-color: var(--m-hull-line);
   border-width: 0;
@@ -329,8 +332,8 @@
   flex: 1;
 }
 
-/* The ordinary label and count have identical decorative backgrounds.
-   Extra markup, a class or inline style may signal a native variant. */
+/* The game paints the same picture behind the name and the count. Anything with a class, a style
+ * or more markup can mean something else and keeps its picture. */
 [data-meridian-shell]
   #inventorypersonal
   .inventory-data-area:has([data-meridian-route])
@@ -356,11 +359,6 @@
   width: 24px;
   height: 24px;
   pointer-events: none;
-}
-
-[data-meridian-shell] :where(#inventorypersonal) [data-meridian-insignia] {
-  width: 22px;
-  height: 22px;
 }
 
 [data-meridian-shell] [data-meridian-stations='2'] [data-meridian-insignia] {
@@ -416,7 +414,7 @@
   outline-offset: -2px;
 }
 
-/* Near to far, as on the rail and in Navigate. A link that Meridian does not know comes last. */
+/* The same order as on the rail and in Navigate. A link that Meridian doesn't know comes last. */
 [data-meridian-shell]
   .rightmenuheader:not([data-meridian-stations]):has(> ul.menu[data-meridian-order]),
 [data-meridian-shell] #inventorypersonal > div:has(> .inventory-item[data-meridian-order]) {
@@ -472,8 +470,8 @@
   }
 }
 
-/* Meridian lays out a lot of native markup. What the game hides stays hidden, whatever else a rule
- * above says about its layout. Two ids outweigh those rules, and an inline display still wins. */
+/* What the game hides stays hidden, even where a rule above sets a display. The two unused ids
+ * give this rule the weight for that. An inline display still wins. */
 html[data-meridian-ui]
   :is([data-meridian-items], .swc_header, .swc-content-rightmenu)
   :is(.hidden, [hidden]:not([hidden='until-found' i])):not(#meridian-shown#meridian-always) {

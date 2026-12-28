@@ -15,11 +15,11 @@ import SignGlyph from './SignGlyph.vue'
 
 const props = defineProps<{
   model: LocationModel
-  /** The rooms that lie on the way to the one under attention. */
+  /** The route to the lit room, both ends included. */
   way: readonly number[]
 }>()
 const emit = defineEmits<{ walk: [room: Room] }>()
-/** The room under attention, here or in one of the lists. */
+/** The room under the pointer or focus, here or in a list beside the plan. */
 const lit = defineModel<number | null>('lit', { required: true })
 
 const sheet = useTemplateRef<HTMLElement>('sheet')
@@ -27,7 +27,7 @@ const you = useTemplateRef<HTMLElement>('you')
 const width = ref(0)
 const cursor = ref<number | null>(null)
 
-// The plan is laid out in real pixels, so that names keep their size at every width.
+// The layout is computed in pixels, so text keeps its size at every width.
 let watcher: ResizeObserver | undefined
 onMounted(() => {
   const element = sheet.value
@@ -41,19 +41,19 @@ onMounted(() => {
 onBeforeUnmount(() => watcher?.disconnect())
 
 const between = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))
-/** The space between two rooms, as a part of a room. A door has to fit in there. */
+/** The gap between two rooms, as a fraction of a room. The doors are drawn in it. */
 const spread = 0.27
-/** From this size on, a room has space for its name. */
+/** Rooms smaller than this, in pixels, show a sign instead of a name. */
 const named = 92
 
 const size = computed(() => {
   const { columns, rows } = props.model
   const large = width.value > 1000
   const edge = width.value < 520 ? 20 : 28
-  // As tall as the names need it, up to what a screen can show at once.
+  // High enough for names, but the arrows below must stay on a 768px screen.
   const tall = large
     ? 560
-    : between(384, rows * named * (1 + spread) - named * spread + 2 * edge + 1, 560)
+    : between(384, rows * named * (1 + spread) - named * spread + 2 * edge + 1, 532)
   const fit = (space: number, count: number) => (space - 2 * edge) / (count * (1 + spread) - spread)
   const most = large ? 148 : 112
   const tile = Math.floor(between(44, Math.min(fit(width.value, columns), fit(tall, rows)), most))
@@ -84,7 +84,10 @@ const cells = computed(() =>
 )
 const byKey = computed(() => new Map(cells.value.map((cell) => [cell.room.key, cell])))
 
-/** Every room with the space up to its neighbors, for one unbroken outline around them all. */
+/** Lets “Entrance/Exit” break after the slash instead of inside a word. */
+const breakable = (name: string) => name.replaceAll('/', '/\u200B')
+
+/** All rooms and the gaps between neighbors as one shape, for the outline of the craft. */
 const hull = computed(() => {
   const { tile, gap } = size.value
   const taken = new Set(props.model.rooms.map(({ column, row }) => `${column} ${row}`))
@@ -111,7 +114,7 @@ const doors = computed(() =>
     const half = size.value.tile / 2
     const steps = [props.way.indexOf(door.a), props.way.indexOf(door.b)] as const
     const way = steps[0] >= 0 && steps[1] >= 0 && Math.abs(steps[0] - steps[1]) === 1
-    // An arrow points out of the player's room, or along the way that is shown.
+    // The arrow points along the route, or away from the player's room.
     const back = way ? steps[1] < steps[0] : b.room.here
     const [from, to] = back ? [b, a] : [a, b]
     const beside = from.room.here && to.room.enabled
@@ -128,15 +131,14 @@ const doors = computed(() =>
     ]
   }),
 )
+/** Center of the player's mark. In a large room it takes the place of the room's sign. */
 const spot = computed(() => {
   const at = here.value && spotOf(here.value)
-  const half = size.value.tile / 2
-  return at
-    ? { x: at.x + half, y: at.y + (size.value.tile < named ? half : size.value.tile * 0.3) }
-    : null
+  const inset = size.value.tile < named ? size.value.tile / 2 : 31
+  return at ? { x: at.x + inset, y: at.y + inset } : null
 })
 
-/** A plan that is wider than its panel shows the player first. */
+/** Scrolls a plan that is wider than its panel to the player. */
 function centre(behavior: ScrollBehavior) {
   const element = sheet.value
   if (!element || !spot.value || element.scrollWidth <= element.clientWidth) return
@@ -148,7 +150,7 @@ watch(
   { flush: 'post' },
 )
 
-// The mark walks from room to room, through the doors in between.
+// After a move the mark travels along the route instead of jumping.
 watch(
   () => here.value?.key,
   (now, before) => {
@@ -216,7 +218,6 @@ function look(event: KeyboardEvent, from: Room) {
         focusable="false"
         :style="{ '--gap': size.gap }"
       >
-        <!-- One line around everything: the outline of the craft as far as its rooms tell it. -->
         <path class="hull-line" :d="hull" />
         <path class="hull-floor" :d="hull" />
         <g
@@ -256,6 +257,7 @@ function look(event: KeyboardEvent, from: Room) {
           key: cell.room.enabled,
           way: cell.way,
           lit: lit === cell.room.key,
+          bare: !cell.room.name,
         }"
         :style="{
           insetInlineStart: cell.x + 'px',
@@ -280,7 +282,7 @@ function look(event: KeyboardEvent, from: Room) {
           :d="cell.sign"
           :size="size.tile < named ? 22 : 26"
         />
-        <span v-if="cell.room.name" class="tile-name">{{ cell.room.name }}</span>
+        <span v-if="cell.room.name" class="tile-name">{{ breakable(cell.room.name) }}</span>
       </button>
       <span
         v-if="spot"

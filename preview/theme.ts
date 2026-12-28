@@ -1,7 +1,7 @@
 import { defaults, readTheme, type Theme } from '../src/settings/model'
 
-// Keep preview choices in shareable local URLs. Bare fixtures keep their
-// original destination queries so the installed extension can be tested independently.
+// The theme is part of the link, so it can be shared. The default theme adds nothing, so tests with
+// the installed extension see the original addresses.
 const requested = new URLSearchParams(location.search).get('theme')
 export const previewTheme: Theme = readTheme(requested) ?? defaults.theme
 

@@ -4,7 +4,7 @@ import { audit, compact, test } from './fixture'
 const url = '/native-screens.html?view=Room%20Travel'
 
 const screen = (page: Page) => page.locator('meridian-screen')
-/** The room that the original page says the player is in. */
+/** The player's room according to the original page. */
 const original = (page: Page) =>
   page.locator('.room_map_container_entity strong').evaluate((node) => node.textContent?.trim())
 const plan = (page: Page) => page.getByRole('group', { name: 'Plan of the rooms' })
@@ -49,7 +49,7 @@ test('the plan leads, then the room, then who is in it, then who is aboard', asy
     'Visible on this entity',
   ])
   await expect(aboard(page).getByRole('listitem')).toHaveCount(4)
-  // The worn gear has a screen of its own.
+  // The worn gear belongs to the Equipment screen.
   await expect(screen(page)).not.toContainText('Armour')
 })
 
@@ -62,7 +62,7 @@ test('the compass and the names walk as well, one press at a time', async ({ pag
   )
   await compass.getByRole('button', { name: 'North, no door' }).click({ force: true })
   expect(await original(page)).toBe('Cockpit')
-  // A double click is one step: its second half never leads through the next door.
+  // A double click must take only one step.
   await compass.getByRole('button', { name: 'East' }).dblclick()
   await expect(heading(page, 'Corridor')).toBeVisible()
   await page
@@ -80,7 +80,7 @@ test('the arrow keys move over the plan and only a press walks', async ({ page }
   await expect(room(page, 'Unnamed room, east')).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await expect(room(page, 'Entrance/Exit, 2 doorways')).toBeFocused()
-  // The way there is drawn before the first step.
+  // Focus alone already shows the route.
   await expect(screen(page).locator('.door.way')).toHaveCount(2)
   expect(await original(page)).toBe('Cockpit')
   await page.keyboard.press('Enter')
@@ -143,12 +143,23 @@ test('the original page is one press away and an unknown one stays as it is', as
   await expect(screen(page)).toHaveCount(0)
 })
 
+test('the arrows stay in reach in a low window', async ({ page }) => {
+  await page.setViewportSize({ width: 1170, height: 605 })
+  await page.goto(url)
+  const east = page.getByRole('group', { name: 'Next door' }).getByRole('button', { name: 'East' })
+  await expect(east).toBeInViewport({ ratio: 1 })
+  await east.focus()
+  await expect(screen(page).locator('.plan-line')).toContainText('Next door, east')
+})
+
 test('Room Travel controls stay in place in every state', async ({ page }) => {
+  // Tall enough for the whole plan, because its sticky foot would move with the scrolling.
+  await page.setViewportSize({ width: 1366, height: 1000 })
   await page.goto(url)
   await expect(room(page, 'Unnamed room, east')).toBeVisible()
   const places = () =>
     page.locator('meridian-screen :is(button, a, h2, .plan-foot)').evaluateAll((nodes) =>
-      // The keys of a closed menu are nowhere. Their zeros would only follow the scrolling.
+      // Keys of a closed menu have no box. Adding the scroll offset would make them seem to move.
       nodes.flatMap((node) => {
         const { x, y, width, height } = node.getBoundingClientRect()
         return width ? [[x + scrollX, y + scrollY, width, height]] : []

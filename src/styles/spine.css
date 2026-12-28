@@ -2,20 +2,23 @@
 @import url('./glyphs.css');
 
 .stations {
+  --gap: 3px;
+
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding: 8px 6px 10px;
-  gap: 3px;
+  padding: 0 6px 10px;
+  gap: var(--gap);
   background: var(--m-hull);
   color: var(--m-hull-copy);
 }
 
+/* It ends with the bar beside it, so the first rule continues the upper edge of the page. */
 .stations .emblem {
   display: grid;
   place-items: center;
-  height: 40px;
-  margin-bottom: 4px;
+  height: 49px;
+  margin-bottom: calc(-1 * var(--gap));
 }
 
 .hull .crest-ring {
@@ -28,16 +31,15 @@
   flex-direction: column;
 }
 
-/* A gap in the plating separates getting around, owned assets and the character. */
 .station-set {
   display: grid;
-  gap: 3px;
-  margin-top: 9px;
-  padding-top: 9px;
+  gap: var(--gap);
+  padding-block: 9px;
   border-top: 1px solid var(--m-hull-line);
 }
 
 .stations :is(a, button) {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -62,10 +64,15 @@
 .stations :is(a[aria-current], button[aria-expanded='true']) {
   color: var(--m-hull-on);
   background: var(--m-hull-key);
+  box-shadow:
+    var(--m-press),
+    inset 0 0 0 1px color-mix(in srgb, var(--m-hull-ring) 30%, transparent);
 }
 
 .stations :is(a, button):active {
-  box-shadow: var(--m-press);
+  box-shadow:
+    var(--m-press),
+    inset 0 0 0 1px color-mix(in srgb, var(--m-hull-ring) 54%, transparent);
 }
 
 .stations :is(a, button):focus-visible {
@@ -73,11 +80,50 @@
   outline-offset: 1px;
 }
 
-/* Ten stations have to fit a laptop without scrolling. They give up air before they give up size. */
+/* The number keys. They lie beside the pictures while Alt is held, and nothing else moves. */
+.stations kbd {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--m-lens-round);
+  corner-shape: var(--m-cut);
+  background: var(--m-prime);
+  box-shadow: var(--m-prime-rim);
+  color: var(--m-accent-ink);
+  font: 680 12px/1 var(--m-font);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stations kbd::before {
+  content: attr(data-keys);
+}
+
+.stations.numbered kbd {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stations kbd {
+    scale: 0.7;
+    transition:
+      opacity 110ms linear,
+      scale 180ms var(--m-settle);
+  }
+
+  .stations.numbered kbd {
+    scale: 1;
+  }
+}
+
+/* All stations have to fit without scrolling. Space goes first, then the height of the keys. */
 @media (height <= 780px) {
-  .stations,
-  .station-set {
-    gap: 1px;
+  .stations {
+    --gap: 1px;
   }
 
   .stations :is(a, button) {
@@ -87,19 +133,13 @@
   }
 
   .station-set {
-    margin-top: 6px;
-    padding-top: 6px;
+    padding-block: 6px;
   }
 }
 
 @media (height <= 700px) {
   .stations {
-    padding-block: 4px;
-  }
-
-  .stations .emblem {
-    height: 36px;
-    margin-bottom: 0;
+    padding-bottom: 4px;
   }
 
   .stations :is(a, button) {
@@ -109,7 +149,18 @@
   }
 
   .station-set {
-    margin-top: 4px;
-    padding-top: 4px;
+    padding-block: 4px;
+  }
+}
+
+/* Low enough that a fourth group with a name of two lines would push the log out of the window. */
+@media (height <= 640px) {
+  .stations :is(a, button) {
+    min-height: 40px;
+    line-height: 1.1;
+  }
+
+  .station-set {
+    padding-block: 3px;
   }
 }

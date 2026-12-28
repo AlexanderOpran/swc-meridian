@@ -13,15 +13,14 @@ import {
   test,
 } from './fixture'
 
-// What a player stops thinking about after a week: where an item lies, what a key does,
-// which control is on. A change in any of these is a change in the game for them.
+// Places and keys that players learn by heart. Change these promises only on purpose.
 
 const gear = 'tr.inventory_entity_row'
 
 async function open(page: Page) {
   await page.goto('/native-items.html')
   await expect(button(page, 'Inspect Deepwell')).toBeVisible()
-  // The plan measures its cards again once its typeface is there. Then it holds still.
+  // The plan measures its cards again after the typeface has loaded.
   await page.evaluate(async () => {
     await document.fonts.load('600 15px "Meridian Inter"')
     await document.fonts.ready
@@ -209,7 +208,7 @@ test('one Escape brings a mouse player back from another place', async ({ page }
 test('a search marks its words in the game’s own text and names the place', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await open(page)
-  // The game's own lines wait out of sight and carry the mark as well. Count what a player sees.
+  // The game's hidden lines carry the mark as well, so count only visible ones.
   const marked = () =>
     page.evaluate(() =>
       [...(CSS.highlights.get('meridian-found') ?? [])]
@@ -231,7 +230,7 @@ test('a search marks its words in the game’s own text and names the place', as
   )
   const places = hits.map(({ place }) => place)
   expect(new Set(places).size).toBeGreaterThan(1)
-  // Marks are painted shelf by shelf. Which words carry one is what counts.
+  // The order of the marks doesn't matter, only which words have one.
   await expect
     .poll(marked)
     .toEqual(hits.map(({ name }) => name).toSorted((a, b) => String(a).localeCompare(String(b))))
@@ -241,7 +240,7 @@ test('a search marks its words in the game’s own text and names the place', as
   )
   const said = await answer.innerText()
   expect(counts.filter((count) => !said.includes(count))).toEqual([])
-  // The mark is painted over the text. Nothing was wrapped or replaced.
+  // The mark is a CSS highlight, so no element is added or replaced.
   expect(await page.locator(gear).allInnerTexts()).toEqual(words)
   await page.keyboard.press('Escape')
   await expect.poll(marked).toEqual([])
@@ -263,7 +262,7 @@ test('on a phone the way back is a strip that never hides a control for good', a
     return box ? [Math.round(box.left), Math.round(box.right)] : []
   })
   expect(strip).toEqual([0, compact.width])
-  // The last card is the one that the strip could cover. At the end of the page nothing does.
+  // The strip could cover the last card. At the end of the page it must not.
   const covered = await page.locator(gear).evaluateAll((rows) => {
     scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
     const low = (item: Element) => item.getBoundingClientRect().bottom
@@ -327,7 +326,7 @@ for (const viewport of [{ width: 1366, height: 768 }, compact])
         return document.elementFromPoint(x + width / 2, y + height / 2) === node
       })
       expect(onTop).toBe(true)
-      // Escape leaves the editor first and then the lines. The hand is back on the key.
+      // The first Escape closes the editor, the second the lines. Focus returns to the key.
       await page.keyboard.press('Escape')
       await expect(field).toHaveCount(0)
       await expect(key).toHaveAttribute('aria-expanded', 'true')
@@ -359,7 +358,7 @@ for (const viewport of [{ width: 683, height: 384 }, compact])
     await expect(action).toBeInViewport({ ratio: 1 })
     await expect(action).toBeFocused()
     expect(await key.boundingBox()).toEqual(rest)
-    // An action brings its own field, and that one finds room above the key as well.
+    // The field of an action also fits above the key.
     await expect(await infotext(page)).toBeInViewport({ ratio: 1 })
     await expect(button(page, 'Process')).toBeInViewport({ ratio: 1 })
     expect(await key.boundingBox()).toEqual(rest)
@@ -368,7 +367,7 @@ for (const viewport of [{ width: 683, height: 384 }, compact])
     await expect(key).toHaveAttribute('aria-expanded', 'false')
     await expect(key).toBeFocused()
     expect(await key.boundingBox()).toEqual(rest)
-    // The check that raised the tray is still there.
+    // The item that opened the tray is still checked.
     await expect(select(page, 'Northline 4')).toBeChecked()
   })
 
@@ -381,7 +380,7 @@ test('fields in use stay open when the window gets shorter around them', async (
   await expect(key).toHaveCount(0)
   await note.fill('Survey reserve')
   await page.setViewportSize({ width: 1000, height: 420 })
-  // The controls take too much of this window, so their key arrives. It does not close on them.
+  // The window is too low for the controls, so they fold behind a key. They stay open at first.
   await expect(key).toHaveAttribute('aria-expanded', 'true')
   await expect(note).toBeFocused()
   await expect(note).toBeInViewport({ ratio: 1 })
@@ -394,7 +393,7 @@ test('fields in use stay open when the window gets shorter around them', async (
 test('a checked item leaves the dock through its own check and nothing else moves', async ({
   page,
 }) => {
-  // With enough room every token shows its name and its own way out.
+  // With enough room every token has its name and its own cross.
   await page.setViewportSize({ width: 1920, height: 1080 })
   await open(page)
   await select(page, 'Northline 4').check()
@@ -406,7 +405,7 @@ test('a checked item leaves the dock through its own check and nothing else move
   await expect(select(page, 'Northline 4')).toBeChecked()
   await expect(select(page, 'Hearthlight')).toBeChecked()
   await expect(tally(page, '2 selected')).toBeVisible()
-  // The focus goes to the next token, so the keyboard can carry on from there.
+  // Focus moves to the next token.
   await expect(button(page, 'Deselect Hearthlight')).toBeFocused()
   expect(await spots(page)).toEqual(before)
 })
@@ -433,7 +432,7 @@ test('a phone shows the whole filter panel, with its way out', async ({ page }) 
   await chooseStatus(panel, 'Ready')
   await panel.getByRole('button', { name: 'Cancel' }).click()
   await expect(panel).toBeHidden()
-  // Without the panel's own button nothing was narrowed.
+  // The panel narrows nothing before its own button is pressed.
   await expect(page.locator(gear)).toHaveCount(15)
 })
 

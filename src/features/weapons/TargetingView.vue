@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import EmptyView from '../screens/EmptyView.vue'
 import { useScreenKeys } from '../screens/keys'
 import LockBar from './LockBar.vue'
 import RangeLine from './RangeLine.vue'
@@ -13,7 +14,7 @@ const query = ref('')
 const order = ref<Order>('listed')
 const aim = ref<number | null>(null)
 
-// Checks change without a trace in the document. Look after every press.
+// A checkbox changes no markup, so no observer reports it. Read them again after every press.
 const checks = shallowRef<ReadonlySet<number>>(new Set())
 const friendlies = ref(false)
 function look() {
@@ -23,7 +24,7 @@ function look() {
   friendlies.value = !!props.model.friendlies?.isOn()
 }
 watch(() => props.model, look, { immediate: true })
-/** Whoever was chosen by the last press. Only that one gets the movement of the lock. */
+/** The target that the last press chose. Only its card plays the lock animation. */
 const fresh = ref<number | null>(null)
 function press(run: () => void) {
   const before = checks.value
@@ -31,13 +32,13 @@ function press(run: () => void) {
   look()
   fresh.value = Array.from(checks.value).find((key) => !before.has(key)) ?? null
 }
-/** A card that moves to another place later must not play it again. */
+/** Cleared after the animation, or a card that changes its place would play it again. */
 function settle({ animationName }: AnimationEvent) {
   if (animationName === 'sweep') fresh.value = null
 }
 
 const locked = computed(() => props.model.targets.filter(({ key }) => checks.value.has(key)))
-/** Whoever is a target already is always in view, also when the page hides the row. */
+/** Chosen targets stay visible even if the page hides their rows. */
 const present = computed(() =>
   props.model.targets.filter(({ key, shown }) => shown || checks.value.has(key)),
 )
@@ -45,10 +46,7 @@ const hidden = computed(() => props.model.targets.length - present.value.length)
 const hiddenFriends = computed(
   () => props.model.targets.filter((one) => one.friendly && !present.value.includes(one)).length,
 )
-/**
- * A short list needs no search. Hidden friendlies count, so the field doesn't come and go with the
- * key beside it. Words from a longer list must not empty a short one unseen.
- */
+/** Hidden friendlies count too, so the field doesn't come and go with Show friendlies. */
 const searching = computed(() => props.model.targets.length > 6)
 const shown = computed(() =>
   sorted(matching(present.value, searching.value ? query.value : ''), order.value),
@@ -72,7 +70,7 @@ function show({ key }: Target) {
     check?.focus({ preventScroll: true })
   })
 }
-/** The pressed cross goes with its token. The hand goes on with the next one, or with the card. */
+/** The pressed key disappears with its token, so the focus moves to the next one or to the card. */
 function release(target: Target) {
   const at = locked.value.indexOf(target)
   press(target.check.press)
@@ -90,7 +88,7 @@ function clear() {
   })
 }
 
-/** Arrows lead to the same control of the next card, in the direction that they point. */
+/** The same control on the next card in the direction of the arrow key. */
 function step(from: HTMLElement, key: string): HTMLElement | null {
   const here = from.closest('.target')
   const cards = Array.from(view.value?.querySelectorAll('.target') ?? [])
@@ -130,7 +128,11 @@ useScreenKeys((event) => {
 
 <template>
   <div ref="view" class="targeting">
-    <section class="sights" aria-labelledby="targets-name">
+    <section
+      class="sights"
+      :class="{ lone: present.length < 3 && !searching }"
+      aria-labelledby="targets-name"
+    >
       <header class="sights-head">
         <h2 id="targets-name" class="figure">
           <b class="figure-value">{{ shown.length }}</b
@@ -193,18 +195,19 @@ useScreenKeys((event) => {
         :target="target"
         :locked="checks.has(target.key)"
         :fresh="target.key === fresh"
+        :sole="present.length === 1"
         @press="press"
         @aim="aim = $event ? target.key : null"
       />
     </ul>
-    <div v-else class="nobody">
-      <span class="scope-glass empty" aria-hidden="true"><i class="reticle"></i></span>
-      <p v-if="present.length">
-        Nothing matches.
-        <button class="quiet" type="button" @click="query = ''">Show all</button>
-      </p>
-      <p v-else>{{ model.remarks.join(' ') || 'The page lists no targets.' }}</p>
-    </div>
+    <EmptyView v-else-if="present.length" mark="Weapons Targeting" :lines="['Nothing matches.']">
+      <button class="secondary" type="button" @click="query = ''">Show all</button>
+    </EmptyView>
+    <EmptyView
+      v-else
+      mark="Weapons Targeting"
+      :lines="model.remarks.length ? model.remarks : ['The page lists no targets.']"
+    />
     <LockBar
       v-if="locked.length"
       :class="{ rising: fresh !== null && locked.length === 1 }"

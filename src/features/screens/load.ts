@@ -11,7 +11,7 @@ export function amount(value: number, unit: Unit): string {
   return value.toLocaleString('en-US', { maximumFractionDigits: digits[unit] })
 }
 
-/** Adding fractions leaves dust behind. A load that only just fits has to fit. */
+/** Removes rounding errors, so a load of exactly the maximum does not count as too much. */
 export function clean(value: number): number {
   return Math.round(value * 10_000) / 10_000
 }

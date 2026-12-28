@@ -3,7 +3,7 @@ import type { Stance } from './model'
 
 defineProps<{ stance: Stance; size?: number }>()
 
-/** The shape says what the color says: a foe is a diamond, a friend round, a neutral square. */
+/** Each side has its own shape, so it doesn't depend on color alone. */
 const shapes: Readonly<Record<Stance, string>> = {
   enemy: 'M8 .8 15.2 8 8 15.2.8 8z',
   friend: 'M8 1.4a6.6 6.6 0 0 1 0 13.2A6.6 6.6 0 0 1 8 1.4z',

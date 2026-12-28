@@ -6,13 +6,13 @@ import { amount, isFriend, rangeLine, type Target } from './model'
 const props = defineProps<{
   targets: readonly Target[]
   locked: ReadonlySet<number>
-  /** The one that was chosen just now. */
+  /** Key of the target that the last press chose. */
   fresh: number | null
-  /** The one under the pointer. */
+  /** Key of the target under the pointer or focus. */
   aim: number | null
 }>()
 
-/** So many marks stand on top of each other before a number takes over. */
+/** Highest pile of marks at one range. More of them become a number. */
 const high = 4
 const line = computed(() => rangeLine(props.targets))
 const tall = computed(() =>
@@ -23,7 +23,7 @@ const words = computed(() =>
     .map(({ range, targets }) => `${amount(range)}: ${targets.map(({ name }) => name).join(', ')}`)
     .join('. '),
 )
-/** The chosen ones and the one in question come first, so a tall pile never hides them. */
+/** Chosen and pointed-at targets come first, so a cut pile never hides them. */
 const pile = (targets: readonly Target[]) =>
   targets
     .toSorted((a, b) => Number(isMarked(b)) - Number(isMarked(a)))

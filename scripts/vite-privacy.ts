@@ -1,4 +1,4 @@
-// Extend Vite's default deny list. Neither development server should serve review artifacts.
+// Vite's default deny list plus private files and review output. Both development servers use it.
 export const deny = [
   '.env',
   '.env.*',

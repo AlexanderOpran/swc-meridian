@@ -20,9 +20,9 @@ import {
 const props = defineProps<{
   member: Member
   checked: boolean
-  /** In the party, so there is a seat to draw. Everyone else is a row. */
+  /** In the party: drawn as a card with a seat. Everyone else is a row. */
   seated?: boolean
-  /** Free slots, for those who could join. */
+  /** Free slots in the party, for those who could join. */
   free?: number
 }>()
 const emit = defineEmits<{ press: [run: () => void]; act: [act: Act]; aim: [on: boolean] }>()
@@ -34,14 +34,14 @@ const pictures = computed(() => (props.seated ? signs(props.member) : props.memb
 const facts = computed(() =>
   [
     { label: 'Owner', value: props.member.owner },
-    // Whoever is in the party is on your side. About the others it is worth knowing.
+    // Friend or not. It is left out for the party, because everyone there is on your side.
     { label: '', value: props.seated ? '' : props.member.side },
     ...props.member.rest.map((value) => ({ label: '', value })),
   ].filter(({ value }) => value),
 )
 const short = computed(() => (props.free === undefined ? 0 : shortBy(props.free, props.member)))
 
-/** The page's checkbox has the last word on whether it took the press. */
+/** The page's checkbox decides, so this one always shows what that one says. */
 function flip(event: Event) {
   const { check } = props.member
   if (!check || !(event.target instanceof HTMLInputElement)) return
@@ -140,14 +140,16 @@ function flip(event: Event) {
         }}</a>
         <button
           v-else
-          class="key act"
-          :class="{ danger: act.role === 'leave' }"
+          class="act"
+          :class="act.role === 'leave' ? 'quiet leave' : 'key'"
           type="button"
           :title="act.note || undefined"
           :disabled="!act.control?.enabled"
           @click="emit('act', act)"
         >
-          {{ act.label }}<span class="spoken">: {{ member.name }}</span>
+          <svg v-if="act.role === 'leave'" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4H5v16h6M10 12h10m-4.5-4.5L20 12l-4.5 4.5" /></svg
+          >{{ act.label }}<span class="spoken">: {{ member.name }}</span>
         </button>
       </template>
     </div>

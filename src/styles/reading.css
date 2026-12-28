@@ -1,5 +1,4 @@
-/* One reading, first as a preview and then pinned. The facts keep their place between the two.
- * Only the last row changes, from a cue to the controls. */
+/* The preview and the pinned reading share this layout. Only the last row differs. */
 .item-inspection:popover-open {
   display: flex;
   flex-direction: column;
@@ -7,7 +6,7 @@
 }
 
 .item-inspection.floating-detail:not([data-sheet]) {
-  /* Above or below its card, a reading scrolls before it covers what it describes. */
+  /* Above or below its card, the reading scrolls instead of covering the card. */
   max-height: min(calc(100dvh - 24px), max(210px, var(--m-reading-space, 100dvh)));
 }
 
@@ -19,7 +18,7 @@
   display: grid;
   flex: 1 1 auto;
 
-  /* No part gives way to another one. What does not fit scrolls. */
+  /* Rows keep their full height, and the panel scrolls. */
   grid-auto-rows: max-content;
   align-content: start;
   gap: var(--gap);
@@ -32,8 +31,8 @@
   overflow-wrap: anywhere;
 }
 
-/* A reading that goes on fades at its lower end, until its last line is in view. The fade is
- * a row without height, so the last gap of the grid is taken out of the padding. */
+/* Fades the lower edge while there is more to scroll to. The element takes no height, so the bottom
+ * padding leaves out the last grid gap. */
 .item-detail::after {
   content: '';
   position: sticky;
@@ -58,8 +57,8 @@
   outline-offset: -3px;
 }
 
-/* The object is the largest thing in a reading. It stands on a stage as wide as the panel, with
- * the world of its place behind it. Amber light means that it needs attention. */
+/* The picture on a background with the world of its place. The background is amber when the item
+ * has a warning. */
 .stage {
   --lamp: var(--tone);
 
@@ -156,8 +155,7 @@
   font-weight: 460;
 }
 
-/* The state of the item, and the measurement behind it. A calm one is a line like any other.
- * Only a warning gets a ground of its own. */
+/* Condition and measurement. Only a warning gets a background. */
 .item-state {
   display: grid;
   gap: 7px;
@@ -182,7 +180,7 @@
   font-weight: 590;
 }
 
-/* One fact per line. The labels share an edge and so do the answers, so the eye runs down. */
+/* One fact per row, with labels and values in two aligned columns. */
 .item-detail dl {
   display: grid;
   gap: 5px;
@@ -213,8 +211,15 @@
 
 .item-detail .reading-place {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
+}
+
+/* Keep the glyph out of the baseline, so the label lines up with the name of the place. */
+.item-detail .reading-place > .world {
+  flex: none;
+  align-self: start;
+  margin-top: 1px;
 }
 
 .stop-line small {
@@ -247,7 +252,7 @@
   vertical-align: -3px;
 }
 
-/* A share of a whole, drawn under the game's own words for it. */
+/* A bar below a line that states a share. */
 .status-line.measured {
   color: var(--m-soft);
   font-size: 14px;
@@ -299,7 +304,7 @@
   color: var(--m-soft);
 }
 
-/* The way out of a reading, a comparison and every other panel is in the same corner. */
+/* The close key is in the same corner in every panel. */
 .reading-foot .return-to-list {
   position: absolute;
   z-index: 1;
@@ -330,14 +335,14 @@
   text-align: center;
 }
 
-/* A finger needs more than a pointer does, beside the card as much as in a sheet. */
+/* Touch targets, also when the reading is beside its card. */
 @media (pointer: coarse) {
   .reading-foot button {
     min-height: 44px;
   }
 }
 
-/* A sheet stands on the lower edge, so its last row is always under the same thumb. */
+/* On a phone the reading is a sheet at the lower edge, with its keys in the last row. */
 .item-inspection[data-sheet] {
   max-height: min(66dvh, 460px);
 }
@@ -378,7 +383,7 @@
   margin: 0;
 }
 
-/* Beside its card, a reading is turned from the deck or with the arrow keys. */
+/* Beside a card, the deck and the arrow keys step through items, so these keys are hidden. */
 .item-inspection:not([data-sheet]) .step-controls {
   display: none;
 }
@@ -406,7 +411,7 @@
   }
 }
 
-/* Under a row with little space, the picture is a badge beside the name. */
+/* With little height, the picture moves beside the name. */
 [data-tight] .item-detail {
   --gap: 10px;
 }
@@ -427,13 +432,13 @@
   max-height: 46px;
 }
 
-/* A short window keeps the name and the state together above the fold of the panel. */
+/* In a short window, name and state still fit without scrolling. */
 @media (height < 505px) {
   .item-detail {
     --pad: 11px;
     --gap: 9px;
 
-    /* Shorter than the ground of a warning, so the fade never dims its words. */
+    /* Lower than the warning's own padding, so the fade never covers its text. */
     --fade: 10px;
   }
 

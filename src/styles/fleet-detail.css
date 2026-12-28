@@ -122,7 +122,7 @@
 }
 
 @media (height > 480px) {
-  /* Let the sight yield space to a wrapped name without moving the next arrow. */
+  /* The picture shrinks for a wrapped name, so the arrows of the bar stay in place. */
   .fleet-detail aside:has(.artwork) {
     display: flex;
     flex-direction: column;

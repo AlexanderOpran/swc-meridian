@@ -1,4 +1,4 @@
-/* What lies beyond the glass. One scene per theme, shared by the game page and Meridian's own. */
+/* One background picture per theme, for the game page and for Meridian's own pages. */
 html[data-meridian-ui],
 html[data-meridian-ui] .settings .theme-swatch[data-palette='nightwatch'] {
   --m-scene: url('../assets/scene-night.svg?inline');

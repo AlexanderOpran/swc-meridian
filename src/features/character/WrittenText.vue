@@ -6,7 +6,7 @@ defineProps<{ text: Writing }>()
 const id = useId()
 const body = useTemplateRef<HTMLElement>('body')
 const open = ref(false)
-/** Only a text that is cut gets a key and a soft end. */
+/** The text doesn't fit in the closed box, so it needs the button and a faded end. */
 const long = ref(false)
 
 let watcher: ResizeObserver | undefined

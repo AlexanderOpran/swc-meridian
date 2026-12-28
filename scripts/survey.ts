@@ -31,7 +31,7 @@ function validSurvey(value: unknown): value is Survey {
   )
 }
 
-// The CLI can include page metadata or errors even in raw mode. Never print its output.
+// The CLI's output can contain page data or errors even in raw mode, so never print it.
 export function parseSurvey(raw: string): Survey | null {
   try {
     const data: unknown = JSON.parse(raw)
@@ -76,7 +76,7 @@ export function runSurvey(args: string[]): number {
       return 0
     }
   } catch {
-    // Neither filesystem diagnostics nor CLI failures belong in review output.
+    // File and CLI errors can contain local details, so they are not printed.
   }
   console.error('Survey stopped. Check the approved tab, intended screen and current review build.')
   return 1

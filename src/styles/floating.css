@@ -28,7 +28,7 @@
     0 5px 14px -6px rgb(4 44 35 / 12%);
 }
 
-/* The side that faces its card carries a point. Fixed, so the panel's own edge can't clip it. */
+/* The pointer towards the card. `fixed` keeps the panel from clipping it. */
 .floating-detail:is([data-placement='left'], [data-placement='right'])::before {
   content: '';
   position: fixed;
@@ -64,7 +64,7 @@
   }
 }
 
-/* Solid from the first moment, and uncovered from its card. Nothing in a reading moves into place. */
+/* The panel is uncovered, not faded or moved, so its text can be read at once. */
 @keyframes unfold-reading {
   from {
     clip-path: inset(0 0 70% 0);

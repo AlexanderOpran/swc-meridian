@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-/** How far from the ground a kind of travel ends: a dot above, inside or below the air. */
 const props = defineProps<{ kind: string }>()
+/** The y of the dot: above the air, inside it, or on the ground. */
 const height = computed(
   () => ({ space: 4, atmosphere: 13.2, ground: 19.4 })[props.kind.toLowerCase()],
 )

@@ -40,7 +40,7 @@ export function demoSettings(theme: Theme = defaults.theme): PreferencesStore {
   }
 }
 
-// Deliberately ephemeral. Preview data never crosses into extension storage.
+// Kept in memory only. Preview data never reaches the extension's storage.
 export function demoLog(fail = false): LogRepository {
   let notes = fictionalNotes.slice()
   return {

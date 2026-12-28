@@ -1,10 +1,10 @@
 import { controlOf, wordsOf } from './controls'
 import { safeDestination } from './navigation'
 
-/** One entry of a page's own menu. It either leads to a page or presses the game's control. */
+/** One entry of a page's own menu. It has either an address or a control to press. */
 export interface PageLink {
   readonly label: string
-  /** What the game says about it on hover. */
+  /** The game's tooltip. */
   readonly note: string
   readonly href: string
   readonly press: (() => void) | null
@@ -16,7 +16,7 @@ export interface PageMenu {
   readonly links: readonly PageLink[]
 }
 
-// The rail and Navigate lead to these from everywhere. A second set of keys would only be in the way.
+// Meridian's rail and Navigate lead to these from every page, so the page menu leaves them out.
 const everywhere = new Set(['room travel', 'equipment', 'party', 'ship controls'])
 
 const clean = (text: string) => text.replace(/[▼▾◂▸]/gu, '').trim()
@@ -26,6 +26,7 @@ function labelOf(element: Element): string {
   return clean(key?.getAttribute('value') ?? wordsOf(element))
 }
 
+/** Null when the element has no label or its link leaves the game. */
 export function pageLink(element: HTMLAnchorElement, label = labelOf(element)): PageLink | null {
   if (!label) return null
   const note = element.title.trim()
@@ -41,11 +42,11 @@ export function pageLink(element: HTMLAnchorElement, label = labelOf(element)): 
       current: same(element.pathname) === same(pathname) && element.search === search,
     }
   }
-  // The game folds its menus away until a pointer is over them, so a hidden entry still works.
+  // The game hides its menus until the pointer is over them, so a hidden entry still works.
   return { label, note, href: '', press: () => element.click(), current: false }
 }
 
-/** The row of menus above Equipment, Room Travel, Party and every page of the cockpit. */
+/** Reads the row of menus above Equipment, Room Travel, Party and the cockpit pages. */
 export function readPageNav(root: Element): PageMenu[] {
   const bar = root.querySelector('.cockpit_nav_bar')
   if (!bar) return []
@@ -61,7 +62,7 @@ export function readPageNav(root: Element): PageMenu[] {
   })
 }
 
-/** A plain row of links, such as the one above the market or the events. */
+/** Reads a plain row of links, such as the one above the market or the events. */
 export function readLinkRow(links: Iterable<HTMLAnchorElement>): PageMenu[] {
   return Array.from(links).flatMap((link) => {
     const entry = controlOf(link) && pageLink(link)

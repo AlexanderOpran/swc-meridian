@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The markup of the real character sheet, with a fictional character on it. Three things are
-// guesses, because the saved page had none of them: a faction, a wounded character and any text.
+// The markup of the real character sheet, with a fictional character. The faction, the wounded
+// character and the profile texts are guesses, because the saved page had none of them.
 import { ref } from 'vue'
 import { previewLink } from '../theme'
 import { escaped, picture, sheet, short } from './character-data'
@@ -32,7 +32,7 @@ const chapters = [
   'Since then I repair what others give up on. Pumps, docking clamps, now and then a crew.',
   'People say that I am hard to surprise. They mean that I look bored when I am counting the exits.',
 ]
-/** The game's own script catches this link and asks. */
+/** Stands for the game's script, which asks before this link opens. */
 const asking = ref(false)
 const terms =
   'I accept that skills can change after I assign them, and that no point is given back. This is a fictional notice.'

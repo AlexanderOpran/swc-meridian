@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Stop } from './model'
 
-/** One line of where an item is. The name leads to the page that the game's own link leads to. */
+/** One line of an item's location. The name links to the same page as in the game. */
 defineProps<{ stop: Stop; still?: boolean }>()
 </script>
 
@@ -15,7 +15,8 @@ defineProps<{ stop: Stop; still?: boolean }>()
       >{{ stop.name }}</a
     >
     <template v-else>{{ stop.name }}</template>
-    <!-- One space in both forms, so a pinned reading breaks its lines where the preview did. -->
+    <!-- The space is explicit, so the preview and the pinned reading break the line at the
+         same point. -->
     <template v-if="stop.note">{{ ' ' }}<small>{{ stop.note }}</small></template>
   </span>
 </template>

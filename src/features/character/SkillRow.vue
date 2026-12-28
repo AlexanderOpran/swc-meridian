@@ -5,16 +5,16 @@ import { words, type Skill } from './model'
 
 const props = defineProps<{
   skill: Skill
-  /** The best level on the sheet. The page names no other measure. */
+  /** The highest level on the sheet. The line under a skill is measured against it. */
   best: number
-  /** The one row that Tab reaches. */
+  /** Tab reaches only this row. The arrow keys move between rows. */
   current: boolean
   shown: boolean
   pinned: boolean
 }>()
 const emit = defineEmits<{ peek: []; leave: []; pin: []; walk: [event: KeyboardEvent] }>()
 const row = useTemplateRef<HTMLElement>('row')
-/** More lamps than this can't be counted at a glance, so they join into one line. */
+/** With more marks than this nobody can count them, so they join into one line. */
 const countable = 12
 
 let release: (() => void) | undefined

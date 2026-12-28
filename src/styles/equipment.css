@@ -1,6 +1,6 @@
 @import url('./checks.css');
 
-/* The body and the hand stand on the left and stay. The gear scrolls past them on the right. */
+/* On the left the body and the hand, which stay in view. On the right the gear, which scrolls. */
 .equipment {
   display: grid;
   grid-template-columns: 468px minmax(0, 1fr);
@@ -62,148 +62,305 @@
   font-weight: 600;
 }
 
-/* Twenty lines. A place on the body takes five of them, one beside it takes four. */
+/* The body stands free in the middle, five rows tall. Its places stand on both sides, and a line
+ * leads from the name of each to its part of the body. The five below have no fixed part. */
 .figure {
+  --pitch: 64px;
+  --seat: 54px;
+  --tie: color-mix(in srgb, var(--m-control) 62%, transparent);
+
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template: repeat(20, calc(var(--pitch) / 5)) / repeat(3, minmax(0, 1fr)) minmax(
-      134px,
-      1.32fr
-    );
-  column-gap: 4px;
-
-  --pitch: 96px;
-  --seat: 62px;
+  grid-template-rows: repeat(5, var(--pitch)) auto;
+  grid-template-columns: minmax(0, 1fr) calc(var(--pitch) * 2.3) minmax(0, 1fr);
 }
 
-.suit {
-  grid-area: 1 / 1 / 21 / 4;
+/* The figure is a projection: its pictures are gray, and these are the four colors that each theme
+ * gives them, from shadow to highlight. */
+.mannequin {
+  --low: #0a1a26;
+  --mid: #1f4a5e;
+  --high: #6ba7b6;
+  --peak: #eefcfb;
+  --piece-low: #06282a;
+  --piece-mid: #0f7463;
+  --piece-high: #54d3b3;
+  --piece-peak: #f2fffa;
+  --beam: #57c9d6;
+  --aim: 1.25;
+
+  grid-area: 1 / 2 / 6 / 3;
   z-index: -1;
+  overflow: visible;
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
 
-.suit path {
+:host([data-meridian-theme='daywatch']) .mannequin {
+  --low: #1d4244;
+  --mid: #55827f;
+  --high: #a9c8c1;
+  --peak: #fafefd;
+  --piece-low: #063b38;
+  --piece-mid: #0c7f70;
+  --piece-high: #5bc4af;
+  --piece-peak: #f6fffc;
+  --beam: #6fc0b3;
+  --aim: 0.94;
+}
+
+:host([data-meridian-theme='eclipse']) .mannequin {
+  --low: #0d0d13;
+  --mid: #3a3a4e;
+  --high: #8e8dab;
+  --peak: #f6f5ff;
+  --piece-low: #17133f;
+  --piece-mid: #4c41b8;
+  --piece-high: #a79ff8;
+  --piece-peak: #fbfaff;
+  --beam: #8c84f0;
+}
+
+.mannequin .low {
+  flood-color: var(--low);
+}
+
+.mannequin .mid {
+  flood-color: var(--mid);
+}
+
+.mannequin .high {
+  flood-color: var(--high);
+}
+
+.mannequin .peak {
+  flood-color: var(--peak);
+}
+
+/* The same steps for gear. */
+.tone-piece {
+  --low: var(--piece-low);
+  --mid: var(--piece-mid);
+  --high: var(--piece-high);
+  --peak: var(--piece-peak);
+}
+
+.mannequin .person {
+  filter: url('#tone-person');
+}
+
+/* Worn gear is lit, and brighter under the pointer. A free place shows its piece only then. */
+.mannequin .piece {
+  filter: url('#tone-piece');
+  opacity: 0;
+
+  &.worn {
+    opacity: 1;
+  }
+
+  &.aimed {
+    filter: url('#tone-piece') brightness(var(--aim));
+    opacity: 1;
+  }
+
+  /* The visor glows in the shadow of the hood. */
+  &.head {
+    filter: url('#tone-piece') drop-shadow(0 0 2.5px var(--piece-high));
+  }
+}
+
+.mannequin .lit {
+  stop-color: var(--beam);
+}
+
+.mannequin .out {
+  stop-opacity: 0;
+}
+
+.halo {
+  opacity: 0.16;
+}
+
+.beam {
+  filter: blur(7px);
+  opacity: 0.15;
+}
+
+.stand {
   fill: none;
-  stroke: color-mix(in srgb, var(--m-accent) 30%, var(--m-plate-edge));
+  stroke: var(--tie);
+
+  & .floor {
+    stroke: none;
+    opacity: 0.5;
+  }
+
+  & :last-child {
+    opacity: 0.5;
+  }
+}
+
+.shadow {
+  fill: var(--low);
+  filter: blur(3px);
+  opacity: 0.6;
+}
+
+.tie {
+  fill: none;
+  stroke: var(--tie);
   stroke-width: 1.25;
-  vector-effect: non-scaling-stroke;
+
+  & circle {
+    fill: var(--m-panel);
+  }
+
+  &.worn {
+    stroke: color-mix(in srgb, var(--m-accent) 70%, var(--m-control));
+  }
+
+  &.worn circle {
+    fill: var(--m-accent);
+    stroke: var(--m-panel);
+  }
+
+  &.aimed {
+    stroke: var(--m-accent);
+    stroke-width: 1.75;
+  }
+
+  &.locked {
+    stroke-dasharray: 3 3;
+    opacity: 0.6;
+  }
 }
 
-.suit .suit-body {
-  fill: color-mix(in srgb, var(--m-accent) 6%, var(--m-plate));
-}
-
-.suit .suit-line {
-  stroke: color-mix(in srgb, var(--m-accent) 17%, var(--m-plate-edge));
-}
-
-/* The square is the key. Its words lie on the figure below it. */
+/* The button is a whole row on its side: the square at the edge, then the name on its line. Only
+ * the square shows states. */
 .socket {
-  grid-row: auto / span 5;
-  display: grid;
-  grid-template-rows: var(--seat) minmax(0, 1fr);
-  justify-items: center;
-  align-content: start;
-  gap: 4px;
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  grid-column: 1;
+  min-width: 0;
   min-height: 0;
   padding: 0;
   color: var(--m-dim);
-}
-
-.socket:is(.cloak, .left, .left-dual) {
-  grid-column: 1;
-}
-
-.socket:is(.head, .chest, .belt, .legs) {
-  grid-column: 2;
-}
-
-.socket:is(.back, .right, .right-dual) {
-  grid-column: 3;
-}
-
-.socket:is(.cloak, .back) {
-  grid-row-start: 2;
-}
-
-.socket:is(.left, .right) {
-  grid-row-start: 8;
-}
-
-.socket:is(.left-dual, .right-dual) {
-  grid-row-start: 13;
-}
-
-.socket.chest {
-  grid-row-start: 6;
-}
-
-.socket.belt {
-  grid-row-start: 11;
-}
-
-.socket.legs {
-  grid-row-start: 16;
-}
-
-.socket.head {
-  grid-row-start: 1;
-}
-
-/* What hangs beside the body has its words beside it too. */
-.socket.spare {
-  grid-area: auto / 4 / span 4;
-  grid-template: minmax(0, 1fr) / calc(var(--seat) - 10px) minmax(0, 1fr);
-  place-content: center start;
-  place-items: center start;
-  gap: 8px;
-  margin-inline-start: 10px;
   text-align: start;
 }
 
+.socket.mirrored {
+  grid-column: 3;
+  flex-direction: row-reverse;
+  text-align: end;
+}
+
+/* The level start of the line. The rest is part of the drawing. */
+.socket:not(.spare)::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pitch) * 0.675 - 0.5px) 0 auto calc(var(--seat) + 3px);
+  border-block-start: 1px solid var(--line, var(--tie));
+}
+
+.socket.mirrored::after {
+  inset-inline: 0 calc(var(--seat) + 3px);
+}
+
+.socket.locked::after {
+  border-block-start-style: dashed;
+  opacity: 0.6;
+}
+
+.socket.filled {
+  --line: color-mix(in srgb, var(--m-accent) 70%, var(--m-control));
+}
+
+.socket:is(:hover, :focus-visible, .suits, .open, .filling) {
+  --line: var(--m-accent);
+}
+
+.attached {
+  display: contents;
+}
+
+.extras {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px 4px;
+  margin-block-start: 6px;
+}
+
+.socket.spare {
+  --seat: 42px;
+
+  flex-direction: column;
+  gap: 3px;
+  grid-column: auto;
+  text-align: center;
+}
+
+/* Empty: a flat recess with a dim picture of what belongs here. */
 .seat {
+  flex: none;
   display: grid;
   place-items: center;
   width: var(--seat);
   height: var(--seat);
   border-radius: var(--m-round-part);
+  background: var(--seat-ground);
+  box-shadow: inset 0 0 0 1px var(--seat-line);
 
-  /* An empty place is a socket. What sits in one is a key: it can be taken out. */
-  background: var(--m-well);
-  box-shadow: var(--m-sunk-rim);
+  --seat-ground: color-mix(in srgb, var(--m-well) 72%, var(--m-panel));
+  --seat-line: color-mix(in srgb, var(--m-control) 34%, transparent);
 }
 
-.spare .seat {
-  width: calc(var(--seat) - 10px);
-  height: calc(var(--seat) - 10px);
+.locked .seat {
+  --seat-ground: transparent;
 }
 
 .seat .art {
-  width: 84%;
-  height: 84%;
-  border-radius: calc(var(--m-round-part) * 0.7);
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: calc(var(--m-round-part) - 3px);
 }
 
-/* The game draws what belongs in an empty place. Only its light is taken over. */
+.slot-sign {
+  grid-area: 1 / 1;
+  width: 70%;
+  height: 70%;
+  fill: color-mix(in srgb, var(--m-soft) 58%, var(--m-control));
+  opacity: 0.68;
+}
+
+.slot-sign .behind {
+  opacity: 0.45;
+}
+
+.locked .slot-sign {
+  opacity: 0.3;
+}
+
+/* The game's own drawing, for a place that Meridian doesn't know. It comes on black, and only its
+ * light is used. */
 .seat .outline {
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
   border-radius: inherit;
   mix-blend-mode: screen;
-  opacity: 0.62;
-}
-
-.seat .outline:has(+ .lock) {
-  opacity: 0.24;
+  opacity: 0.34;
 }
 
 .seat .lock {
   grid-area: 1 / 1;
-  z-index: 1;
+  place-self: end;
+  margin: 5px;
+  color: var(--m-soft);
 }
 
 :host([data-meridian-theme='daywatch']) .outline {
@@ -211,16 +368,12 @@
   mix-blend-mode: multiply;
 }
 
-:host([data-meridian-theme='daywatch']) .outline:where(:not(:has(+ .lock))) {
-  opacity: 0.85;
-}
-
-:host([data-meridian-theme='eclipse']) .outline {
-  filter: grayscale(1) brightness(1.35);
-}
-
-.socket:is(:hover, :focus-visible, .filling, .suits) .outline {
+.socket:is(:hover, :focus-visible, .filling, .suits):not(.locked) :is(.slot-sign, .outline) {
   opacity: 1;
+}
+
+.socket:is(.filling, .suits) .slot-sign {
+  fill: var(--m-accent);
 }
 
 .seat .ghost {
@@ -231,32 +384,50 @@
   opacity: 0.85;
 }
 
+/* Two lines fit above the line. */
 .socket-name {
-  align-self: start;
+  align-self: end;
   display: -webkit-box;
   overflow: hidden;
+  min-width: 0;
+  margin-block-end: calc(var(--pitch) * 0.325 + 3px);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--m-soft);
+  color: var(--m-dim);
   font-size: 12px;
-  font-weight: 480;
+  font-weight: 450;
   line-height: 14px;
   text-wrap: balance;
 }
 
+/* Filled: a raised key with a bright frame around the picture. */
 .filled .seat {
   background: var(--m-key);
-  box-shadow: var(--m-key-rim);
+  box-shadow: var(--seat-frame), var(--m-key-rim), var(--seat-cast);
+
+  --seat-frame: inset 0 0 0 1.5px color-mix(in srgb, var(--m-soft) 58%, transparent);
+  --seat-cast: 0 8px 14px -8px rgb(0 5 10 / 90%);
 }
 
 .filled .socket-name {
   color: var(--m-text);
-  font-weight: 570;
+  font-weight: 600;
 }
 
 .socket:where(:hover, :focus-visible) .seat {
   background: var(--m-key-lit);
   box-shadow: var(--m-key-rim-lit);
+}
+
+.filled:where(:hover, :focus-visible) .seat {
+  box-shadow:
+    inset 0 0 0 1.5px var(--m-text),
+    var(--m-key-rim-lit),
+    var(--seat-cast);
+}
+
+.socket:where(:hover, :focus-visible) .socket-name {
+  color: var(--m-text);
 }
 
 .socket:focus-visible {
@@ -273,7 +444,7 @@
   outline-offset: 3px;
 }
 
-/* The hand points at a thing. Every place that takes it answers with light. */
+/* The pointer is on gear in the list: every place that takes it gets a ring. */
 .suits .seat {
   box-shadow:
     inset 0 0 0 1.5px color-mix(in srgb, var(--m-accent) 80%, transparent),
@@ -290,7 +461,7 @@
   color: var(--m-accent);
 }
 
-/* Something is in hand. Where it can go lights up, and the rest steps back. */
+/* Something is in hand: free places that take it light up, the others step back. */
 .open .seat {
   background: var(--m-key-on);
   box-shadow:
@@ -331,10 +502,9 @@
   cursor: default;
 }
 
-.locked .seat,
-.closed:where(:not(.filled)) .seat {
-  background: color-mix(in srgb, var(--m-well) 72%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-control) 34%, transparent);
+.socket[aria-disabled='true']:where(:not(.filled)) .seat {
+  background: var(--seat-ground);
+  box-shadow: inset 0 0 0 1px var(--seat-line);
 }
 
 .locked .socket-name {
@@ -343,19 +513,57 @@
 
 .socket.spare .socket-name {
   align-self: center;
+  margin: 0;
 }
 
+/* Weight and volume: one line each, so both bars and both figures line up. */
 .burden {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 4px;
   padding: 12px 2px 0;
 }
 
-/* The hand. It is a place like the others: a well while it is empty, lit while it holds something. */
+/* The words have room for “18.6 → 22.2 of 40 kg”, so the bar keeps its scale during a change. */
+.burden .load {
+  grid-template-columns: 52px 152px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 12px;
+  min-height: 22px;
+}
+
+.burden .load-bar {
+  grid-area: 1 / 3;
+  height: 10px;
+}
+
+.burden .load-words {
+  text-align: end;
+}
+
+.burden b {
+  font-size: 16px;
+}
+
+/* Nearly full or over the limit. The note below the bar says which. */
+.strained .load-fill {
+  background: var(--m-warn);
+}
+
+.strained b:not(.load-next) {
+  color: var(--m-warn);
+}
+
+.burden-note {
+  margin: -4px 0 2px 228px;
+  font-size: 13px;
+  font-weight: 540;
+  line-height: 18px;
+}
+
+/* What is in hand. */
 .hand {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   padding: 10px 12px;
   border-radius: var(--m-round);
   background: var(--m-panel);
@@ -376,8 +584,7 @@
   width: 48px;
   height: 48px;
   border-radius: var(--m-round-part);
-  background: var(--m-well);
-  box-shadow: var(--m-sunk-rim);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-control) 34%, transparent);
 }
 
 .full .hand-art {
@@ -386,9 +593,19 @@
 }
 
 .hand-art .art {
-  width: 40px;
-  height: 40px;
-  border-radius: calc(var(--m-round-part) * 0.7);
+  width: 42px;
+  height: 42px;
+  border-radius: calc(var(--m-round-part) - 3px);
+}
+
+.hand-art svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--m-dim);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .hand-words {
@@ -414,7 +631,7 @@
   color: var(--m-accent);
 }
 
-/* The game's own words. */
+/* The game's own message. */
 .answer {
   position: relative;
   padding-inline-start: 24px;
@@ -459,10 +676,14 @@
 .hand-advice {
   flex: 1;
   min-width: 0;
-  color: var(--m-accent);
+  color: var(--m-dim);
   font-size: 14px;
-  font-weight: 540;
   line-height: 18px;
+}
+
+.full .hand-advice {
+  color: var(--m-accent);
+  font-weight: 540;
 }
 
 .hand-moves button {
@@ -472,13 +693,13 @@
   white-space: nowrap;
 }
 
-/* The lit places are right above it. */
+/* The body right above shows both. */
 .hand-places,
 .hand-checked {
   display: none;
 }
 
-/* One surface for all of the gear. Search and what narrows are its head. */
+/* The gear list with its search and filters. */
 .supply {
   min-width: 0;
   margin-block-end: 14px;
@@ -504,7 +725,7 @@
   background: var(--m-panel);
 }
 
-/* Over gear that scrolls below it, it stands alone. */
+/* A line below the head while gear scrolls under it. */
 @container scroll-state(stuck: top) {
   .supply-tools {
     border-radius: 0;
@@ -552,19 +773,6 @@
   white-space: nowrap;
 }
 
-.fit-map {
-  flex: none;
-  fill: var(--m-control);
-}
-
-.fit-map circle:not(.lit) {
-  opacity: 0.7;
-}
-
-.fit-map .lit {
-  fill: var(--m-accent);
-}
-
 .racks {
   display: grid;
   gap: 16px;
@@ -573,7 +781,7 @@
 
 .rack h3 {
   margin: 0;
-  padding: 0 4px 8px;
+  padding: 0 2px 8px;
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.014em;
@@ -596,69 +804,72 @@
   list-style: none;
 }
 
-/* A plate. All of it picks the thing up, except the keys along its foot and the check. */
+/* One press area covers the whole card. The keys at the foot and the check lie on top of it. */
 .gear {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  overflow: clip;
   border-radius: var(--m-round-part);
   background: var(--m-plate);
   box-shadow: var(--m-cast);
   color: var(--m-soft);
   scroll-margin-block: 76px 100px;
+
+  --bay: 88px;
 }
 
 .gear-main {
+  grid-area: 1 / 1 / 3 / 2;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  place-content: start stretch;
+  grid-template: subgrid / var(--bay) minmax(0, 1fr);
+  place-content: stretch;
   align-items: start;
-  gap: 12px;
+  gap: 0;
   width: 100%;
-  min-height: 92px;
-  padding: 10px 52px 6px 10px;
+  min-height: 124px;
+  padding: 0;
   border-radius: inherit;
   font-weight: 440;
   text-align: start;
 }
 
-/* The light of the whole plate belongs to the key that covers most of it. */
+/* Carries the rings and the pressed shade of the whole card, above the picture. */
 .gear-main::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 0;
   border-radius: inherit;
   pointer-events: none;
 }
 
 .gear-art {
+  grid-row: 1 / 3;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: var(--m-round-part);
-  background: var(--m-well);
+  align-self: stretch;
+  background: var(--m-stage);
   box-shadow: var(--m-bay-shade);
 }
 
 .gear-art .art {
-  width: 62px;
-  height: 62px;
+  width: 72px;
+  height: 72px;
   opacity: var(--gone, 1);
-  border-radius: calc(var(--m-round-part) * 0.7);
+  border-radius: calc(var(--m-round-part) - 3px);
 }
 
 .gear-words {
   display: grid;
   min-width: 0;
+  padding: 10px 10px 4px 14px;
   font-size: 13px;
   line-height: 18px;
   overflow-wrap: anywhere;
 }
 
 .gear-words strong {
-  /* Hidden words must be cut off with the name. */
+  /* The hidden comma would show if it weren't cut off with the name. */
   position: relative;
   display: -webkit-box;
   overflow: hidden;
@@ -671,12 +882,29 @@
   line-height: 20px;
 }
 
+/* Beside the check. */
+.gear-words :is(strong, .gear-type) {
+  margin-inline-end: 42px;
+}
+
+.gear-place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+span.gear-place:has(> small) {
+  display: block;
+}
+
 .gear-owner,
-.gear-line {
+.gear-line,
+.gear-else,
+.gear-words small {
   color: var(--m-dim);
 }
 
-.gear-owner small {
+.gear-words small {
   font-size: inherit;
 }
 
@@ -688,18 +916,20 @@
 }
 
 .gear-foot {
+  grid-area: 2 / 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  min-height: 42px;
-  padding: 0 10px 8px 12px;
-  color: var(--m-soft);
+  gap: 6px 14px;
+  min-height: 40px;
+  margin-inline-start: var(--bay);
+  padding: 0 10px 8px 14px;
   font-size: 13px;
   pointer-events: none;
 }
 
 .gear-size {
-  min-width: 46px;
+  min-width: 42px;
   color: var(--m-text);
 }
 
@@ -750,22 +980,29 @@
   cursor: default;
 }
 
-/* The bearing: the pointer is on this very thing over at the body. */
+/* The pointer is on this gear, here or on the body. */
 .sighted .gear-main::after {
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--m-accent) 62%, transparent);
 }
 
-/* Chosen for an action. The whole plate is lit, like its key. */
 .gear.checked {
   background: var(--m-plate-on);
 }
 
-/* Taken up. The plate stays as the empty place it came from. */
+.checked .gear-art {
+  background: var(--m-well-lit);
+}
+
+/* In hand. The card stays as the empty place that the gear came from. */
 .gear.held {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--m-accent) 52%, transparent);
+  box-shadow: none;
 
   --gone: 0.25;
+}
+
+.held .gear-main::after {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--m-accent) 52%, transparent);
 }
 
 .gear:has(.gear-main:is(:hover, :focus-visible)) {
@@ -780,7 +1017,7 @@
   grid-area: 1 / 1;
 }
 
-/* Said on the place that it left, so no line of the card moves. */
+/* Lies over the picture, so no line of the card moves. */
 .gear-gone {
   color: var(--m-accent);
   font-size: 13px;
@@ -791,7 +1028,7 @@
   display: grid;
   justify-items: start;
   gap: 12px;
-  padding: 10px 18px 26px;
+  padding: 6px 14px 22px;
   color: var(--m-soft);
 }
 
@@ -799,7 +1036,7 @@
   margin: 0;
 }
 
-/* What an action takes together. It rises over the list and never over the body or the hand. */
+/* The checked gear and the page's action for it. It covers only the list. */
 .dock {
   position: sticky;
   z-index: 3;
@@ -833,8 +1070,7 @@
   font-weight: 540;
 }
 
-/* The largest figure on the screen. It is what the action affects. */
-.picked-count b {
+.picked-figure {
   color: var(--m-text);
   font-size: 26px;
   font-weight: 560;
@@ -842,7 +1078,7 @@
   line-height: 42px;
 }
 
-.picked:has(.warning) b {
+.picked:has(.warning) .picked-figure {
   line-height: 28px;
 }
 
@@ -973,7 +1209,7 @@
   display: none;
 }
 
-/* What the game folds under Info. It opens beside its key and leaves the name in view. */
+/* The Info panel. It opens beside its key and leaves the name of the gear in view. */
 .reading {
   inset: auto;
   box-sizing: border-box;
@@ -1050,6 +1286,10 @@
   margin-block-start: 14px;
 }
 
+.equipment .load-bar {
+  border-radius: var(--m-lens-round);
+}
+
 .reading-flavor {
   margin: 12px 0 0;
   color: var(--m-soft);
@@ -1091,7 +1331,7 @@
   text-align: end;
 }
 
-/* A larger figure where the window has the height for it. */
+/* A larger body where the window has the height for it. */
 @container (width >= 1500px) {
   .equipment {
     grid-template-columns: 540px minmax(0, 1fr);
@@ -1099,8 +1339,12 @@
 
   @media (height >= 880px) {
     .figure {
-      --pitch: 120px;
-      --seat: 80px;
+      --pitch: 86px;
+      --seat: 72px;
+    }
+
+    .socket.spare {
+      --seat: 56px;
     }
 
     .socket-name {
@@ -1132,8 +1376,9 @@
     margin-inline-start: 0;
   }
 
-  .socket.spare {
-    margin-inline-start: 6px;
+  .figure {
+    --pitch: 60px;
+    --seat: 50px;
   }
 
   .deed {
@@ -1146,11 +1391,17 @@
   }
 }
 
-/* Too low or too narrow for the body and the hand at once. The hand then rides on the lower edge
- * and names the free places, because the body can be far away. */
+/* Where the body and the hand don't fit together, the hand sticks to the lower edge. The body can
+ * then be out of view, so the hand offers the free places as keys. */
 @media (height < 700px) {
   .equipment {
     --hand: rides;
+  }
+
+  /* Low enough that both bars stay in view above the hand. */
+  .figure {
+    --pitch: 58px;
+    --seat: 48px;
   }
 
   .outfit {
@@ -1187,18 +1438,40 @@
     font-size: 13px;
   }
 
+  /* The names move below their places, so the body stays large. Each place moves down until its
+   * middle is on the line, and the name of the last one needs some room below the feet. */
   .figure {
-    --pitch: 88px;
-    --seat: 54px;
+    --pitch: 86px;
+    --seat: 50px;
+
+    width: min(100%, 440px);
+    margin-inline: auto;
   }
 
-  .burden {
-    gap: 14px;
+  .socket:not(.spare) {
+    top: calc(var(--pitch) * 0.675 - var(--seat) / 2);
+    display: grid;
+    grid-template: var(--seat) minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 3px;
+    justify-items: start;
   }
 
-  .burden .load {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+  .socket.mirrored {
+    justify-items: end;
+  }
+
+  .socket:not(.spare)::after {
+    top: calc(var(--seat) / 2 - 0.5px);
+  }
+
+  .socket:not(.spare) .socket-name {
+    align-self: start;
+    margin: 0;
+    line-height: 13px;
+  }
+
+  .extras {
+    margin-block-start: 34px;
   }
 
   .supply {
@@ -1223,6 +1496,22 @@
 
   .gear {
     scroll-margin-block: 12px 210px;
+
+    --bay: 76px;
+  }
+
+  .gear-art .art {
+    width: 64px;
+    height: 64px;
+  }
+
+  .gear-foot {
+    column-gap: 10px;
+  }
+
+  .burden-note {
+    margin-inline-start: 0;
+    text-align: end;
   }
 
   .gear-ways .key {
@@ -1231,8 +1520,10 @@
 }
 
 @container style(--hand: rides) {
+  /* Static, because axe otherwise takes this box, which isn't drawn, for a layer below the gear. */
   .self {
     display: contents;
+    position: static;
   }
 
   .outfit {
@@ -1267,7 +1558,7 @@
     display: contents;
   }
 
-  /* Lit, like the places on the body that they stand for. */
+  /* Lit like the places on the body. */
   .hand-places .key {
     background: var(--m-key-on);
     box-shadow: var(--m-key-on-rim);
@@ -1305,7 +1596,7 @@
     display: none;
   }
 
-  /* One of the two at a time. The hand says how many are still selected. */
+  /* The hand hides the dock and says how many are selected. */
   .self:has(.full) + .supply .dock {
     display: none;
   }
@@ -1329,6 +1620,10 @@
     transition:
       opacity 160ms ease-out,
       color 160ms ease-out;
+  }
+
+  .mannequin .piece {
+    transition: opacity 160ms ease-out;
   }
 
   .filled .art,

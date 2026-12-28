@@ -22,20 +22,20 @@ defineProps<{
   <LedgerGauge v-else-if="cell.kind === 'gauge'" :gauge="cell" />
   <template v-else-if="cell.kind === 'condition'">
     <span v-if="!cell.alarms.length" class="cell-text is-quiet">{{ cell.state || 'Sound' }}</span>
-    <!-- Each fault on a line of its own, so none is cut and none hides behind another. -->
+    <!-- One line for each fault, so that none is cut. -->
     <span v-for="(alarm, index) in cell.alarms" :key="alarm" class="cell-text is-alarm fault">
       <LedgerMark v-if="!index" name="warning" :size="15" />{{ alarm
       }}<span v-if="!index && cell.alarms.length > 1" class="fault-more" aria-hidden="true"
         >+{{ cell.alarms.length - 1 }}</span
       ></span
     >
-    <span class="trio">
+    <!-- Three full gauges would only repeat “Sound”. -->
+    <span v-if="cell.alarms.length || cell.state" class="trio">
       <LedgerGauge v-for="gauge in cell.gauges" :key="gauge.name" :gauge="gauge" bare />
     </span>
   </template>
   <span v-else-if="cell.kind === 'person'" class="cell-text person" :class="{ vacant: !cell.name }">
-    <LedgerMark v-if="!cell.name" name="vacant" :size="15" />
-    <LedgerMark v-else-if="mark" class="cell-role" :name="mark" :size="14" />
+    <LedgerMark v-if="mark && cell.name" class="cell-role" :name="mark" :size="14" />
     {{ cell.name || cell.vacant }}</span
   >
   <LedgerStep v-else :step="cell.step" :about="about" :current="current" :sign="!!cell.sign" />

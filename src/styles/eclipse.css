@@ -1,5 +1,5 @@
-/* Eclipse: graphite plates with two cut corners and one precise edge of light. Geometry never
- * changes with the theme: a player who switches finds every item in the same spot. */
+/* Eclipse: graphite plates with two cut corners and one thin edge of light. A theme never changes
+ * sizes or positions, so every item stays where it is after a switch. */
 html[data-meridian-theme='eclipse'] {
   --m-edge-light: linear-gradient(90deg, rgb(255 255 255 / 24%), rgb(255 255 255 / 3%) 72%) 6px 0 /
     calc(100% - 18px) 1px no-repeat;
@@ -8,9 +8,9 @@ html[data-meridian-theme='eclipse'] {
   --m-edge-on: linear-gradient(90deg, #dfe0ff, rgb(169 174 255 / 26%) 82%) 6px 0 / calc(100% - 18px)
     1px no-repeat;
 
-  /* The list is a stack of cut tiles. A checked one catches the light along its upper edge. */
+  /* The list is a stack of cut tiles. A checked one is lit along its upper edge. */
   & [data-meridian-item-list]:not([data-meridian-bays]) {
-    /* The tiles lie on one plate. Without it the corona would flicker in the gaps between them. */
+    /* Covers the scene, which would flicker in the gaps between the tiles while scrolling. */
     &::before {
       background: var(--m-ink);
     }

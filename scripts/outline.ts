@@ -16,7 +16,7 @@ const reasons = new Map([
   ['sign-in', 'Stopped. The shared tab shows a sign-in form. Sign in first.'],
 ])
 
-// The CLI can include page metadata or errors even in raw mode. Never print its output.
+// The CLI's output can contain page data or errors even in raw mode, so never print it.
 export function parseOutline(raw: string): Outline | null {
   try {
     const data: unknown = JSON.parse(raw)

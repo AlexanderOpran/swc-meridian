@@ -1,23 +1,35 @@
-/* The log: a day beside its lines, the news in each of them first. */
+/* Events: the lists as tabs of one board */
 .log {
+  --tab-round: var(--m-key-round) var(--m-key-round) 0 0;
+  --tab-edge: 0 0 0 0 transparent;
+
   display: grid;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-  gap: 12px;
+}
+
+:host([data-meridian-theme='daywatch']) .log {
+  --tab-edge: inset 0 0 0 1px var(--m-plate-edge);
+}
+
+:host([data-meridian-theme='eclipse']) .log {
+  --tab-round: 0 7px 0 0;
+  --slot-round: 0 5px;
 }
 
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  gap: 3px;
 }
 
 .tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 5px 13px 6px;
-  border-radius: var(--m-key-round);
+  min-height: 38px;
+  padding: 8px clamp(10px, 1.5cqi, 20px);
+  border-radius: var(--tab-round);
+  background: var(--m-latch);
+  box-shadow: var(--tab-edge);
   color: var(--m-soft);
   font-size: 14px;
   font-weight: 510;
@@ -25,13 +37,23 @@
   white-space: nowrap;
 }
 
-.tab:is(:hover, :focus-visible),
 .tab.fresh {
   color: var(--m-text);
 }
 
+.tab:is(:hover, :focus-visible) {
+  background: var(--m-latch-lit);
+  color: var(--m-text);
+}
+
 .tab:active {
-  box-shadow: var(--m-key-down);
+  box-shadow: var(--m-press);
+}
+
+.tab[aria-current] {
+  background: var(--m-panel);
+  box-shadow: inset 0 2px 0 var(--m-accent);
+  color: var(--m-accent);
 }
 
 .tab b {
@@ -39,10 +61,12 @@
   font-weight: 660;
 }
 
+/* The first tab stands on the square corner. */
 .board {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
+  border-start-start-radius: 0;
 }
 
 .board-head {
@@ -50,7 +74,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  padding: 12px 14px 12px 20px;
+  padding: 11px 14px 11px 20px;
   border-block-end: 1px solid var(--m-rule);
 }
 
@@ -68,16 +92,29 @@
   letter-spacing: -0.016em;
 }
 
+/* The periods share one slot, because only one of them can be on. */
 .choice {
   display: flex;
-  gap: 4px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--m-key-round);
+  background: var(--m-sunk);
+  box-shadow: var(--m-sunk-rim);
 }
 
 .choice .key {
-  min-height: 36px;
-  padding: 5px 12px 6px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: var(--slot-round, calc(var(--m-key-round) - 3px));
+  outline-offset: 1px;
   font-size: 14px;
   white-space: nowrap;
+}
+
+.choice .key[aria-pressed='false']:not(:hover, :focus-visible, :active) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--m-soft);
 }
 
 .board-head .filter-field {
@@ -119,7 +156,8 @@
   position: sticky;
   top: 0;
   align-self: start;
-  padding: 7px 8px 7px 20px;
+  padding: 6px 8px 6px 20px;
+  line-height: 22px;
 }
 
 .lines ol {
@@ -161,11 +199,11 @@
   white-space: nowrap;
 }
 
-.event-kind .art {
+.kind-sign {
   display: inline-block;
-  width: 15px;
-  height: 15px;
-  margin-inline-end: 7px;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 8px;
   vertical-align: -2px;
 }
 
@@ -184,7 +222,7 @@
   font-weight: 600;
 }
 
-/* The same words in every line step back, and their amounts form a column. */
+/* What a line earned. The figures form a column. */
 .event-phrase {
   grid-column: 4;
   padding-inline-start: 24px;
@@ -195,8 +233,14 @@
 }
 
 .event-phrase b {
-  color: var(--m-soft);
-  font-weight: 600;
+  color: var(--m-text);
+  font-size: 14px;
+  font-weight: 580;
+}
+
+/* Stands for “You gained”, which only a screen reader says. */
+.event-phrase .gain::before {
+  content: '+' / '';
 }
 
 .event:not(:has(.event-phrase)) .event-words {
@@ -234,16 +278,12 @@
   border-block-start: 0;
 }
 
-.lines > .empty {
-  grid-column: 1 / -1;
-}
-
 .board-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  padding: 10px 14px 12px 20px;
+  padding: 8px 14px 9px 20px;
   border-block-start: 1px solid var(--m-rule);
 }
 
@@ -286,10 +326,13 @@
 
   .board {
     overflow: visible;
+    border-start-start-radius: var(--m-round);
   }
 
-  /* Every list stays in sight, because a count may be on any of them. */
+  /* All lists stay in sight, because any of them can have news. In two rows they are no tabs. */
   .tabs {
+    flex-wrap: wrap;
+    gap: 4px;
     margin-block-end: 10px;
   }
 
@@ -298,6 +341,12 @@
     justify-content: center;
     min-height: 44px;
     padding-inline: 8px;
+    border-radius: var(--m-key-round);
+  }
+
+  .tab[aria-current] {
+    background: var(--m-key-on);
+    box-shadow: var(--m-key-on-rim);
   }
 
   .board-head,
@@ -318,7 +367,7 @@
 
   .choice .key {
     flex: 1 1 auto;
-    min-height: 44px;
+    min-height: 40px;
     padding-inline: 6px;
   }
 
@@ -387,4 +436,8 @@
     margin-inline-start: auto;
     min-width: 84px;
   }
+}
+
+.lines > .empty-view {
+  grid-column: 1 / -1;
 }

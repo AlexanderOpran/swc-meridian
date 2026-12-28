@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
-import ArtCanvas from '../screens/ArtCanvas.vue'
+import EmptyView from '../screens/EmptyView.vue'
+import KindSign from './KindSign.vue'
 import PhraseLine from './PhraseLine.vue'
 import ProseLine from './ProseLine.vue'
 import WayKey from './WayKey.vue'
@@ -19,14 +20,14 @@ import {
 const props = defineProps<{ model: EventsModel }>()
 const groups = computed(() => groupDays(props.model.events))
 const headline = computed(() => headlineOf(props.model))
-/** The first event from before the last visit, when something newer stands above it. */
+// The first event from before the last visit. Undefined when nothing above it is newer.
 const border = computed(() => {
   const { events, seen } = props.model
   const index = events.findIndex((event) => !isNew(event, seen))
   return index > 0 ? events[index]?.key : undefined
 })
 
-/** A few choices lie open as keys. A long list folds. */
+// Up to five options become keys. A longer list stays a select.
 const isOpen = (choice: Choice) => choice.options.length <= 5
 function pick(choice: Choice, event: Event) {
   if (event.target instanceof HTMLSelectElement) choice.pick(event.target.selectedIndex)
@@ -42,7 +43,7 @@ function type(event: Event, set: (value: string) => void) {
       <a
         v-for="tab in model.tabs"
         :key="tab.label"
-        class="tab key"
+        class="tab"
         :class="{ fresh: tab.count }"
         :href="tab.href"
         :title="`${tab.count} ${tab.label}`"
@@ -76,7 +77,7 @@ function type(event: Event, set: (value: string) => void) {
           /></label>
         </template>
       </header>
-      <!-- The list scrolls inside its board, so the keyboard has to reach it. -->
+      <!-- The list scrolls inside its board, so the keyboard needs a stop here. -->
       <div class="lines" tabindex="0" role="region" aria-label="List">
         <section v-for="group in groups" :key="group.id" class="lines-day">
           <h2 class="day">
@@ -95,7 +96,7 @@ function type(event: Event, set: (value: string) => void) {
               <li class="event" :class="{ fresh: isNew(event, model.seen) }">
                 <span class="event-time">{{ event.time }}</span>
                 <span class="event-kind"
-                  ><ArtCanvas v-if="event.icon" :paint="event.icon" />{{ event.kind }}</span
+                  ><KindSign :kind="event.kind" :icon="event.icon" />{{ event.kind }}</span
                 >
                 <PhraseLine v-if="event.phrase" :event="event" />
                 <span class="event-words"
@@ -107,11 +108,12 @@ function type(event: Event, set: (value: string) => void) {
             </template>
           </ol>
         </section>
-        <div v-if="!model.events.length" class="empty">
-          <UiIcon name="clock" :size="34" />
-          <p v-for="note in model.notes" :key="note">{{ note }}</p>
-          <p v-if="!model.notes.length">No events in this list.</p>
-        </div>
+        <EmptyView
+          v-if="!model.events.length"
+          class="on-panel"
+          mark="Events"
+          :lines="model.notes.length ? model.notes : ['No events in this list.']"
+        />
       </div>
       <footer v-if="model.pages.length || model.seek" class="board-foot">
         <WayKey v-for="way in model.pages" :key="way.label" class="key" :way="way" />

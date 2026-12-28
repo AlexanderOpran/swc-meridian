@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// The markup follows a saved Cockpit and a saved Travel Planner, of a ship on its way to the ground
-// and of one that travels down there. A ship that stands still, the messages and every other map are guesses in the same
-// pattern.
+// The markup follows saved pages of a ship in the atmosphere and of one that travels on the ground.
+// The docked ship, the answers of the game and the maps of other places are guesses.
 import { computed, ref } from 'vue'
 import { previewLink } from '../theme'
 import CockpitPlan from './CockpitPlan.vue'

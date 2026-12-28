@@ -3,7 +3,7 @@ import { audit, compact, test } from './fixture'
 
 const url = '/native-screens.html?entityType=Ships'
 
-/** Meridian's own check. The box of the original page has no name. */
+/** Meridian's check. The box of the original page has no accessible name. */
 const select = (page: Page, name: string) =>
   page.locator('meridian-screen').getByRole('checkbox', { name: `Select ${name}`, exact: true })
 const row = (page: Page, name: string) =>
@@ -17,7 +17,7 @@ const view = (page: Page, name: string) =>
   page.getByRole('radio', { name, exact: true }).check({ force: true })
 const list = (page: Page) => page.locator('#inventory-form')
 
-/** Opens the action on a narrow window, where it waits behind a key of its own. */
+/** Chooses an action. A narrow window folds it behind a key. */
 async function act(page: Page, name: string) {
   const toggle = dock(page).getByRole('button', { name: 'Action', exact: true })
   if (await toggle.isVisible()) await toggle.click()
@@ -26,7 +26,7 @@ async function act(page: Page, name: string) {
     .selectOption({ label: name })
 }
 
-/** Every state of the original page that a press could change. */
+/** The state of the original page that a press could change. */
 const original = (page: Page) =>
   page.evaluate(() => ({
     checked: [...document.querySelectorAll<HTMLInputElement>('.id-selector:checked')].map(
@@ -116,7 +116,7 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 900, height: 768 
     await expect(card.locator('.gauge-words')).toHaveText(['220 of 220', '140 of 140', '90 of 90'])
     const steps = card.locator('.card-foot .step')
     await expect(steps).toHaveText(['Set Destination', 'Show Stats', 'Infantry Garrison'])
-    // What is it, how is it, where is it, what can I do.
+    // Name, condition, place, steps.
     expect(await inOrder(card.locator('.card-lead, .condition, .where, .card-foot'), 'y')).toBe(
       true,
     )
@@ -144,7 +144,7 @@ test('a few ships stand side by side and none shows no list', async ({ page }) =
   await audit(page, 'meridian-screen')
 })
 
-/** Whether these stand one after the other for the eye, by rows or by columns. */
+/** Whether the parts follow each other on the screen, along one axis. */
 const inOrder = (parts: Locator, along: 'x' | 'y') =>
   parts.evaluateAll((nodes, axis) => {
     const starts = nodes.map((node) => node.getBoundingClientRect()[axis])
@@ -171,15 +171,14 @@ test('Ships tells every ship in one order: condition, place, people, next step',
   expect(await inOrder(parts, 'y')).toBe(true)
   await page.keyboard.press('Escape')
 
-  // The toolbar goes from the whole to the part: how many, search, what narrows, the view, the set.
+  // The toolbar: count, search, filters, grouping, columns, selection.
   const tools = page
     .locator('meridian-screen')
     .locator('.count, .find, .fact, .group, .views, .take-all')
   await expect(tools).toHaveCount(7)
   expect(await inOrder(tools, 'x')).toBe(true)
 
-  // The dock says how many and which, each with its way out, then the way out for all of them, then
-  // what happens to them.
+  // The dock: count, checked ships, “Clear selection”, action.
   await select(page, 'Long Tide').check()
   const keys = dock(page).locator(
     '.picked-count, .token, .drop, .picked-none, .deed-choice, .deed-run',
@@ -195,7 +194,7 @@ test('Ships tells every ship in one order: condition, place, people, next step',
   expect(await places(keys)).toEqual(still)
   await page.keyboard.press('Escape')
 
-  // On a phone the condition stands right under the name, and the rest follows beside it.
+  // On a phone the condition stands below the name, and the other values beside it.
   await page.setViewportSize(compact)
   await view(page, 'Overview')
   const ship = page.locator('meridian-screen [data-row]').first()
@@ -234,7 +233,7 @@ for (const width of [1024, 1366, 1920])
     await expect(faults.filter({ hasText: 'Hull damaged' }).first()).toBeVisible()
     await expect(faults.filter({ hasText: 'Shields down' }).first()).toBeVisible()
     await expect(faults.filter({ hasText: 'No ionic power' }).first()).toBeVisible()
-    // Each word ends inside its own cell and inside its own row.
+    // No fault is cut or leaves its cell or its row.
     const cut = await faults.evaluateAll((nodes) =>
       nodes
         .filter((node) => {
@@ -278,7 +277,7 @@ test('Ships narrows, says so and shows all again', async ({ page }) => {
   await fact(page, 'Damaged').click()
   await expect(fact(page, 'Damaged')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('status').filter({ hasText: '3 of 9 shown' })).toBeVisible()
-  // The game would also take what the filter hides.
+  // The page would also check the ships that the filter hides.
   await expect(all).toBeDisabled()
   await page.getByRole('button', { name: 'Show all', exact: true }).click()
   await expect(page.getByRole('searchbox', { name: 'Find a ship' })).toBeFocused()
@@ -318,7 +317,7 @@ test('Ships lets go of one ship at a time, and the focus stays with the set', as
   await dock(page).getByRole('button', { name: 'Deselect Stubborn Anchor', exact: true }).click()
   expect(await checked()).toEqual(new Set(['Long Tide', 'Patient Heron']))
   await expect(select(page, 'Stubborn Anchor')).not.toBeChecked()
-  // The next way out is under the keyboard. After the last one it is the row again.
+  // Focus moves to the next token. After the last one it moves to the row.
   await expect(dock(page).locator('.drop:focus')).toHaveCount(1)
   await page.keyboard.press('Enter')
   await expect(dock(page).locator('.drop:focus')).toHaveCount(1)
@@ -349,7 +348,7 @@ test('Ships repeats a refusal and leaves the question of the game to its page', 
   await expect(dock(page)).toContainText('Finish it on the original page.')
   await expect(process).toBeDisabled()
   await page.getByRole('button', { name: 'Original page' }).click()
-  // The set and the action are still there, right where the player left them.
+  // The original page has the same selection and the same action.
   await expect(list(page)).toBeVisible()
   expect(await original(page)).toMatchObject({ checked: ['Slow Tide'], action: 'Makeover' })
   await expect(page.locator('#autocomplete_ap2')).toBeVisible()
@@ -440,7 +439,7 @@ test('Ships keeps every row and control in place', async ({ page }) => {
   await touch(fact(page, 'Damaged'))
   await touch(page.getByRole('link', { name: 'Set Destination for Morning Tern' }))
 
-  // The reading lies over the board and moves nothing in it.
+  // The reading covers rows and moves none.
   await row(page, 'Morning Tern').hover()
   await expect(preview(page)).toBeVisible()
   expect(await places(rows)).toEqual(stillRows)

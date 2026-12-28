@@ -4,7 +4,6 @@ import type {
   Fighter,
   Flag,
   Gauge,
-  Kind,
   Mount,
   OverviewModel,
   Soldier,
@@ -25,13 +24,13 @@ import {
   wordsOf,
   type Control,
 } from './controls'
+import { entityKind } from './entity-kind'
 import { plainLink } from './navigation'
 import { readPageNav } from './page-nav'
 import { factOf, readMeter } from './swc'
 
-// Read from one saved copy of each page: one group of two hostile creatures as the only target, and
-// a squad of two that was in fire delay. Friendlies, squads of others, someone who is ready to fire
-// and the page's words for an empty list have not been seen.
+// Verified with one hostile group as the only target and with a squad of two in fire delay.
+// Unverified: friendlies, other squads, someone ready to fire and the text of an empty list.
 
 type Key = (id: string) => number
 type Page = Omit<TargetingModel, keyof Reading> | Omit<OverviewModel, keyof Reading>
@@ -40,15 +39,7 @@ const groupForm = ':scope > form#group-attack-form'
 const touchable = 'a, button, input:not([type="hidden"]), select, textarea'
 const pressable = 'a, button, input[type="submit"], input[type="button"]'
 
-/** The numbers in front of every id, as in the addresses of the inventory menu. */
-const kinds: Readonly<Record<string, Kind>> = {
-  1: 'character',
-  10: 'npc',
-  11: 'creature',
-  13: 'droid',
-}
-
-/** The page draws a target in one of these colors. Room Travel shows the same pictures with words. */
+/** Sides by the first word of a picture's title. This page names a color, Room Travel the side. */
 const colors: Readonly<Record<string, Stance>> = {
   red: 'enemy',
   green: 'friend',
@@ -63,11 +54,11 @@ const stances: Readonly<Record<Exclude<Stance, 'other'>, string>> = {
   neutral: 'Neutral',
 }
 
-/** Words that the game keeps as markup in an attribute. The document they go into does nothing. */
+/** Parses markup that the game keeps in an attribute. Scripts in the parsed document don't run. */
 const inert = (markup: string | undefined) =>
   new DOMParser().parseFromString(markup ?? '', 'text/html').body
 
-/** “Marsh ox <em>Alpha</em>” is a type and the name of this one. */
+/** Splits “Marsh ox <em>Alpha</em>” into a type and a name. */
 function titleOf(picture: Element | null): { type: string; name: string } {
   const link = picture?.closest<HTMLElement>('[data-title]')
   const about = inert(link?.dataset.title)
@@ -77,7 +68,7 @@ function titleOf(picture: Element | null): { type: string; name: string } {
   return { type: '', name: words || picture?.getAttribute('alt')?.trim() || '' }
 }
 
-/** The lines below a name. A row that the page hides is read as well, because its check counts. */
+/** The lines below a name. Hidden rows are read as well, because their checks still count. */
 function linesBelow(title: Element): string[] {
   const lines = ['']
   for (let node = title.nextSibling; node; node = node.nextSibling) {
@@ -89,7 +80,7 @@ function linesBelow(title: Element): string[] {
   return lines.map((line) => line.trim().replace(/\s+/gu, ' ')).filter(Boolean)
 }
 
-/** Null when one of the bars can't be read, because half of somebody's health would mislead. */
+/** Null when one bar can't be read, because incomplete health would mislead. */
 function gaugesIn(within: Element): Gauge[] | null {
   const bars = Array.from(within.querySelectorAll('coloured-status-bar3'))
   const gauges = bars.map((bar) => {
@@ -100,7 +91,7 @@ function gaugesIn(within: Element): Gauge[] | null {
   return read.length === bars.length ? read : null
 }
 
-/** The page's own keys. It puts a button inside a link that leads somewhere. */
+/** Reads the page's buttons. It wraps a link around those that lead somewhere. */
 function actsIn(within: Element | null): Act[] {
   const keys = within?.querySelectorAll<HTMLElement>(pressable)
   return Array.from(keys ?? []).flatMap((element): Act[] => {
@@ -121,7 +112,7 @@ function actsIn(within: Element | null): Act[] {
   })
 }
 
-/** A checked row is sent with the group even while the page hides it, so its check stays in reach. */
+/** The page sends a checked row even when it hides the row, so a hidden check still works here. */
 function checkOf(box: HTMLInputElement): Check {
   return {
     enabled: !box.disabled,
@@ -139,7 +130,7 @@ function flagOf(picture: HTMLImageElement | null | undefined): Flag | null {
   return { stance, label: stance === 'other' ? note : stances[stance], note }
 }
 
-/** “At 1, 13 range 3”. */
+/** Reads “At 1, 13 range 3”. */
 function spotOf(line: string): Spot | null {
   const [, x, y, range] =
     /^at\s+(-?\d+)\s*,\s*(-?\d+)\s*,?\s*range\s*:?\s*(\d+(?:\.\d+)?)$/iu.exec(line) ?? []
@@ -147,8 +138,8 @@ function spotOf(line: string): Spot | null {
 }
 
 /**
- * Words between the parts that this screen reads. Null when there is a control among them, because
- * nobody would find it here.
+ * Text beside the parts that the screen reads. Null when it contains a control, because the screen
+ * would hide it.
  */
 function remarksIn(parts: Iterable<Element>): string[] | null {
   const remarks: string[] = []
@@ -161,7 +152,7 @@ function remarksIn(parts: Iterable<Element>): string[] | null {
   return remarks
 }
 
-/** Something to touch in a row that this screen wouldn't offer. */
+/** True when a row has a control that the screen doesn't offer. */
 const oddIn = (row: Element, isKnown: (control: Element) => boolean) =>
   Array.from(row.querySelectorAll(touchable)).some((control) => !isKnown(control))
 
@@ -207,7 +198,7 @@ function readTarget(row: HTMLElement, box: HTMLInputElement, key: Key): Target |
   const spot = lines.map(spotOf).find((found) => found !== null) ?? null
   const slots = box.dataset.slots?.trim() ?? ''
   const words = lines.filter((line) => !spotOf(line))
-  // The page searches these words. The ids among them are no use to anyone.
+  // The page searches these words. The long numbers among them are game ids.
   const sought = row.dataset.searchtext?.replace(/\b\d{5,}\b/gu, '') ?? ''
   return {
     key: key(box.value),
@@ -228,7 +219,7 @@ function readTarget(row: HTMLElement, box: HTMLInputElement, key: Key): Target |
   }
 }
 
-/** They come and go with the first and the last check. */
+/** The page shows these buttons only while a target is checked. */
 const buttonOf = (control: HTMLInputElement | null): Control | null =>
   controlOf(control, control?.value.trim())
 
@@ -249,13 +240,13 @@ function readTargeting(main: HTMLElement, key: Key): Page | null {
   const loose: Element[] = Array.from(main.children).filter(
     (part) => ![heading, group, chosen, table].includes(part),
   )
-  // The page moves a row into a table of its own as soon as it is checked.
+  // The page moves a checked row into a table of its own.
   for (const row of main.querySelectorAll<HTMLElement>(
     '#selected-target-table tr, #target-table tr',
   )) {
     const box = row.querySelector<HTMLInputElement>('input[type="checkbox"][name="targets[]"]')
     const target = box && readTarget(row, box, key)
-    // A list with a gap would hide someone who can be shot at, or who already is a target.
+    // Refuse the page instead of leaving out someone who can be attacked.
     if (box && !target) return null
     if (target) {
       targets.push(target)
@@ -263,7 +254,7 @@ function readTargeting(main: HTMLElement, key: Key): Page | null {
     } else loose.push(row)
   }
   if (new Set(targets.map((target) => target.key)).size < targets.length) return null
-  // Nothing may go along with the attack that this screen doesn't show.
+  // Refuse a form that would send something the screen doesn't show.
   const hidden = controlsIn(group).some((field) => !known.has(field))
   const strange = [heading, ...(chosen ? [chosen] : [])].some((part) =>
     Array.from(part.querySelectorAll(touchable)).some(
@@ -276,7 +267,7 @@ function readTargeting(main: HTMLElement, key: Key): Page | null {
   const status = main.querySelector('#group-attack-status')
   return {
     page: 'targeting',
-    // In the order in which the page listed them first, so nobody changes seats with a check.
+    // Keys count up in the order of first appearance, so checking a target doesn't move it.
     targets: targets.toSorted((a, b) => a.key - b.key),
     friendlies:
       toggle && !concealed(toggle)
@@ -340,7 +331,7 @@ function readFighter(row: HTMLTableRowElement, own: string, key: Key): Fighter |
   const picture = face.querySelector('img')
   return {
     key: key(row.id),
-    kind: kinds[type] ?? 'unknown',
+    kind: entityKind(type),
     own: own === `${type}:${number}`,
     name: titleOf(picture).name || picture?.title.trim() || '',
     state: wordsOf(face) || face.querySelector<HTMLElement>('.image_overlay')?.title.trim() || '',
@@ -351,7 +342,7 @@ function readFighter(row: HTMLTableRowElement, own: string, key: Key): Fighter |
   }
 }
 
-/** Whose gear stands in the side panel. It is the player's own on this page. */
+/** The id of the character whose gear is in the side panel. On this page it is the player's own. */
 function ownId(root: Element): string {
   const panel = root.querySelector('#cockpit_info_area')
   const worn = panel?.querySelector<HTMLElement>('[data-equipto]')?.dataset.equipto
@@ -374,7 +365,7 @@ function readOverview(root: HTMLElement, main: HTMLElement, key: Key): Page | nu
       continue
     }
     const fighter = concealed(row) ? null : readFighter(row, own, key)
-    // Someone left out would look like someone without a weapon.
+    // Refuse the page instead of leaving someone out.
     if (!fighter) return null
     fighters.push(fighter)
   }
@@ -388,6 +379,10 @@ function readOverview(root: HTMLElement, main: HTMLElement, key: Key): Page | nu
   return fighters.length && remarks ? { page: 'overview', fighters, remarks } : null
 }
 
+/**
+ * Reads Weapons Targeting and Weapons Overview. Refuses a page when a target or a squad member
+ * can't be read or an unknown control is on it.
+ */
 export function bindWeapons(column: HTMLElement): ScreenBinding | null {
   const roots = column.querySelectorAll<HTMLElement>(':scope > .cockpit_layout')
   const root = roots[0]
@@ -396,7 +391,7 @@ export function bindWeapons(column: HTMLElement): ScreenBinding | null {
   const targeting = !!main.querySelector(groupForm)
   if (!targeting && !main.querySelector('tr[id^="weapons-row-"]')) return null
   const key = localKeys()
-  // The page's answer to a form. One with a control in it keeps its own place.
+  // The game's answer to the last action. It stays on the page when it contains a control.
   const flash = column.querySelector<HTMLElement>(':scope > #flashmsgArea')
   const answers = () => !flash?.querySelector('a, button, input, select, form')
   const covered = answers() ? flash : null

@@ -22,14 +22,13 @@ import {
 } from './controls'
 import { plainLink } from './navigation'
 
-// Fictional markup. The public rules document a queue of up to 20 projects, quantity and workers
-// per project, pause, resume and abort, and which projects can move, change or go. The rows, the
-// percentage and the list of materials are unverified.
+// The markup is fictional and follows the public rules: up to 20 projects, with pause, resume and
+// abort. The rows, the percentage and the list of materials are unverified.
 const { part, parts, words } = partsOf('prod')
 
 const flows = ['running', 'paused', 'halted', 'aborting', 'idle'] as const satisfies Flow[]
 
-/** “1,240 kg” as a number with the unit that the page uses. */
+/** Splits “1,240 kg” into a number and its unit. */
 function quantityOf(text: string): { amount: number; unit: string } | null {
   const [, figure = '', unit = ''] = /^(\d[\d,]*(?:\.\d+)?)\s*(\S*)$/u.exec(text) ?? []
   const amount = Number(figure.replaceAll(',', ''))
@@ -41,9 +40,9 @@ function shareOf(text: string): number | null {
   return share >= 0 && share <= 100 ? share : null
 }
 
-/** Null when one amount can't be read. A wrong picture of the materials is worse than none. */
+/** Null when one amount can't be read, because an incomplete list of materials would mislead. */
 function readNeeds(root: Element): Need[] | null {
-  // The needs of the row itself, not those of a form inside it.
+  // Only the materials of the row itself, not those of a form inside it.
   const own = parts(root, 'need').filter((element) => {
     const form = element.closest('form')
     return !form || form === root || !root.contains(form)
@@ -92,7 +91,10 @@ function readField(element: HTMLElement): Field | null {
   }
 }
 
-/** Every control of a form needs a counterpart, or saving would carry something unseen. */
+/**
+ * Reads a form. Null when it has a control that the screen doesn't
+ * show, because saving would send it unseen.
+ */
 function readForm(form: HTMLFormElement): ProjectForm | null {
   const fields = parts(form, 'field').map(readField)
   const known = fields.filter((field): field is Field => !!field)
@@ -103,7 +105,9 @@ function readForm(form: HTMLFormElement): ProjectForm | null {
   return { fields: known, takes: words(form, 'takes'), needs, save, cancel }
 }
 
-/** Undefined when the page asks something that this view would hide. */
+/**
+ * Null when the page offers no abort. Undefined when it asks something that the screen can't show.
+ */
 function readAbort(root: Element): Abort | null | undefined {
   const section = part(root, 'abort')
   if (!section) return null
@@ -117,6 +121,10 @@ function readAbort(root: Element): Abort | null | undefined {
   return text && yes && no ? { control, question: { text, yes, no } } : undefined
 }
 
+/**
+ * Reads the fictional Production page. Refuses it when a
+ * project, a form or an amount can't be read.
+ */
 export function bindProduction(column: HTMLElement): ScreenBinding | null {
   const roots = column.querySelectorAll<HTMLElement>(':scope > .production-page')
   const root = roots[0]
@@ -158,7 +166,7 @@ export function bindProduction(column: HTMLElement): ScreenBinding | null {
       return name && held ? { name, held: held.amount, unit: held.unit } : null
     })
     if (!listed.every((store) => store !== null)) return null
-    // Tonnes against kilograms: nothing here may say that it is enough.
+    // Two units for the same material can't be compared, so the page is refused.
     const units = new Map(listed.map(({ name, unit }) => [name, unit]))
     if (asked.some(({ name, unit }) => unit && (units.get(name) || unit) !== unit)) return null
     const others = new Set(asked.map((need) => need.name))
@@ -178,7 +186,7 @@ export function bindProduction(column: HTMLElement): ScreenBinding | null {
     const add = form && readForm(form)
     const all = projects.filter((project): project is Project => !!project)
     if (abort === undefined || all.length !== projects.length || (form && !add)) return null
-    // Something is in work or waits for its turn, or the page is not what it seems.
+    // An idle line has no projects, and any other state has at least one.
     if (!all.length !== (flow === 'idle')) return null
     const stores = readStores(root, [
       ...all.flatMap((project) => project.needs),

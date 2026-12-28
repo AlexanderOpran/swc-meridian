@@ -14,7 +14,8 @@ const compareLabel = computed(() => {
   return priorFilters.value.query || priorFilters.value.status ? 'Back to results' : 'Show all'
 })
 
-// Comparing must include selected ships outside the results. Keep the two searches separate.
+// A comparison also includes selected ships outside the results, so it clears the search and brings
+// it back afterwards.
 function toggleComparison() {
   if (props.view.filters.compare) {
     emit('filter', priorFilters.value)
@@ -24,7 +25,7 @@ function toggleComparison() {
   }
 }
 
-// Native deselection of the last ship also exits comparison.
+// Deselecting the last ship on the page also ends the comparison.
 watch(
   () => props.view.filters.compare,
   (comparing, previous) => {

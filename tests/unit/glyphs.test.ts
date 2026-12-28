@@ -7,7 +7,7 @@ import { drawGlyph } from '../../src/integration/draw'
 import { layers, tones } from '../../src/ui/glyph'
 import SolidGlyph from '../../src/ui/SolidGlyph.vue'
 
-// Every verified destination in adapters/game-shell.ts. A new one needs a mark of its own.
+// Every verified destination in adapters/game-shell.ts. A new one needs an icon of its own.
 const activities = [
   'Room Travel',
   'Equipment',
@@ -48,7 +48,7 @@ describe('glyph family', () => {
   it.each(family)('$label has every layer and a tone from the shared set', ({ glyph }) => {
     expect(tones).toContain(glyph.tone)
     for (const layer of layers) {
-      // Only paths on the shared grid. A mark never brings its own color or an image.
+      // Only paths on the shared grid, without colors or images of their own.
       expect(glyph[layer]).toMatch(/^M[\d\sA-Za-z.,-]+$/u)
       expect(glyph[layer].length).toBeGreaterThan(8)
     }
@@ -61,7 +61,7 @@ describe('glyph family', () => {
 
   it('tells the first places on a page apart by color as well as shape', () => {
     expect(new Set(worlds.slice(0, 4).map(({ tone }) => tone)).size).toBe(4)
-    // A page with more places than emblems starts over instead of losing its marks.
+    // With more places than emblems, the emblems repeat.
     expect(world(worlds.length + 1)).toBe(world(1))
   })
 

@@ -5,12 +5,12 @@ import type { Reading } from '../../integration/screens'
 type Paint = (canvas: HTMLCanvasElement) => () => void
 
 export interface Gauge {
-  /** The bar's own name, such as HP. */
+  /** The page's name for the bar, such as HP. */
   readonly label: string
   readonly meter: Meter
 }
 
-/** A key or a link of the page. */
+/** A link or a button of the page. A link has an `href`, a button a `control`. */
 export interface Act {
   readonly label: string
   readonly note: string
@@ -18,7 +18,7 @@ export interface Act {
   readonly control: Control | null
 }
 
-/** One of the page's own checkboxes. It changes without a trace in the document, so ask it. */
+/** A checkbox of the page. A change leaves no trace in the markup, so call `isOn`. */
 export interface Check {
   readonly enabled: boolean
   readonly isOn: () => boolean
@@ -30,7 +30,7 @@ export type Stance = 'friend' | 'enemy' | 'neutral' | 'other'
 export interface Flag {
   readonly stance: Stance
   readonly label: string
-  /** The page's own word on the picture, such as “Red”. */
+  /** The tooltip of the page's icon, such as “Red”. */
   readonly note: string
 }
 
@@ -53,19 +53,19 @@ export interface Target {
   readonly name: string
   readonly href: string
   readonly flag: Flag | null
-  /** The page hides these until it is asked to show them. */
+  /** The page hides friendlies until Show friendlies is on. */
   readonly friendly: boolean
-  /** Null when the page puts it in other words. Those are among the lines then. */
+  /** Null if the text has another form. It is then part of `lines`. */
   readonly spot: Spot | null
   readonly slots: number | null
-  /** The owner, and whatever else stands below the name. */
+  /** The text below the name, usually the owner. */
   readonly lines: readonly string[]
   readonly squad: readonly Soldier[]
   readonly acts: readonly Act[]
   readonly check: Check
-  /** False while the page hides its row. */
+  /** False while the page hides the row. */
   readonly shown: boolean
-  /** Everything a search goes by. */
+  /** Lower-case text that the search looks through. */
   readonly text: string
 }
 
@@ -73,23 +73,23 @@ export interface TargetingModel extends Reading {
   readonly page: 'targeting'
   readonly targets: readonly Target[]
   readonly friendlies: (Check & { readonly label: string; readonly note: string }) | null
-  /** What the page says about the group that is chosen. */
+  /** The page's text about the chosen targets, such as “2 selected, 13 slots.” */
   readonly status: string
   readonly attack: Control | null
   readonly clear: Control | null
-  /** Words on the page that belong to no target. */
+  /** Text of the page that belongs to no target. */
   readonly remarks: readonly string[]
 }
 
-/** What the page's own ids call them. */
+/** Read from the page's ids, such as 10 for an NPC. */
 export type Kind = 'character' | 'npc' | 'creature' | 'droid' | 'unknown'
 
 export interface Weapon {
   readonly key: number
   readonly name: string
-  /** The name that somebody gave this very piece. */
+  /** The name that a player gave this item. */
   readonly given: string
-  /** Whatever else stands beside the name. */
+  /** Other text beside the name. */
   readonly note: string
   readonly facts: readonly Fact[]
   readonly paints: readonly Paint[]
@@ -103,11 +103,11 @@ export interface Mount {
 export interface Fighter {
   readonly key: number
   readonly kind: Kind
-  /** The one whose gear stands in the side panel. */
+  /** The player, whose gear is also in the page's side panel. */
   readonly own: boolean
-  /** The page writes no names here. Empty then. */
+  /** Empty for most, because the page shows pictures without names. */
   readonly name: string
-  /** The words across the picture, such as “In Fire Delay”. Empty when there are none. */
+  /** The text over the picture, such as “In Fire Delay”. Often empty. */
   readonly state: string
   readonly gauges: readonly Gauge[]
   readonly mounts: readonly Mount[]
@@ -125,11 +125,11 @@ export type WeaponsModel = TargetingModel | OverviewModel
 
 export const amount = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
-/** A press here could hit a friend. The page's own mark counts as much as its picture. */
+/** True if either the page's list or its icon calls the target a friend. */
 export const isFriend = (target: Pick<Target, 'friendly' | 'flag'>) =>
   target.friendly || target.flag?.stance === 'friend'
 
-/** “2 Marsh ox”, or each type with its number. */
+/** The types in a group with their counts, such as “2 Marsh ox”. */
 export function kinds(squad: readonly Soldier[]): string {
   const counts = new Map<string, number>()
   for (const { type } of squad) if (type) counts.set(type, (counts.get(type) ?? 0) + 1)
@@ -138,7 +138,7 @@ export function kinds(squad: readonly Soldier[]): string {
   )
 }
 
-/** Every bar of a group with the same name in one. The figures are the sum of the page's own. */
+/** Adds up the bars of all members that share a name. */
 export function together(squad: readonly Soldier[]): readonly (Gauge & { count: number })[] {
   const sums = new Map<string, { value: number; max: number; count: number }>()
   for (const { label, meter } of squad.flatMap(({ gauges }) => gauges)) {
@@ -164,13 +164,13 @@ export const orders: readonly { readonly value: Order; readonly label: string; n
   { value: 'weak', label: 'Weakest', note: 'The lowest health first, all members together' },
 ]
 
-/** What is left of a group, by the first bar of each member. */
+/** Remaining health of a group. The first bar of a member is its health or hull. */
 const strength = ({ squad }: Target) =>
   squad.length
     ? squad.reduce((sum, { gauges }) => sum + (gauges[0]?.meter.value ?? Infinity), 0)
     : Infinity
 
-/** What the page doesn't say comes last. Equal ones keep the order of the page. */
+/** Targets without a value come last. Equal ones keep the page's order. */
 export function sorted(targets: readonly Target[], order: Order): readonly Target[] {
   const by = {
     listed: () => 0,
@@ -190,7 +190,7 @@ export function matching(targets: readonly Target[], query: string): readonly Ta
 
 export interface Stop {
   readonly range: number
-  /** From 0 to 1 along the line. */
+  /** Position on the line, from 0 to 1. */
   readonly at: number
   readonly targets: readonly Target[]
 }
@@ -200,7 +200,7 @@ export interface Line {
   readonly stops: readonly Stop[]
 }
 
-/** Everyone with a known range on one line that starts at the player. */
+/** Places every target with a known range on a scale that starts at the player. */
 export function rangeLine(targets: readonly Target[]): Line | null {
   const stops = new Map<number, Target[]>()
   for (const target of targets)
@@ -210,7 +210,7 @@ export function rangeLine(targets: readonly Target[]): Line | null {
   let step = 1
   for (let index = 1; far / step > 10; index++)
     step = ([1, 2, 5][index % 3] ?? 1) * 10 ** Math.floor(index / 3)
-  // The farthest one keeps some line behind it.
+  // The scale ends at the next step beyond the farthest target.
   const end = (Math.floor(far / step) + 1) * step
   return {
     ticks: Array.from({ length: end / step + 1 }, (_, index) => ({
@@ -226,8 +226,7 @@ export function rangeLine(targets: readonly Target[]): Line | null {
 export type Readiness = 'ready' | 'waiting' | 'unarmed' | 'down'
 
 /**
- * The page writes across a picture what keeps someone from firing. It has no word for those who
- * can, so an empty picture of someone alive and armed counts as ready.
+ * The page only marks who can't fire. Someone alive and armed without such a mark counts as ready.
  */
 export function readiness({ state, gauges, mounts }: Fighter): Readiness {
   if (state) return 'waiting'
@@ -254,7 +253,7 @@ const kindWords: Readonly<Record<Kind, string>> = {
   unknown: 'Squad member',
 }
 
-/** The page shows faces and no names. Several of a kind get the number of their place in the list. */
+/** Names for the squad. The page gives none, so members of a kind are numbered: “NPC 1”. */
 export function called(fighters: readonly Fighter[]): ReadonlyMap<number, string> {
   const names = new Map<number, string>()
   const word = (fighter: Fighter) => fighter.name || (fighter.own ? 'You' : kindWords[fighter.kind])
@@ -270,10 +269,10 @@ export function called(fighters: readonly Fighter[]): ReadonlyMap<number, string
 
 interface Instrument {
   readonly label: string
-  /** The page's own words for the lower and the upper end. Most have only one. */
+  /** The page's label of the lower value. Only damage has one. */
   readonly from?: string
   readonly to: string
-  /** Instruments with the same scale can be held against each other. */
+  /** Columns with the same scale share one maximum, so their bars can be compared. */
   readonly scale: string
 }
 
@@ -289,17 +288,20 @@ const instruments: readonly Instrument[] = [
 const damageType = 'Damage Type'
 const placed = new Set(instruments.flatMap(({ from, to }) => [from ?? to, to]).concat(damageType))
 
-const factIn = (weapon: Weapon, label: string) =>
+/** Any weapon whose facts carry the page's labels. The Cockpit has a type of its own. */
+type Stated = Pick<Weapon, 'facts'>
+
+const factIn = (weapon: Stated, label: string) =>
   weapon.facts.find((fact) => fact.label.toLowerCase() === label.toLowerCase())?.value
 
-function numberIn(weapon: Weapon, label: string): number | null {
+function numberIn(weapon: Stated, label: string): number | null {
   const text = factIn(weapon, label)?.replaceAll(',', '')
   return text && Number.isFinite(Number(text)) ? Number(text) : null
 }
 
 export interface Readout {
   readonly label: string
-  /** The page's own figures. Empty when it states none for this weapon. */
+  /** The page's figures, or empty if it states none for this weapon. */
   readonly text: string
   readonly from: number
   readonly to: number
@@ -307,15 +309,19 @@ export interface Readout {
 }
 
 export const weaponsOf = (fighter: Fighter) => fighter.mounts.flatMap(({ weapons }) => weapons)
-export const damageOf = (weapon: Weapon) => factIn(weapon, damageType) ?? ''
-/** What no instrument shows, in the page's own words. */
-export const restOf = (weapon: Weapon) =>
+/** The type alone reads well under a name, such as “Energy (Light)”. “None” needs its label. */
+export function damageOf(weapon: Stated): string {
+  const type = factIn(weapon, damageType) ?? ''
+  return /^none$/iu.test(type) ? `${damageType}: ${type}` : type
+}
+/** Facts of the page that have no column. */
+export const restOf = (weapon: Stated) =>
   weapon.facts.filter(
     ({ label }) => !Array.from(placed).some((one) => one.toLowerCase() === label.toLowerCase()),
   )
 
-/** The same instruments for every weapon on the page, each on one scale. */
-export function readouts(all: readonly Weapon[]): (weapon: Weapon) => readonly Readout[] {
+/** Returns the columns of a weapon. All weapons of the page share columns and scales. */
+export function readouts(all: readonly Stated[]): (weapon: Stated) => readonly Readout[] {
   const maxima = new Map<string, number>()
   for (const { to, from, scale } of instruments)
     for (const weapon of all)
@@ -339,11 +345,11 @@ export function readouts(all: readonly Weapon[]): (weapon: Weapon) => readonly R
       return {
         label,
         text: texts[0] === texts[1] ? (texts[0] ?? '') : texts.join('–'),
-        // A figure of another shape is told in words and gets no bar. Each cell of a bar is one
-        // point, so the lowest damage lights its own.
+        // Text that is no number gets no bar. A range includes its lowest point, so 5–8 starts
+        // at 4.
         from: whole && low !== null ? Math.max(0, low - 1) : 0,
         to: whole ? high : 0,
-        // One point of one would look like the best there is, so a scale has a few cells at least.
+        // At least 5, or a value of 1 could fill the whole bar.
         max: Math.max(5, Math.ceil(maxima.get(scale) ?? 0)),
       }
     })

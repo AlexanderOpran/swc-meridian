@@ -24,8 +24,8 @@ import {
 
 const props = defineProps<{ model: CockpitModel; planner: Planner }>()
 
-// The form of the page holds the plan. A script can fill a field without a trace in the markup, so
-// the fields are read again after every press.
+// The form of the page holds the plan. A script of the page can fill a field without a change that
+// an observer sees, so all fields are read again after every input.
 const draft = shallowRef(draftOf(props.planner))
 const reread = () => {
   draft.value = draftOf(props.planner)
@@ -43,12 +43,12 @@ const chosen = computed(
 const stopped = computed(
   () => !props.planner.confirm.enabled || draft.value.gaps.some(({ stops }) => stops),
 )
-/** The key is lit for a full plan. With a line left empty it can be pressed, and the game answers. */
+// An empty field dims the key but doesn't disable it, because the game answers that itself.
 const ready = computed(() => !stopped.value && !draft.value.gaps.length)
 
 const chart = computed(() => (props.model.sight?.kind === 'map' ? props.model.sight.chart : null))
 const ground = computed(() => (props.model.sight?.kind === 'ground' ? props.model.sight : null))
-/** Null while the plan leads to another place. Then the map only shows what is here. */
+// Null while the plan leads to another place. The map then takes no presses.
 const foot = computed(() => footing(props.model.spots, draft.value, props.planner))
 const step = computed(() => {
   const level = foot.value && draft.value.levels.find(({ depth }) => depth === 'ground')
@@ -67,12 +67,12 @@ function land({ x, y }: Square) {
 const goal = computed(() => chart.value && goalOn(chart.value, draft.value))
 const surface = computed(() => props.planner.levels.find(({ depth }) => depth === 'surface'))
 const planet = computed(() => draft.value.levels.find(({ depth }) => depth === 'planet')?.name)
-/** The edge of the map sets the plan only while both speak of the same planet. */
+// The numbers on the edge of the map fill the form only while both are about the same planet.
 const matches = computed(
   () =>
     !!planet.value && chart.value?.title.toLowerCase() === `planet: ${planet.value.toLowerCase()}`,
 )
-/** Coordinates without a name could be any planet, also this one. Then nothing is said. */
+// True only for a named planet. Coordinates without a name could still be this one.
 const elsewhere = computed(
   () =>
     !!planet.value &&
@@ -194,14 +194,18 @@ const settle = (field: Field, event: Event) => {
           <CoursePin :set="ready" :size="26" />
           <p>
             <b class="target-kind">{{ chosen }}</b>
-            <span v-for="part in target" :key="part.label"
-              >{{ part.label }} <b v-if="part.name">{{ part.name }}</b> {{ part.at }}</span
+            <span v-if="draft.gaps.length" id="gaps" class="gaps"
+              ><UiIcon name="warning" :size="15" />{{
+                draft.gaps.map(({ words }) => words).join(' ')
+              }}</span
             >
+            <template v-else>
+              <span v-for="part in target" :key="part.label"
+                >{{ part.label }} <b v-if="part.name">{{ part.name }}</b> {{ part.at }}</span
+              >
+            </template>
           </p>
         </div>
-        <p v-if="draft.gaps.length" id="gaps" class="gaps">
-          <UiIcon name="warning" :size="15" />{{ draft.gaps.map(({ words }) => words).join(' ') }}
-        </p>
         <div class="keys">
           <button
             :class="ready ? 'primary' : 'secondary'"

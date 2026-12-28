@@ -11,10 +11,7 @@ import { production } from '../production/screen'
 import { ships } from '../ships/screen'
 import { weapons } from '../weapons/screen'
 
-/**
- * One entry per screen. Each brings its own adapter, view and style sheet, and each adapter was
- * written against the real page.
- */
+/** The screens of the release. Each adapter was written against the real page. */
 export const screens: readonly ScreenDefinition[] = [
   equipment,
   location,
@@ -28,5 +25,5 @@ export const screens: readonly ScreenDefinition[] = [
   weapons,
 ]
 
-/** Nobody has shown these to Meridian yet. They never leave a development build. */
+/** Development builds only: the real page was never seen, so the adapter is a guess. */
 export const studies: readonly ScreenDefinition[] = [production]

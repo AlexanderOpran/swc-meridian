@@ -1,8 +1,8 @@
 export const tones = ['teal', 'blue', 'iris', 'rose', 'mint', 'copper', 'sand', 'slate'] as const
 
 /**
- * One solid mark on a 24-unit grid. The layers paint in this order with the
- * even-odd rule and share a light from the upper left. The lamp is dim at rest.
+ * A filled icon on a 24-unit grid. Its layers are painted in this order with the
+ * even-odd rule, and the lamp is dim at rest.
  */
 export interface Glyph {
   tone: (typeof tones)[number]
@@ -10,7 +10,7 @@ export interface Glyph {
   shade: string
   light: string
   lamp: string
-  /** Part of the lamp lies outside the silhouette, directly on the surface behind it. */
+  /** Set when part of the lamp lies outside the shape, directly on the background. */
   flare?: true
 }
 

@@ -1,18 +1,25 @@
 import { browser } from 'wxt/browser'
+import { storage } from 'wxt/utils/storage'
 import { fixtureBuild } from '../build-mode'
 import { fixtureOrigin } from '../fixture-origin'
-import { inactive, readPreferences, type Layout, type Preferences } from './model'
+import { inactive, readPreferences, type Choice, type Preferences } from './model'
 
-export const signalKey = 'session:interfaceChanged'
+/**
+ * The background worker keeps a copy of the settings in session storage. A page can read it before
+ * its first paint, while the worker itself may have to start first. The game can't read it.
+ */
+export const viewKey = 'session:view'
 
 const commands = [
   'meridian:preferences',
   'meridian:log',
   'meridian:layout-places',
   'meridian:layout-list',
+  'meridian:figure-man',
+  'meridian:figure-woman',
 ] as const
 
-/** A command has a name and nothing else, so no page data can travel with it. */
+/** A request has a name and nothing else, so no page data can be sent with it. */
 export type Request = { type: (typeof commands)[number] }
 
 export function isRequest(input: unknown): input is Request {
@@ -43,6 +50,9 @@ function send(message: Request): Promise<unknown> {
 }
 
 export async function getView(): Promise<Preferences> {
+  const kept = await storage.getItem<Preferences>(viewKey).catch(() => null)
+  if (kept) return readPreferences(kept)
+  // Right after the browser has started there is no copy yet.
   const response = await send({ type: 'meridian:preferences' })
   return response === null ? { ...inactive } : readPreferences(response)
 }
@@ -52,6 +62,6 @@ export async function openLog(): Promise<void> {
   if (opened !== true) throw new Error('The log could not be opened.')
 }
 
-export async function keepLayout(layout: Layout): Promise<void> {
-  await send({ type: `meridian:layout-${layout}` })
+export async function keepChoice(choice: Choice): Promise<void> {
+  await send({ type: `meridian:${choice}` })
 }

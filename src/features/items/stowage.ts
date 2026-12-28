@@ -1,4 +1,4 @@
-/** A place on the plan. Columns count from one. Places in a band start on the same line. */
+/** Grid position of one place. Columns count from one. Places with the same band share a row. */
 export interface Berth {
   band: number
   column: number
@@ -13,18 +13,18 @@ interface Cell {
 
 interface Plan {
   berths: Berth[]
-  /** The heading owns its whole bay, so it can stay in view while the bay scrolls past. */
+  /** A heading spans the area of its whole place, so it can stick while the cards scroll. */
   headings: (Cell & { width: number })[]
   items: Cell[][]
 }
 
 const sum = (numbers: readonly number[]) => numbers.reduce((total, n) => total + n, 0)
 
-// A heading costs a little less than half a card. Two short bands lose to one full band,
-// and a crowded band loses to two that a player can scan.
+// Relative heights. A heading costs a little less than half a card, so two short bands lose to one
+// full band.
 const cost = { heading: 9, row: 20 }
 
-/** The fewest rows that let these places stand side by side. */
+/** The fewest rows of cards with which these places fit side by side. */
 function depth(counts: readonly number[], columns: number) {
   const most = Math.max(1, ...counts)
   for (let rows = 1; rows < most; rows++) {
@@ -34,7 +34,7 @@ function depth(counts: readonly number[], columns: number) {
   return most
 }
 
-/** The height of a plan in the units above. */
+/** Height of a layout in the units of `cost`. */
 function extent(berths: readonly Berth[], counts: readonly number[]) {
   const bands: number[] = []
   berths.forEach(({ band, span }, index) => {
@@ -44,11 +44,9 @@ function extent(berths: readonly Berth[], counts: readonly number[]) {
 }
 
 /**
- * Stow places in their original order. Neighbors share a band when that saves
- * height, and every place keeps one unbroken block of columns.
- *
- * A player remembers where things are. One item that comes or goes never
- * moves the places around it, unless that saves more than a row of cards.
+ * Assign columns to places in their original order. Neighbors share a band when that saves height.
+ * The previous layout, `settled`, is kept unless a new one saves more than a row of cards, so
+ * places don't jump when one item changes.
  */
 export function stow(
   counts: readonly number[],
@@ -72,7 +70,7 @@ export function stow(
     if (!choice) break
     const group = counts.slice(from, choice.end)
     const spans = group.map((n) => Math.max(1, Math.ceil(n / choice.rows)))
-    // A spare column goes to the deepest stack, never to a place it cannot shorten.
+    // Give a spare column to the tallest place that it can shorten.
     for (let spare = columns - sum(spans); spare > 0; spare--) {
       const loads = group.map((n, i) => n / (spans[i] ?? 1))
       const deepest = Math.max(...loads)
@@ -93,8 +91,8 @@ export function stow(
 }
 
 /**
- * Turn measured heights into grid lines. A long name or a meter only pushes
- * down the cards under it, never the neighboring column.
+ * Turn measured card heights into grid lines. A tall card moves only the cards below it in its own
+ * column.
  */
 export function arrange(
   places: readonly { heading: number; items: readonly number[] }[],

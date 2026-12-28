@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import { amount, type Draw, type ProductionModel, type ShownStore } from './model'
 
-// The glasses lie down where the window is too narrow to stand them beside the line.
+// Replaces the glasses when the window is too narrow to show them beside the queue.
 const props = defineProps<{
   stores: readonly ShownStore[]
   draws: readonly (readonly Draw[])[]
@@ -20,7 +20,8 @@ const bars = computed(() =>
       short,
       needed,
       left,
-      // What a project takes out of what is here. The front stands at 0 and has no number.
+      // The share of the stock that each project takes. Row 0 is the
+      // project in work, which gets no number.
       parts: draws.flatMap((draw, row) => {
         const taken = draw ? draw.before - draw.after : 0
         return taken && store.held ? [{ row, share: (taken / store.held) * 100 }] : []

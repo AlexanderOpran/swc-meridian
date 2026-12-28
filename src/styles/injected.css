@@ -54,7 +54,7 @@
   color: #f4f2e9;
 }
 
-/* This older bar stays dark in every theme. */
+/* The bar of the ship study is dark in every theme. */
 .deck-tools .brand .crest,
 :host(meridian-brand) .brand .crest {
   --needle: #f3f5e9;

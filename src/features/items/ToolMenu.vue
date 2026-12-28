@@ -5,7 +5,7 @@ import type { IconName } from '../../ui/icons'
 
 export interface ToolEntry {
   readonly label: string
-  /** A page to go to, or something to do here. */
+  /** A link when set, otherwise a button that calls `press`. */
   readonly href?: string
   readonly press?: () => void
   readonly current?: boolean
@@ -15,7 +15,7 @@ defineProps<{
   id: string
   label: string
   icon?: IconName
-  /** Only the mark shows. The words stay in the control. */
+  /** Show only the icon. The label stays available to screen readers. */
   bare?: boolean
   entries: readonly ToolEntry[]
 }>()

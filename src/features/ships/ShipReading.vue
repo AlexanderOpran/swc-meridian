@@ -9,22 +9,22 @@ import ShipFigure from './ShipFigure.vue'
 import ShipPeople from './ShipPeople.vue'
 import ShipPlace from './ShipPlace.vue'
 
-// A preview and the pinned reading are one panel in one place. Pinning only changes its last row.
+// The preview and the pinned reading are one panel. Pinning only swaps the hint at its foot for keys.
 const props = defineProps<{
   ship: Ship
   preview: boolean
-  /** The control of the row that opened it. */
+  /** The button of the row that opened it. */
   anchor: HTMLElement
   selected: boolean
   /** How many other ships are selected. */
   others: number
-  /** An emblem for the place. */
+  /** The emblem number of its place. */
   face: number
 }>()
 const emit = defineEmits<{ dismiss: []; size: [height: number] }>()
 const panel = useTemplateRef<HTMLElement>('panel')
 const facts = useTemplateRef<HTMLElement>('facts')
-/** Facts that need more height than the window has can be reached from the keyboard. */
+/** Facts that don't fit scroll, so they need a tab stop. */
 const scrolls = ref(false)
 
 const steps = computed(() => sortedSteps(props.ship.steps))
@@ -33,7 +33,7 @@ const cue = computed(() => {
   const open = steps.value.filter((step) => step.enabled).map((step) => step.label)
   return open.length ? `Press the row for ${open.join(', ')}` : 'Press the row to keep this open'
 })
-/** What the action in the dock would affect, said beside the ship that it might not include. */
+/** Whether the action in the dock would include this ship. */
 const scope = computed(() => {
   const { selected, others } = props
   if (selected) return others ? `Selected with ${others} more` : 'Selected'
@@ -46,7 +46,7 @@ watchPostEffect((cleanup) => {
   const reading = panel.value
   const row = anchor.closest<HTMLElement>('[data-row]')
   if (!reading || !row) return
-  // Below the row, from its first fact on. The names beside it stay free for the next look.
+  // It opens under the first value of the row, so the names of the other ships stay visible.
   const stacked = getComputedStyle(row).getPropertyValue('--two-lines')
   const under =
     (!stacked && [...row.querySelectorAll('.cell')].find((cell) => cell.clientWidth)) || row

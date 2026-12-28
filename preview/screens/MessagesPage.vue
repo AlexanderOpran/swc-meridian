@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The markup of the real mailbox, with fictional people in it. An empty mailbox and the page for
-// writing are guesses, because the saved page showed neither.
+// Markup of the real mailbox with fictional people. The empty mailbox and the page for writing are
+// guesses, because they were never seen.
 import { onMounted, ref, useTemplateRef } from 'vue'
 import { previewLink } from '../theme'
 import EventsPage from './EventsPage.vue'
@@ -17,7 +17,7 @@ const person = (who: string, more: string) =>
 const letters = ref(lettersFor(props.scenario))
 const pane = useTemplateRef<HTMLElement>('pane')
 
-/** The game listens for its own links in one place. Whether it asks first is not known. */
+/** Stands in for the script of the game. Whether the real one asks before it deletes is unknown. */
 onMounted(() =>
   pane.value?.addEventListener('click', ({ target }) => {
     const link = target instanceof Element ? target.closest('.ui-ajax-call') : null

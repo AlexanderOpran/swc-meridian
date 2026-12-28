@@ -37,13 +37,24 @@ defineEmits<{ toggle: [] }>()
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 13px 0;
+  padding: 12px 0;
+  border-radius: 0;
   color: var(--m-text);
   text-align: left;
 }
 
-.toggle:not(:disabled):active {
+/* The row has no key of its own. Focus and press show on the switch. */
+.toggle:focus-visible {
+  outline: none;
+}
+
+.toggle:enabled:active {
   box-shadow: none;
+}
+
+/* A switch is also disabled while its change is saved, but too briefly to look it. */
+[aria-busy='false'] > .toggle:disabled {
+  opacity: 0.5;
 }
 
 .switch-label,
@@ -68,36 +79,56 @@ defineEmits<{ toggle: [] }>()
   line-height: 1.4;
 }
 
-/* A key in a sunk slot. The slot fills with light when it is on. */
+/* A key in a slot. The slot is lit while the switch is on. */
 .switch-track {
+  --knob: var(--m-key);
+  --knob-lit: var(--m-key-lit);
+  --knob-rim: var(--m-key-rim);
+  --knob-rim-lit: var(--m-key-rim-lit);
+
   flex: none;
-  width: 48px;
+  width: 50px;
   padding: 3px;
   border-radius: var(--m-key-round);
   background: var(--m-sunk);
   box-shadow: var(--m-sunk-rim);
 }
 
-.switch-track::after {
-  content: '';
-  display: block;
-  width: 21px;
-  height: 20px;
-  border-radius: var(--m-lens-round);
-  background: var(--m-key-lit);
-  box-shadow: var(--m-key-rim-lit);
-  transition: transform var(--m-ease);
-}
-
 [aria-checked='true'] .switch-track {
+  --knob: var(--m-prime);
+  --knob-lit: var(--m-prime-lit);
+  --knob-rim: var(--m-prime-rim);
+  --knob-rim-lit: var(--m-prime-rim);
+  --shift: 22px;
+
   background: var(--m-key-on-lit);
   box-shadow: var(--m-key-on-rim);
 }
 
-[aria-checked='true'] .switch-track::after {
-  background: var(--m-prime);
-  box-shadow: var(--m-prime-rim);
-  transform: translateX(21px);
+.toggle:focus-visible .switch-track {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 2px;
+}
+
+.switch-track::after {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--m-lens-round);
+  background: var(--knob);
+  box-shadow: var(--knob-rim);
+  transform: translateX(var(--shift, 0));
+  transition: transform var(--m-ease);
+}
+
+.toggle:enabled:hover .switch-track::after {
+  background: var(--knob-lit);
+  box-shadow: var(--knob-rim-lit);
+}
+
+.toggle:enabled:active .switch-track::after {
+  box-shadow: var(--m-key-down);
 }
 
 @media (prefers-reduced-motion: reduce) {

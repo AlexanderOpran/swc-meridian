@@ -3,7 +3,7 @@ import { readPreferences, type Preferences, type PreferencesStore } from './mode
 
 const key = 'local:preferences'
 
-// Keep storage reads explicit and fallible. Never let a failed read reset a saved preference.
+// A failed read throws, so it can never overwrite saved settings with the defaults.
 export const preferences: PreferencesStore = {
   async get() {
     return readPreferences(await storage.getItem<Preferences>(key))
@@ -15,12 +15,7 @@ export const preferences: PreferencesStore = {
       return updated
     })
   },
-  // The page that changes its layout already shows it. Other tabs keep what they show.
   watch(listener) {
-    return storage.watch<Preferences>(key, (next, previous) => {
-      const [now, before] = [readPreferences(next), readPreferences(previous)]
-      if (JSON.stringify({ ...now, layout: '' }) !== JSON.stringify({ ...before, layout: '' }))
-        listener()
-    })
+    return storage.watch<Preferences>(key, () => listener())
   },
 }

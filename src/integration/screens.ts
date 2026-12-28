@@ -3,24 +3,26 @@ import { concealed, type Notice } from '../adapters/controls'
 import type { PageMenu } from '../adapters/page-nav'
 import { includeStudies } from '../build-mode'
 import { screens, studies } from '../features/screens/registry'
-import type { Preferences } from '../settings/model'
+import type { Figure, Preferences, Theme } from '../settings/model'
 import screenCss from '../styles/screen.css?inline'
 import { Changes, createSurface, discardCopies } from './dom'
 
-/** What every screen states before its own content. */
+/** What the heading of every screen shows. */
 export interface Reading {
   readonly title: string
-  /** From the outermost place inward. */
+  /** From the outermost place to the innermost. */
   readonly place: readonly string[]
-  /** The game's answer to the last action. */
+  /** The game's message about the last action. */
   readonly notice: Notice | null
-  /** The page's own menus, for what the rail doesn't lead to. */
+  /** The page's own menus, without the links that the rail already has. */
   readonly nav?: readonly PageMenu[]
+  /** Whether the player's character is a man or a woman, on the page that says so. */
+  readonly figure?: Figure | null
 }
 
 export interface ScreenBinding {
   readonly root: HTMLElement
-  /** Parts of the same page that stand beside the root. The screen stands in for them as well. */
+  /** Other parts of the page that the screen also replaces. */
   readonly also?: readonly HTMLElement[]
   read: () => Reading | null
 }
@@ -36,7 +38,9 @@ export interface ScreenController {
   readonly name: string
   readonly view: Component
   readonly model: ShallowRef<Reading>
-  /** The untouched page is one press away on every screen. */
+  readonly theme: Theme
+  readonly figure: Figure
+  /** Whether the player looks at the game's own page. */
   readonly original: Ref<boolean>
   readonly showOriginal: (shown: boolean) => void
 }
@@ -58,7 +62,7 @@ export function findScreen(column: HTMLElement): FoundScreen | null {
   return null
 }
 
-/** A page can be unreadable for a moment, while it changes. Look again when it has settled. */
+/** The game may still be changing the page. Tries again after every change until a screen fits. */
 export function awaitScreen(column: HTMLElement, changes: Changes, rebuild: () => void): void {
   let timer: ReturnType<typeof setTimeout> | undefined
   const observer = new MutationObserver(() => {
@@ -86,14 +90,14 @@ export function awaitScreen(column: HTMLElement, changes: Changes, rebuild: () =
 export function mountScreen(
   { definition, binding, first }: FoundScreen,
   changes: Changes,
-  theme: Preferences['theme'],
+  { theme, figure }: Pick<Preferences, 'theme' | 'figure'>,
   rebuild: () => void,
 ): { container: HTMLElement; controller: ScreenController } {
   const { root } = binding
   const parts = [root, ...(binding.also ?? [])]
   const surface = createSurface('meridian-screen', screenCss + definition.css)
   changes.mark(surface.host, 'theme', theme)
-  // The screen starts where the page did, whichever of its parts came first.
+  // The screen goes in front of the part that comes first in the document.
   const [start] = parts.toSorted((a, b) =>
     a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
   )
@@ -110,10 +114,10 @@ export function mountScreen(
   }
   showOriginal(false)
 
-  // The original page answers every press. Read it again after each answer.
+  // The original page handles every press, so each change in it is read again.
   const observer = new MutationObserver((records) => {
     discardCopies(records)
-    // Meridian lets a picture load when its copy comes into view. That says nothing new.
+    // Meridian itself changes `loading` to fetch a picture that comes into view.
     if (records.every(({ attributeName }) => attributeName === 'loading')) return
     const next = binding.read()
     if (next) model.value = next
@@ -126,7 +130,7 @@ export function mountScreen(
       characterData: true,
       attributes: true,
     })
-  // The game may put a whole new page in the place of this one.
+  // The game may replace the whole content.
   const column = root.parentElement
   const replaced = new MutationObserver(() => {
     if (parts.some((part) => !part.isConnected) || root.parentElement !== column) rebuild()
@@ -143,6 +147,14 @@ export function mountScreen(
   )
   return {
     container: surface.container,
-    controller: { name: definition.name, view: definition.view, model, original, showOriginal },
+    controller: {
+      name: definition.name,
+      view: definition.view,
+      model,
+      theme,
+      figure,
+      original,
+      showOriginal,
+    },
   }
 }

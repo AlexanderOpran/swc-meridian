@@ -1,12 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 import { button, compact, filterBy, select, tally, test } from './fixture'
 
-// Small things that break trust when they fail: a page that jumps, a check that seems lost,
-// a key that stops working. Each of these happened once.
+// Regressions in scroll position, focus and check state.
 
 const reading = 'Item details'
 
-/** The checks are the game's own, so they are there before Meridian is. */
+/** The checkboxes belong to the game and exist before Meridian starts. */
 async function open(page: Page) {
   await page.goto('/native-items.html')
   await expect(button(page, 'Inspect Deepwell')).toBeVisible()
@@ -78,7 +77,7 @@ test('a form reset takes the dock with it', async ({ page }) => {
 
 test('a page that returns with its old checks raises the dock again', async ({ page }) => {
   await open(page)
-  // The browser restores these after the page is ready. No event reaches the form.
+  // The browser can restore checks after load without an event on the form.
   await select(page, 'Deepwell').evaluate((check: HTMLInputElement) => {
     check.checked = true
     dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
@@ -100,7 +99,7 @@ test('the directory opens from a check and from the search field', async ({ page
   await find.fill('ember')
   await page.keyboard.press('Alt+k')
   await field.fill('ember')
-  // The item with that name comes before a menu that only contains the letters.
+  // An item with this name ranks above a menu that only contains the letters.
   const list = page
     .getByRole('dialog', { name: 'Navigate' })
     .getByRole('button', { name: /Inspect/ })
@@ -156,7 +155,7 @@ test('a short window still finds the way back', async ({ page }) => {
   await check.check()
   const before = await page.evaluate(() => scrollY)
   expect(before).toBeGreaterThan(150)
-  // The control for a jump is not in view here, so the player scrolls up to it first.
+  // The key for a jump is out of view here, so the player scrolls up to it first.
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await button(page, 'Jump to location, 4 locations').click()
   await page.getByRole('button', { name: /^Silver Thread/ }).click()

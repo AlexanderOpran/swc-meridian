@@ -4,12 +4,12 @@ import { share } from '../../screens/load'
 import LedgerMark from './LedgerMark.vue'
 import type { Gauge } from './model'
 
-// Each value has a form of its own, so a glance tells the hull from the shields without a label.
+// Hull, shields and ionic power each have a shape of their own, so they need no label in a small cell.
 const props = defineProps<{
   gauge: Gauge
-  /** The words beside it already say what is wrong. */
+  /** The text beside it already names the fault. */
   told?: boolean
-  /** Only the form, for a cell that says the rest in words. */
+  /** Draws only the bar. The figures stay readable for assistive technology. */
   bare?: boolean
 }>()
 const figure = (value: number) => value.toLocaleString('en-US')
@@ -21,7 +21,7 @@ const spoken = computed(() => {
 </script>
 
 <template>
-  <span class="gauge" :class="{ alarm: gauge.alarm }">
+  <span class="gauge" :class="{ alarm: gauge.alarm, full: gauge.load.now >= gauge.load.max }">
     <span v-if="bare" class="spoken">{{ spoken }}</span>
     <span v-else-if="gauge.load.max > 0" class="gauge-words"
       ><LedgerMark v-if="gauge.alarm && !told" name="warning" :size="14" /><b>{{

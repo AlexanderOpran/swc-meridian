@@ -3,7 +3,7 @@ export interface Notice {
   readonly warning: boolean
 }
 
-/** A control that already stands on the game's page. Pressing it here presses the original once. */
+/** A control of the game's page. `press` clicks the original exactly once. */
 export interface Control {
   readonly label: string
   readonly enabled: boolean
@@ -14,8 +14,8 @@ const silent =
   'script, style, template, noscript, [hidden], .hidden, [aria-hidden="true" i], [data-meridian-owned]'
 
 /**
- * What the game hides is not there, whether it hides the thing itself or something around it.
- * Meridian's own curtain over the original page doesn't count.
+ * True when the game hides the element or one of its ancestors, up to `within`. The original page
+ * that Meridian itself covers doesn't count as hidden.
  */
 export function concealed(element: Element, within?: Element): boolean {
   const view = element.ownerDocument.defaultView
@@ -30,7 +30,7 @@ export function concealed(element: Element, within?: Element): boolean {
   return false
 }
 
-/** The answer that the game writes at the top of a page. A red line in it makes it a warning. */
+/** Reads the game's messages at the top of a page. One red message makes the notice a warning. */
 export function noticeIn(area: Element | null | undefined): Notice | null {
   const answers = Array.from(area?.querySelectorAll('.flash-msg') ?? []).filter(
     (answer) => !answer.closest('noscript') && wordsOf(answer),
@@ -45,7 +45,7 @@ export function noticeIn(area: Element | null | undefined): Notice | null {
 type Find = <T extends HTMLElement = HTMLElement>(root: Element, name: string) => T | null
 type FindAll = <T extends HTMLElement = HTMLElement>(root: Element, name: string) => T[]
 
-/** The named parts of one page. Every adapter looks for them here, so none reads a hidden one. */
+/** Finds visible elements with the class `prefix-name`, for pages that prefix their class names. */
 export function partsOf(prefix: string): {
   part: Find
   parts: FindAll
@@ -63,8 +63,8 @@ export function partsOf(prefix: string): {
 }
 
 /**
- * Everything a form would send or offer. Compare it with what a screen shows of the form. A field
- * without a counterpart would be sent unseen, so even a hidden one counts.
+ * The fields and buttons of a form that a screen has to account for. A field that CSS hides is
+ * included, because the form still sends it.
  */
 export function controlsIn(form: HTMLFormElement): Element[] {
   return Array.from(form.elements).filter(
@@ -74,7 +74,7 @@ export function controlsIn(form: HTMLFormElement): Element[] {
   )
 }
 
-/** Only words the game shows. Fields and scripts are never read as text. */
+/** The visible text of an element, without scripts, hidden parts and Meridian's own nodes. */
 export function wordsOf(element: Element | null | undefined): string {
   if (!element || element.matches(silent)) return ''
   let words = ''
@@ -91,6 +91,7 @@ const unavailable = (element: HTMLElement) =>
   element.matches(':disabled, [aria-disabled="true" i]') ||
   concealed(element)
 
+/** Wraps an element of the page as a control. Null when the game hides it. */
 export function controlOf(element: HTMLElement | null | undefined, label = ''): Control | null {
   if (!element || concealed(element)) return null
   return {
@@ -102,7 +103,7 @@ export function controlOf(element: HTMLElement | null | undefined, label = ''): 
   }
 }
 
-/** Hands a field what the player chose, and tells the page's own listeners once each. */
+/** Sets the value of a field and fires each event once, so the page's own listeners run. */
 export function fill(
   field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
   value: string,
@@ -118,14 +119,17 @@ export function noticeOf(element: Element | null | undefined): Notice | null {
   return text ? { text, warning: !!element?.matches('.warning, [role="alert"]') } : null
 }
 
-/** A place is usually a chain, from the outermost name inward. */
+/** Splits a location such as “Planet, City, Room” into its names, from the outermost inward. */
 export function placeChain(element: Element | null | undefined): string[] {
   return wordsOf(element)
     .split(/\s*[,›»/]\s*/u)
     .filter(Boolean)
 }
 
-/** Local keys follow a thing from one spot on the page to another. No game id leaves the adapter. */
+/**
+ * Gives each game id a small number of its own, so no game id leaves the adapter. The same id keeps
+ * its number between reads.
+ */
 export function localKeys(): (id: string) => number {
   const known = new Map<string, number>()
   return (id) => {
@@ -144,7 +148,7 @@ const scales: Readonly<Record<string, number>> = {
   l: 0.001,
 }
 
-/** “1.2 kg”, “90 L” and “1,200 t” in kilograms or cubic meters. */
+/** Converts “1.2 kg”, “1,200 t” or “90 L” to kilograms or cubic meters. */
 export function measure(text: string): number | null {
   const match = /(-?[\d,]*\.?\d+)\s*(kg|g|t|m3|m³|l)\b/iu.exec(text.replace('m³', 'm3'))
   const scale = scales[match?.[2]?.toLowerCase() ?? '']

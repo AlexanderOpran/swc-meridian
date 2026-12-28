@@ -9,9 +9,9 @@ import { useSave } from './save'
 
 const props = defineProps<{
   form: ProjectForm
-  /** The number that the new project would get in line. */
+  /** The position that the new project would get in the queue. */
   place: number
-  /** How full the queue is and who is free. */
+  /** How full the queue is and how many workers are free. */
   room: string
   notice: Notice | null
 }>()
@@ -36,7 +36,7 @@ defineExpose({ focus: () => fields.value?.focus() })
     <div class="add-words">
       <h2 id="add-name">Add a project<small v-if="room" class="aside">{{ room }}</small></h2>
       <FormFields ref="fields" :fields="form.fields" @changed="settle" />
-      <!-- The line keeps its place, so the key below never moves away from the finger. -->
+      <!-- The line is always there, so the button below it doesn't move. -->
       <p class="add-takes">
         {{
           form.takes ? `Takes ${form.takes}` : blank.length ? `Still empty: ${listed(blank)}` : ''

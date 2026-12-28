@@ -2,7 +2,7 @@
   --m-top: max(12px, min(13dvh, (100dvh - 700px) / 2));
 
   inset: var(--m-top) 0 auto;
-  width: min(680px, calc(100vw - 24px));
+  width: min(760px, calc(100vw - 24px));
   max-width: none;
   max-height: calc(100dvh - var(--m-top) - 12px);
   margin: 0 auto;
@@ -93,6 +93,7 @@
 .directory-hint {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 6px 16px;
   padding: 11px 20px;
@@ -111,10 +112,10 @@
   margin-right: auto;
 }
 
-/* It reads down the first column and on in the second, from near to far. */
+/* Three columns show every destination at once in a window of 768px. */
 .directory-groups {
-  columns: 2;
-  column-gap: 20px;
+  columns: 3;
+  column-gap: 14px;
   padding: 16px 14px 4px;
 }
 
@@ -123,13 +124,34 @@
   break-inside: avoid;
 }
 
-/* One short name does not need a row as wide as the window. */
+/* A short list of results stays in one column of a readable width. */
 .directory-groups:has(> :only-child) {
   columns: auto;
 }
 
 .directory-groups > :only-child {
   max-width: 364px;
+}
+
+@media (width < 720px) {
+  .directory-groups {
+    columns: 2;
+  }
+}
+
+/* A low, wide window takes a fourth column instead of scrolling. */
+@media (width >= 900px) and (height < 700px) {
+  .directory {
+    width: min(900px, calc(100vw - 24px));
+  }
+
+  .directory-groups {
+    columns: 4;
+  }
+
+  .directory-groups a {
+    min-height: 35px;
+  }
 }
 
 .directory h2 {
@@ -172,7 +194,6 @@
   box-shadow: var(--m-key-on-rim);
 }
 
-/* Every row of a menu can be pressed. The key rises where the hand is. */
 .directory :is(a, .directory-items button):is(:hover, :focus-visible) {
   color: var(--m-text);
   background: var(--m-key-lit);
@@ -190,6 +211,16 @@
 .directory a svg:last-child {
   margin-left: auto;
   color: var(--m-accent);
+}
+
+.directory .route-key {
+  margin-left: auto;
+  background: none;
+  color: var(--m-dim);
+}
+
+.directory .route-key::before {
+  content: attr(data-keys);
 }
 
 .directory .route-arrow {
@@ -259,7 +290,7 @@
   color: var(--m-dim);
 }
 
-/* The emblem and the first word of its place never part at the end of a line. */
+/* Keeps the mark of a place on the same line as its first word. */
 .directory-items .item-place {
   display: inline-flex;
   align-items: flex-start;
@@ -312,14 +343,14 @@
   color: var(--m-accent);
 }
 
-/* On a phone the last line only counts results. Without any it has nothing to say. */
+/* A phone hides the keyboard hints, so without a count this line would be empty. */
 @media (pointer: coarse), (width < 540px) {
   .directory-hint:not(:has([role='status'])) {
     display: none;
   }
 }
 
-/* The keys stay readable below a long result while there is height to spare. */
+/* A low window gives this line up to the list. */
 @media (height >= 560px) {
   .directory-hint {
     position: sticky;
@@ -422,7 +453,7 @@
   backdrop-filter: blur(14px);
 }
 
-/* What Enter would open, before the player has moved into the list. */
+/* The result that Enter opens while the search field has the focus. */
 .directory-search:focus-within ~ .directory-body .lit-result {
   background: var(--m-key-lit);
   box-shadow: var(--m-key-rim-lit);

@@ -47,7 +47,7 @@ function open(role: 'dialog' | 'tooltip' = 'dialog') {
   return { anchor, panel, root, show, hide, dismiss, bounds }
 }
 
-/** A mouse that crosses an edge reports the move that carried it there as well. */
+/** A real mouse also fires `pointermove` when it enters an element. */
 function pointer(target: Element, type: string, pointerType = 'mouse') {
   const options = { pointerType, bubbles: true, composed: true }
   target.dispatchEvent(new PointerEvent(type, options))
@@ -281,6 +281,30 @@ describe('inspection preview', () => {
     release()
   })
 
+  it('waits longer for a pointer that leaves towards the preview than for any other', () => {
+    vi.useFakeTimers()
+    const { anchor, panel } = open('tooltip')
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(500, 140, 200, 180))
+    const hide = vi.fn()
+    const release = previewIntent(anchor, vi.fn(), hide)
+    const leave = (from: number) => {
+      hide.mockClear()
+      const at = (clientX: number) => ({ pointerType: 'mouse', clientX, clientY: 210 })
+      pointer(anchor, 'pointerenter')
+      vi.advanceTimersByTime(240)
+      anchor.dispatchEvent(new PointerEvent('pointermove', at(from)))
+      anchor.dispatchEvent(new PointerEvent('pointerleave', at(120)))
+      vi.advanceTimersByTime(250)
+    }
+    leave(132)
+    expect(hide).toHaveBeenCalledOnce()
+    leave(108)
+    expect(hide).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(60)
+    expect(hide).toHaveBeenCalledOnce()
+    release()
+  })
+
   it('retires crossing listeners and timers with the trigger', () => {
     vi.useFakeTimers()
     const { anchor, panel } = open('tooltip')
@@ -320,7 +344,7 @@ describe('inspection preview', () => {
     pointer(second.button, 'pointerenter')
     vi.advanceTimersByTime(150)
     expect(second.show).toHaveBeenCalledOnce()
-    // The first one stays until the second has taken its place, so nothing blinks.
+    // The first preview stays until the second one replaces it, so nothing flickers.
     expect(first.hide).not.toHaveBeenCalled()
     first.release()
   })
@@ -329,7 +353,7 @@ describe('inspection preview', () => {
     const { button, show } = preview()
     const send = (type: string, movementY = 0) =>
       button.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', movementY }))
-    // A jump or a wheel brings the control here. The hand has not moved.
+    // Scrolling brought the control under the pointer. The mouse didn't move.
     send('pointerenter')
     send('pointermove')
     vi.advanceTimersByTime(800)
@@ -337,7 +361,7 @@ describe('inspection preview', () => {
     send('pointermove', 2)
     vi.advanceTimersByTime(240)
     expect(show).toHaveBeenCalledOnce()
-    // More movement on the same control never asks twice.
+    // More movement on the same control doesn't open the preview again.
     send('pointermove', 5)
     vi.advanceTimersByTime(400)
     expect(show).toHaveBeenCalledOnce()

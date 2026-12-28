@@ -14,7 +14,7 @@ const props = defineProps<{
   place: number
   total: number
   notice: Notice | null
-  /** The page's answer to the last press. A wide dock has room for it. */
+  /** The page's answer to the last action. Shown when the dock is wide enough. */
   answer: Notice | null
 }>()
 const emit = defineEmits<{ close: [] }>()
@@ -47,7 +47,9 @@ watch(
   },
 )
 
-/** At either end of the line one of the two closes. The hand goes on with the other one. */
+/**
+ * At either end of the queue the pressed button is disabled, so the focus moves to the other one.
+ */
 function move(control: Control | null, name: 'earlier' | 'later') {
   control?.press()
   nextTick(() => {

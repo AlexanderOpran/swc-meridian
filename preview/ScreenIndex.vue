@@ -11,13 +11,13 @@ interface Entry {
   mark: string
   name: string
   asks: string
-  /** The inventory page also stands in for every page of the game. */
+  /** Left out for a page of the game, because items.html shows all of those. */
   page?: string
   query: string
   cases: Record<string, string>
 }
 
-// The order of the game menu, from near to far.
+// The same order as the game's menu.
 const regions: { name: string; entries: Entry[] }[] = [
   {
     name: 'Your own things',
@@ -55,14 +55,19 @@ const regions: { name: string; entries: Entry[] }[] = [
         name: 'Character',
         asks: 'How am I, what can I spend',
         query: 'view=Character',
-        cases: { spent: 'No points', hurt: 'Badly wounded', new: 'New character' },
+        cases: {
+          skilled: 'Many skills',
+          spent: 'No points',
+          hurt: 'Badly wounded',
+          new: 'New character',
+        },
       },
       {
         mark: 'Equipment',
         name: 'Equipment',
         asks: 'What goes here, and can I still carry it',
         query: 'view=Equipment',
-        cases: { dense: 'Full floor', empty: 'Nothing worn' },
+        cases: { laden: 'Overloaded', dense: 'Full floor', empty: 'Nothing worn' },
       },
       {
         mark: 'Party',
@@ -166,6 +171,13 @@ const regions: { name: string; entries: Entry[] }[] = [
         query: 'view=Production',
         cases: { halted: 'Stopped', dense: 'Full line', empty: 'Empty' },
       },
+      {
+        mark: 'Vendors',
+        name: 'Every other page',
+        asks: 'The game’s own layout with room and color, here for Vendors',
+        query: 'view=Vendors',
+        cases: {},
+      },
     ],
   },
   {
@@ -192,7 +204,7 @@ const regions: { name: string; entries: Entry[] }[] = [
 function link({ page = './items.html', query }: Entry, theme: Theme, scenario?: string) {
   const params = new URLSearchParams(query)
   if (scenario) params.set('case', scenario)
-  // The theme is always in the link, so it means the same thing when it is copied.
+  // The theme is always in the link, so a copied link looks the same for everyone.
   params.set('theme', theme)
   return page + '?' + params.toString()
 }
@@ -208,10 +220,7 @@ function link({ page = './items.html', query }: Entry, theme: Theme, scenario?: 
       </nav>
     </header>
     <h1>All screens</h1>
-    <p>
-      Every name, place and number here is invented, and changes are gone after a reload. From
-      Character on, the screens stand on fictional pages until they have met the real ones.
-    </p>
+    <p>Every name, place and number here is invented, and changes are gone after a reload.</p>
 
     <section v-for="region in regions" :key="region.name">
       <h2>{{ region.name }}</h2>
@@ -328,7 +337,7 @@ li {
   text-decoration: none;
 }
 
-/* Each link wears the watch that it opens. */
+/* Each link has the colors of the theme that it opens. */
 [data-watch='nightwatch'] {
   background: #112130;
   color: #86dfc7;

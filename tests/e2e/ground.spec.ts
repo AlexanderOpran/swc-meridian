@@ -12,7 +12,7 @@ const map = (page: Page) => field(page).getByRole('button')
 const go = (page: Page) => screen(page).getByRole('button', { name: /^Go/ })
 const beside = (page: Page, name: string) => screen(page).getByRole('region', { name, exact: true })
 
-/** The middle of a square, in pixels of the map. */
+/** The middle of a square, in pixels from the corner of the map. */
 async function middle(page: Page, x: number, y: number) {
   const box = await field(page).boundingBox()
   if (!box) throw new Error('No map')
@@ -20,7 +20,7 @@ async function middle(page: Page, x: number, y: number) {
 }
 const press = async (page: Page, x: number, y: number) =>
   map(page).click({ position: await middle(page, x, y) })
-/** What the original form holds, and how often it was sent. */
+/** The values of the original form and how often it was sent. */
 const original = (page: Page) =>
   page.evaluate(() => ({
     x: document.querySelector<HTMLInputElement>('#destX')?.value,
@@ -50,21 +50,55 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse'])
       expect(wide).toBeLessThanOrEqual(0)
     })
 
+test('nothing looks chosen until a square is picked, and one press still walks', async ({
+  page,
+}) => {
+  await page.goto(travel())
+  await expect(go(page)).toHaveText('Go to 0, 0')
+  await expect(go(page)).toBeEnabled()
+  await expect(go(page)).not.toHaveClass(/primary/)
+  await expect(field(page).locator('.course')).toHaveCount(0)
+  await press(page, 9, 4)
+  await expect(go(page)).toHaveClass(/primary/)
+  await expect(field(page).locator('.course')).toHaveCount(1)
+  // The page's start values are a real square, so they must stay reachable.
+  await press(page, 0, 0)
+  await expect(go(page)).toHaveClass(/primary/)
+  await page.goto(travel())
+  await go(page).click()
+  expect(await original(page)).toEqual({ x: '0', y: '0', sent: '1' })
+})
+
+test('a key picks the edge straight ahead, and only Go walks there', async ({ page }) => {
+  await page.goto(travel())
+  const edge = (name: RegExp) => screen(page).getByRole('button', { name })
+  await edge(/^Right edge/).click()
+  await expect(go(page)).toHaveText('Go to 21, 11')
+  await expect(go(page)).toHaveClass(/primary/)
+  await expect(edge(/^Right edge/)).toHaveAttribute('aria-pressed', 'true')
+  await edge(/^Upper edge/).click()
+  await expect(edge(/^Right edge/)).toHaveAttribute('aria-pressed', 'false')
+  expect(await original(page)).toEqual({ x: '6', y: '0', sent: '0' })
+  await go(page).click()
+  expect(await original(page)).toMatchObject({ sent: '1' })
+})
+
 test('the arrows, the keys beside a number and the list all move the same goal', async ({
   page,
 }) => {
   await page.goto(travel())
+  // Without a goal the arrows start at the player's square, 6, 11.
   await map(page).focus()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowDown')
-  await expect(go(page)).toHaveText('Go to 2, 1')
+  await expect(go(page)).toHaveText('Go to 8, 12')
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('ArrowUp')
-  await expect(go(page)).toHaveText('Go to 2, 0')
-  await expect(map(page)).toHaveAccessibleName(/2, 0\. Range 11/)
+  await expect(go(page)).toHaveText('Go to 8, 10')
+  await expect(map(page)).toHaveAccessibleName(/8, 10\. Range 2/)
   await screen(page).getByRole('button', { name: 'Y one more' }).click()
-  await expect(go(page)).toHaveText('Go to 2, 1')
+  await expect(go(page)).toHaveText('Go to 8, 11')
   const enemy = beside(page, 'On the map').getByRole('button').first()
   await expect(enemy).toContainText('Enemy creatures')
   await enemy.click()
@@ -146,7 +180,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse'])
       await expect(walk).toContainText('12 Minutes 40 Seconds')
       await expect(field(page).locator('.course')).toHaveCount(1)
       await audit(page, 'meridian-screen')
-      // The rows tell who is where. During a walk they set no other goal.
+      // During a walk the rows are no buttons.
       await expect(beside(page, 'On the map').getByRole('button')).toHaveCount(0)
       const stop = walk.getByRole('button', { name: 'Abort' })
       await stop.hover()

@@ -1,6 +1,6 @@
 /**
- * Mark words inside the game's own text. A highlight is painted over the text, so
- * no node is split and every listener, editor and copied row stays as it was.
+ * Highlight words in the game's own text with the CSS Custom Highlight API. It changes no nodes, so
+ * listeners and open editors keep working.
  */
 export function createHighlights(name: string) {
   if (typeof Highlight === 'undefined' || typeof CSS === 'undefined' || !CSS.highlights) return null
@@ -9,7 +9,7 @@ export function createHighlights(name: string) {
 
   function markText(node: Text, terms: readonly string[]) {
     const text = node.data.toLowerCase()
-    // A few letters change their length in lower case. Their offsets would point elsewhere.
+    // Lower case can change the length of a text (“İ”). Offsets would be wrong then, so skip it.
     if (text.length !== node.data.length) return
     for (const term of terms) {
       for (let at = text.indexOf(term); at >= 0; at = text.indexOf(term, at + term.length)) {

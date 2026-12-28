@@ -1,6 +1,6 @@
 /**
- * The game lets its pictures load when they come into view. Behind a screen they never do, so the
- * page's own picture may load once its copy is in view. It is the same single request.
+ * The game's pictures are lazy and hidden behind our screen, so they never load on their own. Set
+ * one to load when its copy comes into view. It is the same single request.
  */
 function awaken(art: HTMLImageElement, target: HTMLCanvasElement): () => void {
   if (art.complete || art.loading !== 'lazy' || typeof IntersectionObserver === 'undefined')
@@ -25,7 +25,7 @@ function awaken(art: HTMLImageElement, target: HTMLCanvasElement): () => void {
   return settle
 }
 
-/** Paint the picture that stands on the page. No clone and no pixel readback. */
+/** Draw the game's picture on a canvas once it has loaded. Returns the cleanup. */
 export function paintArt(
   art: HTMLImageElement | HTMLCanvasElement | null | undefined,
   target: HTMLCanvasElement,
@@ -58,14 +58,14 @@ export type Painter = (canvas: HTMLCanvasElement) => () => void
 const painters = new WeakMap<HTMLImageElement, Map<string, Painter>>()
 const blank: Painter = () => () => undefined
 
-/** The same picture gives the same painter, so a page that changes elsewhere repaints nothing. */
+/** Returns the same painter for the same picture, so other updates don't repaint it. */
 export function painterOf(art: HTMLImageElement | null, thumbnail = false): Painter {
   if (!art) return blank
   const known = painters.get(art) ?? new Map<string, Painter>()
   painters.set(art, known)
   const name = `${thumbnail} ${art.src}`
   const painter = known.get(name) ?? ((canvas) => paintArt(art, canvas, thumbnail))
-  // Another source is another picture. Only the last one of each size is worth keeping.
+  // Drop painters for older sources of this picture.
   for (const other of known.keys())
     if (other !== name && other.startsWith(String(thumbnail))) known.delete(other)
   known.set(name, painter)

@@ -6,14 +6,23 @@ export const themes = [
 
 export type Theme = (typeof themes)[number]['value']
 
-/** Accept a current theme, or the name Nightwatch had in earlier preferences and preview links. */
+/**
+ * Accepts the name of a theme. Saved settings and links can also
+ * say “sounding”, which means Nightwatch.
+ */
 export function readTheme(value: unknown): Theme | undefined {
   if (value === 'sounding') return 'nightwatch'
   return themes.find((theme) => theme.value === value)?.value
 }
 
-/** How My Owned Items is laid out: places side by side, or the game's own order. */
+/** The layout of My Owned Items: places side by side, or the game's own list. */
 export type Layout = 'places' | 'list'
+
+/** The body on Equipment. The Character page says which one. */
+export type Figure = 'man' | 'woman'
+
+/** What a game page may ask the extension to remember. */
+export type Choice = `layout-${Layout}` | `figure-${Figure}`
 
 export interface Preferences {
   enabled: boolean
@@ -21,6 +30,7 @@ export interface Preferences {
   tools: boolean
   theme: Theme
   layout: Layout
+  figure: Figure
 }
 
 export type Preference = keyof Preferences
@@ -37,6 +47,7 @@ export const defaults: Readonly<Preferences> = {
   tools: true,
   theme: 'nightwatch',
   layout: 'places',
+  figure: 'man',
 }
 export const inactive: Readonly<Preferences> = {
   enabled: false,
@@ -44,6 +55,20 @@ export const inactive: Readonly<Preferences> = {
   tools: false,
   theme: defaults.theme,
   layout: defaults.layout,
+  figure: defaults.figure,
+}
+
+/**
+ * The layout and the figure don't count. The page that changes one already shows it, and other tabs
+ * keep theirs.
+ */
+export function sameInterface(a: Preferences, b: Preferences): boolean {
+  return (
+    a.enabled === b.enabled &&
+    a.redesign === b.redesign &&
+    a.tools === b.tools &&
+    a.theme === b.theme
+  )
 }
 
 export function readPreferences(raw: unknown): Preferences {
@@ -58,8 +83,9 @@ export function readPreferences(raw: unknown): Preferences {
     typeof raw.tools !== 'boolean'
   )
     return { ...inactive }
-  // Pre-theme records keep their switches. Save the normalized record on the next change.
+  // An older record lacks some of these. It keeps its switches and gets the defaults for the rest.
   const theme = ('theme' in raw && readTheme(raw.theme)) || defaults.theme
   const layout = 'layout' in raw && raw.layout === 'list' ? 'list' : defaults.layout
-  return { enabled: raw.enabled, redesign: raw.redesign, tools: raw.tools, theme, layout }
+  const figure = 'figure' in raw && raw.figure === 'woman' ? 'woman' : defaults.figure
+  return { enabled: raw.enabled, redesign: raw.redesign, tools: raw.tools, theme, layout, figure }
 }

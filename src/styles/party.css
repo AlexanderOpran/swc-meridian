@@ -7,7 +7,7 @@
   min-height: calc(100dvh - 114px);
 }
 
-/* Headings stand on the open view here, so the view steps back behind them. */
+/* Headings stand on the open view here, so the view is dimmed behind them. */
 .party::before {
   content: '';
   position: absolute;
@@ -33,7 +33,7 @@
   font-weight: 600;
 }
 
-/* Who walks through the door. The cabin runs from edge to edge. */
+/* The party in its cabin, from edge to edge of the window. */
 .formation {
   --gap: 8px;
   --well: 84px;
@@ -44,7 +44,7 @@
   box-shadow: inset 0 -1px 0 var(--m-edge);
 }
 
-/* The cabin of each theme: its wall, the wells the seats stand in, their padding and the light. */
+/* The cabin of each theme: the wall, the bays, the seats with their straps, and the light. */
 :host {
   --cabin:
     radial-gradient(120% 90% at 50% 0, rgb(70 128 140 / 22%), transparent 62%),
@@ -168,7 +168,7 @@
   padding-block-start: 6px;
 }
 
-/* One in the party: the seat on the left, and beside it everything there is to know. */
+/* A member of the party. The seats on the left get wider with the number of slots. */
 .card {
   position: relative;
   display: grid;
@@ -238,7 +238,7 @@
   margin-block-start: 34px;
 }
 
-/* What all seats are bolted to. It carries the count of the slots. */
+/* The strip below the seats, with the number of slots. */
 .rail {
   position: relative;
   grid-row: 2;
@@ -272,7 +272,7 @@
   border-radius: var(--m-key-round);
 }
 
-/* Two straps meet in the buckle. */
+/* From top to bottom: the buckle, two straps, a shade at both sides, the padding. */
 .chair .back {
   top: 26px;
   bottom: 21%;
@@ -304,7 +304,6 @@
   background: linear-gradient(var(--pad-high), var(--pad-mid) 34%, var(--pad-low));
 }
 
-/* The light falls from the two lamps above and stays inside the well. */
 .chair .beam {
   inset: 0;
   border-radius: 0;
@@ -317,7 +316,7 @@
   opacity: 1;
 }
 
-/* A thought: this is where they would sit. */
+/* The seat that someone who is pointed at would take. */
 .guest :is(.headrest, .back, .cushion) {
   filter: var(--guest, brightness(1.45));
 }
@@ -344,7 +343,8 @@
   background: var(--m-hover);
 }
 
-/* Every free slot as a seat of its own. */
+/* One seat for each free slot. Beside a card they are as tall as it. In a row of their own they
+ * stay low, because they only say how many there are. */
 .bench {
   display: flex;
   flex: 12 1 220px;
@@ -353,12 +353,16 @@
 }
 
 .bench .well {
-  --foot: 9px;
+  --foot: 8px;
 
   flex: 1 1 42px;
-  min-height: 76px;
-  max-width: 124px;
+  min-height: var(--low, 48px);
+  max-width: 160px;
   container-type: size;
+}
+
+.bench:only-child {
+  --low: 96px;
 }
 
 .bench .well::after {
@@ -370,7 +374,7 @@
   box-shadow: 0 -1px 0 var(--rail);
 }
 
-/* In a low row the seats stand behind the rail, so only the backs are in view. */
+/* A low seat shows its back only. The rest is cut off by the strip below. */
 @container (height < 120px) {
   .bench .chair {
     justify-self: center;
@@ -396,7 +400,22 @@
   }
 }
 
-/* What is it, is it all right, whose is it, what can I do. */
+@container (height < 60px) {
+  .bench .chair {
+    width: min(100%, 60px);
+  }
+
+  .bench .headrest {
+    top: 11px;
+    height: 10px;
+  }
+
+  .bench .back {
+    top: 19px;
+    bottom: -30px;
+  }
+}
+
 .who {
   grid-area: who;
   min-width: 0;
@@ -545,13 +564,8 @@
   border-radius: var(--m-key-round);
   font-size: 14px;
   font-weight: 510;
+  line-height: 20px;
   text-decoration: none;
-}
-
-/* On every card there is one, so it stays calm until a hand is on it. */
-.keys .danger:not(:disabled, :hover, :focus-visible, :active) {
-  background: var(--m-key);
-  box-shadow: var(--m-key-rim);
 }
 
 .keys .squad {
@@ -559,7 +573,35 @@
   padding-inline: 8px;
 }
 
-/* Everyone else at the same place. */
+/* Every card has this key, so it stays quiet and only turns red under the pointer. */
+.keys .leave {
+  gap: 6px;
+  margin-inline-end: -5px;
+  padding-inline: 7px;
+  color: var(--m-dim);
+
+  & svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:not(:disabled):is(:hover, :focus-visible) {
+    background: var(--m-grave-lit);
+    box-shadow: var(--m-grave-rim);
+    color: var(--m-danger);
+  }
+
+  &:not(:disabled):active {
+    box-shadow: var(--m-key-down);
+  }
+}
+
+/* Everyone else at the same place, one row each. */
 .near {
   flex: 1;
   padding: 8px var(--pad) 28px;
@@ -693,7 +735,7 @@
   fill: var(--m-accent);
 }
 
-/* A larger party gets lower cards, so everyone's health is in view at once. */
+/* With more than three members the cards are lower, so everyone's health fits on the screen. */
 .many .card {
   --well: 66px;
   --foot: 22px;
@@ -740,10 +782,11 @@
 }
 
 .many .keys {
+  gap: 0 4px;
   padding-block-start: 3px;
 }
 
-/* What the checked ones should do. It rests on the lower edge and rises with the first check. */
+/* The orders at the lower edge. The first check adds a line that says whom they reach. */
 .console {
   position: sticky;
   z-index: 3;
@@ -829,7 +872,7 @@
   outline-offset: 1px;
 }
 
-/* Checked, but this order passes them by. */
+/* Checked, but the order doesn't reach them. */
 .out .token {
   background: transparent;
   box-shadow: none;
@@ -899,13 +942,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 22px;
+  gap: 8px 12px;
 }
 
+/* One tray for each group of orders. */
 .order-group {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: calc(var(--m-key-round) + 2px);
+  background: var(--m-well);
+  box-shadow: inset 0 0 0 1px var(--m-plate-edge);
 }
 
 .order-group:last-child:not(:has(.order-name)) {
@@ -913,25 +961,39 @@
 }
 
 .orders-name {
+  margin-inline-end: 4px;
   font-size: 14px;
   font-weight: 560;
 }
 
 .order-name {
-  margin-inline-end: 3px;
+  padding-inline: 8px 5px;
   color: var(--m-dim);
   font-size: 13px;
 }
 
 .orders button {
-  min-height: 36px;
-  padding: 5px 12px 6px;
+  min-height: 34px;
+  padding: 5px 11px 6px;
   font-size: 14px;
 }
 
-/* A choice destroys nothing yet. The key that sends it wears the red. */
+/* A press here only chooses the order. The key that sends it is the red one. */
 .orders .grave:not(:disabled) {
   color: var(--m-danger);
+}
+
+/* Nobody is checked: the orders can be chosen, but they lie flat until there is someone. */
+.idle {
+  & .orders-name {
+    color: var(--m-dim);
+  }
+
+  & .orders button:not(:disabled, :hover, :focus-visible, [aria-pressed='true']) {
+    background: transparent;
+    box-shadow: none;
+    color: var(--m-soft);
+  }
 }
 
 .orders .grave[aria-pressed='true'],
@@ -976,7 +1038,6 @@
       filter 160ms ease-out;
   }
 
-  /* The count follows whoever sat down or got up. */
   .roll {
     animation: roll 220ms var(--m-settle);
   }
@@ -998,7 +1059,6 @@
     transition: transform 240ms var(--m-settle);
   }
 
-  /* A check sends one band of light through its plate. */
   .plate.checked::after {
     content: '';
     position: absolute;
@@ -1016,7 +1076,7 @@
   }
 }
 
-/* Whoever leaves is gone at once. The others close the gap. */
+/* A member who leaves disappears at once, so only the others move. */
 .seat-leave-active {
   display: none;
 }
@@ -1067,7 +1127,7 @@
   }
 }
 
-/* A row in two lines: who and how, then the rest. */
+/* Rows with two lines. */
 @container (width < 1120px) {
   .row {
     grid-template:
@@ -1087,8 +1147,25 @@
     gap: 0 12px;
   }
 
+  /* Without the label and with narrower keys, the groups fit on one line down to 1015px. */
   .orders {
-    gap: 8px 16px;
+    gap: 8px;
+  }
+
+  .orders-name {
+    display: none;
+  }
+
+  .order-group {
+    gap: 2px;
+  }
+
+  .order-name {
+    padding-inline: 7px 2px;
+  }
+
+  .orders button {
+    padding-inline: 7px;
   }
 }
 
@@ -1178,7 +1255,7 @@
     min-height: 40px;
   }
 
-  /* The orders open above the one key that calls them. */
+  /* The orders open above their key. */
   .console {
     grid-template-columns: 58px minmax(0, 1fr) 190px;
     column-gap: 12px;
@@ -1233,6 +1310,13 @@
   }
 
   .order-name {
+    grid-column: 1 / -1;
+    padding: 4px 8px 2px;
+  }
+
+  /* A key without a neighbor takes the whole line. */
+  .order-group > :only-child,
+  .order-name ~ button:last-child:nth-child(even) {
     grid-column: 1 / -1;
   }
 

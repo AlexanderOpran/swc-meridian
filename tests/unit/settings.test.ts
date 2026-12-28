@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { acceptsOrigin, getView, isRequest, openLog } from '../../src/settings/messages'
-import { defaults, inactive, readPreferences } from '../../src/settings/model'
+import { defaults, inactive, readPreferences, sameInterface } from '../../src/settings/model'
 import { preferences } from '../../src/settings/store'
 
 beforeEach(() => {
@@ -21,11 +21,12 @@ describe('extension settings', () => {
   it('keeps legacy switches and writes the default theme only when a preference changes', async () => {
     const legacy = { enabled: false, redesign: true, tools: false }
     await fakeBrowser.storage.local.set({ preferences: legacy })
-    expect(await preferences.get()).toEqual({ ...legacy, theme: 'nightwatch', layout: 'places' })
+    const rest = { theme: 'nightwatch', layout: 'places', figure: 'man' }
+    expect(await preferences.get()).toEqual({ ...legacy, ...rest })
     expect(await fakeBrowser.storage.local.get('preferences')).toEqual({ preferences: legacy })
     await preferences.set('enabled', true)
     expect(await fakeBrowser.storage.local.get('preferences')).toEqual({
-      preferences: { ...legacy, enabled: true, theme: 'nightwatch', layout: 'places' },
+      preferences: { ...legacy, enabled: true, ...rest },
     })
   })
 
@@ -64,6 +65,7 @@ describe('extension settings', () => {
       tools: false,
       theme: 'daywatch',
       layout: 'places',
+      figure: 'man',
     })
     expect(changed).toHaveBeenCalledTimes(3)
     stop()
@@ -71,14 +73,24 @@ describe('extension settings', () => {
     expect(changed).toHaveBeenCalledTimes(3)
   })
 
+  it('keeps the figure without asking open tabs to start over', async () => {
+    const before = await preferences.get()
+    expect(before.figure).toBe('man')
+    const after = await preferences.set('figure', 'woman')
+    expect(after.figure).toBe('woman')
+    expect(sameInterface(before, after)).toBe(true)
+    expect(readPreferences({ ...defaults, figure: 'other' })).toEqual(defaults)
+  })
+
   it('keeps the item layout without asking open tabs to start over', async () => {
     const changed = vi.fn()
     const stop = preferences.watch(changed)
-    await preferences.set('layout', 'list')
-    expect((await preferences.get()).layout).toBe('list')
-    expect(changed).not.toHaveBeenCalled()
-    await preferences.set('theme', 'eclipse')
-    expect(changed).toHaveBeenCalledTimes(1)
+    const listed = await preferences.set('layout', 'list')
+    expect(listed.layout).toBe('list')
+    expect(sameInterface(listed, defaults)).toBe(true)
+    const eclipse = await preferences.set('theme', 'eclipse')
+    expect(sameInterface(eclipse, listed)).toBe(false)
+    expect(changed).toHaveBeenCalledTimes(2)
     expect((await preferences.get()).layout).toBe('list')
     expect(readPreferences({ ...defaults, layout: 'shelves' })).toEqual(defaults)
     stop()
@@ -100,6 +112,8 @@ describe('messages between the game and extension', () => {
     expect(isRequest({ type: 'meridian:log' })).toBe(true)
     expect(isRequest({ type: 'meridian:layout-list' })).toBe(true)
     expect(isRequest({ type: 'meridian:layout-places' })).toBe(true)
+    expect(isRequest({ type: 'meridian:figure-woman' })).toBe(true)
+    expect(isRequest({ type: 'meridian:figure-man' })).toBe(true)
     for (const message of [
       null,
       1,
@@ -108,6 +122,8 @@ describe('messages between the game and extension', () => {
       { type: 'meridian:log', body: 'x' },
       { type: 'meridian:layout-list', items: 'x' },
       { type: 'meridian:layout-other' },
+      { type: 'meridian:figure-other' },
+      { type: 'meridian:figure-man', name: 'x' },
     ]) {
       expect(isRequest(message)).toBe(false)
     }
@@ -129,6 +145,16 @@ describe('messages between the game and extension', () => {
     ]) {
       expect(acceptsOrigin(url)).toBe(false)
     }
+  })
+
+  it('reads the copy in session storage without asking the background worker', async () => {
+    const asked = vi.fn()
+    fakeBrowser.runtime.onMessage.addListener(asked)
+    await fakeBrowser.storage.session.set({ view: { ...defaults, theme: 'daywatch', extra: 1 } })
+    expect(await getView()).toEqual({ ...defaults, theme: 'daywatch' })
+    await fakeBrowser.storage.session.set({ view: { enabled: true } })
+    expect(await getView()).toEqual(inactive)
+    expect(asked).not.toHaveBeenCalled()
   })
 
   it('fails closed on absent settings and requires an explicit positive launch response', async () => {

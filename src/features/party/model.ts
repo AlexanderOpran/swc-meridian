@@ -2,16 +2,16 @@ import type { Control } from '../../adapters/controls'
 import type { Meter } from '../../adapters/swc'
 import type { Reading } from '../../integration/screens'
 
-/** What the page's own ids and menus call it. Only NPCs take a fitout. */
+/** Taken from the page's ids. Only an NPC can have a fitout. */
 export type Kind = 'character' | 'npc' | 'creature' | 'droid' | 'unknown'
 
 export interface Gauge {
-  /** The bar's own name, such as HP. */
+  /** The page's name for the bar, such as HP. */
   readonly label: string
   readonly meter: Meter
 }
 
-/** One of the small pictures in the corner of a card, in the words of its tooltip. */
+/** A small picture in the corner of a card, described by its tooltip. */
 export interface Mark {
   readonly words: string
   /** What the page says about pressing it. Empty for a plain sign. */
@@ -20,7 +20,7 @@ export interface Mark {
   readonly control: Control | null
 }
 
-/** A key at the foot of a card. */
+/** A button at the foot of a card. */
 export interface Act {
   readonly role: 'join' | 'leave' | 'other'
   readonly label: string
@@ -29,7 +29,7 @@ export interface Act {
   readonly control: Control | null
 }
 
-/** The page's own checkbox. It changes without a trace in the document, so ask it each time. */
+/** The page's own checkbox. Nothing reports its changes, so it is read each time. */
 export interface Check {
   readonly enabled: boolean
   readonly isOn: () => boolean
@@ -47,9 +47,9 @@ export interface Member {
   readonly job: string
   readonly race: string
   readonly owner: string
-  /** Friend or not, by the page's own filter. */
+  /** “Friend”, “Neutral” and so on, from the page's filter. */
   readonly side: string
-  /** Lines of another shape, exactly as the page has them. */
+  /** Lines that no other field covers, exactly as the page has them. */
   readonly rest: readonly string[]
   readonly gauges: readonly Gauge[]
   readonly marks: readonly Mark[]
@@ -64,7 +64,7 @@ export interface Section {
   readonly members: readonly Member[]
   /** What the page says when nobody is there. */
   readonly empty: string
-  /** It holds something that only the original page can show. */
+  /** The page shows something here that the adapter couldn't read. */
   readonly unread: boolean
   readonly all: Control | null
 }
@@ -112,10 +112,10 @@ export const everyone = (model: PartyModel) => [
 ]
 
 export type Lamp = 'lit' | 'guest' | 'open'
-/** Every seat has two lamps, because half a slot is the smallest share that anyone takes. */
+/** Two halves, because half a slot is the least that anyone takes. */
 export type Seat = readonly [Lamp, Lamp]
 
-/** The seats that someone fills. Unknown stays unknown. */
+/** The seats that someone fills: one to three, and an empty one if the slots are unknown. */
 export function seatsOf({ slots }: Pick<Member, 'slots'>): readonly Seat[] {
   const halves = Math.round((slots ?? 0) * 2)
   const lamp = (at: number): Lamp => (halves > at ? 'lit' : 'open')
@@ -126,15 +126,15 @@ export function seatsOf({ slots }: Pick<Member, 'slots'>): readonly Seat[] {
 }
 
 /**
- * One seat for each free slot, and one with a lamp on for a half that is left over. Whoever the
- * player thinks about adding is shown in them, as long as there is room.
+ * The free seats. A leftover half slot is a seat with one half taken. `guest` is the number of slots
+ * of someone who could join. Their halves are marked if there is room.
  */
 export function bench(free: number, guest: number): readonly Seat[] {
   const open = Math.min(80, Math.max(0, Math.round(free * 2)))
   const lamps: Lamp[] = open % 2 ? ['lit'] : []
   lamps.push(...Array.from({ length: open }, (): Lamp => 'open'))
   const halves = Math.round(guest * 2)
-  // A whole seat for a whole slot. Only a half fits beside somebody else.
+  // The half-taken seat comes first, and only a guest of half a slot fits into it.
   const start = open % 2 ? (halves === 1 ? 1 : 2) : 0
   if (halves <= open) lamps.fill('guest', start, Math.min(lamps.length, start + halves))
   return Array.from({ length: lamps.length / 2 }, (_, index) => [
@@ -143,18 +143,19 @@ export function bench(free: number, guest: number): readonly Seat[] {
   ])
 }
 
-/** How many slots are missing for this one. The page still decides. */
+/** How many slots are missing for this member to join. */
 export const shortBy = (free: number, member: Member) => Math.max(0, (member.slots ?? 0) - free)
 
-/** The way to the party of this one. The page draws it as a small group. */
+/** The link to the party this member belongs to, if the page has one. */
 export const squad = (member: Member) =>
   member.marks.find((mark) => /\/squad\//u.test(mark.href)) ?? null
+/** All other marks. */
 export const signs = (member: Member) => member.marks.filter((mark) => mark !== squad(member))
 
-/** “Partial Items Equipped” needs a look. A complete outfit doesn't. */
+/** For example “Partial Items Equipped”, which means that part of the fitout is missing. */
 export const needsLook = (mark: Mark) => /\b(?:partial|missing|no)\b/iu.test(mark.words)
 
-/** What can't be taken back with the next press stands last and in red. */
+/** Orders that the next press can't undo. They stand last and turn red. */
 export const isGrave = ({ label }: Pick<Order, 'label'>) =>
   /^(?:kick|drop all|disband)/iu.test(label)
 
@@ -163,7 +164,7 @@ export interface OrderGroup {
   readonly orders: readonly Order[]
 }
 
-/** The page's groups in its own order. What destroys goes last in its group, a kick after all. */
+/** Orders in the page's groups and order. Grave ones go last in their group, a kick last of all. */
 export function arrange(orders: readonly Order[]): readonly OrderGroup[] {
   const parts = (order: Order) => /^(?:kick|disband)/iu.test(order.label)
   const stay = orders.filter((order) => !parts(order))
@@ -178,7 +179,7 @@ export function arrange(orders: readonly Order[]): readonly OrderGroup[] {
 }
 
 export interface Reach {
-  /** Whether it goes by the checks at all. */
+  /** It is for the whole party, whoever is checked. */
   readonly whole: boolean
   readonly reached: readonly Member[]
   readonly left: readonly Member[]
@@ -186,7 +187,7 @@ export interface Reach {
   readonly why: string
 }
 
-/** Whom an order reaches. Every rule here is a sentence that the page puts on the order itself. */
+/** Whom an order reaches. The rules come from the description that the page gives each order. */
 export function reach(
   { effect }: Pick<Order, 'effect'>,
   checked: readonly Member[],
@@ -202,7 +203,7 @@ export function reach(
   return { whole: false, reached: checked.filter(belongs), left, why: left.length ? why : '' }
 }
 
-/** Everything that the page's own filters go by, and its search. */
+/** Members that match every word. Covers the texts of the page's own filters and search. */
 export function matching(members: readonly Member[], query: string): readonly Member[] {
   const terms = query.toLowerCase().match(/\S+/gu) ?? []
   return members.filter((member) => {

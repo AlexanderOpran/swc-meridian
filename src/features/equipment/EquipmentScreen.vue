@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import EmptyView from '../screens/EmptyView.vue'
 import { useScreenKeys } from '../screens/keys'
 import LoadMeter from '../screens/LoadMeter.vue'
 import BodyFigure from './BodyFigure.vue'
 import CheckDock from './CheckDock.vue'
-import FitMap from './FitMap.vue'
 import GearList from './GearList.vue'
 import GearReading from './GearReading.vue'
 import HandTray from './HandTray.vue'
@@ -14,6 +14,7 @@ import {
   bodyChange,
   ownersOf,
   shortlist,
+  strain,
   type Aim,
   type EquipmentModel,
   type Gear,
@@ -28,7 +29,7 @@ const query = ref('')
 const owner = ref('')
 const filling = ref<number | null>(null)
 const aim = ref<Aim>(null)
-/** The gear under the pointer, in the list or on the body. The other side answers. */
+/** The gear under the pointer, in the list or on the body. The other side marks it. */
 const sight = shallowRef<Gear | null>(null)
 
 const everything = computed(() => allGear(props.model))
@@ -38,8 +39,11 @@ const owners = computed(() => ownersOf(props.model.gear))
 const shown = computed(() =>
   shortlist(props.model.gear, { slot: place.value, owner: owner.value, query: query.value }),
 )
-// A card that leaves from under the pointer never says so.
-watch(shown, () => (sight.value = null))
+// A card that is filtered out from under the pointer sends no pointerleave. One that stays keeps its
+// mark when the page is read again.
+watch(shown, (now) => {
+  sight.value = now.find(({ key }) => key === sight.value?.key) ?? null
+})
 const narrowed = computed(() => !!place.value || !!owner.value || !!query.value.trim())
 const tally = computed(() => {
   const total = props.model.gear.length
@@ -55,17 +59,19 @@ const nothing = computed(() => {
     : 'Nothing here matches.'
 })
 
-// The page keeps its selection to itself. The hand is what was pressed here, and it opens again as
-// soon as the thing is somewhere else.
+// The page never says what it has selected. So the hand is the gear that was pressed here last, and
+// it is empty again once that gear has changed its place.
 interface Hand {
   readonly key: number
   readonly seat: number | null
+  /** Repeats the press that picked it up, which puts it back. */
   readonly back: () => void
+  /** Returns the focus to where it was picked up. */
   readonly origin: () => void
 }
 const hand = shallowRef<Hand | null>(null)
 const held = computed(() => find(hand.value?.key))
-/** What the last move asked for, until the page shows what came of it. */
+/** What the last move asked for. Once the page shows the result, the text says that. */
 const word = shallowRef<{
   readonly key: number
   readonly seat: number | null
@@ -73,8 +79,8 @@ const word = shallowRef<{
   readonly text: string
   readonly done: boolean
 } | null>(null)
-// The game's answer lies next to the hand until the player goes on. It can say the same thing twice,
-// so the first change of the page after a move brings it back.
+// The game's message stays beside the hand until the player's next move hides it. The game can send
+// the same words twice, so after a move the next change of the page shows them again.
 const read = ref('')
 let waiting = false
 const answer = computed(() => (props.model.notice?.text === read.value ? null : props.model.notice))
@@ -83,7 +89,14 @@ function goOn() {
   word.value = null
   read.value = props.model.notice?.text ?? ''
 }
-const change = computed(() => bodyChange(held.value, aim.value))
+const burdens = computed(() => {
+  const change = bodyChange(held.value, aim.value)
+  const { weight, volume } = props.model
+  return [
+    { label: 'Weight', unit: 'kg' as const, load: weight, by: change.weight },
+    { label: 'Volume', unit: 'm³' as const, load: volume, by: change.volume },
+  ].flatMap(({ load, ...rest }) => (load ? [{ ...rest, load, note: strain(load, rest.unit) }] : []))
+})
 const said = computed(() => (held.value ? `${held.value.name} in hand` : word.value?.text))
 
 function take(gear: Gear, press: () => void, origin: () => void, event?: MouseEvent) {
@@ -92,10 +105,9 @@ function take(gear: Gear, press: () => void, origin: () => void, event?: MouseEv
   press()
   goOn()
   hand.value = { key: gear.key, seat: gear.seat, back: press, origin }
-  // The keyboard goes where the next press belongs. A pointer finds its own way.
+  // Only for the keyboard (detail is 0): move the focus to the first place that takes it.
   if (event?.detail === 0) body.value?.offer()
 }
-/** The same press on the same picture. The game lets go of it, and nothing has moved. */
 function putBack() {
   const now = hand.value
   if (!now) return
@@ -140,7 +152,7 @@ watch(everything, () => {
   }
 })
 
-// Checks live on the original page. This only counts how often to look again.
+// The page's checkboxes are not reactive. Raising this number reads them again.
 const pulse = ref(0)
 const picked = computed(() =>
   pulse.value < 0 ? [] : props.model.gear.filter((gear) => gear.check?.on()),
@@ -195,7 +207,7 @@ function unfit() {
   if (code !== null) body.value?.focus(code)
 }
 useScreenKeys((event) => {
-  // An open panel takes this key for itself.
+  // The Info panel closes itself with Escape.
   if (event.key !== 'Escape' || reading.value !== null) return
   if (hand.value) putBack()
   else if (query.value) query.value = ''
@@ -208,7 +220,6 @@ useScreenKeys((event) => {
 
 <template>
   <div class="equipment">
-    <!-- The body and the hand on one side, what can be chosen together on the other. -->
     <div class="self">
       <section class="outfit" :aria-label="model.wearer || 'Equipped'">
         <header class="outfit-head">
@@ -229,21 +240,17 @@ useScreenKeys((event) => {
           @press="pressSlot"
           @sight="sight = $event"
         />
-        <div v-if="model.weight || model.volume" class="burden">
-          <LoadMeter
-            v-if="model.weight"
-            label="Weight"
-            unit="kg"
-            :load="model.weight"
-            :change="change.weight"
-          />
-          <LoadMeter
-            v-if="model.volume"
-            label="Volume"
-            unit="m³"
-            :load="model.volume"
-            :change="change.volume"
-          />
+        <div v-if="burdens.length" class="burden">
+          <template v-for="{ label, unit, load, by, note } in burdens" :key="label">
+            <LoadMeter
+              :class="{ strained: note }"
+              :label="label"
+              :unit="unit"
+              :load="load"
+              :change="by"
+            />
+            <p v-if="note" class="burden-note warning">{{ note }}</p>
+          </template>
         </div>
       </section>
       <HandTray
@@ -291,8 +298,7 @@ useScreenKeys((event) => {
             title="Show gear for every place"
             @click="unfit"
           >
-            <FitMap :fits="[place.code]" :size="20" />Fits {{ place.name
-            }}<UiIcon name="close" :size="14" />
+            Fits {{ place.name }}<UiIcon name="close" :size="14" />
           </button>
         </div>
       </div>
@@ -310,14 +316,15 @@ useScreenKeys((event) => {
         @read="open"
         @sight="sight = $event"
       />
+      <EmptyView
+        v-else-if="!model.gear.length"
+        class="on-panel"
+        mark="Equipment"
+        :lines="[nothing]"
+      />
       <div v-else class="bare">
         <p>{{ nothing }}</p>
-        <button
-          v-if="narrowed && model.gear.length"
-          class="secondary"
-          type="button"
-          @click="showAll"
-        >
+        <button v-if="narrowed" class="secondary" type="button" @click="showAll">
           Show all gear
         </button>
       </div>

@@ -7,9 +7,9 @@ import type { LocationGroup } from './locations'
 const props = defineProps<{
   places: LocationGroup[]
   face: (label: string) => number
-  /** The places in view when the index opens. The one in use comes first. */
+  /** The places in view, asked when the index opens. The first one is the current place. */
   here: () => string[]
-  /** False in the plain list, where one place has gear in several spots. */
+  /** False in the list, where items of one place can be far apart. */
   mapped: boolean
 }>()
 const emit = defineEmits<{ jump: [label: string] }>()
@@ -27,7 +27,7 @@ function choose(place: LocationGroup) {
   emit('jump', place.label)
 }
 
-// Read the position before the popover takes the focus.
+// Read the scroll position before the popover takes the focus.
 function approach(event: ToggleEvent) {
   if (event.newState === 'open') seen.value = props.here()
 }

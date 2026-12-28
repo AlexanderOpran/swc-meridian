@@ -3,17 +3,20 @@ import type { Notice } from '../../adapters/controls'
 import type { ProjectForm } from './model'
 
 /**
- * The browser checks the original form before the game does, and it can't point at a field that
- * is out of sight. So a value outside the field's own limits gets its answer here.
+ * Saves through the page's own form. The browser can't show its message on the covered original, so
+ * a rejected value is explained here.
  */
 export function useSave(
   form: () => ProjectForm | null | undefined,
   notice: () => Notice | null | undefined,
 ) {
   const problem = ref('')
-  /** The names of the fields that hold nothing. */
+  /** Names of the empty fields. */
   const blank = ref<readonly string[]>([])
-  /** The value of a field is read from the original, which nothing here can watch. */
+  /**
+   * Field values come from the original form, which Vue can't
+   * watch, so this runs after every input.
+   */
   const check = () => {
     const empty = form()?.fields.filter(({ enabled, value }) => enabled && !value.trim()) ?? []
     blank.value = empty.map(({ label }) => label)
@@ -33,7 +36,7 @@ export function useSave(
   return {
     settle,
     save,
-    /** An empty field holds the key back. Whether a value is right is for the game to say. */
+    /** Only empty fields disable the button. The game decides whether a value is valid. */
     ready: computed(() => !!form()?.save.enabled && !blank.value.length),
     blank,
     refusal: computed(() => {

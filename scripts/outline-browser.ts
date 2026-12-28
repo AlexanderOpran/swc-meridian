@@ -1,8 +1,7 @@
 export type Outline = { lines: string[] } | { stopped: string }
 
-// Serialized for one read-only evaluation of an approved tab. It returns the shape of a page: tags,
-// classes, control types and the game's own words. Everything else is replaced right here, so no
-// name, number, message, value or link target crosses this boundary.
+// This function is serialized and runs once in the approved tab, so it can't use imports. Names,
+// numbers, messages, values and link targets are masked before anything leaves the page.
 export function outlineScreen(
   vocabulary: readonly string[],
   origin: string,
@@ -41,14 +40,14 @@ export function outlineScreen(
     return count > mostWords ? `(${count > 80 ? 'long text' : 'text'})` : mask(text)
   }
 
-  // The names and places that this page shows. They must not come back inside an id or a class.
+  // Capitalized words on this page are likely names. An id or class that contains one is withheld.
   const shown = new Set(
     Array.from(document.body.textContent.matchAll(/\p{Lu}[\p{L}\p{M}]{3,}/gu), ([word]) =>
       word.toLowerCase(),
     ).filter((word) => !known.has(word)),
   )
 
-  /** Names that the game's own code uses. One that looks generated or typed is withheld. */
+  /** A name from the game's code. One that looks generated or typed becomes “(withheld)”. */
   function token(name: string): string {
     if (!/^[A-Za-z_-][\w[\]:.-]{0,47}$/.test(name)) return '(withheld)'
     const letters = name.toLowerCase()
@@ -113,7 +112,7 @@ export function outlineScreen(
       const kind = element.getAttribute('type')?.toLowerCase() ?? ''
       const label = element.matches('button, option') || ['submit', 'button'].includes(kind)
       const choice = kind === 'radio' || kind === 'checkbox'
-      // An option's value is a word of the game's code, or the number of a record.
+      // The value of an option is a word from the game's code or the number of a record.
       if (element.localName === 'option' && /^[a-z][a-z_]+$/i.test(value))
         return `value=${token(value)}`
       return label || choice ? `value="${words(value)}"` : 'value'
@@ -144,7 +143,7 @@ export function outlineScreen(
     const head =
       indent + element.localName + id + classes + (facts.length ? ` [${facts.join(' ')}]` : '')
     if (element.localName === 'svg' || element.localName === 'canvas') return [head + unseen]
-    // What was typed into a field is never read.
+    // Never read what was typed into a field.
     if (element.localName === 'textarea') return [head + unseen]
 
     const parts: { kind: string; lines: string[] }[] = []

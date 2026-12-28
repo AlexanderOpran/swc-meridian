@@ -15,7 +15,7 @@ const key = (page: Page, name: string) => screen(page).getByRole('button', { nam
 const preview = (page: Page) => page.getByRole('dialog', { name: 'Ground Attack' })
 const fighter = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
 
-/** What the original page holds, by its own two tables. */
+/** The state of the original page's two tables. */
 const original = (page: Page) =>
   page.evaluate(() => {
     const names = (selector: string) =>
@@ -31,7 +31,7 @@ const original = (page: Page) =>
     }
   })
 
-/** Counts what reaches the original controls, because one press must stay one. */
+/** Records every click and submit that reaches the original controls. */
 const count = (page: Page) =>
   page.evaluate(() => {
     const seen: string[] = []
@@ -88,7 +88,7 @@ test('one press on a target presses one original control once', async ({ page })
   await count(page)
   await select(page, 'Dagan Roe').click()
   expect(await seen(page)).toEqual(['click 10:70412'])
-  // The picture is the larger way to the same check.
+  // The picture is a label of the same checkbox.
   await card(page, 'Old Nettle').locator('.scope').click()
   expect(await seen(page)).toEqual(['click 11:70413'])
   await attack(page, 'Bram Tessel').click()
@@ -117,7 +117,7 @@ test('targets are chosen on both sides and keep their places', async ({ page }) 
   await bar(page).getByRole('button', { name: 'Release Old Nettle' }).click()
   await expect(select(page, 'Old Nettle')).not.toBeChecked()
   await expect(select(page, 'Old Nettle')).toBeFocused()
-  // A check that is set on the original page counts here as well.
+  // A check on the original page must show up here.
   const toggle = page.getByRole('button', { name: 'Original page' })
   await toggle.click()
   await page.getByRole('checkbox', { name: 'Warden 7' }).check()
@@ -129,6 +129,17 @@ test('targets are chosen on both sides and keep their places', async ({ page }) 
   expect(await names()).toEqual(before)
 })
 
+test('Attack is the main key of a single target until it is chosen', async ({ page }) => {
+  await page.goto(targeting + '&case=single')
+  await expect(attack(page, 'Alpha Marsh Ox')).toHaveClass(/primary/)
+  await select(page, 'Alpha Marsh Ox').click()
+  await expect(key(page, 'Attack Selected')).toHaveClass(/primary/)
+  await expect(attack(page, 'Alpha Marsh Ox')).not.toHaveClass(/primary/)
+  await page.goto(targeting)
+  await expect(cards(page)).toHaveCount(5)
+  await expect(cards(page).locator('.primary')).toHaveCount(0)
+})
+
 test('a wounded member stands out from the group', async ({ page }) => {
   await page.goto(targeting)
   const squad = page.getByRole('list', { name: 'Members of Old Nettle' })
@@ -138,7 +149,7 @@ test('a wounded member stands out from the group', async ({ page }) => {
   await expect(wounded).toHaveClass(/hurt/)
   await expect(squad.getByRole('meter').first()).not.toHaveClass(/hurt|grave/)
   await expect(card(page, 'Dagan Roe').getByRole('meter')).toHaveClass(/grave/)
-  // An empty shield is no wound of the hull behind it.
+  // An empty shield doesn't count as damage.
   await expect(card(page, 'Warden 7').getByRole('meter', { name: /Shield/ })).not.toHaveClass(
     /hurt|grave/,
   )
@@ -163,7 +174,7 @@ test('friendlies come with a press and an attack on one is marked', async ({ pag
   await select(page, 'Teo Lindqvist').click()
   await expect(bar(page)).toContainText('Teo Lindqvist is a friend')
   await expect(key(page, 'Attack Selected')).toHaveClass(/alarm/)
-  // Hidden again, but still a target. The page would send it, so it stays in view.
+  // The chosen friend would still be attacked, so it stays visible.
   await key(page, 'Show friendlies').click()
   await expect(cards(page)).toHaveCount(6)
   await expect(bar(page)).toContainText(/2\s*targets/)
@@ -181,7 +192,7 @@ test('a search leaves nobody out of the count', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Members of Alpha Marsh Ox' })).toContainText(
     '116 / 1,320',
   )
-  // The token leads to its card, wherever that is.
+  // The token clears the search and leads to its card.
   await bar(page)
     .getByRole('button', { name: /^Dagan Roe/ })
     .click()
@@ -278,7 +289,7 @@ test('a lock moves only for those who want motion, and only once', async ({ page
   await select(page, 'Dagan Roe').click()
   expect(await moving()).toBeGreaterThan(0)
   await expect.poll(moving).toBe(0)
-  // It takes another place, but nobody was chosen by that.
+  // Sorting moves the card, which must not play the animation again.
   await key(page, 'Weakest').click()
   await expect(cards(page).first()).toContainText('Dagan Roe')
   expect(

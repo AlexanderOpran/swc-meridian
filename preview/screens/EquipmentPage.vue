@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The markup follows one saved page. It had only equipped gear of one person, so the cards of
-// loose gear, the gear of a companion and all of the page's answers are guesses in that pattern.
+// The markup follows one saved page, which only had equipped gear of one person. Loose gear, the
+// gear of a companion and all messages of the page are guesses in the same pattern.
 import { computed, onMounted, ref } from 'vue'
 import {
   actions,
@@ -22,7 +22,7 @@ const all = ref(things(props.scenario))
 const hand = ref('')
 const answer = ref({ text: '', warning: false })
 const dialog = ref('')
-/** The page loads anew after a form, so checks and the chosen action are gone. */
+/** Sending a form reloads the real page, which clears the checks and the chosen action. */
 const visit = ref(0)
 const page = ref<HTMLElement>()
 const form = ref<HTMLFormElement>()
@@ -91,7 +91,7 @@ function pick(id = '') {
   hand.value = hand.value === id ? '' : id
   answer.value = { text: '', warning: false }
 }
-/** Whether the game answers a move with words is not known. One case does without. */
+/** We don't know if the game confirms a move with a message, so one case shows none. */
 function say(text: string, warning = false) {
   if (props.scenario === 'quiet') return
   answer.value = { text, warning }
@@ -117,7 +117,7 @@ function drop() {
 
 const boxes = () =>
   Array.from(form.value?.querySelectorAll<HTMLInputElement>('.check_wrap input') ?? [])
-/** The page itself only counts what it can see. */
+/** The page only counts visible gear. */
 function toggleAll(heading: HTMLElement) {
   const section = heading.closest('.ui-filter-section')
   const own = boxes().filter((box) => section?.contains(box) && box.offsetParent)
@@ -147,7 +147,7 @@ function send() {
   visit.value++
 }
 
-// The game listens in one place too, so a press on a picture reaches the box around it.
+// The game has one listener for all of these, so a press on a picture must bubble to its box.
 onMounted(() =>
   page.value?.addEventListener('click', (event) => {
     const { target } = event

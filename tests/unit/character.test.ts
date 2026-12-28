@@ -13,7 +13,7 @@ const text = (title: string, words = '') =>
   `<div class="column-item"><h2 class="fancy">${title}</h2><div class="tablecell">
     <div class="tableheader">${words}</div></div></div>`
 
-/** The structure of the real character sheet, with a fictional character on it. */
+/** The structure of the real character sheet, with a fictional character. */
 function page(change: (html: string) => string = (html) => html) {
   document.body.innerHTML = change(`<div id="column"><div id="flashmsgArea"></div>
     <div class="tablecell horizontal-menu">
@@ -68,6 +68,7 @@ describe('character sheet', () => {
       title: 'Character',
       name: 'Ilen Marsh',
       kind: 'Female Human',
+      figure: 'woman',
       faction: { name: 'Harbor Trust', href: '', lines: [] },
       condition: { text: 'Unharmed', warning: false },
       health: { now: 37, max: 39 },
@@ -91,6 +92,13 @@ describe('character sheet', () => {
       notes: [],
       elsewhere: ['Reset Skills', 'Drop Character'],
     })
+  })
+
+  it('knows a man from a woman only by the words of the game', () => {
+    const figure = (kind: string) => read(page(swap('Female Human', kind))).figure
+    expect(figure('Male Human')).toBe('man')
+    expect(figure('Female Human')).toBe('woman')
+    for (const other of ['Human', 'Maletian', 'Droid, male voice']) expect(figure(other)).toBeNull()
   })
 
   it('reads every skill in the groups and the order of the page, with its hint as text', () => {
@@ -217,7 +225,7 @@ describe('character sheet', () => {
       ['Skill Points: 3 SP', 'Skill Points: 1.5 SP'],
       ['>General<', '><'],
       ['    2   ', '2 (+1)'],
-      // The page that assigns points has fields among the skills.
+      // The page for assigning points looks the same but has fields among the skills.
       ['    2   ', '2 <input type="number">'],
       ['    2   ', '<select><option>2</select>'],
       ['</td><td align="center" width="70">', '</td><td></td><td align="center" width="70">'],
@@ -241,7 +249,7 @@ describe('hints of the game', () => {
 })
 
 describe('arrow keys on the sheet', () => {
-  // Two columns of three rows, the second one row short, and a folded row below.
+  // One column of three, one of two, and another row below them.
   const spots = [
     [0, 0],
     [0, 50],

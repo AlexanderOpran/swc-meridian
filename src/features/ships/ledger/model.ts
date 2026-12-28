@@ -2,20 +2,20 @@ import type { Control, Notice } from '../../../adapters/controls'
 import type { Load } from '../../screens/load'
 import { listed } from '../../screens/words'
 
-/** Read live. A check changes a property of the original box, and no observer reports that. */
+/** The original checkbox. It is read on demand, because no observer reports a changed property. */
 export interface Check {
   readonly on: () => boolean
   readonly enabled: boolean
   readonly press: () => void
 }
 
-/** A link or a control that the original page offers for one entry. */
+/** A link or a button of the page that belongs to one entry. */
 export interface Step {
   readonly id: string
   readonly label: string
   readonly href: string | null
   readonly enabled: boolean
-  /** Why it is closed, in the page's own words. */
+  /** Why it is disabled, in the page's own words. */
   readonly reason: string
   readonly press: () => void
 }
@@ -27,32 +27,32 @@ export interface Art {
   readonly full: Paint
 }
 
-/** What a holding of any type tells the ledger. */
+/** What the ledger needs to know about one row. */
 export interface Entry {
   readonly key: number
-  /** The picture that the page shows for it. Meridian never draws one of its own. */
+  /** The page's own picture. Null when it has none. */
   readonly art: Art | null
   readonly name: string
   readonly kind: string
   /** From the outermost place inward. */
   readonly place: readonly string[]
-  /** It lies inside something, such as a station. */
+  /** It is docked in something, such as a station. */
   readonly moored: boolean
   readonly check: Check | null
-  /** What is wrong with it, in words. Every view shows that something is. */
+  /** What is wrong with it, in words. */
   readonly alarms: readonly string[]
-  /** More words of the page that a search should find, such as the people. */
+  /** More text that a search should find, such as the names of the crew. */
   readonly words: string
 }
 
-/** Plates that break away, a field that spans the hull, cells that hold a charge, or a plain bar. */
+/** The shape of a bar: plates for the hull, an arc for shields, cells for ionic power. */
 export type Form = 'plates' | 'field' | 'cells' | 'plain'
 
 export interface Gauge {
   readonly name: string
   readonly form: Form
   readonly load: Load
-  /** What is wrong with it, in words. Empty while it is sound. */
+  /** What is wrong with it, in words. Empty when nothing is. */
   readonly alarm: string
 }
 
@@ -66,47 +66,47 @@ export type Cell =
   | ({ readonly kind: 'gauge' } & Gauge)
   | {
       readonly kind: 'condition'
-      /** Everything that is wrong, the worst first. Empty while all is sound. */
+      /** Everything that is wrong, the worst first. */
       readonly alarms: readonly string[]
-      /** What is not at its maximum, in the figures of the page. */
+      /** A value below its maximum that isn't a fault, such as “Shields 44 of 60”. */
       readonly state: string
       readonly gauges: readonly Gauge[]
     }
   | {
       readonly kind: 'person'
-      /** Empty when the page says that nobody has the post. */
+      /** Empty when nobody has the post. */
       readonly name: string
       readonly vacant: string
     }
   | {
       readonly kind: 'step'
       readonly step: Step
-      /** Only its sign. The words come with a tooltip. */
+      /** Shows only the icon. The label moves to the tooltip. */
       readonly sign?: boolean
     }
 
 export type Mark = 'pilot' | 'commander'
 
-/** What a column holds decides how much of the row it needs. */
+/** What a column holds. The stylesheet gives each kind a width (`--room-…`). */
 export type Room = 'condition' | 'gauge' | 'state' | 'spot' | 'person' | 'step' | 'key'
 
 export interface Column<T> {
   readonly name: string
   readonly room: Room
   readonly mark?: Mark
-  /** Numbers that a player compares end at one edge. */
+  /** Aligns the values to the right. */
   readonly numeric?: boolean
   /** Only a wide window has room for it. */
   readonly extra?: boolean
-  /** The game marks only some with it, so a cell without it stays empty. */
+  /** Most entries don't have it, so an empty cell shows nothing instead of “Not stated”. */
   readonly rare?: boolean
   /** Null when the page doesn't state it. */
   readonly read: (entry: T) => Cell | null
 }
 
 /**
- * Every view keeps one order: is it all right, where is it, who has it, what can I do. It has five
- * columns, and two of them are extra. The other three are the answer that the view is named for.
+ * Every view keeps the order condition, place, people, next step. It has five columns. A narrow
+ * window shows only the three that aren't extra.
  */
 export interface View<T> {
   readonly id: string
@@ -116,7 +116,7 @@ export interface View<T> {
 
 export type Slot = 'first' | 'second' | 'third' | 'extra'
 
-/** Where each column stands on a narrow row, which has room for three values. */
+/** Gives each column its place in the narrow layout, which has room for three values. */
 export function slots<T>(columns: readonly Column<T>[]): readonly (Column<T> & { slot: Slot })[] {
   const free: Slot[] = ['first', 'second', 'third']
   return columns.map((column) => ({
@@ -125,12 +125,12 @@ export function slots<T>(columns: readonly Column<T>[]): readonly (Column<T> & {
   }))
 }
 
-/** The tracks of a row. Each one is as wide as the longest thing that its column can say. */
+/** The `grid-template-columns` of a row. */
 export function tracks<T>(columns: readonly Column<T>[]): string {
   return columns.map(({ room }) => `var(--room-${room})`).join(' ')
 }
 
-/** One thing a player wants to pick out in a single press. */
+/** A filter that the player switches on with one press. */
 export interface Fact<T> {
   readonly id: string
   readonly name: string
@@ -140,11 +140,11 @@ export interface Fact<T> {
   readonly test: (entry: T) => boolean
 }
 
-/** Everything that lies at one place. */
+/** All entries at one place. */
 export interface Quay<T> {
   readonly id: string
   readonly name: string
-  /** What the place lies in, from near to far. */
+  /** The places around it, from near to far. */
   readonly within: string
   readonly entries: readonly T[]
   readonly total: number
@@ -166,10 +166,10 @@ export interface Field {
   readonly label: string
   /** One line, several lines, a box, one of a few, or one of a list. */
   readonly kind: 'text' | 'long' | 'check' | 'pick' | 'list'
-  /** What the game says beside it. */
+  /** The hint that the page shows beside the field. */
   readonly hint: string
   readonly enabled: boolean
-  /** How many characters the original takes. */
+  /** The `maxlength` of the original. */
   readonly limit: number | null
   readonly options: readonly Option[]
   readonly value: () => string
@@ -177,21 +177,21 @@ export interface Field {
 }
 
 export interface GroupAction {
-  /** What the list of actions says before one is chosen. */
+  /** The text of the list before an action is chosen. */
   readonly prompt: string
   readonly choices: readonly Option[]
   readonly chosen: () => string
   readonly choose: (value: string) => void
   readonly fields: readonly Field[]
-  /** The game's own explanation of what it asks for. */
+  /** The page's own help text. */
   readonly help: string
   readonly note: Notice | null
   readonly run: Control | null
-  /** Why the action has to be finished on the original page. Empty when it can be finished here. */
+  /** Why only the original page can finish the action. Empty when Meridian can. */
   readonly elsewhere: string
 }
 
-/** What the game says about a selection that reaches further than this page. */
+/** What the page says about a selection beyond this page of the list. */
 export interface Reach {
   readonly text: string
   readonly way: Control | null
@@ -203,7 +203,7 @@ export function count(amount: number, noun: Noun): string {
 
 const placeId = (place: readonly string[]) => place.join('\n')
 
-/** Words the player can see on this page, plus every fact that is switched on. */
+/** Keeps the entries that match every filter and every word of the search. */
 export function narrow<T extends Entry>(
   entries: readonly T[],
   facts: readonly Fact<T>[],
@@ -219,10 +219,7 @@ export function narrow<T extends Entry>(
   })
 }
 
-/**
- * Places stand in the page's own order, and so do the ships at each. The order depends on all
- * entries, so a filter never moves a place.
- */
+/** Groups by place, in the order of the page. All entries set that order, so a filter moves nothing. */
 export function quays<T extends Entry>(all: readonly T[], shown: readonly T[]): readonly Quay<T>[] {
   const visible = new Set(shown.map((entry) => entry.key))
   const places = new Map<string, T[]>()
@@ -242,18 +239,18 @@ export function quays<T extends Entry>(all: readonly T[], shown: readonly T[]): 
   }).filter((quay) => quay.entries.length)
 }
 
-/** The whole list as one, in the order that the game gave it. */
+/** The whole list as one group, in the order of the page. */
 export function row<T extends Entry>(all: readonly T[], shown: readonly T[]): readonly Quay<T>[] {
   return shown.length ? [{ id: '', name: '', within: '', entries: shown, total: all.length }] : []
 }
 
-/** Where everything is. The name of the list and its size stand above this line. */
+/** Such as “in 4 places”. Empty when the page states no place. */
 export function whereabouts<T extends Entry>(all: readonly T[]): string {
   const places = new Set(all.filter(({ place }) => place.length).map(({ place }) => placeId(place)))
   return places.size ? `in ${count(places.size, { one: 'place', many: 'places' })}` : ''
 }
 
-/** Why the list is empty, naming every switch and word that narrows it. */
+/** Why the list is empty, with every filter and search word that is on. */
 export function nothing<T extends Entry>(
   facts: readonly Fact<T>[],
   query: string,

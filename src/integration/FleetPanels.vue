@@ -29,12 +29,13 @@ watch(
   { flush: 'post' },
 )
 
-// Promoting a tooltip to details reuses the popover. Stepping must keep the active control.
+// Opening the details reuses the popover of the preview. Stepping
+// to another ship must not move the focus.
 watch(
   [panel, () => !!view.value?.active, () => view.value?.compact],
   ([element, expanded], [previous, wasExpanded]) => {
     if (!element || !expanded) return
-    // On a breakpoint change only replace focus lost with the old close button.
+    // When the layout changes, move the focus only if it was lost with the old close button.
     if (previous && wasExpanded && document.activeElement !== document.body) return
     element.querySelector<HTMLButtonElement>('.return-to-list')?.focus({ preventScroll: true })
   },

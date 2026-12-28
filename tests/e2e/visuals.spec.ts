@@ -32,7 +32,7 @@ for (const viewport of viewports) {
         images
           .filter((image) => image instanceof HTMLImageElement)
           .map((image) => {
-            // The game loads a picture when it comes near. This page never scrolls that far.
+            // The game's pictures load lazily, and this page never scrolls to all of them.
             image.loading = 'eager'
             return image.decode()
           }),

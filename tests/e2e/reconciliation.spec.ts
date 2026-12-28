@@ -92,7 +92,7 @@ test('inventory reattaches after a native update arrives over two different turn
   await page.goto(items)
   const rows = page.locator('tr.inventory_entity_row')
   const form = page.locator('form[name="inventory"]')
-  // The bar around the page may stay. The search belongs to the inventory alone.
+  // The header around the page may stay. The search field belongs to the inventory.
   const deck = page.locator('meridian-deck').getByRole('searchbox', { name: 'Find an item' })
   const marks = page.locator('[data-meridian-item], .inventory [data-meridian-owned]')
   await expect(deck).toHaveCount(1)

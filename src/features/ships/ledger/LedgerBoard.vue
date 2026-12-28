@@ -7,14 +7,14 @@ import { slots, tracks, type Entry, type Quay, type View } from './model'
 
 const props = defineProps<{
   label: string
-  /** What a row is, for the head of the first column. */
+  /** The head of the first column, such as “Ship”. */
   subject: string
   views: readonly [View<T>, ...View<T>[]]
   view: string
   quays: readonly Quay<T>[]
-  /** Off, the board is one list in the order that the game gave it. */
+  /** False shows one list in the order of the page. */
   grouped: boolean
-  /** An emblem for a place. */
+  /** The emblem number of a place. */
   face: (place: string) => number
   pinned: number | null
   shown: number | null
@@ -33,7 +33,7 @@ const board = useTemplateRef<HTMLElement>('board')
 const columns = computed(() =>
   slots((props.views.find(({ id }) => id === props.view) ?? props.views[0]).columns),
 )
-/** A narrow row shows only the columns that answer the question of its view. */
+/** A narrow window has room only for the columns that aren't extra. */
 const layout = computed(() => ({
   '--wide': tracks(columns.value),
   '--slim': tracks(columns.value.filter(({ slot }) => slot !== 'extra')),
@@ -55,7 +55,7 @@ function settle(key: number) {
 
 const rowOf = (key: number) => board.value?.querySelector<HTMLElement>(`[data-row="${key}"]`)
 
-/** Back to a row, or to the one that now stands in its place. */
+/** Focuses a row. If it is gone, the row at the same position takes the focus. */
 function focus(key: number | null = cursor.value, stop = 'open') {
   nextTick()
     .then(() => {
@@ -70,7 +70,7 @@ function focus(key: number | null = cursor.value, stop = 'open') {
     .catch(reportError)
 }
 
-/** A row can lie under the dock or the sheet that it has just raised. */
+/** The dock or the sheet can cover the row that opened it. */
 function reveal(key: number) {
   rowOf(key)?.scrollIntoView({ block: 'nearest' })
 }
@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
             <WorldMark class="quay-mark" :place="face(quay.name)" :size="30" />
             <h2 class="quay-name" :title="quay.name">{{ quay.name }}</h2>
             <p v-if="quay.within" class="quay-within" :title="quay.within">{{ quay.within }}</p>
-            <span class="quay-count"
+            <span class="quay-count" :class="{ part: quay.entries.length !== quay.total }"
               ><span class="spoken">, </span>{{ quay.entries.length
               }}<template v-if="quay.entries.length !== quay.total">
                 of {{ quay.total }}</template

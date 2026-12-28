@@ -15,13 +15,13 @@ import { plainLink } from './navigation'
 import { pageLink, readPageNav, type PageLink } from './page-nav'
 import { factOf, linesOf, readMeter } from './swc'
 
-// Read from the real page. The figure stands in the side panel and the gear in one form. The
-// player can fold either of them away, so a hidden card is still a card.
+// The body figure is in the side panel and the gear is in one form. The player can fold both away,
+// so hidden cards are read too.
 
 const all = <T extends HTMLElement>(root: ParentNode, selector: string) =>
   Array.from(root.querySelectorAll<T>(selector))
 
-/** “18.6 kg / 40 kg”. The bar itself counts in tons. */
+/** Reads “18.6 kg / 40 kg” from the text of the bar, because its attributes count in tons. */
 function readLoad(root: Element | null | undefined): Load | null {
   const [now = '', max = '', ...more] = readMeter(root)?.text.split('/') ?? []
   const load = { now: measure(now), max: measure(max) }
@@ -35,11 +35,11 @@ function sizeOf(text: string | undefined): Size | null {
   return text && value !== null ? { text, value } : null
 }
 
-/** “1 32 128 256”: every place that takes it. */
+/** Reads slot codes such as “1 32 128 256”, one for each slot that takes the item. */
 const codesOf = (element: HTMLElement) =>
   (element.dataset.slots?.match(/\d+/gu) ?? []).map(Number).filter((code) => code > 0)
 
-/** The page hides a folded part, and a press still reaches it. */
+/** Clicks an element even when the page has folded it away, because it still works then. */
 const press = (element: HTMLElement) => () => {
   if (element.isConnected) element.click()
 }
@@ -57,7 +57,9 @@ function checkOf(card: HTMLElement): Check | null {
   )
 }
 
-/** The drawing of an empty place lies right before it, in either order with its frame. */
+/**
+ * The outline picture of an empty slot. It comes before the slot, sometimes behind a frame picture.
+ */
 function outlineOf(place: HTMLElement) {
   let at = place.previousElementSibling
   while (at?.matches('img.slot:not(.empty_slot)')) at = at.previousElementSibling
@@ -80,7 +82,7 @@ function readStats(panel: Element | null): StatGroup[] {
   })
 }
 
-/** Everything a card leads to, except the fold that this screen opens by itself. */
+/** The links and buttons of a card, without the one that unfolds its details. */
 function linksOf(card: HTMLElement): PageLink[] {
   return all(card, ':scope > .action_wrap > :not(.expand)').flatMap((element) => {
     if (element instanceof HTMLAnchorElement) {
@@ -111,15 +113,19 @@ function readAction(form: HTMLFormElement): Action | null {
   }
 }
 
+/**
+ * Reads the Equipment page: the body figure, the gear and the action form. Refuses it when a card
+ * or a slot can't be read or the floor is missing.
+ */
 export function bindEquipment(column: HTMLElement): ScreenBinding | null {
   const root = column.querySelector<HTMLElement>(':scope > .cockpit_layout')
   const figure = root?.querySelector<HTMLElement>('#itemsFitoutContainer .fitout_container')
   const form = root?.querySelector<HTMLFormElement>('form#pv_form')
-  // Party shows the same figure, and other pages use the same form.
+  // Party has the same figure and other pages the same form, so the hidden action field decides.
   const mine = form?.querySelector('input[type="hidden"][name="action"][value="Equipment"]')
   if (!root || !figure || !form || !mine) return null
   const key = localKeys()
-  // The page's answer to a press. One with a control in it keeps its own place.
+  // The game's answer to the last action. It stays on the page when it contains a control.
   const flash = column.querySelector<HTMLElement>(':scope > #flashmsgArea')
   const plain = () => !flash?.querySelector('a, button, input, select, form')
   const covered = plain() ? flash : null
@@ -129,7 +135,7 @@ export function bindEquipment(column: HTMLElement): ScreenBinding | null {
     const wrap = card.querySelector<HTMLElement>(':scope > .drag_item.image_wrap')
     const facts = card.querySelector<HTMLElement>(':scope > .desc_wrap')
     const panel = card.querySelector(':scope > .expand_wrap')
-    // While a name is being edited on the original page, the folded part still has it.
+    // While the player edits a name on the original page, only the folded part still has it.
     const [first, second, ...others] = facts ? all(facts, ':scope > p') : []
     const name = wordsOf(first) || wordsOf(panel?.querySelector(':scope > .desc_wrap strong'))
     if (!id || !wrap || !second || !name) return null
@@ -137,7 +143,7 @@ export function bindEquipment(column: HTMLElement): ScreenBinding | null {
     const rules = second.querySelector<HTMLAnchorElement>('a[href]')
     const shell = card.closest<HTMLElement>('.item_box_wrap')
     const gear = { worn: '', owner: '' }
-    // A count under the picture and a mark beside the check are facts as well.
+    // The count under the picture and the icons beside the checkbox are facts too.
     const lines = [
       wordsOf(wrap),
       ...all<HTMLImageElement>(card, ':scope > .check_wrap img').map((mark) => mark.title),
@@ -181,7 +187,7 @@ export function bindEquipment(column: HTMLElement): ScreenBinding | null {
     }
   }
 
-  /** It is worn, but the list has no card for it. The figure still names it. */
+  /** An item that is worn but has no card in the list. Only the figure describes it. */
   function stray(picture: HTMLImageElement, id: string, type: string, seat: number): Gear {
     return {
       key: key(id),
@@ -217,12 +223,12 @@ export function bindEquipment(column: HTMLElement): ScreenBinding | null {
     )
     const cards = all(form, '.item_box_wrap > .item_box')
     const gear = cards.map((card) => readCard(card, seats)).filter((item) => !!item)
-    // A gap would hide the very thing the player looks for.
+    // Refuse the page instead of leaving out an item that can't be read.
     if (gear.length !== all(form, '.item_box_wrap').length) return null
 
     const slots: Slot[] = []
     for (const picture of pictures) {
-      // “Belt - Field Lamp”: the place, then the type of what is worn there.
+      // The title is “Belt - Field Lamp”: the slot, then the type of the item in it.
       const [, name, type] = /^(.+?) - (.+)$/u.exec(picture.title.trim()) ?? []
       const id = picture.dataset.entityid
       const code = Number(picture.dataset.slot)
@@ -278,7 +284,7 @@ export function bindEquipment(column: HTMLElement): ScreenBinding | null {
         .filter((offer) => !!offer),
       action: readAction(form),
       watch(changed) {
-        // The page may answer a check with more checks. Look again once it has.
+        // The page can answer a check with more checks, so read again after its own listeners.
         const listen = () => {
           changed()
           setTimeout(changed)

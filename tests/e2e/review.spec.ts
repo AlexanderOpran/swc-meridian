@@ -58,7 +58,7 @@ test('updates the approved review UI in place and leaves the native form intact'
     await row.check()
     const note = await infotext(page)
     await note.fill('Unsubmitted words')
-    // The dock keeps the native field in view, so leave the top of the page on purpose.
+    // The dock keeps the field in view, so the page has to be scrolled here on purpose.
     await page.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }))
     const position = await page.evaluate(() => window.scrollY)
     expect(position).toBeGreaterThan(0)

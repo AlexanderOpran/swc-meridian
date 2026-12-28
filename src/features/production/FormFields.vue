@@ -5,7 +5,10 @@ import type { Field } from './model'
 import WorkIcon from './WorkIcon.vue'
 
 defineProps<{ fields: readonly Field[] }>()
-/** The original has the new value. No event of the form here tells that for a step or a list. */
+/**
+ * Fired once the original field has the new value. The step buttons fire no input
+ * event, and that of a list comes too early.
+ */
 const emit = defineEmits<{ changed: [] }>()
 const box = useTemplateRef<HTMLElement>('box')
 
@@ -15,7 +18,7 @@ function change(field: Field, event: Event) {
   field.write(input.value)
   emit('changed')
 }
-/** The page can keep silent about a new value, so the field here follows it by itself. */
+/** The page may not report a value set by script, so the visible field is updated here. */
 function step(field: Field, index: number, by: 1 | -1) {
   const now = Number(field.value) || 0
   const next = Math.min(field.most ?? Infinity, Math.max(field.least ?? 0, now + by))

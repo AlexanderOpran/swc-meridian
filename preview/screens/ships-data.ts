@@ -1,7 +1,7 @@
 type Load = readonly [now: number, max: number]
 type At = readonly [x: number, y: number]
 
-/** Everything here is invented. Only the shape of the facts follows the game. */
+/** Invented ships. Only their structure follows the game. */
 export interface Craft {
   id: string
   name: string
@@ -15,7 +15,7 @@ export interface Craft {
     system: [name: string, at: At]
     planet?: [name: string, at: At]
     air?: At
-    /** Another ship or station that holds it, and the room in there. */
+    /** The ship or station in which it is docked, and the room. */
     inside?: [type: string, name: string, room: string]
   }
   hull: Load
@@ -153,5 +153,5 @@ export function fleet(scenario: string | null): Craft[] {
   if (scenario === 'few') return known.slice(0, 3)
   return scenario === 'dense' ? [...known, ...many()] : [...known]
 }
-/** The game splits a long list. This many are on all pages of the dense case. */
+/** The number of ships on all pages of the dense case. */
 export const total = 137

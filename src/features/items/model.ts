@@ -1,21 +1,21 @@
 import { needsAttention, placeOf } from './locations'
 
-/** One line of the game's location block, such as who carries a thing or which room it is in. */
+/** One line of the game's location cell, such as the carrier or the room. */
 export interface Stop {
   readonly role: 'carrier' | 'craft' | 'room' | 'world' | 'place'
-  /** The game's own word in front of it. Empty where it wrote none. */
+  /** The game's own label. Empty when it wrote none. */
   readonly label: string
-  /** Empty where the line only holds coordinates. */
+  /** Empty when the line holds only coordinates. */
   readonly name: string
-  /** The type of a craft, or coordinates. */
+  /** Ship type or coordinates. */
   readonly note: string
-  /** The page that the game's own link leads to. */
+  /** Target of the game's own link. Empty when there is none. */
   readonly href: string
-  /** The game opens this page in a tab of its own. */
+  /** The game opens this link in a new tab. */
   readonly fresh: boolean
 }
 
-/** Something else the game writes about an item, such as its quartermaster. */
+/** Another labelled line of an item, such as its quartermaster. */
 export interface Note {
   readonly label: string
   readonly value: string
@@ -27,11 +27,11 @@ export interface ItemStatus {
 }
 
 export interface Item {
-  /** Local to one mount. No game identifier leaves the adapter. */
+  /** Made by Meridian for one page view. The game’s own ids stay in the adapter. */
   readonly key: number
   readonly name: string
   readonly type: string
-  /** Only what is set. The game writes “None” for the rest. */
+  /** Only notes with a value. The game writes “None” for the others. */
   readonly notes: readonly Note[]
   readonly status: readonly ItemStatus[]
   /** From the nearest place outward. */
@@ -44,22 +44,22 @@ export type Inspection = { kind: 'item'; key: number; warnings?: boolean } | { k
 
 export interface ItemView {
   items: Item[]
-  /** What a search or a chosen place picks out. Everything, while neither is in use. */
+  /** Items that match the search or the chosen place. All items when neither is set. */
   matches: Item[]
-  /** In the order the player checked them. */
+  /** In the order in which they were checked. */
   selected: Item[]
   hiddenChecks: number
   query: string
-  /** A place picked out in the plain list, where its gear is spread over the page. */
+  /** The place chosen in the list, or null. */
   spot: string | null
-  /** The game's own filter, if one narrows this page. */
+  /** Name of the game's own active filter, or empty. */
   filter: string
   active: Item | null
   reviewingWarnings: boolean
   comparing: boolean
 }
 
-/** Search only text already visible on this page. Never infer a route from a location. */
+/** Items whose visible text contains all words of the query. */
 export function matchingItems(items: readonly Item[], query: string): Item[] {
   const terms = query.toLowerCase().match(/\S+/gu) ?? []
   if (!terms.length) return [...items]
@@ -76,7 +76,7 @@ export interface Situation {
   query: string
   inspection: Inspection | null
   hiddenChecks?: number
-  /** The order in which the player checked these keys. */
+  /** Keys of the checked items, in the order in which they were checked. */
   picked?: readonly number[]
   spot?: string | null
   filter?: string
@@ -114,7 +114,7 @@ export function projectItems(items: Item[], situation: Situation): ItemView {
   }
 }
 
-/** The words to mark inside the page, longest first, so a short one never splits a long one. */
+/** The words of a query to highlight, longest first, so “beacon” is marked before “con”. */
 export function searchTerms(query: string): string[] {
   return [...new Set(query.toLowerCase().match(/\S+/gu) ?? [])].sort((a, b) => b.length - a.length)
 }

@@ -5,10 +5,10 @@ import UiIcon from '../../ui/UiIcon.vue'
 export interface MenuLink {
   label: string
   href: string
-  /** The mark, where the words themselves have none. */
+  /** The station whose mark to show, if the label isn't one itself. */
   mark?: string
   current?: boolean
-  /** Leaves something behind for good, so it stands by itself at the end. */
+  /** Set apart at the end of the menu, such as Log out. */
   apart?: boolean
 }
 

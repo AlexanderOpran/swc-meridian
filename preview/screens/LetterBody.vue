@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Letters as other players write them: with pictures, colors, tables and links to elsewhere.
+// Letters with the pictures, colors, tables and links that players can use.
 import { picture, type Letter } from './messages-data'
 
 defineProps<{ letter: Letter; link: (query: string) => string }>()

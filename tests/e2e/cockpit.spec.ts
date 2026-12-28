@@ -94,6 +94,29 @@ test('Cockpit answers in the order a player asks', async ({ page }) => {
   expect(parts.toSorted((a, b) => a.y - b.y)).toEqual(parts)
 })
 
+test('the weapons stand in columns, and Tab follows the picture', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto(cockpit)
+  const arms = screen(page).locator('.arms')
+  await expect(arms.getByRole('heading', { level: 3 })).toHaveText([/^Light Laser/, /^Tow Beam/])
+  const starts = (selector: string) =>
+    arms
+      .locator(selector)
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().x))
+  const heads = await starts('.arms-heads > span')
+  expect(heads).toHaveLength(6)
+  expect(await starts('.weapon .readout')).toEqual([...heads, ...heads])
+  const link = (name: string) => screen(page).getByRole('link', { name, exact: true })
+  await link('No New Event').focus()
+  await page.keyboard.press('Tab')
+  await expect(link('#2041')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(link('2 / 8')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(link('Weapons Summary')).toBeFocused()
+})
+
 test('Cockpit of a ship at rest claims no way and no weapons', async ({ page }) => {
   await page.goto(cockpit + '&case=docked')
   await expect(screen(page).getByRole('heading', { name: 'Kestrel Yard' })).toBeVisible()

@@ -36,7 +36,7 @@ describe('the menus of a page', () => {
       'Sort',
     ])
 
-    // jsdom has no popovers. The panel only has to be told to close.
+    // jsdom has no popovers, so only check that the panel is told to close.
     const hide = vi.fn<() => void>()
     Object.assign(panel.element, { hidePopover: hide })
     panel.element.setAttribute('style', 'display: block')

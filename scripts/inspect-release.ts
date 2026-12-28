@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { unzipSync } from 'fflate'
@@ -47,11 +48,12 @@ function inspectManifest(value: unknown) {
   assert(isRecord(script))
   assert.deepEqual(script.matches, ['https://www.swcombine.com/*'])
   assert.deepEqual(script.js, [content])
+  assert(script.run_at === 'document_start', 'The page has to be covered before its first paint')
   assert(!script.all_frames && !script.match_about_blank && !script.match_origin_as_fallback)
   assert((script.world ?? 'ISOLATED') === 'ISOLATED', 'Use the isolated content-script world')
 }
 
-// Inspect only the current package version. Never extract or execute files from the ZIP.
+// Inspects only the current version. The ZIP is read in memory, never extracted or executed.
 const files = new Set<string>()
 for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
   if (entry.isDirectory()) continue
@@ -69,6 +71,12 @@ const packed = unzipSync(readFileSync(archive), {
   },
 })
 assert.equal(pending.size, 0, 'ZIP is missing unpacked files')
+
+/**
+ * The checksum of every raster picture in the content script. These are the layers of the figure on
+ * the Equipment screen. Look at each picture before changing it: game art must never get in.
+ */
+const reviewedRasters = '5c9980feb4a95eecd2fe05af8c6ef3ad2064138ff4cde81b7f268bc9e1232fa8'
 
 const generated = /^(?:chunks\/[\w.-]+-[\w-]+\.js|assets\/[\w.-]+-[\w-]+\.(?:css|woff2|svg))$/
 const development =
@@ -93,7 +101,7 @@ for (const name of files) {
       !/production-page/.test(text),
       'Keep the screen that never met its real page out of play',
     )
-    // The scenes must travel with the extension. Never ship preview item pictures.
+    // The background scenes must be in the package. The item pictures of the preview must not.
     const vectors = Array.from(
       text.matchAll(/data:image\/svg\+xml,([^"]*?%3c\/svg%3e)/gi),
       ([data]) => decodeURIComponent(data),
@@ -104,7 +112,9 @@ for (const name of files) {
         'Missing bundled scene: ' + id,
       )
     }
-    assert(!/data:image\/(?:webp|jpe?g|png)/i.test(text), 'Unreviewed raster in content script')
+    const rasters = text.match(/data:image\/(?!svg)[^"'`)\s]+/gi) ?? []
+    const digest = createHash('sha256').update(rasters.toSorted().join('\n')).digest('hex')
+    assert.equal(digest, reviewedRasters, 'Unreviewed raster in content script')
     assert(text.includes('data:font/woff2'), 'Expected the bundled interface typeface')
   }
 }

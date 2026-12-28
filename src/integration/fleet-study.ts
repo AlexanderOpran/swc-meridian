@@ -7,7 +7,10 @@ import type { Panels } from './page'
 import ships from '../styles/ships.css?inline'
 import fleetDetail from '../styles/fleet-detail.css?inline'
 
-/** Fixture-only integration. Neither this table shape nor its navigation is verified in play. */
+/**
+ * Finds the fictional fleet page. Its table and navigation are
+ * unverified, so it stays out of a release.
+ */
 export function readFleetStudy(doc: Document) {
   const navigation = detectNavigation(doc)
   const binding = detectInventory(doc)

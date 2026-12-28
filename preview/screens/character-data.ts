@@ -4,23 +4,23 @@ export interface Sheet {
   name: string
   kind: string
   faction: string
-  /** The class behind the condition. Only “unharmed” has been seen on the real page. */
+  /** `mark` is a CSS class. Only the one for “Unharmed” has been seen on the real page. */
   condition: [word: string, mark: string]
   health: [now: number, max: number]
   level: number
-  /** Within this level, then in total. */
+  /** `now` and `span` count within this level, `total` and `next` from the start. */
   experience: { now: number; span: number; total: number; next: number }
   points: number
   respec: number
   created: string
   id: number
-  /** A line of a kind that Meridian does not know. */
+  /** A line that the adapter doesn't know. */
   extra?: string
   texts: 'none' | 'some' | 'long'
   groups: { name: string; mark: string; skills: [name: string, level: number, hint: string][] }[]
 }
 
-/** The real groups, names and order. The hints are in our own words, and the levels are invented. */
+/** The real groups, names and order. The hints are reworded and the levels invented. */
 const groups: Sheet['groups'] = [
   {
     name: 'General',
@@ -123,6 +123,22 @@ export function sheet(scenario: string | null): Sheet {
       })),
     }
   if (scenario === 'spent') return { ...base, points: 0 }
+  // High levels, more than the sheet can show as single marks.
+  if (scenario === 'skilled')
+    return {
+      ...base,
+      level: 28,
+      points: 0,
+      groups: groups.map(({ name: group, mark, skills }) => ({
+        name: group,
+        mark,
+        skills: skills.map(([name, level, hint], index) => [
+          name,
+          level * 3 + (index % 3 ? 1 : 0),
+          hint,
+        ]),
+      })),
+    }
   if (scenario === 'hurt')
     return {
       ...base,
@@ -146,17 +162,17 @@ export function sheet(scenario: string | null): Sheet {
   return base
 }
 
-/** The game shortens the amount on the bar and writes it out in the hint. */
+/** The game shortens the amounts on the bar. The full ones are in its hint. */
 export function short(amount: number): string {
   return amount < 1000 ? String(amount) : `${(amount / 1000).toFixed(1)}k`
 }
 
-/** The game escapes its hints once more than it has to. */
+/** The game escapes its hints twice. */
 export function escaped(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll("'", '&#039;')
 }
 
-/** The game's own picture goes here in play. The preview shows its plain placeholder. */
+/** A neutral placeholder for a picture of the game. */
 export function picture(size: number, index: number) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size

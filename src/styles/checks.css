@@ -1,194 +1,137 @@
-/* A choice is a push-button with a lamp in it. The original form control draws it, so its name,
- * its keyboard and the game's own scripts stay as they are.
- * The small form is a lens beside a label. The large form is a whole key, for gear and lists. */
+/* Checkboxes. The box has the same outline and size empty and checked. The game's own input is
+ * styled, so its name, its keyboard use and the game's scripts keep working.
+ * Small beside a label, large on cards and in lists. */
 input[data-meridian-check][type='checkbox'] {
+  --socket: 20px;
+  --mark: 12px;
+  --socket-round: var(--m-check-round);
+
   appearance: none;
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
   width: 32px;
-  height: 32px;
   min-width: 32px;
-  vertical-align: middle;
+  height: 32px;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: var(--m-key-round);
   corner-shape: var(--m-cut);
-  margin: 0;
-  padding: 0;
   background: transparent;
+  vertical-align: middle;
   cursor: pointer;
   accent-color: var(--m-accent);
+}
+
+input[data-meridian-check][type='checkbox']:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *) {
+  --socket: 26px;
+  --mark: 16px;
+  --socket-round: var(--m-key-round);
+
+  width: var(--check-width, 42px);
+  height: 36px;
 }
 
 input[data-meridian-check][type='checkbox']::before,
 input[data-meridian-check][type='checkbox']::after {
   content: '';
   grid-area: 1 / 1;
-  box-sizing: border-box;
-  corner-shape: var(--m-cut);
 }
 
-/* The lens, dark until it is chosen. */
+/* The box. The fill is the first background and grows from the middle. */
 input[data-meridian-check][type='checkbox']::before {
-  width: 18px;
-  height: 18px;
-  border-radius: var(--m-lens-round);
-  background: var(--m-lens);
-  box-shadow: var(--m-lens-rim);
+  width: var(--socket);
+  height: var(--socket);
+  border-radius: var(--socket-round);
+  corner-shape: var(--m-cut);
+  background:
+    var(--m-prime) center / 0% 0% no-repeat,
+    var(--m-socket);
+  box-shadow: var(--m-socket-rim);
 }
 
-/* The tick. It is drawn in place, from the short stroke to the long one. */
+/* The tick. Under the pointer an empty box shows it faintly. */
 input[data-meridian-check][type='checkbox']::after {
-  width: 12px;
-  height: 12px;
-  background: var(--m-check-ink);
+  width: var(--mark);
+  height: var(--mark);
+  background: var(--m-accent);
   mask: url('../assets/tick.svg?inline') center / contain no-repeat;
-  clip-path: inset(0 100% 0 0);
+  opacity: 0;
 }
 
 input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate)::before {
-  background: var(--m-prime);
-  box-shadow: var(--m-lens-on);
+  background-size:
+    100% 100%,
+    auto;
+  box-shadow: var(--m-socket-on);
 }
 
 input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate)::after {
-  clip-path: inset(0);
+  background: var(--m-check-ink);
+  opacity: 1;
 }
 
 input[data-meridian-check][type='checkbox']:indeterminate::after {
   mask-image: url('../assets/part.svg?inline');
 }
 
-input[data-meridian-check][type='checkbox']:hover:where(:enabled)::before {
-  box-shadow: var(--m-lens-lit);
+@media (hover: hover) {
+  input[data-meridian-check][type='checkbox']:hover:where(:enabled)::before {
+    background-image: var(--m-prime-lit), none;
+  }
+
+  input[data-meridian-check][type='checkbox']:hover:where(
+      :enabled:not(:checked, :indeterminate)
+    )::before {
+    box-shadow: var(--m-socket-lit);
+  }
+
+  input[data-meridian-check][type='checkbox']:hover:where(
+      :enabled:not(:checked, :indeterminate)
+    )::after {
+    opacity: 0.5;
+  }
 }
 
 input[data-meridian-check][type='checkbox']:active:where(:enabled)::before {
-  box-shadow: var(--m-key-down);
-}
-
-input[data-meridian-check][type='checkbox']:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-/* The large form. The lens moves into a key of its own, and the whole key is the lamp. */
-input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *) {
-  width: 42px;
-  height: 36px;
-}
-
-input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *)::before {
-  width: 31px;
-  height: 26px;
-  border-radius: var(--m-key-round);
-  background: var(--m-key);
-  box-shadow: var(--m-key-rim);
-}
-
-input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *)::after {
-  width: 13px;
-  height: 13px;
-  translate: 0 -1px;
-  border-radius: var(--m-lens-round);
-  background: var(--m-lens);
-  box-shadow: var(--m-lens-rim);
-  mask: none;
-  clip-path: none;
-}
-
-input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate):hover:where(
-    :enabled
-  )::before {
-  background: var(--m-prime-lit);
-  box-shadow: var(--m-lens-on);
-}
-
-input[data-meridian-check][type='checkbox']:is(
-    .check-key,
-    [data-meridian-item] > td > *
-  ):hover:where(:enabled)::before {
-  background: var(--m-key-lit);
-  box-shadow: var(--m-key-rim-lit);
-}
-
-input[data-meridian-check][type='checkbox']:is(
-    .check-key,
-    [data-meridian-item] > td > *
-  ):hover:where(:enabled:not(:checked, :indeterminate))::after {
-  box-shadow: var(--m-lens-lit);
-}
-
-input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *):is(
-    :checked,
-    :indeterminate
-  )::before {
-  background: var(--m-prime);
-  box-shadow: var(--m-lamp-down);
-}
-
-input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *):is(
-    :checked,
-    :indeterminate
-  )::after {
-  width: 17px;
-  height: 17px;
-  translate: none;
-  border-radius: 0;
-  background: var(--m-check-ink);
-  box-shadow: none;
-  mask: url('../assets/tick.svg?inline') center / contain no-repeat;
-}
-
-input[data-meridian-check][type='checkbox']:is(
-    .check-key,
-    [data-meridian-item] > td > *
-  ):indeterminate::after {
-  mask-image: url('../assets/part.svg?inline');
-}
-
-/* A press takes the height of the key, chosen or not. */
-input[data-meridian-check][type='checkbox']:is(
-    .check-key,
-    [data-meridian-item] > td > *
-  ):active:where(:enabled)::before {
-  box-shadow: var(--m-key-down);
-}
-
-input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *):is(
-    :checked,
-    :indeterminate
-  ):hover:where(:enabled)::before {
-  background: var(--m-prime-lit);
+  box-shadow: var(--m-socket-down);
 }
 
 @media (pointer: coarse), (width <= 600px) {
   input[data-meridian-check][type='checkbox'] {
+    --socket: 24px;
+    --mark: 15px;
+
     width: 40px;
     height: 44px;
   }
 
   input[data-meridian-check][type='checkbox']:is(.check-key, [data-meridian-item] > td > *) {
+    --socket: 32px;
+    --mark: 19px;
+
     width: 48px;
     height: 46px;
-  }
-
-  input[data-meridian-check][type='checkbox']:is(
-      .check-key,
-      [data-meridian-item] > td > *
-    )::before {
-    width: 36px;
-    height: 34px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  input[data-meridian-check][type='checkbox']::before {
+    transition: background-size 150ms var(--m-settle);
+  }
+
   input[data-meridian-check][type='checkbox']:is(:checked, :indeterminate)::after {
-    animation: draw-tick 170ms var(--m-settle);
+    animation: draw-mark 190ms 30ms var(--m-settle) backwards;
   }
 }
 
-@keyframes draw-tick {
+@keyframes draw-mark {
   from {
     clip-path: inset(0 100% 0 0);
   }

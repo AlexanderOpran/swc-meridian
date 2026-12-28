@@ -44,7 +44,7 @@ The regions above describe the player's questions. The rail, the activity menu a
 | **Business**           | Credits, Market, Production, Faction                                                 | What earns and costs                                       |
 | **Community**          | Messages, Events, Reports, Members, Chat, Community, Rules                           | Other people, and the rules last                           |
 
-The rail holds the first two groups up to Droids, then Room Travel or Ground Travel and the Cockpit when the game offers it, then the current page if it is none of these. The game's own menu, which Meridian shows behind Menu, is laid out in this order too. Its links and their markup stay as the game sent them, and a category with nothing in it is dimmed.
+The rail holds the first two groups up to Droids, then Room Travel or Ground Travel and the Cockpit when the game offers it, then the current page if it is none of these. Alt with a number opens the first nine, so the order on the screen is also the order on the keyboard. The game's own menu, which Meridian shows behind Menu, is laid out in this order too. Its links and their markup stay as the game sent them, and a category with nothing in it is dimmed.
 
 ## What each screen puts first
 
@@ -106,7 +106,7 @@ What this player may do comes first. Risks that can dissolve a faction come seco
 
 ## Build order
 
-Character, Equipment, Party, Ships, Room Travel, Cockpit with the Travel Planner, Market, and Messages with Events are built and fitted to the real pages. Ground Travel, the Scanner and the two weapons pages came last, during a real fight. Production is a study. The other holdings and Faction are designed here and not built. They wear the game's own layout in Meridian's colors.
+Character, Equipment, Party, Ships, Room Travel, Cockpit with the Travel Planner, Market, and Messages with Events are built and fitted to the real pages. Ground Travel, the Scanner and the two weapons pages came last, during a real fight. Production is a study. The other holdings and Faction are designed here and not built. They keep the game's own layout, with Meridian's margins, tables and colors.
 
 1. **Equipment.** It closes the loop from "this rebreather needs a filter" to replacing it.
 2. **Location.** Moved ahead of Ships and Character. Every other action depends on where the character is, and Equipment and Party both ask for it.

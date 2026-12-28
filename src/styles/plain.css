@@ -1,28 +1,87 @@
-/* Pages without a screen of their own, and the original of a page that has one. Nothing moves and
- * nothing is hidden: the game's blue plates, bars and buttons take the colors of the hull. The
- * ground stays dark in every theme, because players write in light colors on these pages. */
+/* Pages without a Meridian screen, and the original page behind one. The game's layout stays, with
+ * more room, clear panels and readable tables. The ground is dark in every theme, because players
+ * write in light colors on these pages. */
 [data-meridian-shell]
   > .swc-content-left:not(:has(> [data-meridian-items], > [data-meridian-behind])) {
-  --p-plate: color-mix(in srgb, var(--m-hull-lit) 46%, var(--m-hull));
-  --p-band: color-mix(in srgb, var(--m-hull-lit) 84%, var(--m-hull));
-  --p-well: color-mix(in srgb, #000 24%, var(--m-hull));
-  --p-line: var(--m-hull-line);
-  --p-key: color-mix(in srgb, #fff 9%, var(--m-hull-lit));
-  --p-key-lit: color-mix(in srgb, #fff 17%, var(--m-hull-lit));
-  --p-rim: inset 0 1px 0 rgb(255 255 255 / 11%), 0 1px 2px rgb(0 0 0 / 40%);
+  --p-gutter: 20px;
+  --p-top: var(--p-gutter);
+  --p-ground: var(--m-ink);
+  --p-plate: var(--m-panel);
+  --p-band: var(--m-raised);
+  --p-well: color-mix(in srgb, var(--m-panel) 45%, var(--m-ink));
+  --p-line: var(--m-rule);
+  --p-key: var(--m-key);
+  --p-key-lit: var(--m-key-lit);
+  --p-rim: var(--m-key-rim);
+  --p-round: var(--m-round-part);
+  --p-tick: var(--m-accent);
 
+  position: relative;
+  isolation: isolate;
+  padding: var(--p-top) var(--p-gutter) 48px;
+
+  /* Not `hidden`: with a wide table the page still has to scroll sideways. */
+  overflow-y: clip;
+  box-sizing: border-box;
+  min-height: calc(100dvh - 54px);
+  border-radius: 14px 14px 0 0;
   color-scheme: dark;
-  background: var(--m-hull);
+  background: var(--p-ground);
+  box-shadow: 0 0 0 1px var(--m-hull-line);
   color: var(--m-hull-copy);
   font-family: var(--m-font);
+  font-size: 13px;
+  line-height: 1.5;
   scrollbar-color: var(--m-hull-dim) transparent;
 
+  [data-meridian-layout='spine'] > & {
+    min-height: calc(100dvh - 50px);
+    border-top-right-radius: 0;
+  }
+
+  html[data-meridian-theme='daywatch'] & {
+    --p-ground: #0a2527;
+    --p-plate: #11383a;
+    --p-band: #18484a;
+    --p-well: #0d2e30;
+    --p-line: #255153;
+    --p-key: linear-gradient(#2c6263, #215253);
+    --p-key-lit: linear-gradient(#37777a, #296365);
+    --p-rim:
+      inset 0 1px 0 rgb(214 250 243 / 20%), inset 0 -2px 0 #0c2f31, 0 1px 2px rgb(0 20 20 / 50%);
+    --p-tick: var(--m-hull-ring);
+  }
+
+  @media (width < 600px) {
+    --p-gutter: 12px;
+  }
+
+  &:has(> meridian-screen) {
+    --p-top: 0px;
+  }
+
+  /* The scene glows at the bottom of a short page. It is dim, because text may lie on it. */
   &::before {
-    content: none;
+    content: '';
+    position: sticky;
+    z-index: -1;
+    top: 0;
+    display: block;
+    height: 100dvh;
+    margin: calc(-1 * var(--p-top)) calc(-1 * var(--p-gutter)) calc(var(--p-top) - 100dvh);
+    pointer-events: none;
+    background:
+      linear-gradient(var(--p-ground) 40%, color-mix(in srgb, var(--p-ground) 62%, transparent)),
+      var(--m-scene) 50% 100% / cover no-repeat;
+  }
+
+  html[data-meridian-theme='daywatch'] &::before {
+    background: linear-gradient(transparent 40%, rgb(38 98 97 / 26%));
   }
 
   & > meridian-screen {
     display: block;
+    margin: 0 calc(-1 * var(--p-gutter)) var(--p-gutter);
     background: var(--m-ink);
   }
 
@@ -32,17 +91,65 @@
     text-underline-offset: 3px;
   }
 
-  & :is(a, .link):hover {
+  & :is(a, .link):hover:not(.flash-msg *) {
     color: var(--m-hull-ring);
   }
 
   & :is(h1, h2, h3, h4) {
     color: #fff;
     font-family: var(--m-font);
+    font-weight: 640;
     letter-spacing: -0.012em;
+    text-wrap: balance;
   }
 
-  /* A plate holds things. */
+  /* The game sets its small size on each container again. */
+  &
+    :is(.tablecell, .tablecellp, .tablecellpm, .tablecellm, .tableborder):not(
+      [class*='item_box'] *
+    ),
+  & tr:is(.tablecell, .tablehighlight) td {
+    font-size: inherit;
+  }
+
+  /* Each part of a page is a panel. */
+  &
+    > :is(
+      .tablecell:not(.horizontal-menu),
+      .tablecellp,
+      .tablecellpm,
+      .tablecellm,
+      .tableborder,
+      .contentwrap,
+      [class~='vendorWrapper'],
+      .faction-links-menu
+    ) {
+    margin-block-end: 12px;
+    border-radius: var(--p-round);
+    corner-shape: var(--m-cut);
+  }
+
+  /* A toolbar stays close to its list. */
+  & > .tableborder:has(+ .tablecell) {
+    margin-block-end: 6px;
+  }
+
+  & :is([class~='centered_item_boxes'], [class~='centered_item_boxes_large']) {
+    gap: 12px;
+    justify-content: start;
+    padding: 14px;
+  }
+
+  & [class~='vendorWrapper'] {
+    background: var(--p-plate);
+    box-shadow: inset 0 0 0 1px var(--p-line);
+  }
+
+  & :is(.padded, .tablecellp, .tablecellpm) {
+    padding: 12px 14px;
+  }
+
+  /* Containers */
   &
     :is(
       .tablecell,
@@ -88,7 +195,7 @@
     background: var(--p-band);
   }
 
-  /* A band names what is on the plate below it. */
+  /* Title bars */
   &
     :is(
       .tableheader,
@@ -106,6 +213,10 @@
       .faction-links-menu .category,
       .position-dialog-header,
       [class~='action_wrap'],
+      [class~='inventory_header'],
+      [class~='inventory_select'],
+      [class~='inventory_action_pane'],
+      .members-header,
       .messagedate,
       .eventheader
     ) {
@@ -141,8 +252,69 @@
     background: var(--p-band);
   }
 
+  /* The first title bar of a panel follows its corners. */
+  &
+    > :is(.tablecell, [class~='vendorWrapper'])
+    > :is(:first-child, :only-child > :first-child):is(h2, .eventheader),
+  & [class~='inventory_header']:first-child {
+    border-radius: var(--m-round-top);
+    corner-shape: var(--m-cut);
+  }
+
+  & :is(.fancy h2, .fancy-h2, h2.fancy) {
+    min-height: 0;
+    padding: 11px 14px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  & h3.fancy {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  & .members-content-wrapper {
+    border-color: var(--p-line);
+    background: var(--p-plate);
+  }
+
+  & .secondary-background {
+    border-color: transparent;
+    background: var(--p-well);
+  }
+
   & hr {
     border-color: var(--p-line);
+  }
+
+  /* The game's answer to an action */
+  & div.flash-msg {
+    --answer: var(--m-hull-ring);
+
+    box-sizing: border-box;
+    width: auto;
+    margin: 0 0 12px;
+    padding: 11px 14px;
+    border: 1px solid color-mix(in srgb, var(--answer) 46%, var(--p-line));
+    border-radius: var(--p-round);
+    corner-shape: var(--m-cut);
+    background: color-mix(in srgb, var(--answer) 15%, var(--p-plate));
+    box-shadow: none;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 540;
+  }
+
+  & div.flash-green {
+    --answer: #7fdca0;
+  }
+
+  & div.flash-blue {
+    --answer: #82bff2;
+  }
+
+  & div.flash-red {
+    --answer: #ff9188;
   }
 
   & hr.fancy,
@@ -150,7 +322,7 @@
     background: var(--p-line);
   }
 
-  /* What opens over the page. */
+  /* Menus and dialogs over the page */
   &
     :is(
       [class~='expand_wrap'],
@@ -167,7 +339,7 @@
     background: var(--p-key-lit);
   }
 
-  /* Rows: a darker one, a lighter one, and the one under the pointer. */
+  /* Rows: odd, even and under the pointer */
   &
     :is(
       table[class~='tiger_stripes'],
@@ -181,6 +353,34 @@
     )
     :is(tr, td, th) {
     border-color: var(--p-line);
+    border-inline: 0;
+  }
+
+  &
+    :is(
+      table[class~='tiger_stripes'],
+      table[class~='inventory_list_table'],
+      table[class~='inventory_summary_table'],
+      table[class~='rulesTable'],
+      table[class~='rulesTableHorizontal'],
+      table.sortable,
+      table.staticzebra
+    )
+    > tbody
+    > tr:not([class~='empty_row'])
+    > :is(td, th) {
+    padding: 8px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & table[class~='inventory_list_table'] {
+    border-inline: 0;
+  }
+
+  & table[class~='inventory_list_table'] tr[class~='empty_row'] > td {
+    padding: 56px 20px;
+    color: var(--m-hull-copy);
+    font-size: 15px;
   }
 
   &
@@ -251,15 +451,51 @@
     border-color: var(--p-line);
   }
 
-  /* Pages of one place stand in a row of keys. The one that is open is lit. */
+  & :is(.eventheader, .eventmsg) {
+    align-items: center;
+    min-height: 34px;
+  }
+
+  /* Bars of hull, health and load. The game picks the color of the filling. */
+  & [class~='csb3-bararea'] {
+    overflow: hidden;
+    border-color: var(--p-line);
+    border-radius: 4px;
+    background: var(--p-ground);
+  }
+
+  & [class~='csb3-bar'] {
+    filter: saturate(0.6) brightness(1.08);
+  }
+
+  & .tableborder td.tablecell {
+    border-inline: 0;
+  }
+
+  /* Tabs of one section. The open one is lit. */
+  & .horizontal-menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+  }
+
   & .horizontal-menu a {
-    border: 1px solid transparent;
+    margin: 0;
+    padding: 7px 12px 8px;
+    border: 0;
     border-radius: var(--m-key-round);
     corner-shape: var(--m-cut);
     background: var(--p-key);
     box-shadow: var(--p-rim);
     color: #fff;
-    font-weight: 540;
+    font-size: 13px;
+    font-weight: 560;
     text-decoration: none;
   }
 
@@ -267,8 +503,15 @@
     background: var(--p-key-lit);
   }
 
-  & .horizontal-menu a:is(.active, .selected) {
+  & .horizontal-menu a:active {
+    box-shadow: var(--m-key-down);
+  }
+
+  & .horizontal-menu a:is(.active, .selected, [data-meridian-current]) {
     background: var(--m-hull-key);
+    box-shadow:
+      var(--m-press),
+      inset 0 0 0 1px color-mix(in srgb, var(--m-hull-ring) 34%, transparent);
     color: var(--m-hull-on);
   }
 
@@ -285,11 +528,67 @@
     font-family: var(--m-font);
   }
 
-  & :is(input[type='checkbox'], input[type='radio']) {
-    accent-color: var(--m-hull-ring);
+  /* The same boxes as on Meridian's screens, small enough for the game's rows. */
+  & input:is([type='checkbox'], [type='radio']) {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--p-well);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--m-hull-dim) 82%, var(--p-plate));
+    vertical-align: middle;
+    cursor: pointer;
   }
 
-  & :is(button, input[type='button'], input[type='submit'], input[type='reset']) {
+  & input[type='radio'] {
+    margin-block-end: 3px;
+    border-radius: 50%;
+  }
+
+  & input:is([type='checkbox'], [type='radio'])::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    background: #0b1f20;
+    mask: url('../assets/tick.svg?inline') center / contain no-repeat;
+    opacity: 0;
+  }
+
+  & input[type='checkbox']:indeterminate::before {
+    mask-image: url('../assets/part.svg?inline');
+  }
+
+  & input[type='radio']::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    mask: none;
+  }
+
+  & input:is([type='checkbox'], [type='radio']):is(:checked, :indeterminate) {
+    background: var(--p-tick);
+    box-shadow: none;
+  }
+
+  & input:is([type='checkbox'], [type='radio']):is(:checked, :indeterminate)::before {
+    opacity: 1;
+  }
+
+  & input:is([type='checkbox'], [type='radio']):disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  & input:is([type='checkbox'], [type='radio']):hover:enabled {
+    box-shadow: inset 0 0 0 1.5px var(--p-tick);
+  }
+
+  & :is(button, input:is([type='button'], [type='submit'], [type='reset']):not([value=''])) {
     border-color: transparent;
     border-radius: var(--m-key-round);
     corner-shape: var(--m-cut);
@@ -299,17 +598,35 @@
     font-family: var(--m-font);
     font-weight: 560;
     letter-spacing: 0;
+    cursor: pointer;
   }
 
-  & :is(button, input[type='button'], input[type='submit'], input[type='reset']):hover {
+  /* Fields and keys in the open page. Bars and cards of a fixed size keep the game's measures. */
+  &
+    :is(
+      input:not([type='checkbox'], [type='radio'], [type='image'], [type='hidden'], [value='']),
+      input[type='text'],
+      select,
+      button
+    ):not([class*='item_box'] *, [class*='cockpit_'] *, [class*='inventoryOptions'] *) {
+    box-sizing: border-box;
+    min-height: 32px;
+    padding-inline: 10px;
+  }
+
+  & :is(button, input:is([type='button'], [type='submit'], [type='reset']):not([value=''])):hover {
     background: var(--p-key-lit);
   }
 
-  & :is(button, input[type='button'], input[type='submit'], input[type='reset']):active {
-    box-shadow: inset 0 2px 5px rgb(0 0 0 / 55%);
+  & :is(button, input:is([type='button'], [type='submit'], [type='reset']):not([value=''])):active {
+    box-shadow: var(--m-key-down);
   }
 
-  & :is(button, input[type='button'], input[type='submit'], input[type='reset']):disabled {
+  &
+    :is(
+      button,
+      input:is([type='button'], [type='submit'], [type='reset']):not([value=''])
+    ):disabled {
     background: var(--p-plate);
     box-shadow: none;
     color: var(--m-hull-dim);
@@ -324,7 +641,7 @@
     outline-offset: 2px;
   }
 
-  /* The game's own words of warning keep their colors, in a tone that can be read. */
+  /* The game's warnings keep their colors in a readable tone. */
   & :is(.warning, .warning-nobold):not(button, input) {
     color: #ff9c93;
   }
@@ -335,5 +652,13 @@
 
   & .caution {
     color: #ffd27a;
+  }
+
+  /* On a phone a wide table scrolls inside its panel, so the page itself never moves sideways. */
+  @media (width < 600px) {
+    & :is(.tablecell, .tablecellp, .tablecellpm, .tablecellm):has(> table) {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
   }
 }

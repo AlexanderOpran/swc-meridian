@@ -2,16 +2,16 @@ import type { Meter } from '../../adapters/swc'
 import type { Reading } from '../../integration/screens'
 import type { Painter } from '../../integration/paint'
 
-/** Something of the page to press or to follow. It either has an address or a press. */
+/** A link or a button of the page. A link has an `href`, a button uses `press`. */
 export interface Action {
   readonly key: number
   readonly label: string
-  /** What the game says about it on hover. */
+  /** The game's own tooltip. */
   readonly note: string
   readonly href: string
   readonly enabled: boolean
   readonly press: () => void
-  /** It sends someone away. */
+  /** Removes someone, such as Kick Passenger. */
   readonly grave: boolean
 }
 
@@ -19,28 +19,28 @@ export interface Room {
   readonly key: number
   readonly column: number
   readonly row: number
-  /** The room's name or its use. The map leaves most rooms without one. */
+  /** Name or type of the room. Empty for most rooms of the map. */
   readonly name: string
   readonly here: boolean
-  /** The game walks there in one step. */
+  /** The game reaches it in one step. */
   readonly near: boolean
-  /** False where the map has no way to press the room. */
+  /** False if the page's map has no control for this room. */
   readonly enabled: boolean
   readonly walk: () => void
 }
 
-/** A door between two rooms that stand next to each other. */
+/** A door between two neighboring rooms, by room key. */
 export interface Passage {
   readonly id: string
   readonly a: number
   readonly b: number
-  /** The map draws an open door. Of any other door it says no more than that it is there. */
+  /** True if the map draws the door open. A door without that mark may be locked. */
   readonly open: boolean
 }
 
 export type Side = 'north' | 'east' | 'south' | 'west'
 
-/** One arrow of the compass. */
+/** One arrow of the game's compass. */
 export interface Way {
   readonly side: Side | null
   readonly label: string
@@ -49,7 +49,7 @@ export interface Way {
   readonly walk: () => void
 }
 
-/** A room that the page lists by name, wherever the player is. */
+/** A room from the page's “Move to” links. They work from anywhere. */
 export interface Goal {
   readonly key: number
   readonly label: string
@@ -58,7 +58,7 @@ export interface Goal {
   readonly walk: () => void
 }
 
-/** A square of a map. */
+/** A square of a ground map, counted from the upper left. */
 export interface Spot {
   readonly x: number
   readonly y: number
@@ -69,7 +69,7 @@ export type Stance = 'friend' | 'enemy' | 'neutral' | 'other'
 export interface Mark {
   readonly label: string
   readonly stance: Stance
-  /** The game's own word for the shade, such as “cyan”. */
+  /** The game's name for the color of the mark, such as “cyan”. */
   readonly shade: string
 }
 
@@ -83,7 +83,7 @@ export interface Fact {
   readonly href: string
 }
 
-/** Someone or something that the player can see. */
+/** One row of the page's lists of what is visible: a person, a creature or a craft. */
 export interface Sight {
   readonly key: number
   readonly name: string
@@ -91,7 +91,7 @@ export interface Sight {
   readonly paint: Painter | null
   readonly mark: Mark | null
   readonly marks: readonly MarkChoice[]
-  /** Race and profession, or whatever else the page writes without a label. */
+  /** Text without a label, usually race and profession. */
   readonly kind: string
   readonly facts: readonly Fact[]
   readonly meters: readonly (Meter & { readonly label: string })[]
@@ -101,19 +101,19 @@ export interface Sight {
 export interface SightGroup {
   readonly key: number
   readonly name: string
-  /** What the page adds in brackets, such as “2/13”. */
+  /** The page's count beside the name, such as “2/13”. */
   readonly count: string
-  /** Where the group stands on the map, if the page says so. */
+  /** The group's square, if the page states one. */
   readonly at: Spot | null
   readonly sights: readonly Sight[]
-  /** Rows of another shape. The original page has them. */
+  /** Number of rows that could not be read. The screen points to the original page for them. */
   readonly unread: number
 }
 
 export interface SightList {
   readonly key: number
   readonly title: string
-  /** What the page writes there instead of a list, or next to it. */
+  /** Text that the page shows instead of or beside the rows. */
   readonly notes: readonly string[]
   readonly groups: readonly SightGroup[]
 }
@@ -125,7 +125,7 @@ export interface LocationModel extends Reading {
     readonly about: string
     readonly paint: Painter | null
   }
-  /** The craft or building that the rooms belong to. */
+  /** The craft or building around the rooms. */
   readonly craft: {
     readonly name: string
     readonly href: string
@@ -137,7 +137,7 @@ export interface LocationModel extends Reading {
   readonly rooms: readonly Room[]
   readonly passages: readonly Passage[]
   readonly ways: readonly Way[]
-  /** Directions in which the game's compass offers a choice of rooms. */
+  /** Directions where the game's compass leads to more than one room. */
   readonly forks: readonly string[]
   readonly goals: readonly Goal[]
   readonly actions: readonly Action[]
@@ -146,7 +146,7 @@ export interface LocationModel extends Reading {
   readonly lists: readonly SightList[]
 }
 
-/** The rooms from here to there through the fewest doors, both ends included. */
+/** The shortest route, both ends included. Uses closed doors only if no open route exists. */
 export function wayTo(passages: readonly Passage[], from: number, to: number): readonly number[] {
   const search = (doors: readonly Passage[]) => {
     const before = new Map<number, number | null>([[from, null]])
@@ -163,6 +163,12 @@ export function wayTo(passages: readonly Passage[], from: number, to: number): r
   return search(passages.filter(({ open }) => open)) ?? search(passages) ?? []
 }
 
+/** The color of a bar. Only health and hull turn to a warning, because a shield recharges. */
+export function toneOf(label: string, percent: number): '' | 'hurt' | 'grave' | 'charge' {
+  if (!/^(?:hp|hull)?$/iu.test(label)) return 'charge'
+  return percent <= 25 ? 'grave' : percent <= 60 ? 'hurt' : ''
+}
+
 export const doorways = (count: number) => (count === 1 ? '1 doorway' : `${count} doorways`)
 
 export const headings: Readonly<Record<Side, readonly [number, number]>> = {
@@ -173,7 +179,7 @@ export const headings: Readonly<Record<Side, readonly [number, number]>> = {
 }
 export const sides = ['north', 'west', 'east', 'south'] as const
 
-/** Where a room lies from another one, if it is in a straight line next to it. */
+/** The direction from one room to a direct neighbor, or null. */
 export function sideOf(from: Room, to: Room): Side | null {
   return (
     sides.find((side) => {
@@ -183,7 +189,7 @@ export function sideOf(from: Room, to: Room): Side | null {
   )
 }
 
-/** The nearest room in that direction, for the arrow keys. */
+/** The next room in a direction, for the arrow keys. Rooms off the straight line cost more. */
 export function roomTowards(rooms: readonly Room[], from: Room, side: Side): Room | undefined {
   const [dx, dy] = headings[side]
   let best: { room: Room; cost: number } | undefined

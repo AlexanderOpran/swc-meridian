@@ -3,7 +3,7 @@ import type { ScreenDefinition } from '../../integration/screens'
 import css from '../../styles/weapons.css?inline'
 import WeaponsScreen from './WeaponsScreen.vue'
 
-/** Two pages of one family: whom to shoot at, and what with. */
+/** Weapons Targeting and Weapons Overview. */
 export const weapons: ScreenDefinition = {
   name: 'weapons',
   css,

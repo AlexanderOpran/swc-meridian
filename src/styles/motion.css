@@ -1,4 +1,4 @@
-/* One bounded acquisition sequence per inspected object. No timers or idle loop. */
+/* Plays once when an object is inspected. Nothing loops. */
 .sight,
 .sight svg {
   position: absolute;
@@ -51,11 +51,11 @@
   }
 
   .artwork canvas {
-    /* Retain the final transform so fractional canvas edges don't snap on cleanup. */
+    /* `forwards` keeps the last frame. Without it the edges of a scaled canvas snap at the end. */
     animation: sight-focus 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  /* While a player steps through a set, each object only settles into its light. */
+  /* Stepping from item to item plays only the short part. */
   .item-inspection:has(.step-controls) :is(.sight .scale, .sight .dust) {
     animation: none;
   }

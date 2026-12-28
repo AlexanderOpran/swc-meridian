@@ -6,6 +6,7 @@ import { useDocumentTheme } from '../../settings/useDocumentTheme'
 import { usePreferences } from '../../settings/usePreferences'
 import BrandMark from '../../ui/BrandMark.vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import StationMark from '../shell/StationMark.vue'
 import PreferenceSwitch from './PreferenceSwitch.vue'
 
 const props = defineProps<{ store: PreferencesStore; openLog: () => Promise<void> }>()
@@ -14,13 +15,16 @@ const opening = ref(false)
 const failed = ref(false)
 const themeGroup = useId()
 const selection = ref<Theme>()
+/** The first settings have arrived. Before that every switch would look turned off. */
+const ready = ref(false)
 const panel = useTemplateRef<HTMLElement>('panel')
 let priorFocus: Element | null = null
 
 useDocumentTheme(() => view.value.theme)
 
-// Chromium blurs focused controls while they are disabled during a storage write.
+// Chromium takes the focus from a control that is disabled while its change is saved.
 watch(pending, async (saving) => {
+  ready.value ||= !saving
   if (saving) {
     const active = document.activeElement
     priorFocus = panel.value?.contains(active) ? active : null
@@ -36,7 +40,7 @@ watch(pending, async (saving) => {
 })
 
 async function chooseTheme(theme: Theme) {
-  // Keep the native radio selection in sync even if storage rejects the change.
+  // The browser has already moved the selection. Without this it stays there if saving fails.
   selection.value = theme
   try {
     await setTheme(theme)
@@ -59,15 +63,13 @@ async function launch() {
 </script>
 
 <template>
-  <main ref="panel" class="settings" aria-label="Extension settings">
+  <main ref="panel" class="settings" :class="{ waiting: !ready }" aria-label="Extension settings">
     <BrandMark heading />
     <div class="switches" :aria-busy="pending">
       <PreferenceSwitch
         :label="brand.name + ' enabled'"
         :hint="
-          view.enabled
-            ? 'Turn off to restore the native interface.'
-            : 'The native interface is active.'
+          view.enabled ? 'Turn it off to see the game as it was.' : 'The game shows its own pages.'
         "
         :checked="view.enabled"
         :disabled="pending"
@@ -88,11 +90,13 @@ async function launch() {
             :checked="(selection ?? view.theme) === option.value"
             @change="chooseTheme(option.value)"
           />
-          <span
-            class="theme-swatch"
-            v-bind="{ 'data-palette': option.value }"
-            aria-hidden="true"
-          ></span>
+          <span class="theme-swatch" v-bind="{ 'data-palette': option.value }" aria-hidden="true">
+            <span class="sample-page">
+              <span class="sample-card"></span>
+              <span class="sample-card"></span>
+              <span class="sample-key"></span>
+            </span>
+          </span>
           <span class="theme-name">
             {{ option.label }}
             <span class="tone">{{ option.tone }}</span>
@@ -110,14 +114,14 @@ async function launch() {
     <div class="switches parts" :aria-busy="pending">
       <PreferenceSwitch
         label="Visual redesign"
-        hint="Navigation and inventory views."
+        hint="New navigation and game pages."
         :checked="view.redesign"
         :disabled="pending || !view.enabled"
         @toggle="toggle('redesign')"
       />
       <PreferenceSwitch
         label="Personal tools"
-        hint="Private notes on this device."
+        hint="Private notes, kept on this device."
         :checked="view.tools"
         :disabled="pending || !view.enabled"
         @toggle="toggle('tools')"
@@ -129,7 +133,8 @@ async function launch() {
       :disabled="pending || !view.enabled || !view.tools || opening"
       @click="launch"
     >
-      <UiIcon name="log" /> Open Captain’s Log <UiIcon name="external" :size="16" />
+      <StationMark class="lit" label="Log" /> Open Captain’s Log
+      <UiIcon name="external" :size="16" />
     </button>
     <p v-if="failed" class="error" role="alert">Couldn’t open the log. Try again.</p>
   </main>
@@ -141,29 +146,33 @@ async function launch() {
 
   width: 360px;
   max-width: 100vw;
-  padding: 0 var(--inset) 18px;
+  padding: 0 var(--inset) var(--inset);
   background: var(--m-ink);
 }
 
-/* The view the current theme gives the game. */
+.waiting > * {
+  visibility: hidden;
+}
+
+/* The scene behind the game in the current theme. */
 h1 {
   display: flex;
-  margin: 0 calc(-1 * var(--inset)) 4px;
-  padding: 18px var(--inset) 30px;
+  margin: 0 calc(-1 * var(--inset));
+  padding: 18px var(--inset) 26px;
   background:
-    linear-gradient(transparent 62%, var(--m-ink)),
+    linear-gradient(transparent 56%, var(--m-ink)),
     var(--m-scene) 60% 47% / 620px auto no-repeat;
 }
 
 .theme {
   min-width: 0;
-  margin: 10px 0 12px;
+  margin: 6px 0 18px;
   padding: 0;
   border: 0;
 }
 
 legend {
-  margin-bottom: 8px;
+  margin-bottom: 9px;
   padding: 0;
   font-size: 16px;
   font-weight: 560;
@@ -175,27 +184,31 @@ legend {
   gap: 8px;
 }
 
-/* Each choice is a key with a window on its own world. The chosen one stays down and lit. */
 .theme-options label {
-  /* The three samples share the corners of the theme in use, like the keys that hold them. */
-  --sample-round: var(--m-lens-round);
+  /* Read here, where it still belongs to the theme in use. The samples have their own. */
+  --window: var(--m-lens-round);
+  --face: var(--m-key);
+  --face-lit: var(--m-key-lit);
+  --edge: var(--m-key-rim);
+  --edge-lit: var(--m-key-rim-lit);
 
   position: relative;
   display: grid;
   gap: 7px;
   padding: 6px 6px 9px;
   border-radius: var(--m-round-part);
-  background: var(--m-key);
-  box-shadow: var(--m-key-rim);
-  font-size: 15px;
-  font-weight: 560;
-  line-height: 1.3;
+  background: var(--face);
+  box-shadow: var(--edge);
+  font-size: 14px;
+  font-weight: 580;
+  line-height: 1.35;
   cursor: pointer;
 }
 
 .theme-options input {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -203,12 +216,72 @@ legend {
   cursor: inherit;
 }
 
+/* A game page in small, drawn with the colors and corners of its own theme. */
 .theme-options .theme-swatch {
-  height: 50px;
+  --sample-round: 4px;
+
+  position: relative;
+  height: 66px;
+  padding: 9px 0 0 14px;
+  overflow: hidden;
   border: 0;
-  border-radius: var(--sample-round);
-  background: var(--m-ink) var(--m-scene) 62% 72% / 172px auto no-repeat;
+  border-radius: var(--window);
+  background: var(--m-hull);
   corner-shape: inherit;
+}
+
+.theme-swatch[data-palette='daywatch'] {
+  --sample-round: 2px;
+}
+
+.theme-swatch[data-palette='eclipse'] {
+  --sample-round: 0 4px;
+}
+
+/* The rail: the current station and two others. */
+.theme-swatch::before {
+  content: '';
+  position: absolute;
+  inset: 14px auto auto 4px;
+  width: 6px;
+  height: 26px;
+  background: linear-gradient(
+    var(--m-hull-ring) 6px,
+    transparent 0 10px,
+    var(--m-hull-line) 0 16px,
+    transparent 0 20px,
+    var(--m-hull-line) 0
+  );
+}
+
+.sample-page {
+  display: grid;
+  grid-template: 4px 1fr 9px / 1fr 1fr;
+  gap: 5px 4px;
+  height: 100%;
+  padding: 7px;
+  border-start-start-radius: 5px;
+  background: var(--m-ink) var(--m-scene) 62% 72% / 172px auto no-repeat;
+}
+
+.sample-page::before {
+  content: '';
+  grid-column: 1 / -1;
+  width: 54%;
+  border-radius: 1px;
+  background: var(--m-text);
+}
+
+.sample-card {
+  border-radius: var(--sample-round);
+  background: var(--m-plate);
+  box-shadow: inset 0 0 0 1px var(--m-plate-edge);
+}
+
+.sample-key {
+  grid-column: 2;
+  border-radius: var(--sample-round);
+  background: var(--m-prime);
 }
 
 .theme-name {
@@ -223,8 +296,16 @@ legend {
 }
 
 .theme:disabled label {
-  opacity: 0.58;
   cursor: default;
+}
+
+.theme-options label:has(input:checked) {
+  --face: var(--m-key-on);
+  --face-lit: var(--m-key-on-lit);
+  --edge: var(--m-key-on-rim);
+  --edge-lit: var(--m-key-on-rim);
+
+  color: var(--m-accent);
 }
 
 .theme-options label:has(input:focus-visible) {
@@ -233,18 +314,17 @@ legend {
 }
 
 .theme:enabled label:hover {
-  background: var(--m-key-lit);
-  box-shadow: var(--m-key-rim-lit);
+  background: var(--face-lit);
+  box-shadow: var(--edge-lit);
 }
 
 .theme:enabled label:active {
   box-shadow: var(--m-key-down);
 }
 
-.theme .theme-options label:has(input:checked) {
-  background: var(--m-key-on);
-  box-shadow: var(--m-key-on-rim);
-  color: var(--m-accent);
+/* While a change is saved the keys are disabled too, but too briefly to look it. */
+.theme[aria-busy='false']:disabled .theme-options {
+  opacity: 0.5;
 }
 
 @media (width < 352px) {
@@ -259,7 +339,7 @@ legend {
   }
 
   .theme-options label {
-    grid-template-columns: 72px 1fr;
+    grid-template-columns: 90px 1fr;
     align-items: center;
     padding: 6px;
   }
@@ -273,6 +353,12 @@ legend {
 .open {
   justify-content: flex-start;
   width: 100%;
+  min-height: 44px;
+}
+
+.open:disabled .station {
+  filter: saturate(0.2);
+  opacity: 0.6;
 }
 
 .open svg:last-child {
@@ -284,10 +370,14 @@ legend {
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin: -8px 0 10px;
 }
 
 .error {
   font-size: 14px;
+}
+
+.open + .error {
+  margin-top: 10px;
 }
 </style>

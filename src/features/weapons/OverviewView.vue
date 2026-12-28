@@ -29,7 +29,7 @@ const heads = computed(() => {
   const [first] = props.model.fighters.flatMap(weaponsOf)
   return first ? measure.value(first).map(({ label }) => label) : []
 })
-/** Ready first, then every other state in the order of the page. */
+/** Counts by state: ready first, then the others in the page's order. */
 const states = computed(() => {
   const counts = new Map<string, { count: number; ready: boolean }>([
     ['Ready', { count: 0, ready: true }],
@@ -69,8 +69,8 @@ const states = computed(() => {
       >
         <div class="fighter-who">
           <span class="fighter-face"
-            ><ArtCanvas v-if="fighter.paint" :paint="fighter.paint" /><i class="veil"></i
-          ></span>
+            ><ArtCanvas v-if="fighter.paint" :paint="fighter.paint"
+          /></span>
           <h3 :id="'fighter-' + fighter.key">{{ names.get(fighter.key) }}</h3>
           <p
             class="fighter-state"

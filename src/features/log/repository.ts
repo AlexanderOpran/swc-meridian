@@ -8,9 +8,9 @@ import {
   type NoteVersion,
 } from './model'
 
-// Keep this module in the extension-origin editor. Each tab shares one Web Lock.
+// Only for pages of the extension. Web Locks are per origin, so a game page would not share them.
 const logKey = 'local:captainsLog'
-const maxDateMs = 8_640_000_000_000_000 // Largest timestamp a JavaScript Date can display.
+const maxDateMs = 8_640_000_000_000_000 // The latest time that a Date can hold.
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -31,7 +31,7 @@ function decode(value: unknown): Note[] {
   return entries.map((entry) => {
     if (!isRecord(entry)) throw new LogError('damaged')
     const { id, title, body, updatedAt } = entry
-    // Upgrade v1 notes in memory. Persist only with the next locked edit.
+    // Notes of version 1 are completed in memory and stored in the new form with the next change.
     const label = value.version === 1 && entry.label === undefined ? '' : entry.label
     const revision = value.version === 1 && entry.revision === undefined ? 1 : entry.revision
     const draft = { title, body, label }
@@ -48,7 +48,7 @@ function decode(value: unknown): Note[] {
       !Number.isSafeInteger(revision) ||
       revision < 1
     ) {
-      // Failing the whole read prevents the next edit from erasing malformed entries.
+      // Skipping this entry would erase it with the next change, so the whole read fails.
       throw new LogError('damaged')
     }
     seen.add(id)
@@ -56,7 +56,7 @@ function decode(value: unknown): Note[] {
   })
 }
 
-// WXT defineItem starts an eager read. Use explicit typed reads so errors reach the editor.
+// WXT's `defineItem` reads at once, before anything could show its error.
 async function read(): Promise<Note[]> {
   return decode(await storage.getItem<LogDocument>(logKey))
 }
@@ -65,7 +65,7 @@ async function withStorage<T>(operation: () => Promise<T>): Promise<T> {
   try {
     return await operation()
   } catch (error) {
-    // Driver errors can contain private text. Only expose the category to the UI.
+    // The browser's own error can contain text of a note, so only its kind is passed on.
     throw error instanceof LogError ? error : new LogError('storage')
   }
 }
@@ -95,7 +95,7 @@ export function createLogRepository(): LogRepository {
     },
     async save(draft, previous) {
       if (!isNoteDraft(draft)) throw new LogError('invalid')
-      // Capture the values before waiting for a lock. A Vue draft can change in flight.
+      // The draft can change while this waits for the lock, so take its values now.
       const { title, body, label } = draft
       const base = previous && { id: previous.id, revision: previous.revision }
       return edit((notes) => {

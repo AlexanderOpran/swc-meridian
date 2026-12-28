@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
 import ArtCanvas from '../screens/ArtCanvas.vue'
-import FitMap from './FitMap.vue'
 import type { Gear } from './model'
 
 const props = defineProps<{
   gear: Gear
   held: boolean
-  /** Something else is in hand, and this would take it in or be taken up. Nobody knows which. */
+  /** A container can't be pressed while something else is in hand. See `Gear.container`. */
   shut: boolean
   checked: boolean
   sighted: boolean
   read: boolean
-  /** By how much it would break a limit of the body. */
+  /** The names of the places that take it. */
+  fits: readonly string[]
+  /** “5.6 kg over the limit”, or empty. */
   over: string
 }>()
 const emit = defineEmits<{
@@ -23,10 +23,7 @@ const emit = defineEmits<{
   sight: [gear: Gear | null]
 }>()
 
-/** The game's own words. */
-const place = computed(() => props.gear.worn && `Equipped to ${props.gear.worn}`)
-
-/** The original box decides. This one only repeats what it says. */
+/** The page's checkbox decides, so this one always shows what that one says. */
 function toggle(event: Event) {
   emit('check')
   if (event.target instanceof HTMLInputElement)
@@ -66,10 +63,15 @@ function open(event: MouseEvent) {
         <span v-if="over" class="gear-over warning"
           ><UiIcon name="warning" :size="14" />{{ over }}<span class="spoken">, </span></span
         >
-        <span v-if="place" class="gear-place">{{ place }}<span class="spoken">, </span></span>
-        <!-- The figure shows one body. This is on another. -->
-        <span v-if="gear.worn && gear.seat === null" class="gear-place"
-          >On someone else<span class="spoken">, </span></span
+        <span v-if="gear.worn" class="gear-place"
+          ><span>Equipped to {{ gear.worn }}<span class="spoken">, </span></span
+          ><!-- The figure shows one body, and this is on another. -->
+          <span v-if="gear.seat === null" class="gear-else"
+            >On someone else<span class="spoken">, </span></span
+          ></span
+        >
+        <span v-else-if="fits.length" class="gear-place"
+          ><small>Fits</small> {{ fits.join(', ') }}<span class="spoken">, </span></span
         >
         <span v-for="line in gear.lines" :key="line" class="gear-line"
           >{{ line }}<span class="spoken">, </span></span
@@ -78,9 +80,8 @@ function open(event: MouseEvent) {
       </span>
     </button>
     <div class="gear-foot">
-      <span class="gear-size"><template v-if="gear.weight">{{ gear.weight.text }}</template></span>
-      <span class="gear-size"><template v-if="gear.volume">{{ gear.volume.text }}</template></span>
-      <FitMap v-if="gear.fits.length" :fits="gear.fits" />
+      <span v-if="gear.weight" class="gear-size">{{ gear.weight.text }}</span>
+      <span v-if="gear.volume" class="gear-size">{{ gear.volume.text }}</span>
       <span class="gear-ways">
         <template v-for="link in gear.links" :key="link.label">
           <a v-if="link.href" class="key" :href="link.href" :title="link.note || undefined"

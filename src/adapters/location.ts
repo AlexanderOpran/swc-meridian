@@ -8,7 +8,7 @@ import { readPageNav } from './page-nav'
 import { keys, labelOf, pressOf, sightsOf } from './sights'
 
 const walker = '.ui-auto-room-movement[data-dest-room]'
-/** Every distance between two rooms is a whole number of steps, or this is no plan we know. */
+/** Turns pixel positions into grid steps. Null when the distances don't share one step. */
 function stepsOf(values: readonly number[]): number[] | null {
   const sorted = [...new Set(values)].toSorted((a, b) => a - b)
   const low = sorted[0] ?? 0
@@ -19,6 +19,10 @@ function stepsOf(values: readonly number[]): number[] | null {
     : null
 }
 
+/**
+ * Reads Room Travel: the deck plan, the compass, the named rooms and who is nearby. Refuses it when
+ * the plan can't be read or the player's room has no name.
+ */
 export function bindLocation(column: HTMLElement): ScreenBinding | null {
   const roots = column.querySelectorAll<HTMLElement>(':scope > .cockpit_layout')
   const root = roots[0]
@@ -38,7 +42,7 @@ export function bindLocation(column: HTMLElement): ScreenBinding | null {
     })
   }
 
-  /** Null when the rooms don't lie on one even grid, or the player isn't in one of them. */
+  /** Null when the rooms don't lie on one even grid or not exactly one is the player's. */
   function readPlan(map: Element, name: string, goals: readonly Goal[]) {
     const tiles = Array.from(map.querySelectorAll<HTMLElement>(':scope > .room'))
     const columns = stepsOf(tiles.map(({ style }) => parseFloat(style.left)))
@@ -84,6 +88,7 @@ export function bindLocation(column: HTMLElement): ScreenBinding | null {
         if (!next) continue
         const [a, b] = room.key < next.key ? [room.key, next.key] : [next.key, room.key]
         const id = `${a}-${b}`
+        // Both rooms can draw the same door. The passage is open only when both show it open.
         passages.set(id, { id, a, b, open: open && (passages.get(id)?.open ?? true) })
       }
     return {
@@ -143,7 +148,7 @@ export function bindLocation(column: HTMLElement): ScreenBinding | null {
       place: [],
       notice: null,
       nav: readPageNav(root).flatMap((menu) => {
-        // The plan has these rooms already.
+        // The plan already offers these rooms.
         const links = menu.links.filter(
           (link) =>
             !goals.some(

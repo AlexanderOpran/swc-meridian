@@ -21,12 +21,15 @@ const scroller = useTemplateRef<HTMLElement>('scroller')
 const view = computed(() => props.controller.state.value)
 const edge = computed(() => props.controller.edge.value)
 
-/** Equal values step back. A player looks for the row that differs. */
+/**
+ * True when all selected items share a value. Such a row is dimmed, so the rows that differ stand
+ * out.
+ */
 function agree(read: (item: Item) => string) {
   const [first, ...others] = view.value.selected.map(read)
   return others.every((value) => value === first)
 }
-/** What is it, is it all right, where is it, whose is it. The cards and the reading say so too. */
+/** Same order as on the cards and in the reading. */
 const readings = computed(() =>
   view.value.selected.map((item) => {
     const { alerts, condition, measured, facts } = readStatus(item)
@@ -53,7 +56,7 @@ const notes = computed(() =>
     (label) => ({ label, same: agree((item) => noteOf(item, label)) }),
   ),
 )
-/** The rest of the way there, beyond the place itself. */
+/** The location without the place itself, which the row already names. */
 const beyond = (item: Item) =>
   item.location.filter((stop) => stop.name && stop !== stopOf(item)).map(({ name }) => name)
 const same = computed(() => {
@@ -65,11 +68,11 @@ const same = computed(() => {
   }
 })
 
-/** When columns run on past the edge, half of the next one shows. Nobody has to guess. */
+/** Pixels. When not all columns fit, half of the next one stays visible as a hint to scroll. */
 const least = 184
 const names = 132
 const roomy = 210
-/** The sheet ends where a column of the plan ends, so it covers whole cards and cuts none. */
+/** Ends at the right edge of a card column, so the sheet never covers half a card. */
 const width = ref(0)
 const margin = 14
 watchPostEffect(() => {
@@ -104,7 +107,7 @@ onBeforeUnmount(() => props.controller.cover(0))
 </script>
 
 <template>
-  <!-- The list stays live behind this sheet. Another check adds a column at once. -->
+  <!-- Not modal. The list behind it stays usable, and another check adds a column. -->
   <section
     ref="sheet"
     popover="manual"
@@ -125,7 +128,8 @@ onBeforeUnmount(() => props.controller.cover(0))
       <span v-if="view.hiddenChecks" class="comparison-note">
         <UiIcon name="warning" :size="15" /> {{ view.hiddenChecks }} more out of view
       </span>
-      <!-- Only the game can count checks on rows that it took off the page. -->
+      <!-- The game can keep checks on rows that this page doesn't show. Only its own notice
+           counts them. -->
       <span v-else-if="controller.notice.value.text" class="comparison-note">
         <UiIcon name="warning" :size="15" /> {{ controller.notice.value.text }}
       </span>
@@ -150,7 +154,7 @@ onBeforeUnmount(() => props.controller.cover(0))
         <UiIcon name="close" :size="17" />
       </button>
     </div>
-    <!-- Focusable, so the arrow keys reach a column past the edge. -->
+    <!-- Focusable, so the arrow keys can scroll to a column past the edge. -->
     <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
     <div
       ref="scroller"

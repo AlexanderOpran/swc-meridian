@@ -13,7 +13,7 @@ for (const size of [16, 32, 48, 128]) {
   const renderer = new Resvg(inset, { fitTo: { mode: 'width', value: size } })
   const file = `public/icon/${size}.png`
   writeFileSync(file, renderer.render().asPng())
-  // Keep the SVG source discoverable when the icon travels with the extension.
+  // Embeds the source note of the SVG, so its origin travels with the icon.
   execFileSync(process.execPath, [
     resolve('node_modules/impeccable/cli/bin/cli.js'),
     'embed-prompt',

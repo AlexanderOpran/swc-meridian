@@ -14,7 +14,7 @@ export interface LogRepository {
   list(): Promise<Note[]>
   save(draft: NoteDraft, previous?: NoteVersion): Promise<Note>
   remove(previous: NoteVersion): Promise<void>
-  /** A change invalidates the list, never the editor's unsaved draft. */
+  /** Reports a change of the saved notes. The caller has to keep an unsaved draft. */
   watch(onChange: () => void): () => void
 }
 
@@ -69,7 +69,7 @@ export function filterNotes(notes: readonly Note[], query: string): Note[] {
 }
 
 export function exportNotes(notes: readonly Note[]): string {
-  // Only export log fields, even if a view model also carries transient editor state.
+  // Listed one by one, so nothing that a caller adds to a note can reach the file.
   const entries = notes.map(({ id, title, body, label, updatedAt, revision }) => ({
     id,
     title,

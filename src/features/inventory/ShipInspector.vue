@@ -26,7 +26,7 @@ async function step(delta: number) {
   const focused = trigger?.matches(':focus')
   emit('step', delta)
   await nextTick()
-  // A disabled endpoint would otherwise drop focus onto the document body.
+  // A focused button that gets disabled would lose the focus to the body.
   if (focused && trigger?.disabled) {
     const reverse = delta < 0 ? next.value : previous.value
     reverse?.focus({ preventScroll: true })

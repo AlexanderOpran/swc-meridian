@@ -1,0 +1,35 @@
+/* The control that asked for the next page stays pressed until that page is here. */
+:is(a, button)[data-meridian-going] {
+  cursor: progress;
+  box-shadow: var(--m-key-down);
+}
+
+/* In the rail the light moves to the pressed station at once. */
+.stations a[data-meridian-going][href] {
+  color: var(--m-hull-on);
+  background: var(--m-hull-key);
+  box-shadow:
+    var(--m-press),
+    inset 0 0 0 1px color-mix(in srgb, var(--m-hull-ring) 30%, transparent);
+}
+
+.destinations:has(a[data-meridian-going]) a[aria-current]:not([data-meridian-going]) {
+  color: var(--m-hull-copy);
+  background: transparent;
+  box-shadow: none;
+
+  /* The picture of this page is taken a moment later and would catch a half faded station. */
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button)[data-meridian-going]:not(.stations a) {
+    animation: meridian-going 620ms 320ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes meridian-going {
+  to {
+    opacity: 0.74;
+  }
+}

@@ -1,4 +1,4 @@
-/** How the player left the board. It lasts as long as this page and is never stored. */
+/** How the player left the list. It is kept only until the page reloads. */
 export const kept: {
   view: string
   grouped: boolean

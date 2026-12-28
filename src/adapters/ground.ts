@@ -21,8 +21,8 @@ import { readPageNav } from './page-nav'
 import { sightsOf } from './sights'
 import { linesOf } from './swc'
 
-// Read from the player's own pages with one party on open ground, before and during a fight and on
-// the way to another square. Ground Travel and the scanner share the frame and the map. A page with anything else in it stays as it is.
+// Verified with one party on open ground: standing, in a fight and on the way to another square.
+// Ground Travel and the Scanner share the frame and the map.
 
 const stances: Readonly<Record<string, Stance>> = {
   green: 'friend',
@@ -35,14 +35,17 @@ const sides: Readonly<Record<Stance, string>> = {
   neutral: 'Neutral',
   other: '',
 }
-/** The folder of a picture says what it stands for. Any other folder gives its own name. */
+/** Singular and plural by the folder of a contact's picture. Other folders give their own name. */
 const kinds: Readonly<Record<string, readonly [string, string]>> = {
   npc: ['NPC', 'NPCs'],
   facility: ['facility', 'facilities'],
   city: ['city', 'cities'],
 }
 
-/** “…/scanners/creature/Multi_Red.gif” is a group of enemy creatures. */
+/**
+ * Reads kind and side from the address of a picture: `scanners/creature/Multi_Red.gif` is a group
+ * of enemy creatures.
+ */
 function contactOf(image: string): Pick<Contact, 'name' | 'stance'> {
   const [, folder = '', file = ''] = /\/scanners\/([a-z]+)\/([\w-]+)\.\w+/iu.exec(image) ?? []
   const parts = file.toLowerCase().split('_')
@@ -62,7 +65,7 @@ const spotOf = (value: unknown): Spot | null => {
   return Number.isInteger(x) && Number.isInteger(y) ? { x: Number(x), y: Number(y) } : null
 }
 
-/** The page writes its fight into two attributes, for its own drawing. */
+/** The page keeps the shots and explosions of a fight as JSON in two attributes. */
 function listIn(layer: HTMLElement | null, name: 'lasers' | 'explosions'): readonly unknown[] {
   try {
     const list: unknown = JSON.parse(layer?.dataset[name] ?? '[]')
@@ -72,7 +75,7 @@ function listIn(layer: HTMLElement | null, name: 'lasers' | 'explosions'): reado
   }
 }
 
-/** Null when the ground can't be read: no even squares, no picture or no single map. */
+/** Reads the map of squares. Null without exactly one map, an even grid and a ground picture. */
 export function readMap(main: Element, key: (id: string) => number): GroundMap | null {
   const boards = main.querySelectorAll<HTMLElement>('.drawmap')
   const [board] = boards
@@ -112,7 +115,7 @@ export function readMap(main: Element, key: (id: string) => number): GroundMap |
       ...contactOf(image),
     })
   }
-  // The way of a walk is drawn with the same class as the player's own square.
+  // The squares of a route have the same class as the player's own square, so they are excluded.
   const halo = board.querySelector<HTMLElement>('.drawMapTargetHalo:not(.drawMapPath > *)')
   const own = halo && patchOf(halo)
   const way = Array.from(board.querySelectorAll<HTMLElement>('.drawMapPath > div'), patchOf)
@@ -160,7 +163,7 @@ function axisOf(field: Element | null | undefined): Axis | null {
   }
 }
 
-/** The form of Ground Travel: two coordinates and one key. Null when it holds anything else. */
+/** Reads the form of Ground Travel: two coordinates and one button. Null when it holds more. */
 function readWalk(main: Element): Walk | null {
   const form = main.querySelector<HTMLInputElement>('input[name="groundX"]')?.form
   if (!form) return null
@@ -176,7 +179,7 @@ function readWalk(main: Element): Walk | null {
   return { x, y, label: control.label, enabled: control.enabled, press: control.press }
 }
 
-/** The same form while the player walks: the time that is left, and one key to stop. */
+/** Reads the form that replaces it while the player walks: the time left and a button to stop. */
 function readTrip(main: Element, map?: GroundMap): Trip | null {
   const clock = main.querySelector('.cockpit_card [data-minutes][data-seconds]')
   const card = clock?.closest('.cockpit_card')
@@ -192,19 +195,20 @@ function readTrip(main: Element, map?: GroundMap): Trip | null {
   if (!control || rest.length) return null
   const title = wordsOf(card.querySelector('.cockpit_card_header'))
   const lines = linesOf(card).filter((line) => line !== title)
-  // The game counts the time down in place. Its words are taken as they stand.
+  // The game counts this time down in place, so its text is used as it is.
   const time = wordsOf(clock)
   const timed = lines.find((line) => time && line.includes(time)) ?? lines[0] ?? ''
   const lead = (time ? timed.slice(0, timed.indexOf(time)) : timed).trim()
+  // “You are walking to 5, 3. You will arrive in”: the second sentence belongs to the time.
   const [, text = lead, joint = ''] = /^(.+?)\.\s+(.+)$/u.exec(lead) ?? []
   const [x = NaN, y = NaN] = (/(\d+),\s*(\d+)/u.exec(text) ?? []).slice(1).map(Number)
   return {
     text: text.replace(/\.$/u, ''),
     joint,
     time,
-    // A way that leads off this map has no square on it.
+    // A destination outside this map has no square on it.
     to: map && x < map.columns && y < map.rows ? { x, y } : null,
-    // What stands in front of a field ends with a colon. Its key says it here.
+    // A line that ends with a colon is the label of a form field, which the screen labels itself.
     notes: lines.filter((line) => line !== timed && !line.endsWith(':')),
     label: control.label,
     enabled: control.enabled,
@@ -221,12 +225,16 @@ function readConditions(area: Element | null): Condition[] {
   })
 }
 
+/**
+ * Reads Ground Travel and the Scanner. Refuses a page without a readable map or with a control it
+ * doesn't know.
+ */
 export function bindGround(column: HTMLElement): ScreenBinding | null {
   const roots = column.querySelectorAll<HTMLElement>(':scope > .cockpit_layout')
   const root = roots[0]
   const main = root?.querySelector('.cockpit_main_data')
   if (!root || !main || roots.length > 1) return null
-  // The cockpit and the planner have the same map. Only these pages have one of these.
+  // The cockpit and the planner have the same map, but none of these parts.
   if (!main.querySelector('input[name="groundX"], #vision_summary') && !readTrip(main)) return null
   const flash = column.querySelector<HTMLElement>(':scope > #flashmsgArea')
   const key = localKeys()
@@ -251,7 +259,7 @@ export function bindGround(column: HTMLElement): ScreenBinding | null {
     const summary = main.querySelector('#vision_summary')
     const walk = readWalk(main)
     const trip = walk || summary ? null : readTrip(main, map)
-    // The map size and the lists have controls of their own. Any other one is not known here.
+    // The map size and the lists have their own controls. Any other one refuses the page.
     const strange = Array.from(
       main.querySelectorAll('input:not([type="hidden"]), select, textarea, button'),
     ).some(
@@ -277,7 +285,7 @@ export function bindGround(column: HTMLElement): ScreenBinding | null {
       trip,
       notes: Array.from(trip ? [] : main.querySelectorAll('.cockpit_card')).flatMap((card) => {
         const [title, ...lines] = linesOf(card)
-        // The map and the form say this better, and here nothing stands “below”.
+        // The screen has its own map and form, so it leaves these two lines out.
         return lines.filter(
           (line) => line !== title && !/^(destination:?$|click on the map\b)/iu.test(line),
         )
@@ -286,6 +294,7 @@ export function bindGround(column: HTMLElement): ScreenBinding | null {
       conditions: readConditions(root.querySelector('.cockpit_info_area')),
       reports: readReports(summary),
       lists: inOrder(lists(summary)),
+      // During a fight the screen repeats the links to targeting and the scanner.
       calls: fighting
         ? nav
             .flatMap(({ links }) => links)

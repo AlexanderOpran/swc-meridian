@@ -59,7 +59,7 @@ colors:
   find: '#2f5f92'
   find-ink: '#fff'
   sunk: '#08131c'
-  lens: '#091722'
+  socket: '#0a1822'
   deck-ground: '#0d1b26'
   daywatch-ink: '#f8f9f6'
   daywatch-deep: '#e9efec'
@@ -116,7 +116,7 @@ colors:
   daywatch-find: '#bcd8fb'
   daywatch-find-ink: '#0d2b4c'
   daywatch-sunk: '#fff'
-  daywatch-lens: '#fff'
+  daywatch-socket: '#fff'
   daywatch-deck-ground: '#eef4f2'
   eclipse-ink: '#0f1011'
   eclipse-deep: '#08090a'
@@ -173,7 +173,7 @@ colors:
   eclipse-find: '#24598f'
   eclipse-find-ink: '#fff'
   eclipse-sunk: '#090a0b'
-  eclipse-lens: '#08080b'
+  eclipse-socket: '#0a0a0d'
   eclipse-deck-ground: '#101115'
 typography:
   deck-title:
@@ -385,13 +385,13 @@ components:
     height: '36px'
     padding: '0 12px 0 38px'
   checkbox:
-    size: '32px'
-    rounded: '{rounded.control}'
+    backgroundColor: '{colors.socket}'
+    size: '26px'
     padding: '0'
   checkbox-checked:
     backgroundColor: '{colors.check-fill}'
     textColor: '{colors.check-ink}'
-    size: '20px'
+    size: '26px'
   reading:
     backgroundColor: '{colors.panel}'
     textColor: '{colors.text}'
@@ -464,17 +464,17 @@ Each station and each place has its own silhouette and one of eight tones. The s
 
 The role decides the material. Nothing else does.
 
-| Role                                                                                        | Material                                                                             |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **Key**: anything to press                                                                  | Raised. Light on its upper edge and a lip of 2px below. The main one is filled       |
-| **Key that is on**: a toggle, an open menu                                                  | Stays pressed in and is lit, also under the pointer                                  |
-| **Key that destroys**: abort, kick, drop all                                                | Tinted red, last in its group and apart. Filled red only where it answers a question |
-| **Key that warns**: the way to what needs care, or a press that gives something up for good | Amber. The reason stands right above it or beside it                                 |
-| **Quiet control**: an icon in a card, a way back                                            | An icon with a label or a title. The key rises under the hand                        |
-| **Field**: search, text, number                                                             | Sunk, with an inner shadow at the top                                                |
-| **Surface**: card, panel, sheet, dock                                                       | Flat. One step of fill and a soft cast shadow. No outline, no lip                    |
-| **Link** in a line of text                                                                  | A faint underline that turns full on hover                                           |
-| **Status**: ready, damaged, locked                                                          | An icon and colored words. No box, so it never looks like a button                   |
+| Role                                                                                        | Material                                                                                                                           |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Key**: anything to press                                                                  | Raised. Light on its upper edge and a lip of 2px below. The main one is filled                                                     |
+| **Key that is on**: a toggle, an open menu                                                  | Stays pressed in and is lit, also under the pointer                                                                                |
+| **Key that destroys**: abort, kick, drop all                                                | Tinted red, last in its group and apart. On a card it is quiet until it is pointed at. Filled red only where it answers a question |
+| **Key that warns**: the way to what needs care, or a press that gives something up for good | Amber. The reason stands right above it or beside it                                                                               |
+| **Quiet control**: an icon in a card, a way back                                            | An icon with a label or a title. The key rises under the hand                                                                      |
+| **Field**: search, text, number                                                             | Sunk, with an inner shadow at the top                                                                                              |
+| **Surface**: card, panel, sheet, dock                                                       | Flat. One step of fill and a soft cast shadow. No outline, no lip                                                                  |
+| **Link** in a line of text                                                                  | A faint underline that turns full on hover                                                                                         |
+| **Status**: ready, damaged, locked                                                          | An icon and colored words. No box, so it never looks like a button                                                                 |
 
 - A row that opens something ends in an arrow and becomes a key once a hand is on it.
 - An empty position is a socket. What sits in it is a key, because it can be taken out.
@@ -485,11 +485,11 @@ The role decides the material. Nothing else does.
 
 **The Honest Key Rule.** The bright key is for a press that gives the player what they came for. A bid below the high bid, a load that is too heavy and a point for a skill without an effect never get it, and the reason stands beside the key before the press. The key still works, because the game decides. After a question the way back takes the place of the key that opened it.
 
-**The One Meaning Rule.** A press means one thing. The lens is for gear that an action will take together. A single goal gets a mark of its own, such as the pin of a destination. A filter simply lights up. A key that acts at once carries its verb and an arrow.
+**The One Meaning Rule.** A press means one thing. The checkbox is for things that an action will take together. A single goal gets a mark of its own, such as the pin of a destination. A filter simply lights up. A key that acts at once carries its verb and an arrow.
 
 **The One Family Rule.** A theme has one family of corners, and one component never mixes two. `--m-cut` sets it for everything: squircle, round or bevel. Sizes come from `--m-round` for a large surface, `--m-round-part` inside one, `--m-round-top` where a surface rests on an edge and `--m-key-round` for keys and fields. True circles are only worlds, dials and lamps.
 
-**The Lit Key Rule.** A choice is a push-button that lights up: raised with a dark lens at rest, pressed in and ticked when chosen. The control below it is still the game's own checkbox. It stands in the corner of its card and has a target of 32px, 44px for touch. The whole card takes on the light, and the same light arrives on its token in the dock.
+**The Same Box Rule.** A checkbox has one outline, one size and one place, empty or checked. Empty, it is a sunk box with a clear rim. Under the pointer the rim lights up and the tick shows faintly, so the player sees what a press would do. The press fills the box from the middle and draws the tick. It is still the game's own checkbox. The box measures 26px on cards and in lists and 20px beside a label, inside a target of 32px or more, 44px for touch. The whole card takes on the light, and the same light arrives on its token in the dock.
 
 ## Order
 
@@ -508,7 +508,7 @@ A table is the card on its side, so columns follow the card. A comparison and a 
 - **A dock** holds the count, then the chosen things as lit tokens, each with its own way out, then the main action, then the game's own, then what destroys.
 - **A list that is not whole** says so in its count. Where Meridian narrowed it, a key beside the count leads back to all of it. Where the game did, its own filter does.
 - The main action comes first in its group. Rare tools share one quiet place at the end. A destructive action stands last and apart.
-- **Destinations** go from near to far: **You** (Character, Equipment, Party), **Personal inventory** (Items first, then what flies, drives and walks, then buildings and materials), **Travel**, **Business**, **Community**. The rail, the activity menu, Navigate and the game's own menu all keep this order. A category without anything in it is dimmed and keeps its place.
+- **Destinations** go from near to far: **You** (Character, Equipment, Party), **Personal inventory** (Items first, then what flies, drives and walks, then buildings and materials), **Travel**, **Combat**, **Business**, **Community**. The game's main menu leaves out the weapons pages. They come from the menu row of the page itself. The rail, the activity menu, Navigate and the game's own menu all keep this order. A category without anything in it is dimmed and keeps its place.
 - **Groups** go from near to far as well: this room, this station, elsewhere. The game's own order of rows stays, and what needs attention is marked in place.
 - Source order, Tab order and what the eye sees are the same.
 
@@ -541,7 +541,7 @@ Bundle Inter Variable locally as Meridian Inter. Use tabular figures for counts,
 
 Use 4–8px within controls, 10–12px between related controls and 16–24px between working areas.
 
-- **Hull.** From 980px of width an 88px rail holds the stations and a 50px bar holds the current activity, Navigate, the clock and the alerts. Below that the bar carries shortcuts, Navigate and Menu. In a short window the bar scrolls away.
+- **Hull.** From 980px of width an 88px rail holds the stations and a 50px bar holds the current activity, Navigate, the clock and the alerts. Below that the bar carries shortcuts, Navigate and Menu. In a short window the bar scrolls away. Below 640px of height the stations shrink to 40px, so Log stays in view. The alerts at the end of the bar are tinted icons. One with news turns into a lit key with its name and number.
 - **Deck.** One row holds title, count, warnings, search, places and layout. It sticks to the top of the work surface. The headings of the places stick below it.
 - **By location.** Places stand side by side in first appearance order. A larger place takes more columns. On a phone they stack, and the heading of the current place stays on screen.
 - **List.** The game's own order of rows, one line per item, for scanning and sorting. The columns read name, type, status, location, group.
@@ -562,6 +562,7 @@ Motion answers three questions: what did I touch, what did it change, where did 
 - **Touch.** Light arrives with the pointer in the same frame and fades in 160ms.
 - **Change.** A check sends one band of light through its plate and its token. When the game changes a fact, that line fills with light and lets it go, and the token of the item answers with it. Rows that differ in a comparison light up once.
 - **Place.** Panels are uncovered from the edge they belong to, opaque from the first frame, in 150 to 240ms. The bearing closes on an item when it is pinned. A return lands on the named item and marks it for a moment.
+- **Page.** A press lights its key at once, and a thin line at the top runs while the server works. The previous page stays until the next one is complete, then the new one fades in over it in 130ms. Rail and bar don't move. A page arrives finished: nothing on it animates until the player does something.
 - **Reward.** Only an act that matters gets more: a level that lights its lamp, a bid whose stub tears off, a jump that stretches the stars. The longest is 900ms, and none of it delays the next press.
 
 Leaving is instant on purpose, so a closing panel never stands in the way. All motion can be interrupted, and nothing moves at rest. With reduced motion the final marks and messages appear at once.
@@ -576,11 +577,13 @@ Draw symbols on a 24-unit grid. [Stations](src/features/shell/stations.ts) and [
 
 **Navigation.** Navigate or Alt+K searches destinations and the gear on this page. The first result is lit and Enter opens it. Menu reveals the original game menus. Escape returns focus to the opener. Respect native editors.
 
+**Quick keys.** Alt with a number opens a station of the rail, counted from the top. Hold Alt for a moment and the numbers show on the glyphs, without moving anything. Navigate names them too. They rest while the player writes, while a dialog is open and where the rail isn't on the screen. A number is one press on the game's own link.
+
 **The game's menu.** It stays the game's own: every link, counter and clock is the original. Meridian dresses it. The four menus are tabs with words where the game shows pictures. The player leads with picture, name, health and experience, then where they are, then where they can go. All text shares one left edge, also where a link has no glyph. Personal and Faction are a switch, and the rail keeps the player's own gear while the menu shows that of the faction.
 
-**Pages without a screen.** Their tables, bars, buttons and fields take the hull's colors, the typeface and the shape of a key. Nothing moves and nothing is hidden. The ground stays dark in every theme, because players write in light colors on these pages. **Original page** shows a page of Meridian's in the same dress.
+**Pages without a screen.** The game's layout stays: every part keeps its place in the order, and nothing is hidden. Meridian gives it a margin, panels with a heading bar, tables with room in their cells, and keys, fields and checks of its own shape. In the row of tabs the open page is lit. On a phone a wide table scrolls inside its panel. The ground stays dark in every theme, because players write in light colors on these pages. **Original page** shows a page of Meridian's in the same dress.
 
-**Item card.** Art on the left with its Inspect key below: the art opens the game's own page, the key opens the reading. Then name, type and group, status with slot and charge, room and place. The check stands in the upper corner. Info and rename share the last corner. A warning replaces the plain status word and warms the art.
+**Item card.** Art on the left with its Inspect key below: the art opens the game's own page, the key opens the reading. Then name, type, warning or charge, slot and notes, and the room. Labels are smaller and dimmer than their values. The checkbox stands in the upper corner. The map pin and the pencil share the lower one. Inspect is a faint key at rest and becomes a full one when its card is pointed at or focused. A warning gives the art a flat amber ground. Light under the pointer is cool, so amber never means anything else.
 
 **Reading.** Hover rests for 240ms and opens a preview. Focus on Inspect does the same. Move into it to keep it. Inspect pins it. A warning leads, followed by other gear of the same type without a warning. Left and Right step through matches or warnings, and the step controls stay under the pointer.
 
@@ -590,31 +593,33 @@ Draw symbols on a 24-unit grid. [Stations](src/features/shell/stations.ts) and [
 
 **Comparison.** It opens above the dock and leaves the plan usable. Its rows follow the order above. What is equal is dimmed, and what differs keeps the light. When more items are checked than fit, half of the next column shows at the edge. It never adds a total that the game doesn't show.
 
+**Ways to show a list.** Views of the same rows share one sunk slot with a single raised key. Grouping is a small switch. A filter for warnings is a neutral key with an amber icon and number. An index of kinds is quiet and has one lit entry.
+
 **Actions.** Fill the primary key, raise the others and keep the way back quiet. Name what will be affected. Pair Delete note with Cancel.
 
-**Empty, late and failed.** An empty inventory keeps the game's own words and says why it is empty. The tools for a choice step out. A page that changes under the player updates only what changed and marks it. If the structure can't be read, the game's own layout stays.
+**Empty, late and failed.** Every empty list looks the same: a row of free slots with the sign of the page in the middle one, then the game's own words, then at most one key that leads on. The tools for a choice step out, because there is nothing to choose. A page that changes under the player updates only what changed and marks it. If the structure can't be read, the game's own layout stays.
 
-**Personal tools.** The settings are switches in sunk slots and three keys with a small view of each theme. The private log stays on the extension page: an index and one open note, with Save first and Delete last and apart. At 760px and below, show one pane and a way back to drafts. Offer reload or save a copy on conflict.
+**Personal tools.** The settings are switches in sunk slots and three keys with a small view of each theme. The private log stays on the extension page: an index and one open note on a ruled sheet with lines of about 80 characters. Save comes first, Delete last and apart. At 760px and below, show one pane and a way back to drafts. Offer reload or save a copy on conflict.
 
 ## Screens
 
 Every screen shares the hull, the tokens, the glyphs and the rules above. Each one has the layout that its question needs. [The screen map](docs/screen-map.md) says why. All except Production have been fitted to the real pages. That one remains a development study.
 
 - **Character.** The player leads: picture, name, level, the way to the next level and health on one plate. Free skill points stand at its end, beside the key that leads to the game's own page for them. Skills keep fixed seats in five groups. A trained skill is bright and carries one bar for each level, an untrained one is dim, so strengths are seen before a number is read. Resetting skills and dropping the character stay on the original page, and a line says so.
-- **Equipment.** All fifteen places the game knows, around a drawn body, with the reason beside a locked one. Press gear to take it in hand and the places that accept it light up. The tray says what is held, what the load would be, and what the game answered. Each piece of gear carries a small map of the body that shows where it fits. Weight and volume stay under the figure. Checked gear has a dock of its own with the game's actions.
-- **Party.** Seats like in a transport. Whoever sits in one leaves with the player, and every free slot is an empty seat. A member's card puts health first, then what is missing from the fitout, then the owner, with Kick last and in red. Pointing at someone nearby lights the seats they would take. Orders for several people stand in one bar. It names who an order reaches and who it misses, and one press on an order is one Process.
-- **Ships.** One to three ships get a full card: the ship large, its condition, where it is, who flies it and what comes next. More of them stand in a ledger: places are quays with their ships moored to them, and the columns read condition, position, pilot, commander, course, in four views of the same rows. Every fault has its own line. Hull is plated, shields are an arc and ionic capacity is cells, so they are told apart without reading.
-- **Room Travel.** A deck plan leads, with each room where the game's own map puts it. The player's room is lit, the rooms next door are bright, and pointing at any room lights the way there. One press walks. Beside it stand the room, the compass and the rooms with a name. Below are the people in this room and the people aboard, with their standing, health and owner. Kick Passenger is last, red and apart.
-- **Ground Travel.** The ground is the screen: the game's own terrain in the light of the theme, bright as far as the sensors reach and dusk beyond. Everybody stands on it in a round, square or eight-sided plate, so a side is known by shape before color. A press on a square, an arrow key, the keys beside a number and the list of who is near all set the same goal. The key names it: **Go to 9, 4**. During a walk the card tells where it leads and how long it still takes, the map shows its way, and the game's own **Abort** stands apart below.
-- **Scanner.** The same map, with everyone in sight beside it. Enemies come first and the nearest square group before the others. A row lights its square and a square lights its row. Health and Attack end each line.
+- **Equipment.** A hooded figure stands in the middle as a projection, and ten places hang on it: a line leads from each to its part of the body. The five without a part of their own stand below. The face is lost in the shadow of the hood, because every player's character looks different. The build tells a man from a woman. What is worn is put on in the accent color: a chest guard, belts, bracers, knee pads, a pack, a visor or a cape. A free place shows its piece while the player points at it. A piece stands for the place, not for the item in it. The figure and its gear are gray pictures, and each theme gives them four tones from shadow to highlight. Start from finished characters and change only pose, light and tone. Never model a person from scratch, and never give one a face. An empty place shows a dim picture of what belongs there, so a belt is told from a cloak before the name is read. A locked one shows it fainter, with a lock and a dashed line. Only the Character page says whether it is a man or a woman, so the figure follows from the first visit there. On a phone the names move below the places. Press gear to take it in hand and the places that accept it light up. The tray says what is held, what the load would be, and what the game answered. Each piece of gear says in words where it fits. Weight and volume stay under the figure. From 90% they turn amber and say what is left, and above the limit by how much. Checked gear has a dock of its own with the game's actions.
+- **Party.** Seats like in a transport. Whoever sits in one leaves with the player, and every free slot is an empty seat. A member's card puts health first, then what is missing from the fitout, then the owner, with Kick last, quiet at rest and red under the pointer. Pointing at someone nearby lights the seats they would take. Orders for several people stand in labeled trays, flat until someone is checked. It names who an order reaches and who it misses, and one press on an order is one Process.
+- **Ships.** One to three ships get a full card: the ship large, its condition, where it is, who flies it and what comes next. More of them stand in a ledger: places are quays with their ships moored to them, and the columns read condition, position, pilot, commander, course, in four views of the same rows. Every fault has its own line, and a ship without one just says **Sound**. Bars appear once a value is below its maximum. Hull is plated, shields are an arc and ionic capacity is cells, so they are told apart without reading.
+- **Room Travel.** A deck plan leads, with each room where the game's own map puts it. The player's room is lit, the rooms next door wear the accent, named rooms carry their sign and unnamed ones are plain floor. Pointing at any room lights the way there. One press walks. The compass runs along the foot of the plan. Beside the plan stand the room and the ways to the rooms with a name. Below are the people in this room and the people aboard, with their standing, health and owner. Kick Passenger is last, red and apart.
+- **Ground Travel.** The ground is the screen: the game's own terrain in the light of the theme, bright as far as the sensors reach and dusk beyond. Everybody stands on it in a round, square or eight-sided plate, so a side is known by shape before color. A press on a square, an arrow key, the keys beside a number and the list of who is near all set the same goal. Four arrows pick the edge straight ahead, where the next square begins. Until a square is picked, the map shows no goal and the key lies flat. The key names the goal: **Go to 9, 4**. During a walk the card tells where it leads and how long it still takes, the map shows its way, and the game's own **Abort** stands apart below.
+- **Scanner.** The same map, with everyone in sight beside it. Enemies come first and the nearest square group before the others. A row lights its square and a square lights its row. Health and Attack end each line, in columns that run through all groups. During a fight the way to Weapons Targeting is amber.
 - **A fight** plays on both maps. Bolts cross in the color of whoever fires, a muzzle flashes, and a ring and sparks mark where they arrive. It tells who fires at whom and nothing more, because the page says nothing about damage. It rests while nobody can see it, one key holds it still, and with reduced motion a dashed line and a burst tell the same story. It is the one thing that moves without being touched, because it is news.
-- **Weapons Targeting.** One line runs from the player to the farthest target, and each target has its mark on it, because range decides what a shot is worth. Below stand the targets as cards: picture with the range under it, side, health, square, owner. A pack shows the health of the whole and of each member. A check locks a target, and a bar names everyone who is locked, those out of view included, before Attack Selected is pressed. A friend in that bar is named in words.
-- **Weapons Overview.** Who can fire now comes first. Each fighter stands beside their weapons, and somebody in fire delay is hatched. Six columns carry the game's own figures. The marks below a figure compare it with the best in the squad.
-- **Cockpit.** What the craft does now is the headline, in the page's own words, with the time below it. A course line leads from the sector to where the craft is and on to its destination. The view through the window sits behind it. A craft that travels on the ground has no such view. It gets the map of Ground Travel instead, with its way and everybody in range. Condition, cargo, weapons and crew follow as instruments.
-- **Travel Planner.** The current voyage stays on top. A map stands beside the form, with keys for galaxy, sector, system, planet and surface. The numbers at the map's edge fill the matching field. On the ground a press on the map fills both, as long as the plan stays on the ground where the craft is. The lists keep their full width. The map takes what is left. Set Destination is lit once every field that is shown has a value.
-- **Market.** Every kind of goods is a key with its number of listings, so an empty market is known before it is opened. A warning about where the player stands comes once, above the goods. One card for each type: picture, name, kind and how many are listed. Search, kind and the two orders use only what is on the page. The offers themselves, and bids, stay on the original page until one has been seen.
+- **Weapons Targeting.** One line runs from the player to the farthest target, and each target has its mark on it, because range decides what a shot is worth. Below stand the targets as cards: picture with the range under it, side, health, square, owner. A pack shows the health of the whole and of each member. Lost health is a flat dull red. A single target's Attack is the main key. A check locks a target, and a bar names everyone who is locked, those out of view included, before Attack Selected is pressed. A friend in that bar is named in words.
+- **Weapons Overview.** Who can fire now comes first. Each fighter stands beside their weapons, and somebody in fire delay is dimmed. Six columns carry the game's own figures. The marks below a figure compare it with the best in the squad.
+- **Cockpit.** What the craft does now is the headline, in the page's own words, with the time below it. A course line leads from the sector to where the craft is and on to its destination. The view through the window sits behind it. A craft that travels on the ground has no such view. It gets the map of Ground Travel instead, with its way and everybody in range. Condition, movement and sensors follow in that order, beside cargo and crew. What the craft can do has a check mark, because the page gives no figure for it. News stands beside the heading and is lit when there is some. The weapons take the whole width below, in the same columns as Weapons Overview.
+- **Travel Planner.** The current voyage stays on top. A map stands beside the form, with keys for galaxy, sector, system, planet and surface. The numbers at the map's edge fill the matching field. On the ground a press on the map fills both, as long as the plan stays on the ground where the craft is. The lists keep their full width. The map takes what is left. Set Destination is lit once every field that is shown has a value. What the plan says, or what it still needs, stands right beside it.
+- **Market.** Every kind of goods is a key with its number of listings. An empty one lies flat, so it is known before it is opened. A warning about where the player stands comes once, above the goods. One card for each type: picture, name, kind and how many are listed. Search, kind and the two orders use only what is on the page. The offers themselves, and bids, stay on the original page until one has been seen.
 - **Production.** The running project stands on a slipway and fills with its progress. Each material is a glass that every waiting project draws from, so the project where it runs out is seen before it halts. A material that the page doesn't list is dashed. The glasses keep the page's order, so nothing trades places when the line changes.
-- **Messages and Events.** A letter is read beside its list, as plain text in the reader's own type. Its sender's decoration is one press away under Original letter. Reply leads, Delete stands last and apart. On a phone the list or the letter has the screen. Events start with what is new since the last visit, then run by day. What happened leads each line and what it earned stands at its end.
+- **Messages and Events.** A letter is read beside its list, as plain text in the reader's own type. Its sender's decoration is one press away under Original letter. Its actions form a bar above it, on a phone below it: Reply leads, Delete stands last and apart. The sheet ends with its text. On a phone the list or the letter has the screen. Events start with what is new since the last visit, then run by day. The lists are tabs with their number of new events. Each line has the time, the kind with a sign in one color, what happened, and what it earned at the end.
 
 **The One Press Rule.** A press in a new view is exactly one press on the original page. Meridian never chains two actions and never builds a request. **Original page** is one press away on every screen.
 

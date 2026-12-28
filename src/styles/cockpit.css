@@ -1,5 +1,8 @@
 @import url('./field.css');
+@import url('./readouts.css');
 
+/* --glass-edge frames the window, --mood sets the blurred view behind it, --cowl is the edge of the
+ * desk, --map-tone adapts the game's map pictures and --aim marks the planned square. */
 .cockpit {
   --glass-edge:
     inset 0 2px 8px rgb(0 4 9 / 72%), inset 0 0 0 1px rgb(190 236 230 / 16%), var(--m-lift);
@@ -89,7 +92,7 @@
   font-size: 13px;
 }
 
-/* The bridge: the view with the answer in front of it, and the desk below. */
+/* Cockpit: the headline and the course in front of the view, then the desk with the figures. */
 .bridge {
   display: flex;
   flex: 1;
@@ -103,12 +106,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto 1fr;
-  gap: 18px 36px;
-  padding: 22px var(--pad) 36px;
+  gap: 0 36px;
+  padding: 20px var(--pad) 32px;
   background: var(--sky);
 }
 
-/* The light of the view falls into the cockpit. It steps back behind the words. */
+/* A blurred copy of the view behind the scene. The mask keeps it faint behind the text. */
 .mood {
   position: absolute;
   z-index: -1;
@@ -149,7 +152,7 @@
   position: relative;
   overflow: hidden;
   grid-area: 1 / 2 / span 2;
-  width: 272px;
+  width: 232px;
   aspect-ratio: 1;
   border-radius: var(--m-round);
   background: var(--m-well);
@@ -181,7 +184,7 @@
 }
 
 .scope.below {
-  width: clamp(320px, min(38cqi, 100dvh - 340px), 560px);
+  width: clamp(320px, min(38cqi, 100dvh - 364px), 560px);
 }
 
 .survey .ground-field {
@@ -200,6 +203,7 @@
 
 .survey .ground-map {
   width: calc(var(--side) + 56px);
+  min-width: 100%;
 }
 
 .scope.below .ground-map {
@@ -212,14 +216,14 @@
   color: var(--m-dim);
 }
 
-/* From the widest place to the craft, then on to where it is bound. */
+/* The course: one stop for each place, then the ship and its destination. */
 .line {
-  align-self: end;
+  align-self: start;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   max-width: 1040px;
-  margin: 0;
+  margin: 34px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -234,7 +238,7 @@
   padding-inline-end: 14px;
 }
 
-/* The stretch to the next stop. What lies around the craft is drawn through, the way is not. */
+/* The line to the next stop: solid between places, dashed from the ship to its destination. */
 .stop:not(:last-child)::before {
   content: '';
   position: absolute;
@@ -306,14 +310,22 @@
   fill: color-mix(in srgb, var(--m-needle) 45%, var(--m-accent));
 }
 
-/* Below lies the desk. Its front edge curves like a cowl in front of the view. */
+/* The desk. Its curved upper edge covers the last 12px of the scene.
+ * All columns share two steps, so their rows and rules meet: 3 gauges end where 4 facts of the
+ * ship end (34 + 3 * 68 = 90 + 4 * 37). */
 .desk {
+  --gauge: 68px;
+  --fact: 37px;
+
   position: relative;
   z-index: 1;
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  align-content: start;
+
+  /* The ship stands beside its cargo but comes last in the document. Tab follows the picture. */
+  reading-flow: grid-rows;
   gap: 22px clamp(24px, 3cqi, 56px);
   margin-block-start: -12px;
   padding: 22px var(--pad) 40px;
@@ -331,15 +343,18 @@
   font-weight: 600;
 }
 
-.condition,
-.cargo,
-.arms,
-.other,
-.ship {
+:is(.condition, .cargo, .arms, .other, .ship) {
   display: grid;
   align-content: start;
-  gap: 12px;
   min-width: 0;
+}
+
+.desk h2 {
+  line-height: 22px;
+}
+
+.desk section > h2 {
+  margin-block-end: 12px;
 }
 
 .condition {
@@ -347,39 +362,37 @@
 }
 
 .cargo {
-  grid-area: 1 / 2 / span 2;
+  grid-area: 1 / 2;
 }
 
 .ship {
-  grid-area: 1 / 3 / span 2;
+  grid-area: 1 / 3;
 }
 
 .arms {
-  grid-area: 2 / 1;
+  --arm: 40px minmax(170px, 1.3fr) minmax(0, 4fr);
+
+  grid-column: 1 / -1;
 }
 
-.guards,
-.motion {
+/* Condition fills the first row, movement the second, sensors the third. */
+.gauges {
   display: grid;
-  gap: 14px clamp(12px, 1.2cqi, 28px);
-}
-
-.guards {
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-}
-
-.motion {
-  grid-auto-columns: minmax(max-content, 1fr);
-  grid-auto-flow: column;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--gauge), auto);
+  column-gap: clamp(14px, 1.6cqi, 32px);
 }
 
 .gauge {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 4px 12px;
   align-content: start;
   align-items: baseline;
+  column-gap: 12px;
+  min-width: 0;
+  min-height: var(--gauge);
   font-size: 14px;
+  line-height: 20px;
 }
 
 .gauge-name {
@@ -396,75 +409,66 @@
   font-weight: 600;
 }
 
+.gauges .gauge {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gauges .gauge-name {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.gauges .gauge-value {
+  line-height: 22px;
+}
+
 .guards .gauge-now {
   font-size: 18px;
   letter-spacing: -0.018em;
-}
-
-.motion .gauge-name {
-  white-space: nowrap;
-}
-
-.motion .gauge {
-  grid-template-columns: 1fr;
-  gap: 2px;
-  font-size: 13px;
 }
 
 .motion .gauge-now {
   font-size: 15px;
 }
 
+/* A scale with a needle at its value. Its width is a whole number of 6px steps, so the ticks stay
+ * sharp and both ends close with a tick. */
 .gauge-bar {
-  --mark: var(--m-control);
+  --mark: color-mix(in srgb, var(--m-control) 55%, transparent);
+  --long: 100%;
+  --short: 52%;
+  --rail: 1.5px;
 
   position: relative;
+  container-type: inline-size;
   grid-column: 1 / -1;
+  width: calc(round(down, 100%, 6px) + 1.5px);
   height: 13px;
-  opacity: 0.999;
+  margin-block-start: 2px;
 }
 
-/* A scale. What is there is lit, and the needle stands at its end. */
 .gauge-bar::before,
 .gauge-fill::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-block-end: 1.5px solid var(--mark);
+  inset: 0 auto 0 0;
+  width: 100cqi;
+  border-block-end: var(--rail) solid var(--mark);
   background:
-    linear-gradient(90deg, var(--mark) 1.5px, transparent 0) 0 100% / 30px 100% repeat-x,
-    linear-gradient(90deg, var(--mark) 1.5px, transparent 0) 0 100% / 6px 52% repeat-x;
-  opacity: 0.55;
+    linear-gradient(var(--mark) 0 0) 100% 100% / 1.5px var(--long) no-repeat,
+    linear-gradient(90deg, var(--mark) 1.5px, transparent 0) 0 100% / 30px var(--long) repeat-x,
+    linear-gradient(90deg, var(--mark) 1.5px, transparent 0) 0 100% / 6px var(--short) repeat-x;
 }
 
-.gauge-fill::before {
-  border-block-end-width: 2.5px;
-  opacity: 1;
-}
-
-.motion .gauge-bar {
-  height: 7px;
-}
-
-.motion .gauge-bar::before,
-.motion .gauge-fill::before {
-  background: linear-gradient(90deg, var(--mark) 1.5px, transparent 0) 0 100% / 6px 100% repeat-x;
-}
-
-:host([data-meridian-theme='daywatch']) .gauge-bar::before,
-:host([data-meridian-theme='daywatch']) .gauge-fill::before {
-  rotate: x 180deg;
-}
-
-:host([data-meridian-theme='eclipse']) .gauge-bar {
-  transform: skewX(-24deg);
-}
-
+/* The lit part shows the same scale, cut off at the value. */
 .gauge-fill {
-  --mark: var(--m-gauge);
+  --mark: var(--lit, var(--m-gauge));
+  --rail: 2.5px;
 
   position: absolute;
   inset: 0 auto 0 0;
+  overflow-x: clip;
+  min-inline-size: 2px;
 }
 
 .gauge-fill::after {
@@ -473,6 +477,26 @@
   inset: -2px 0 0 auto;
   width: 2px;
   background: var(--m-needle);
+}
+
+.motion .gauge-bar {
+  --short: 100%;
+
+  height: 7px;
+}
+
+.motion {
+  --lit: color-mix(in srgb, var(--m-gauge) 64%, var(--m-control));
+}
+
+:host([data-meridian-theme='daywatch']) :is(.gauge-bar, .gauge-fill)::before {
+  rotate: x 180deg;
+}
+
+/* The origin keeps the lower left corner in line with the text above. */
+:host([data-meridian-theme='eclipse']) .gauge-bar {
+  transform: skewX(-24deg);
+  transform-origin: 0 100%;
 }
 
 .gauge.low .gauge-now {
@@ -487,6 +511,7 @@
   grid-column: 1 / -1;
   color: var(--m-dim);
   font-size: 13px;
+  line-height: 19px;
 }
 
 .gauge-left b {
@@ -494,24 +519,71 @@
   font-weight: 560;
 }
 
-.marks {
+/* What the ship can do. The page has no figure for it, so a check mark says it. */
+.traits {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: 4px 22px;
+  align-items: center;
+  min-height: var(--fact);
   margin: 0;
-  padding: 0;
-  color: var(--m-soft);
-  font-size: 13px;
+  padding: 5px 0;
+  border-block-start: 1px solid var(--m-rule);
+  font-size: 14px;
+  font-weight: 500;
   list-style: none;
 }
 
-/* A word and its value on one line, for what has no scale. */
+.traits li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.traits svg {
+  color: var(--m-accent);
+}
+
+.traits .lacking,
+.lacking svg {
+  color: var(--m-dim);
+}
+
+/* News of the ship. A new event is lit, “No New Event” is not. */
+.condition > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin-block-end: 12px;
+}
+
+.condition > header h2 {
+  margin-inline-end: auto;
+}
+
+.news {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--m-soft);
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.news.fresh {
+  color: var(--m-accent);
+  font-weight: 580;
+}
+
 .facts > div {
   display: grid;
   grid-template-columns: minmax(84px, 0.7fr) minmax(0, 1fr);
   gap: 0 14px;
+  align-content: center;
   align-items: baseline;
-  padding-block: 6px;
+  min-height: var(--fact);
+  padding-block: 5px;
   border-block-start: 1px solid var(--m-rule);
 }
 
@@ -525,9 +597,26 @@
   overflow-wrap: anywhere;
 }
 
+/* The measures of the ship need no lines of their own. They share one, like the gauges. */
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 14px;
+  padding-block: 8px;
+  border-block-start: 1px solid var(--m-rule);
+}
+
+.sizes > div {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
 .ship header {
   display: flex;
   gap: 14px;
+  min-height: 90px;
 }
 
 .ship header > div {
@@ -535,15 +624,15 @@
 }
 
 .ship-type {
-  margin-block-start: 2px;
   color: var(--m-soft);
   font-size: 14px;
-  line-height: 1.35;
+  line-height: 18px;
 }
 
 .ship .ship-id {
   color: var(--m-dim);
   font-size: 13px;
+  line-height: 18px;
 }
 
 .ship-art {
@@ -554,56 +643,85 @@
   background: var(--m-well);
 }
 
-.arms ul {
+/* The weapons take the whole width, so their figures stand in columns. */
+.arms > header,
+.weapon {
   display: grid;
-  gap: 14px;
+  grid-template-columns: var(--arm);
+  gap: 0 16px;
+  align-items: center;
+}
+
+.arms > header {
+  align-items: baseline;
+  padding-block-end: 8px;
+}
+
+.arms > header h2 {
+  grid-column: 1 / span 2;
+}
+
+.arms-heads {
+  color: var(--m-dim);
+  font-size: 13px;
+}
+
+.arms ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .weapon {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.weapon b {
-  font-weight: 580;
+  min-height: 62px;
+  padding-block: 8px;
+  border-block-start: 1px solid var(--m-rule);
 }
 
 .weapon-art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--m-round-part);
+  background: var(--m-well);
+}
+
+.weapon-art .art {
   width: 28px;
   height: 28px;
-  border-radius: calc(var(--m-round-part) / 2);
+}
+
+.weapon h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 580;
+  line-height: 20px;
 }
 
 .weapon-count {
   color: var(--m-accent);
-  font-size: 16px;
   font-weight: 620;
 }
 
-.arms li dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 6px 14px;
-  margin-block-start: 8px;
-}
-
-.arms li dt {
+.weapon-notes {
   color: var(--m-dim);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 18px;
 }
 
-.arms li dd {
-  color: var(--m-soft);
-  font-size: 14px;
+.weapon .readout dd {
+  font-size: 16px;
+  font-weight: 600;
 }
 
-/* The planner: the map and the plan side by side, the present course above both. */
+.sole .readout-bar {
+  display: none;
+}
 
-/* The plan always has room for its lists. The map takes what is left. */
+/* Travel Planner: the present course on top, then the map beside the form.
+ * 672px keep the lists of the form whole. The map takes the rest of the width. */
 .planner {
   --side: round(
     down,
@@ -687,7 +805,6 @@
   min-height: 34px;
 }
 
-/* Three keys in one row. Only one of them is on. */
 .travel {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -781,7 +898,7 @@
   position: absolute;
 }
 
-/* The game's own ground, in the light of the watch. */
+/* Only the ground takes the tone of the theme. Signs keep the colors of the game. */
 :is(.tile-ground, .tile-site) {
   filter: var(--map-tone);
 }
@@ -822,7 +939,7 @@
   box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 62%);
 }
 
-/* The pin sits on the corner of its square, so it never covers a ship that is there. */
+/* The pin sits on the corner of the square, so a ship on it stays visible. */
 .aim {
   box-shadow:
     0 0 0 1px rgb(0 5 10 / 70%),
@@ -910,7 +1027,7 @@
   padding-inline: 20px;
 }
 
-.plan > h2 {
+:is(.plan, .survey > header) > h2 {
   align-content: center;
   min-height: 34px;
 }
@@ -1020,28 +1137,34 @@
   opacity: 0.58;
 }
 
-/* What will be sent stands right above the key that sends it. */
+/* What will be sent, or what is missing, beside the key that sends it. The height of two lines is
+ * reserved, so nothing below it moves. */
 .decide {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  align-items: start;
   margin-block-start: 2px;
   margin-inline: -20px;
-  padding: 16px 20px 6px;
+  padding: 14px 20px 4px;
   border-block-start: 1px solid var(--m-rule);
 }
 
 .target {
   display: flex;
   gap: 12px;
+  min-height: 66px;
 }
 
 .target p {
   display: flex;
   flex-wrap: wrap;
+  align-content: start;
   align-items: baseline;
-  gap: 0 18px;
+  gap: 0 16px;
   color: var(--m-soft);
   font-size: 14px;
+  line-height: 20px;
 }
 
 .target-kind {
@@ -1050,6 +1173,7 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.018em;
+  line-height: 26px;
 }
 
 .target.ready .target-kind {
@@ -1061,18 +1185,22 @@
   font-weight: 580;
 }
 
-.gaps {
+.target .gaps {
   display: flex;
-  align-items: center;
+  flex-basis: 100%;
   gap: 7px;
   color: var(--m-warn);
-  font-size: 14px;
   font-weight: 540;
+}
+
+.gaps svg {
+  margin-block-start: 2px;
 }
 
 .keys {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  padding-block-start: 3px;
 }
 
 .setting {
@@ -1092,11 +1220,12 @@
   grid-column: 1 / -1;
   color: var(--m-dim);
   font-size: 13px;
+  text-wrap: pretty;
 }
 
 @container (width >= 1500px) {
   .scene {
-    padding-block: 30px 44px;
+    padding-block: 28px 42px;
   }
 
   .headline {
@@ -1104,7 +1233,7 @@
   }
 
   .window {
-    width: 380px;
+    width: 304px;
   }
 
   .stop-name {
@@ -1113,28 +1242,95 @@
 
   .line {
     max-width: 1240px;
+    margin-block-start: 44px;
   }
 }
 
-/* Two columns: how the ship is and what it carries, then its weapons and its people. */
+/* A low window shows the condition of the ship, or the whole form, without a scroll. */
+@media (height < 700px) {
+  .scene {
+    padding-block: 14px 26px;
+  }
+
+  .window {
+    width: 204px;
+  }
+
+  .line {
+    margin-block-start: 22px;
+  }
+
+  .plan {
+    gap: 10px;
+    padding-block: 10px;
+  }
+
+  .levels {
+    row-gap: 6px;
+  }
+}
+
+@media (height < 700px) and (pointer: fine) {
+  .cockpit :is(input, select) {
+    height: 36px;
+  }
+}
+
+/* Two columns: the condition across both, then the hold beside the ship. */
 @container (width < 1250px) {
   .desk {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto;
   }
 
   .condition {
     grid-column: 1 / -1;
   }
 
-  .cargo,
-  .ship,
-  .arms {
-    grid-area: auto;
+  .cargo {
+    grid-area: 2 / 1;
   }
 
-  .cargo {
-    grid-row: 2 / span 2;
+  .ship {
+    grid-area: 2 / 2;
+  }
+}
+
+/* The figures move below the weapon and show their own labels. */
+@container (width < 860px) {
+  .arms-heads {
+    display: none;
+  }
+
+  .weapon {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 9px 14px;
+    padding-block: 10px 13px;
+  }
+
+  .weapon > .readouts {
+    grid-column: 1 / -1;
+    gap: 9px 14px;
+  }
+
+  .weapon .readout {
+    gap: 2px;
+  }
+
+  .weapon .readout dt {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--m-dim);
+    font-size: 12px;
+  }
+}
+
+/* The title and the views need two lines here. They must not make the map's column wider. */
+@container (width < 1160px) {
+  .survey > header {
+    width: 0;
+    min-width: 100%;
   }
 }
 
@@ -1193,10 +1389,10 @@
     width: auto;
   }
 
-  /* The line runs down, and the craft with it. */
+  /* The course runs down, and the ship on it points down. */
   .line {
-    align-self: start;
     grid-auto-flow: row;
+    margin-block-start: 0;
   }
 
   .stop {
@@ -1248,30 +1444,16 @@
     grid-area: auto;
   }
 
-  .guards {
+  .gauges {
+    column-gap: 12px;
+  }
+
+  .news {
+    padding-block: 11px;
+  }
+
+  .weapon > .readouts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .guards .gauge {
-    grid-template-columns: 1fr;
-    gap: 1px;
-  }
-
-  .motion {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-flow: row;
-    gap: 12px;
-  }
-
-  .marks {
-    align-items: center;
-    gap: 0 20px;
-  }
-
-  .marks .way {
-    display: inline-block;
-    padding-block: 12px;
   }
 
   .planner {
@@ -1364,8 +1546,13 @@
   }
 
   .decide {
+    grid-template-columns: minmax(0, 1fr);
     margin-inline: calc(-1 * var(--pad));
     padding-inline: var(--pad);
+  }
+
+  .target {
+    min-height: 0;
   }
 
   .keys .primary {

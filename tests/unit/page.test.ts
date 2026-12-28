@@ -10,7 +10,7 @@ const navigation = `<nav aria-label="Game">
   <a href="/overview">Overview</a><a href="/inventory" aria-current="page">Inventory</a>
 </nav>`
 
-// Put Hull before Cargo so hardcoded column indexes would give the wrong reading.
+// Hull comes before Cargo here, so an adapter with fixed column numbers would fail.
 function ship(id: number, name: string) {
   return `<tr>
     <td><input type="checkbox" name="ships" value="${id}"></td>
@@ -156,8 +156,8 @@ describe('reversible page integration', () => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     connect(defaults, true)
     const detail = panel('inspector')
-    // jsdom includes the UA rule that hides popovers but lacks showPopover().
-    // Simulate only its visibility here. Chromium exercises the actual top layer.
+    // jsdom hides popovers but has no showPopover(), so make them visible. The
+    // browser tests cover the real top layer.
     if (!('showPopover' in HTMLElement.prototype)) {
       const style = document.createElement('style')
       style.textContent = '[popover] { display: block }'

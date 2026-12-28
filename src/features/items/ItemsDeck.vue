@@ -35,13 +35,13 @@ const tally = computed(() =>
     .trim(),
 )
 
-/** Warnings and search results are walked the same way, one card at a time. */
+/** The items that Previous and Next step through: warnings or search results. */
 const course = computed(() =>
   view.value.reviewingWarnings ? warnings.value : picking.value ? view.value.matches : [],
 )
 const step = computed(() => course.value.findIndex((item) => item.key === view.value.active?.key))
 
-/** Where the matches are. The nearest answer to a search is often a place. */
+/** Matches per place, shown beside the search field. */
 const whereabouts = computed(() => {
   const found = locations(view.value.matches)
   const named = found.slice(0, 3).map(({ label, keys }) => {
@@ -79,7 +79,7 @@ async function reviewWarnings(event: MouseEvent) {
   if (!first || !(event.currentTarget instanceof HTMLElement)) return
   props.controller.inspect({ kind: 'item', key: first.key, warnings: true }, event.currentTarget)
   await nextTick()
-  // The step to the next warning stands where this button's arrow was.
+  // The Next button takes the place of the warnings button, so the focus moves there.
   following.value?.focus({ preventScroll: true })
 }
 
@@ -95,7 +95,7 @@ function walk(event: KeyboardEvent) {
   turn(delta)
 }
 
-/** From the last step, Tab enters the reading that belongs to it. */
+/** Tab from a step button enters the open reading. */
 function enterReading(event: KeyboardEvent) {
   const back = props.controller.detail.querySelector<HTMLElement>('.return-to-list')
   if (event.shiftKey || !back) return
@@ -107,7 +107,7 @@ function find(event: Event) {
   if (event.target instanceof HTMLInputElement) props.controller.search(event.target.value)
 }
 
-/** Enter walks through the matches, as it does in any page search. */
+/** Enter goes to the next match and Shift+Enter to the previous one. */
 function enter(event: KeyboardEvent) {
   if (event.isComposing) return
   event.preventDefault()
@@ -126,7 +126,7 @@ function seek(event: KeyboardEvent | MouseEvent) {
   open(matches[next])
 }
 
-/** Escape closes the reading first and keeps the search. The next one clears it. */
+/** Escape closes the reading first. A second press clears the search. */
 function retreat(event: KeyboardEvent) {
   if (event.isComposing) return
   if (view.value.active) props.controller.close()
@@ -158,7 +158,7 @@ function clear() {
             >{{ view.items.length }}<span :class="{ spoken: !view.filter }"> shown</span></span
           >
         </p>
-        <!-- A list that is not whole says so, and the way out of it is in the same place. -->
+        <!-- The game's filter is on, so the list isn't complete. The button clears that filter. -->
         <button
           v-if="view.filter"
           type="button"
@@ -169,7 +169,7 @@ function clear() {
           <UiIcon name="filter" :size="15" /><span class="spoken">Filter: </span
           ><span class="filter-name">{{ view.filter }}</span>
         </button>
-        <!-- The tray appears with the first check. A live region has to exist before that. -->
+        <!-- A live region must exist before its text changes, so this one is always here. -->
         <p class="spoken" role="status">{{ tally }}</p>
         <p class="spoken" role="status">{{ reading }}</p>
         <div v-if="warnings.length" class="warning-review">
@@ -321,7 +321,6 @@ function clear() {
           <div class="shelf-switch" role="group" aria-label="Item layout">
             <button
               type="button"
-              class="key"
               :aria-pressed="grouped"
               title="Group equipment by location"
               @click="controller.layout(true)"
@@ -330,7 +329,6 @@ function clear() {
             </button>
             <button
               type="button"
-              class="key"
               :aria-pressed="!grouped"
               title="Show the game’s inventory order"
               @click="controller.layout(false)"

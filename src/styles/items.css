@@ -1,4 +1,5 @@
-/* Keep the verified SWC class spellings in this sheet. Stylelint lists each exception by name. */
+/* The game's class names must keep their spelling. Each exception is listed in the Stylelint
+ * config. */
 html[data-meridian-ui]:has([data-meridian-items]) {
   --m-dock: 0px;
 
@@ -16,14 +17,14 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
   background-color: var(--m-ink);
 }
 
-/* The deck stays in reach while the gear scrolls. Focus and jumps land clear of it. */
+/* The deck sticks to the top. Focus and jumps stop below it. */
 .swc-content-left > :is(meridian-deck, [data-meridian-items]) {
   --m-deck: 60px;
   --m-deck-away: 0px;
   --m-bay-head: 50px;
 }
 
-/* On a narrow window the title scrolls away and the search row stays. */
+/* On a narrow window the title row scrolls away and the search row sticks. */
 @container (width < 890px) {
   .swc-content-left > :is(meridian-deck, [data-meridian-items]) {
     --m-deck: 104px;
@@ -31,7 +32,7 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
   }
 }
 
-/* A short window needs its height for gear. The deck fits on one line and scrolls away. */
+/* A short window needs its height for items, so the whole deck scrolls away. */
 @media (height < 560px) {
   .swc-content-left > :is(meridian-deck, [data-meridian-items]) {
     --m-deck-away: var(--m-deck);
@@ -44,7 +45,8 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
   }
 }
 
-/* Stepping through gear keeps the deck where it was pressed, so the next press lands too. */
+/* While the player steps through items, the deck stays where it was, so the step key stays under
+ * the pointer. */
 @supports (order: attr(data-meridian-order type(<integer>), 0)) {
   .swc-content-left > :is(meridian-deck, [data-meridian-items])[data-meridian-held] {
     --m-deck-away: calc(attr(data-meridian-held type(<number>), 0) * -1px);
@@ -76,7 +78,7 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
   color-scheme: var(--m-scheme);
 }
 
-/* The deck is clear over the view until gear scrolls under it. See item-deck.css. */
+/* item-deck.css gives the deck a background only while it is stuck. */
 .swc-content-left > meridian-deck {
   container-type: scroll-state;
 }
@@ -89,7 +91,7 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
   min-width: 0;
 }
 
-/* Gear must not show in the space that the held deck leaves above itself. */
+/* Hides the cards in the gap above a deck that is held in place. */
 
 @container scroll-state(stuck: top) {
   .swc-content-left > meridian-deck[data-meridian-held]::before {
@@ -101,7 +103,7 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
   }
 }
 
-/* The viewport keeps its rounded corners when the deck is at the top of the window. */
+/* Rounded corners of the content area while the deck is at the top. */
 [data-meridian-shell] > .swc-content-left > meridian-deck {
   --m-notch: 14px;
   --m-notch-end: 14px;
@@ -111,7 +113,7 @@ html[data-meridian-ui]:has([data-meridian-items]) body {
   --m-notch-end: 0px;
 }
 
-/* Only a requested reading enters the browser top layer. The table keeps its width. */
+/* The host takes no space. The reading inside it opens in the top layer. */
 meridian-item-detail[data-meridian-owned] {
   display: contents;
 }
@@ -128,14 +130,14 @@ meridian-item-detail[data-meridian-owned] {
   position: relative;
 }
 
-/* One family of corners per theme, on the game's own controls as well. */
+/* The theme's corner shape also applies to the game's own controls. */
 [data-meridian-items] *,
 [data-meridian-items] *::before,
 [data-meridian-items] *::after {
   corner-shape: var(--m-cut);
 }
 
-/* An empty hold has the game's own words under the open sky, with the reason right below. */
+/* The game's own message for an empty list. The reason follows in the next paragraph. */
 [data-meridian-item-list]:not(:has([data-meridian-item])) + p {
   display: grid;
   place-items: center;
@@ -158,7 +160,7 @@ meridian-item-detail[data-meridian-owned] {
   text-wrap: balance;
 }
 
-/* Nothing here can be chosen, so the tools for a choice step out. The game's words never do. */
+/* With no items there is nothing to select, so hide those tools. Messages of the game stay. */
 [data-meridian-items]:has([data-meridian-empty])
   [data-meridian-item-form]
   > :is(
@@ -171,14 +173,14 @@ meridian-item-detail[data-meridian-owned] {
   display: none;
 }
 
-/* A scroll container here would trap the headings and the dock inside it. */
+/* A scroll container would break the sticky headings and the sticky dock. */
 [data-meridian-items] [data-meridian-item-form] {
   overflow: visible;
   scroll-margin-top: calc(var(--m-deck) - var(--m-deck-away));
 }
 
-/* Clearance for the deck, a place heading and the dock belongs to the gear between them.
- * Focus on the deck or the dock itself must never scroll the page. */
+/* Cards stop clear of the deck, a heading and the dock. The deck and the dock get no margin,
+ * because focus in them must not scroll the page. */
 [data-meridian-items] [data-meridian-item],
 [data-meridian-items] [data-meridian-item] :is(a, button, input) {
   scroll-margin-block: calc(var(--m-deck) - var(--m-deck-away) + var(--m-bay-head) + 4px)
@@ -189,7 +191,7 @@ meridian-item-detail[data-meridian-owned] {
   scroll-margin-top: calc(var(--m-deck) - var(--m-deck-away));
 }
 
-/* The game's own rows come out from behind the deck and the dock when they take focus. */
+/* The game's own rows stop clear of the deck and the dock when they get the focus. */
 [data-meridian-item-form]
   > :is(.inventory_header, .inventory_select)
   :is(a, button, input, select) {
@@ -215,7 +217,7 @@ meridian-item-detail[data-meridian-owned] {
   padding: 5px 11px;
 }
 
-/* Buttons are keys, and so is a list that opens. Text goes into a sunk field. */
+/* Buttons and selects look like keys. Text fields look sunken. */
 [data-meridian-items] :is(button, input:is([type='submit'], [type='button']), select) {
   background: var(--m-key);
   box-shadow: var(--m-key-rim);
@@ -254,7 +256,7 @@ meridian-item-detail[data-meridian-owned] {
   opacity: 0.55;
 }
 
-/* A key that can't be pressed lies flat. */
+/* Disabled keys are flat. */
 [data-meridian-items] :is(button, input:is([type='submit'], [type='button'])):disabled {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--m-control);
@@ -271,14 +273,14 @@ meridian-item-detail[data-meridian-owned] {
   text-decoration: underline;
 }
 
-/* A pressed link has a heavier line. It answers before the next page does. */
+/* The thicker underline shows the press at once, before the next page arrives. */
 [data-meridian-items] a[href]:active,
 [data-meridian-items] [data-meridian-item] a[href]:active {
   color: var(--m-text);
   text-decoration-thickness: 2px;
 }
 
-/* The game's inline editor inherits the look of the text it edits. */
+/* The game's inline editor inherits the look of the text that it edits. */
 [data-meridian-items] [data-meridian-item] .textInlineEdit {
   color: inherit;
 }
@@ -302,7 +304,7 @@ meridian-item-detail[data-meridian-owned] {
   }
 }
 
-/* Meridian has drawn the game's bar as keys of its own. The originals wait behind them. */
+/* ItemTools.vue draws these tools, so the game's own rows are hidden. */
 [data-meridian-item-form][data-meridian-kit] > :is(.inventory_header, .inventory_select) {
   display: none;
 }
@@ -311,7 +313,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   display: block;
 }
 
-/* The game's own panels. It opens, places and closes them. */
+/* The game's own panels for sort, filter and export. The game opens, positions and closes them. */
 [data-meridian-items] .ui-draggable {
   box-sizing: border-box;
   overflow: hidden;
@@ -356,6 +358,11 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
     padding: 10px;
   }
 
+  /* The game may print these buttons without a space between them. */
+  & :is(input[type='submit'], input[type='button']) {
+    margin-inline: 3px;
+  }
+
   & input[type='checkbox'],
   & input[type='radio'] {
     accent-color: var(--m-accent);
@@ -382,7 +389,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   }
 }
 
-/* The game shouts the names of the columns. The words are the same in a calm voice. */
+/* The game writes the column names in capitals. Show them in sentence case. */
 [data-meridian-items] [id='divSort'] {
   min-width: 320px;
 
@@ -391,8 +398,14 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
     padding-block: 2px;
   }
 
+  & :is(td, th) {
+    text-align: center;
+    white-space: nowrap;
+  }
+
   & td:last-child {
     color: var(--m-text);
+    text-align: start;
     text-transform: lowercase;
   }
 
@@ -414,7 +427,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   line-height: 30px;
 }
 
-/* One native command row. The original form, link targets and notice order stay intact. */
+/* The game's own command rows, for pages where Meridian can't draw them as keys. */
 [data-meridian-items] :is(.inventory_select, .inventory_header) {
   box-sizing: border-box;
   display: flex;
@@ -476,7 +489,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   text-decoration: none;
 }
 
-/* With other pages to turn to, the one in view is a key that is down. Alone it is a number. */
+/* The current page looks pressed only when there are other pages. */
 [data-meridian-item-form] .inventory_header a[href][aria-current='page']:not(:only-child) {
   background: var(--m-key-on);
   box-shadow: var(--m-key-on-rim);
@@ -505,7 +518,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   color: var(--m-dim);
 }
 
-/* The game says what a selection includes. It keeps its own line and its own words. */
+/* The game's message about the selection keeps its own row and words. */
 [data-meridian-item-form] > .tableheader:not(.hidden) {
   padding: 7px var(--m-tools-pad);
   background-color: var(--m-warning-bg);
@@ -513,7 +526,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   font: 520 14px/1.45 var(--m-font);
 }
 
-/* It continues the count above it, and stays clear of an open form. */
+/* Aligned with the count above it. */
 @container (width >= 650px) {
   [data-meridian-item-form] > .tableheader:not(.hidden) {
     justify-content: flex-end;
@@ -526,7 +539,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   max-width: 100%;
 }
 
-/* Both native rows still share one line on a small laptop. */
+/* On a small laptop, tighter padding keeps both game rows on one line. */
 @container (915px <= width < 1010px) {
   [data-meridian-item-form] {
     --m-tools-pad: 12px;
@@ -574,7 +587,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   }
 }
 
-/* What narrows and arranges this list comes first. Other lists and pages lead away from it. */
+/* A line separates the tools for this list from the links to other lists and pages. */
 @container (width >= 650px) {
   [data-meridian-item-form] .inventory_header > .inventory_middle {
     margin-inline: 4px 0;
@@ -583,7 +596,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   }
 }
 
-/* A laptop at 200% zoom has as little height as a phone has width. */
+/* A laptop at 200% zoom is short, so the tools fold as they do on a phone. */
 @media (height < 560px) {
   @container (650px <= width < 890px) {
     [data-meridian-folded]:not(:has([data-meridian-empty]))
@@ -598,9 +611,9 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   }
 }
 
-/* A phone gives each native row one line. Swipe along it for the rest. */
+/* On a phone each game row is one line that scrolls sideways. */
 @container (width < 650px) {
-  /* Both rows wait behind one key in the deck, so the first item is one thumb away. */
+  /* Both rows are behind the tools key in the deck. */
   [data-meridian-folded]:not(:has([data-meridian-empty]))
     [data-meridian-item-form]
     > :is(
@@ -616,7 +629,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
     overflow: auto hidden;
     overscroll-behavior-x: contain;
 
-    /* A control that takes the focus stops clear of the soft edge. */
+    /* Keeps a focused control clear of the fade at the edge. */
     scroll-padding-inline: 12px 48px;
     scrollbar-width: none;
     white-space: nowrap;
@@ -645,7 +658,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   max-width: 100%;
 }
 
-/* The native action pane. It rests under the list until something is checked. */
+/* The game's action pane. It stays below the list until something is checked. */
 [data-meridian-item-form] > .inventory_action_pane {
   box-sizing: border-box;
   display: flex;
@@ -660,7 +673,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   color: var(--m-soft);
   font: 460 14px/1.5 var(--m-font);
 
-  /* The game lays one action out as a block of its own. In the dock it is one line with the rest. */
+  /* The game lays out each action as a block. In the dock they share one line. */
   & [class~='action_pane']:not(.hidden) {
     display: flex;
     flex-wrap: wrap;
@@ -727,7 +740,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   order: 1;
 }
 
-/* Only this row is in view while the rest of the pane waits below the edge. */
+/* The tray takes the full width while the rest of the pane is folded below the window edge. */
 [data-meridian-item-form]
   > .inventory_action_pane[data-meridian-below]:not([data-meridian-below='0'])
   > meridian-tray {
@@ -752,7 +765,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
     bottom: calc(-1 * var(--below));
   }
 
-  /* At the end of the page the rest stays folded as well, until its key or the keyboard asks. */
+  /* Also hide the folded part at the end of the page, where it would come into view. */
   [data-meridian-item-form]
     > .inventory_action_pane[data-meridian-below]:not([data-meridian-below='0']) {
     margin-block-end: calc(-1 * var(--below));
@@ -764,7 +777,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   width: 168px;
 }
 
-/* The game's controls come out above the tray. The key that called them stays under the finger. */
+/* The game's controls open above the tray, so the tray and its keys don't move. */
 [data-meridian-item-form] > .inventory_action_pane[data-meridian-unfolded] {
   padding-block-end: 0;
   reading-flow: flex-visual;
@@ -786,7 +799,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   }
 }
 
-/* A receipt sits on the dock's edge, so it never pushes the button that asked for it. */
+/* The game's answer to an action floats above the dock, so it doesn't push the buttons. */
 [data-meridian-docked] .inventory_action_details > output {
   position: absolute;
 }
@@ -802,21 +815,21 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   box-shadow: var(--m-lift);
 }
 
-/* It has been up long enough to read. The marks on the cards still show what changed. */
+/* Hidden after seven seconds. Screen readers can still reach it. */
 [data-meridian-docked] .inventory_action_details > output[data-meridian-spent] {
   clip-path: inset(50%);
   pointer-events: none;
 }
 
-/* The checked gear takes the first line. The game's own controls stay together on the next. */
+/* The checked items get the first line, and the game's controls the next one. */
 @container (width < 1010px) {
   [data-meridian-item-form] > .inventory_action_pane > meridian-tray {
     flex-basis: 100%;
   }
 }
 
-/* The way back floats on the dock, or at the edge of the window without one.
- * Leave its height open in both spots, so it never keeps a control of the game covered. */
+/* The floating “back” key sits above the dock or at the lower window edge. The padding keeps it off
+ * the game's controls. */
 @container (width < 1200px) {
   [data-meridian-recall] > [data-meridian-item-form] {
     padding-block-end: 64px;
@@ -833,7 +846,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   }
 }
 
-/* A receipt and the way back can come up together. They stack, and neither covers the other. */
+/* The game's answer and the “back” key can show together, so stack them. */
 @container (width < 1200px) {
   [data-meridian-recall] [data-meridian-docked] .inventory_action_details > output:not(:empty) {
     inset-block-end: calc(100% + 60px);
@@ -868,7 +881,7 @@ meridian-tools[data-meridian-owned]:not([hidden]) {
   }
 }
 
-/* The dock is uncovered from the edge of the window. Its controls never slide. */
+/* The dock is revealed from the window edge. Its controls don't move. */
 @keyframes raise-dock {
   from {
     clip-path: inset(100% 0 0);

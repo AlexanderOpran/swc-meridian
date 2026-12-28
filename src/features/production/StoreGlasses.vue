@@ -5,11 +5,11 @@ import { amount, glassPath, type Draw, type ProductionModel, type ShownStore } f
 
 const props = defineProps<{
   stores: readonly ShownStore[]
-  /** The project in work, the queue, then the draft. */
+  /** The project in work, then the queue, then the project in the form. */
   draws: readonly (readonly Draw[])[]
-  /** The draft states what it needs. */
+  /** True when the form states what its project needs. */
   drafted: boolean
-  /** The row that the player looks at. */
+  /** The row of the project under the pointer or with the focus. */
   aim: number | null
   link: ProductionModel['materials']
 }>()

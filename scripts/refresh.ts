@@ -38,7 +38,7 @@ export function refreshReview(revision: string, inspectOnly = false): boolean {
     timeout: 15000,
     maxBuffer: 4096,
   })
-  // Do not echo CLI errors, page text or unexpected output.
+  // Compare the output with known results. Never print CLI errors or page text.
   if (result.status === 0) {
     for (const [status, message] of Object.entries(results)) {
       if (![status, JSON.stringify(status)].includes(result.stdout.trim())) continue

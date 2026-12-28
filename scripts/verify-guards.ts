@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, rmdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+// Proves that the linters and the type check still reject known mistakes, with two broken files.
 const directory = mkdtempSync(join('src', 'quality-probes-'))
 const ts = join(directory, 'promise.ts')
 const vue = join(directory, 'TemplateProbe.vue')

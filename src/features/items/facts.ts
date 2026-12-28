@@ -8,23 +8,23 @@ export interface Fact {
 
 export interface Reading {
   readonly alerts: readonly ItemStatus[]
-  /** The word for an item that is all right. A warning takes its place. */
+  /** The state of an item without a warning, such as “Ready”. */
   readonly condition: ItemStatus | undefined
-  /** Measurements that the game puts in numbers. They explain the state, so they stay with it. */
+  /** Lines with numbers, such as a charge. They explain the state. */
   readonly measured: readonly ItemStatus[]
-  /** Whatever else the status cell says, each under its own label. */
+  /** All other lines of the status cell, each with its label. */
   readonly facts: readonly Fact[]
 }
 
-/** The game writes some facts as “Slot · Belt” or “Slot: Belt”. They already bring their label. */
+/** Matches facts that bring their own label, as in “Slot · Belt” or “Slot: Belt”. */
 const labelled = /^(\p{L}[\p{L} ]{1,18}?)\s*[·:]\s+(.+)$/u
 
-/** Sort one status cell into its state and the facts beside it. Every view reads it this way. */
+/** Split the lines of a status cell into warnings, condition, measurements and other facts. */
 export function readStatus({ status }: Pick<Item, 'status'>): Reading {
   const alerts = status.filter((line) => line.warning)
   const measured = status.filter((line) => !line.warning && readGauge(line, status))
   const others = status.filter((line) => !line.warning && !measured.includes(line))
-  // “Slot: Belt” names a fact. A state such as “Ready” stands alone.
+  // “Slot: Belt” is a fact. A line without a label, such as “Ready”, is the condition.
   const condition = alerts.length ? undefined : others.find((line) => !labelled.test(line.text))
   return {
     alerts,

@@ -27,11 +27,11 @@ const notice = computed(() => props.controller.notice.value)
 const gear = computed(() => view.value.selected)
 const away = computed(() => props.controller.away.value)
 const absent = computed(() => Math.max(view.value.hiddenChecks, away.value.length))
-/** What an action below would affect, whether its rows are in view or not. */
+/** All items that an action would affect, on this page or not. */
 const total = computed(() => gear.value.length + absent.value)
-/** The game reports checks whose rows it took off this page. Only its notice can count those. */
+/** The game reports checks on rows that it removed from this page. Only its notice counts those. */
 const partial = computed(() => !!notice.value.text && !absent.value)
-/** The names on the rim already say what the game's notice counts. */
+/** True when the names in the tray already say what the game's notice says. */
 const explained = computed(
   () =>
     !notice.value.review &&
@@ -40,7 +40,7 @@ const explained = computed(
 )
 const strip = useTemplateRef<HTMLElement>('strip')
 
-// Every piece stays in view. When names no longer fit, the older ones step back to their art.
+// Width available to the tokens. When names don't fit, the older tokens shrink to their picture.
 const room = ref(Infinity)
 const packed = computed(() => gear.value.length + away.value.length > room.value)
 watchPostEffect((cleanup) => {
@@ -53,7 +53,7 @@ watchPostEffect((cleanup) => {
   cleanup(() => observer.disconnect())
 })
 
-// A token answers together with the card it stands for.
+// Mark a token when the game changed its item.
 watch(props.controller.changed, (keys) => {
   if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return
   for (const token of strip.value?.querySelectorAll<HTMLElement>('[data-key]') ?? [])
@@ -64,7 +64,7 @@ watch(props.controller.changed, (keys) => {
       })
 })
 
-// The next token moves up under the pointer, and the keyboard follows it.
+// Index of a removed token. The next one takes its place and gets the focus.
 let follow = -1
 function drop(key: number, index: number) {
   follow = props.controller.drop(key) ? index : -1
@@ -80,7 +80,7 @@ watch(
   { flush: 'post' },
 )
 
-// Only a new check sends a glint along the edge. Clearing one stays quiet.
+// Counts new checks to replay the highlight. Clearing a check doesn't play it.
 const glint = ref(0)
 watch(
   () => gear.value.length,
@@ -190,7 +190,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', shortcut))
             <span>{{ placeOf(item) || 'Location unavailable' }}</span>
           </span>
         </button>
-        <!-- One press on one check, the way it came in. -->
+        <!-- One press clears one check, on the game's own checkbox. -->
         <button
           type="button"
           class="drop"

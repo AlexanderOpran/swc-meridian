@@ -21,7 +21,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse'])
       await page.setViewportSize(viewport)
       await page.goto(url)
       await expect(page.getByRole('heading', { name: 'Ilen Marsh' })).toBeVisible()
-      // The menu, the head and the skills of the original all step back together.
+      // The original menu, head and skills are all hidden.
       await expect(original(page)).toBeHidden()
       await expect(
         page.locator('.horizontal-menu, .skillBlock').filter({ visible: true }),
@@ -80,7 +80,7 @@ test('Character works from the keyboard and returns to the skill', async ({ page
   await expect(skill(page, 'Dexterity')).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(skill(page, 'Diplomacy/Trading')).toBeFocused()
-  // The focus alone already shows what the skill does.
+  // Focus alone opens the preview.
   await expect(page.getByRole('tooltip', { name: 'Diplomacy/Trading' })).toBeVisible()
   await page.keyboard.press('End')
   await expect(skill(page, 'Heavy Weapons')).toBeFocused()
@@ -98,7 +98,7 @@ test('a pointer that rests on a skill reads it, and a press keeps the reading', 
   page,
 }) => {
   await page.goto(url)
-  // A preview answers a hand that moves, never a page that arrives under it.
+  // The preview needs a moving pointer. A page that loads under a resting one opens nothing.
   await page.mouse.move(1, 1)
   await skill(page, 'Dodge').hover()
   await expect(page.getByRole('tooltip', { name: 'Dodge' })).toBeVisible()
@@ -112,7 +112,7 @@ test('a pointer that rests on a skill reads it, and a press keeps the reading', 
   await expect(reading(page, 'Vehicle Combat')).toHaveCount(0)
 })
 
-/** Every part starts below or beside the one before it, on the screen as in the document. */
+/** The order on the screen matches the document: each part starts below or beside the last. */
 async function inOrder(page: Page, parts: readonly string[]) {
   const found = await page.locator('meridian-screen .character').evaluate((root, selectors) => {
     const nodes = selectors.map((selector) => root.querySelector(selector))

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
-import UiIcon from '../../ui/UiIcon.vue'
 import { arrows } from './glyphs'
-import { sides, type LocationModel, type Side, type Way } from './model'
+import type { LocationModel, Side, Way } from './model'
 import SignGlyph from './SignGlyph.vue'
 
 const props = defineProps<{ model: LocationModel }>()
@@ -11,13 +10,15 @@ const pad = useTemplateRef<HTMLElement>('pad')
 
 const nameOf = (way: Way | undefined) =>
   props.model.rooms.find(({ key }) => key === way?.room)?.name ?? ''
+/** The order on the screen. */
+const row = ['west', 'north', 'south', 'east'] as const
 const keys = computed(() =>
-  sides.map((side) => {
+  row.map((side) => {
     const way = props.model.ways.find((each) => each.side === side)
     return { side, way, open: !!way?.enabled, name: nameOf(way) }
   }),
 )
-/** Arrows that point in no direction of the plan. */
+/** Ways of the game's compass without a direction, such as up or down. */
 const others = computed(() => props.model.ways.filter(({ side }) => !side))
 
 const turns: Readonly<Record<string, Side>> = {
@@ -43,7 +44,7 @@ const title = (side: Side) => side.charAt(0).toUpperCase() + side.slice(1)
         :key="side"
         class="pad-key"
         type="button"
-        :class="[side, { key: open }]"
+        :class="{ key: open }"
         :data-side="side"
         :aria-disabled="!open"
         :aria-label="[title(side), name, open ? '' : 'no door'].filter(Boolean).join(', ')"
@@ -55,9 +56,8 @@ const title = (side: Side) => side.charAt(0).toUpperCase() + side.slice(1)
         @pointerleave="emit('light', null)"
         @keydown="step"
       >
-        <SignGlyph :d="arrows[side]" :size="22" />
+        <SignGlyph :d="arrows[side]" :size="20" />
       </button>
-      <span class="pad-you"><UiIcon name="bearing" :size="20" /></span>
     </div>
     <button
       v-for="way in others"

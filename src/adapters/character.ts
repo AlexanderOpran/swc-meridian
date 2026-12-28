@@ -12,13 +12,13 @@ import type { Load } from '../features/screens/load'
 import { listed } from '../features/screens/words'
 import { painterOf } from '../integration/paint'
 import type { ScreenBinding } from '../integration/screens'
+import type { Figure } from '../settings/model'
 import { controlOf, wordsOf } from './controls'
 import { plainLink } from './navigation'
 import { readLinkRow, type PageLink } from './page-nav'
 import { factOf, linesOf, readMeter } from './swc'
 
-// Read against one saved page. Conditions, factions and texts vary, and its table has room for
-// more rows and lines than that page used, so an unknown line is shown as the game wrote it.
+// Not every line of the sheet is known. An unknown one is shown as the game wrote it.
 
 const fields = 'input, select, textarea, button, form'
 const named: Readonly<Record<string, string>> = {
@@ -30,7 +30,10 @@ const named: Readonly<Record<string, string>> = {
   nbsp: ' ',
 }
 
-/** The game escapes its hints twice, so one round is still in the text. It stays text here. */
+/**
+ * Decodes a tooltip. The game escapes tooltips twice, so entities and tags are still in the text.
+ * Some sentences also lack the space between them.
+ */
 export function hintText(hint: string | null | undefined): string {
   return (hint ?? '')
     .replace(/&(?:#(\d{1,6})|([a-z]+));/giu, (whole: string, code?: string, name?: string) =>
@@ -42,13 +45,22 @@ export function hintText(hint: string | null | undefined): string {
     .trim()
 }
 
-/** “3 SP (Assign)” starts with its number. */
+/** “Female Human” is a woman. Null for anything else than the game's two words. */
+function figureOf(kind: string): Figure | null {
+  const [word] = /^(?:fe)?male\b/iu.exec(kind) ?? []
+  return word ? (word.toLowerCase() === 'male' ? 'man' : 'woman') : null
+}
+
+/** The number at the start of a text such as “3 SP (Assign)”. */
 function leading(text: string): number | null {
   const [found] = /^\d[\d,]*(?![\d.])/u.exec(text) ?? []
   return found ? Number(found.replaceAll(',', '')) : null
 }
 
-/** Rows of a name and a plain number. With a field among them it is another page. */
+/**
+ * Reads one group of skills. Null when a row isn't a name and a number, or when the group has form
+ * fields, because then it is another page.
+ */
 function readGroup(block: Element): SkillGroup | null {
   const name = wordsOf(block.querySelector('h2'))
   const rows = Array.from(block.querySelectorAll('tr'))
@@ -67,7 +79,7 @@ function readHealth(cell: Element): Load | null {
   const bar = cell.querySelector('hp-bar3')
   const meter = readMeter(bar)
   if (meter) return { now: meter.value, max: meter.max }
-  // The bar draws itself a moment later. It carries its numbers from the start.
+  // The page draws the bar with a delay, but the numbers are in its attributes from the start.
   const now = parseFloat(bar?.getAttribute('hp') ?? '')
   const max = parseFloat(bar?.getAttribute('hp-max') ?? '')
   return Number.isFinite(now) && max > 0 ? { now, max } : null
@@ -118,14 +130,17 @@ function readWriting(item: Element): Writing {
   }
 }
 
-/** Two keys of the row have a better place, beside what they change. */
+/**
+ * Reads the row of links above the sheet. The two edit links are taken out, because the screen
+ * shows them beside the portrait and the texts.
+ */
 function readMenu(menu: HTMLElement | null, portrait: boolean, writing: boolean) {
   const nav = readLinkRow(menu?.querySelectorAll('a') ?? [])
   const take = (mode: string, wanted: boolean): PageLink | null => {
     const index = nav.findIndex(({ links }) => links[0]?.href.includes('strMode=' + mode))
     return wanted && index >= 0 ? (nav.splice(index, 1)[0]?.links[0] ?? null) : null
   }
-  // This one leads to the very page that it stands on.
+  // This link leads to the page it is on, so it is dropped.
   take('sheet', true)
   return { nav, editPortrait: take('avatar', portrait), editProfile: take('profile', writing) }
 }
@@ -135,7 +150,7 @@ interface Sheet {
   readonly points: Points | null
   readonly papers: readonly Paper[]
   readonly notes: readonly string[]
-  /** The links that this reading has a place for. */
+  /** Links that the screen offers. The labels of the others go into `elsewhere`. */
   readonly used: ReadonlySet<Element>
 }
 
@@ -165,6 +180,10 @@ function readSheet(lines: readonly string[], links: readonly HTMLElement[]): She
   return level === null ? null : { level, points, papers, notes, used }
 }
 
+/**
+ * Reads the Character page. Refuses it without a name, a level or
+ * skills, and when the sheet has a form field.
+ */
 export function bindCharacter(column: HTMLElement): ScreenBinding | null {
   const tables = column.querySelectorAll<HTMLTableElement>(
     ':scope > .two-columns > .column-item > table.character',
@@ -190,6 +209,7 @@ export function bindCharacter(column: HTMLElement): ScreenBinding | null {
     const facts = cells.find((cell) => linesOf(cell).some((line) => /^level\s*:/iu.test(line)))
     const name = wordsOf(head.querySelector('h2'))
     if (!name || !facts || life === facts) return null
+    // The remaining cell of the first row is the faction.
     const side = Array.from(table.rows[0]?.cells ?? []).find(
       (cell) => cell !== life && cell !== facts,
     )
@@ -219,6 +239,7 @@ export function bindCharacter(column: HTMLElement): ScreenBinding | null {
       ...rest,
       name,
       kind,
+      figure: figureOf(kind),
       portrait: picture && painterOf(picture),
       faction: readFaction(side),
       papers: papers.filter((paper) => !spare.includes(paper)),

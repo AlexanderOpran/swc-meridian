@@ -133,7 +133,7 @@ describe('equipment locations', () => {
     expect(keys('', 'Farwater')).toEqual([1, 3])
     expect(keys('station', 'Farwater')).toEqual([2])
     expect(keys('', null)).toEqual([1, 2, 3])
-    // The place can leave the page while it is picked out. Nothing else takes its part.
+    // A chosen place can disappear from the page. No other place may match instead.
     expect(keys('', 'Ember Quay')).toEqual([])
   })
 })

@@ -4,7 +4,7 @@ import UiIcon from '../../ui/UiIcon.vue'
 
 defineProps<{ menus: readonly PageMenu[] }>()
 
-/** A single destination is a key of its own. Several share one that opens. */
+/** A menu with a single link is shown as a plain key. */
 const alone = (menu: PageMenu) => (menu.links.length === 1 ? menu.links[0] : undefined)
 
 function run(event: MouseEvent, press: (() => void) | null) {

@@ -2,9 +2,9 @@ import type { ItemStatus } from './model'
 
 export interface Gauge {
   percent: number
-  /** The game warns about the very thing this line measures. */
+  /** True when the game itself warns about this value. */
   low: boolean
-  /** What is measured and the figures themselves, where the game writes “Armour: 7 / 7”. */
+  /** Label and figures, when the game writes them as in “Armour: 7 / 7”. */
   label?: string
   reading?: string
 }
@@ -15,9 +15,8 @@ const figure = (text = '') => Number(text.replaceAll(',', ''))
 const words = (text: string) => text.toLowerCase().match(/\p{L}{4,}/gu) ?? []
 
 /**
- * A line such as “18% charge” or “7 / 7” already states a share of a whole, so it can be drawn as
- * one.
- * The threshold for “low” belongs to the game: only its own warning colors the bar.
+ * Read a share such as “18% charge” or “7 / 7” from a status line, or null when there is none. The
+ * game decides what counts as low, so only its own warning sets `low`.
  */
 export function readGauge(line: ItemStatus, all: readonly ItemStatus[]): Gauge | null {
   const [whole, label, now, full] = share.exec(line.text) ?? []

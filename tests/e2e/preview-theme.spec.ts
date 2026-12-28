@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { button, closeLog, compact } from './fixture'
 
-// These pages run without an installed extension. Never navigate a real game.
+// These pages run without the extension. Never open the real game.
 test.beforeEach(({ baseURL }) => {
   if (!baseURL || new URL(baseURL).hostname !== '127.0.0.1') throw new Error('Loopback only')
 })

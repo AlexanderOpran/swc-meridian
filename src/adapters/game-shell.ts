@@ -19,7 +19,10 @@ function unique(root: ParentNode, selector: string) {
   return matches.length === 1 ? matches[0] : undefined
 }
 
-/** The frame is independent of the screen adapter. Never bind a nested copy. */
+/**
+ * Finds the banner, the content column and the menu rail of the game. Null when one is missing,
+ * doubled or hidden, or when the grid is inside a form.
+ */
 export function detectFrame(doc: Document): GameFrame | null {
   const grid = unique(doc, 'div.swc-grid.swc-content')
   if (!grid || grid.closest('form, [hidden], [inert]') || doc.querySelector('base[target]'))
@@ -58,8 +61,10 @@ const iconClasses: Record<string, string> = {
   'Raw Materials': 'rawmatIcon',
 }
 
-/** Only the five plain rail links and known inventory sprites take a mark.
- * Extra elements, classes or a title can carry game state. */
+/**
+ * The element that can carry Meridian's icon: a plain rail link or a known inventory icon. One with
+ * extra elements, classes or a title is refused, because those can show game state.
+ */
 export function stationAnchor(el: HTMLAnchorElement, label: string) {
   if (el.matches('.rightmenuheader > ul.menu > li > a:only-child')) {
     return !el.classList.length &&
@@ -83,14 +88,14 @@ export function stationAnchor(el: HTMLAnchorElement, label: string) {
     : null
 }
 
-// These paths constrain anchors found on this page. Never synthesize a route
-// from this list or carry action parameters over from the address bar.
+// These paths only confirm links that exist on the page. Never build a link from this list or copy
+// parameters from the address bar.
 const menus = [
   { group: 'Control', label: 'Room Travel', route: '/members/position/?action=Travel' },
   { group: 'Control', label: 'Ground Travel', route: '/members/position/?action=Travel' },
   { group: 'Control', label: 'Equipment', route: '/members/position/?action=Equipment' },
   { group: 'Control', label: 'Party', route: '/members/position/?action=Party' },
-  // Players call it the cockpit, and so does the address. The menu says Ship Controls.
+  // The game's menu says Ship Controls, while its address and the players say cockpit.
   { group: 'Control', label: 'Cockpit', route: '/members/cockpit/', native: 'Ship Controls' },
   { group: 'Control', label: 'NPC Control', route: '/members/npc/' },
   { group: 'Manage', label: 'Character', route: '/members/character/' },
@@ -103,10 +108,10 @@ const menus = [
   { group: 'Community', label: 'Settings', route: '/members/actsettings/' },
 ] as const satisfies readonly { group: Group; label: string; route: string; native?: string }[]
 
-/** Screens without a verified route. Their links exist on the fictional pages only. */
+/** Screens without a verified address. Their links exist only on the fictional pages. */
 const studies = [['Manage', 'Production']] as const
 
-/** Public pages without a verified address of their own. Their names never carry account data. */
+/** Public pages, found by name because their addresses are not verified. */
 const pages = ['News', 'Overview', 'Help', 'About'] as const
 
 const categories = [
@@ -125,8 +130,10 @@ const categories = [
 
 type NativeDestination = { element: HTMLAnchorElement; link: Destination }
 
-/** Multi-column stations only fit the unadorned travel and management links.
- * A heading may be a disclosure. Never replace or suppress its behavior. */
+/**
+ * Finds the Manage and Control sections whose two or three plain links can stand side by side.
+ * Their headings stay untouched, because the game may use them to fold a section.
+ */
 export function stationGroups(rail: HTMLElement) {
   const sections = rail.querySelectorAll<HTMLElement>(
     ':scope > .menucontentarea > .rightmenuheader',
@@ -162,6 +169,7 @@ function visible(el: HTMLElement): boolean {
     )
   )
     return false
+  // jsdom has no checkVisibility, so unit tests use the inline styles below.
   if (typeof el.checkVisibility === 'function')
     return el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
   for (let node: HTMLElement | null = el; node; node = node.parentElement) {
@@ -170,6 +178,10 @@ function visible(el: HTMLElement): boolean {
   return true
 }
 
+/**
+ * The only link with this exact label. Refuses one that is hidden, runs a script or opens
+ * elsewhere. `away` allows a hidden one.
+ */
 function labelled(links: HTMLAnchorElement[], label: string, away = false) {
   const matches = links.filter((el) => el.textContent?.trim() === label)
   const el = matches[0]
@@ -188,8 +200,8 @@ function labelled(links: HTMLAnchorElement[], label: string, away = false) {
   return el
 }
 
-// A local preview can carry the palette across its fictional destinations.
-// In the game the exact query remains part of the link's identity.
+// The fictional pages keep the theme and the case in the query, so both are ignored there. On the
+// game's pages the whole query has to match.
 function fixtureRoute(search: string) {
   const params = new URLSearchParams(search)
   const themes = params.getAll('theme')
@@ -212,8 +224,8 @@ function isFixtureLink(el: HTMLAnchorElement, label: string, scope: PageScope, i
 const folder = (path: string) => path.replace(/index\.php$/iu, '').toLowerCase()
 
 /**
- * The game reaches one page through several addresses, with and without `index.php`. A sorted or
- * paged list is still the same list, but somebody else's inventory is not the player's own.
+ * True when a link leads to the current page. `index.php`, sorting and paging make no difference,
+ * but another owner's inventory (`InvType`) does.
  */
 export function leadsHere(link: Pick<Location, 'pathname' | 'search'>, here: Location): boolean {
   if (folder(link.pathname) !== folder(here.pathname)) return false
@@ -227,6 +239,18 @@ export function leadsHere(link: Pick<Location, 'pathname' | 'search'>, here: Loc
   )
 }
 
+/** The tab of the open page, in the row of tabs that many pages have. Null unless exactly one fits. */
+export function openTab({ column }: Pick<GameFrame, 'column'>): HTMLAnchorElement | null {
+  const tabs = Array.from(
+    column.querySelectorAll<HTMLAnchorElement>(':scope > .horizontal-menu a[href]'),
+  ).filter((tab) => leadsHere(tab, tab.ownerDocument.location))
+  return tabs.length === 1 ? (tabs[0] ?? null) : null
+}
+
+/**
+ * Collects the game's own links for the rail and Navigate. Hidden, unverified and ambiguous links
+ * are left out.
+ */
 export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems: boolean) {
   const { header, rail } = frame
   const entries: NativeDestination[] = []
@@ -238,14 +262,15 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
       : includeStudies && scope === 'fixtures'
         ? pathname === here.pathname && fixtureRoute(search) === fixtureRoute(here.search)
         : leadsHere(element, here) ||
-          // Every kind of goods has an address of its own, and all of them are the market.
+          // Every kind of goods has an address of its own, and all of them count as the market.
           (label === 'Market' && folder(pathname) === folder(here.pathname))
     entries.push({ element, link: { label, group, href, current } })
   }
 
   const personal = unique(rail, '.menucontentarea #inventorypersonal')
   const selected = personal && unique(personal, '.invSelected')
-  // The game shows the player's own gear or that of the faction. The rail keeps the player's own.
+  // The game shows either the personal or the faction inventory. The personal links are kept even
+  // while the faction list hides them.
   const faction = unique(rail, '.menucontentarea #inventoryfaction')
   const away = !!personal && !visible(personal) && !!faction && visible(faction)
   if (personal && selected?.textContent?.trim() === 'Personal' && (away || visible(selected))) {
@@ -304,7 +329,7 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
     )
       add(el, group, label)
   }
-  // These have no place in the game's menu. Their links stand on the pages next to them.
+  // The game's menu doesn't have these. Only the menu bar of related pages links to them.
   const near = Array.from(
     frame.column.querySelectorAll<HTMLAnchorElement>('.cockpit_nav_bar a[href]'),
   )
@@ -324,8 +349,8 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
       if (el && isFixtureLink(el, label, scope, false)) add(el, group, label)
     }
 
-  // Search also reaches the plain public pages and whatever has a lamp in the top strip. An address
-  // with parameters can act, so only the known ones among those are offered.
+  // Search also offers the public pages and the icons of the top strip. A link with parameters can
+  // trigger an action, so only known ones are offered.
   const taken = new Set(entries.map(({ link }) => link.label))
   const strip = unique(header, ':scope > .header_alertcontainer')
   const lamps = strip ? (readStrip(strip)?.signals ?? []) : []
@@ -344,7 +369,7 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
     add(el, 'Community', label)
   }
 
-  // Reject both halves of a conflict rather than picking a misleading label.
+  // Two entries with the same address are ambiguous, so both are dropped.
   const seen = new Set<string>()
   const conflicts = new Set<string>()
   for (const { link } of entries) {
@@ -354,7 +379,7 @@ export function readDestinations(frame: GameFrame, scope: PageScope, ownedItems:
   return entries.filter(({ link }) => !conflicts.has(link.href))
 }
 
-/** The menus prove that this is a page of the game. Which page it is has its own evidence. */
+/** True when the menus show a page of the game. Each screen's adapter decides which page it is. */
 export function acceptsFrame(frame: GameFrame, scope: PageScope, ownedItems: boolean) {
   const entries = readDestinations(frame, scope, ownedItems)
   return entries.length > 1 && entries.some(({ link }) => link.group !== 'Community')

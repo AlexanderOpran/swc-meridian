@@ -1,11 +1,12 @@
 <script lang="ts">
-/** The original page takes the place of this view. The way back leads to the same letter. */
+/** Showing the original page removes this view. The state is kept, so the same letter reopens. */
 const desk = { shown: null as number | null, open: false, top: 0 }
 </script>
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import EmptyView from '../screens/EmptyView.vue'
 import { useScreenKeys } from '../screens/keys'
 import LetterReading from './LetterReading.vue'
 import SenderFace from './SenderFace.vue'
@@ -31,13 +32,13 @@ const found = computed(() => find(props.model.letters, words.value))
 const groups = computed(() => groupDays(found.value))
 
 const shown = ref(desk.shown)
-/** A small window shows the list or the letter, one at a time. */
+/** In a narrow window: the letter is shown instead of the list. */
 const open = ref(desk.open)
 const letter = computed(
   () =>
     props.model.letters.find(({ key }) => key === shown.value) ?? props.model.letters[0] ?? null,
 )
-/** One row takes part in the Tab order. The arrow keys reach the others. */
+/** The only row in the Tab order. The arrow keys reach the others. */
 const stop = computed(() =>
   found.value.some(({ key }) => key === letter.value?.key)
     ? letter.value?.key
@@ -106,8 +107,7 @@ useScreenKeys((event) => {
   }
 })
 
-// Delete acts at once, and the next letter comes to lie under the same key. A second press that was
-// meant for the first letter must not reach it.
+// Delete acts at once and the next letter takes the place. A quick second press must not delete it.
 let removed: { key: number; who: string } | null = null
 let arrived = -Infinity
 const gone = ref('')
@@ -138,7 +138,7 @@ watch(
   },
 )
 
-/** Meridian's own key above this view shows the original page. This one also leads to the letter. */
+/** Presses “Original page” in the header of the screen, then scrolls to the letter. */
 async function original(event: MouseEvent, entry: Letter) {
   const key = event.currentTarget
   const toggle =
@@ -167,13 +167,17 @@ onBeforeUnmount(() => {
     :class="{ open: open && letter, chosen: shown !== null, bare: !model.letters.length }"
   >
     <p class="spoken" role="status">{{ gone }}</p>
-    <div v-if="!model.letters.length" class="empty">
-      <UiIcon name="messages" :size="34" />
-      <p v-for="note in model.notes" :key="note">{{ note }}</p>
-      <p v-if="!model.notes.length">No messages here.</p>
-      <p v-if="model.span" class="span-note">{{ model.span }}</p>
+    <EmptyView
+      v-if="!model.letters.length"
+      class="on-panel"
+      mark="Messages"
+      :lines="[
+        ...(model.notes.length ? model.notes : ['No messages here.']),
+        ...(model.span ? [model.span] : []),
+      ]"
+    >
       <WayKey v-if="model.older" class="key" :way="model.older" />
-    </div>
+    </EmptyView>
     <template v-else>
       <section class="mail-list" aria-label="Message list">
         <div class="mail-find">

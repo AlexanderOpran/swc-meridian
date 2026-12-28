@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// This fictional body stays the same with or without the extension. The
-// exercise here is crossing from inventory into an independent, editable UI.
+// Looks the same with and without the extension. Tests go from the inventory to
+// this page, which has a form of its own.
 import { computed, ref, useTemplateRef } from 'vue'
 import type { Item } from './item-data'
 

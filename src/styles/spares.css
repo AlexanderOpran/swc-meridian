@@ -1,4 +1,4 @@
-/* A warning ends in a choice. Each spare opens its own reading, and the way back stays open. */
+/* Items of the same type without a warning. Each key opens that item. */
 .spares {
   display: grid;
   gap: 5px;
@@ -30,7 +30,7 @@
   text-align: start;
 }
 
-/* Only a pinned reading has keys. In a preview the same lines lie flat. */
+/* Keys only in a pinned reading. In a preview the lines are plain text. */
 .spare:is(button) {
   background: var(--m-key);
   box-shadow: var(--m-key-rim);
@@ -40,7 +40,7 @@
   background: var(--m-well);
 }
 
-/* A key that opens another reading ends in the arrow that says so. */
+/* The arrow shows that the key opens another reading. */
 .spare > svg {
   position: absolute;
   inset: 13px 9px auto auto;

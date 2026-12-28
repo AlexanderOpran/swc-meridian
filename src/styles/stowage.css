@@ -1,12 +1,12 @@
-/* One verified table body is one piece of gear. Both layouts place the same seven native cells:
- * 1 check, 2 art, 3 identity, 4 location, 5 status, 6 details, 7 options. */
+/* Shared by both layouts. One tbody is one item. Its cells are 1 check, 2 art, 3 name, 4 location,
+ * 5 status, 6 details, 7 options. */
 [data-meridian-items] [data-meridian-item-list] {
   box-sizing: border-box;
   display: block;
   width: 100%;
   min-width: 0;
 
-  /* The hold fills the window. The game repeats its controls below it, past the first screen. */
+  /* Fills the window, so the game's second set of controls starts below the first screen. */
   min-height: calc(100dvh - 156px);
   margin: 0;
   border: 0;
@@ -14,8 +14,13 @@
   color: var(--m-text);
   font: inherit;
 
-  /* A shelf that moved must not drag the page with it. */
+  /* Cards move when a height changes, and scroll anchoring would scroll the page with them. */
   overflow-anchor: none;
+
+  /* A map pin for the game's link “Set Destination”. */
+  --destination: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 21.6c4.7-4.5 7-8.2 7-11.2a7 7 0 1 0-14 0c0 3 2.3 6.7 7 11.2zM14.5 10.3a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'/%3E%3C/svg%3E");
+  --faint-key: color-mix(in srgb, var(--m-plate-lit) 62%, transparent);
+  --faint-key-rim: inset 0 0 0 1px color-mix(in srgb, var(--m-edge) 62%, transparent);
 
   & > caption[data-meridian-owned] {
     display: none;
@@ -25,7 +30,7 @@
     display: block;
   }
 
-  /* An empty hold leaves the page to the game's own message. */
+  /* An empty list leaves the space to the game's own message. */
   &:not(:has([data-meridian-item])) {
     min-height: 0;
   }
@@ -57,8 +62,8 @@
     overflow-wrap: anywhere;
   }
 
-  /* The game writes these cells as loose lines. Meridian writes the facts again beside them, so
-   * the lines step out of sight until their editors are needed. */
+  /* The game writes these cells as loose text. item-face.ts writes the facts again, so hide the
+   * originals until an editor is needed. */
   & [data-meridian-item] > td[data-meridian-drawn] {
     visibility: hidden;
     font-size: 0;
@@ -76,13 +81,13 @@
     font: 430 13px/20px var(--m-font);
   }
 
-  /* 1: the original checkbox */
+  /* 1: the game's checkbox */
   & [data-meridian-item] > td:nth-child(1) {
     display: grid;
     place-items: center;
   }
 
-  /* 2: a slot with the item's art and the one control Meridian adds */
+  /* 2: the art and Inspect */
   & [data-meridian-item] > td:nth-child(2) > a {
     position: relative;
     box-sizing: border-box;
@@ -104,7 +109,7 @@
     object-fit: contain;
   }
 
-  /* The art and the details mark are the game's links to another page. They say so in time. */
+  /* An arrow shows that the art leads to another page. */
   & [data-meridian-item] > td:nth-child(2) > a::after {
     content: '';
     position: absolute;
@@ -121,22 +126,33 @@
     opacity: 1;
   }
 
+  /* Inspect is on every card, so it is a faint key at rest. It becomes a full key when its card has
+   * the pointer or the focus. */
   & [data-meridian-item] > td:nth-child(2) > button[data-meridian-owned] {
     display: grid;
     place-items: center;
     margin: 0;
     padding: 0;
     border: 0;
-    background: var(--m-key);
-    color: var(--m-text);
-    box-shadow: var(--m-key-rim);
+    background: var(--faint-key);
+    color: var(--m-soft);
+    box-shadow: var(--faint-key-rim);
     corner-shape: var(--m-cut);
-    font: 550 13px/1 var(--m-font);
+    font: 530 13px/1 var(--m-font);
     letter-spacing: 0.005em;
     white-space: nowrap;
   }
 
-  /* 3: the name first, then what it is. The name is the game's own, with its editor behind it. */
+  &
+    [data-meridian-item]:is(:hover, :focus-within, [data-meridian-sighted])
+    > td:nth-child(2)
+    > button[data-meridian-owned] {
+    background: var(--m-key);
+    color: var(--m-text);
+    box-shadow: var(--m-key-rim);
+  }
+
+  /* 3: the name, then the type. The name is the game's own element, with its editor. */
   & [data-meridian-item] > td:nth-child(3) {
     color: var(--m-text);
   }
@@ -150,20 +166,19 @@
     text-underline-offset: 4px;
   }
 
-  & [data-meridian-item] > td > [data-meridian-face='type'] {
+  & [data-meridian-item] > td[data-meridian-drawn] > [data-meridian-face='type'] {
     color: var(--m-soft);
   }
 
-  & [data-meridian-face='notes']:empty {
-    display: none;
-  }
-
+  /* A label is smaller and dimmer than its value, with a gap wider than a space between them. */
   & [data-meridian-part] > small {
+    margin-inline-end: 2px;
     color: var(--m-dim);
     font-size: 12px;
+    font-weight: 430;
   }
 
-  /* 6: the game's own details link */
+  /* 6: the game's details link */
   & [data-meridian-item] > td:nth-child(6) > a:not([data-meridian-tool]) {
     display: inline-grid;
     place-items: center;
@@ -173,13 +188,14 @@
     corner-shape: var(--m-cut);
   }
 
-  /* 4: whoever or whatever holds it, then the way there. */
+  /* 4: the place, then the rest of the location */
   & [data-meridian-part='place'] {
     display: flex;
     gap: 6px;
     align-items: center;
     min-width: 0;
-    color: var(--m-soft);
+    color: var(--m-text);
+    font-weight: 480;
   }
 
   & [data-meridian-part='place'] > svg {
@@ -198,12 +214,21 @@
     content: ' · ' / '';
   }
 
-  /* 5: a warning reads first at any distance, then the slot and the measure of its state. */
+  /* 5: the warning or the condition, then the measurement */
   & [data-meridian-face='state'] {
     display: flex;
     flex-flow: row wrap;
-    align-items: center;
-    gap: 2px 14px;
+    align-items: start;
+    gap: 2px 12px;
+  }
+
+  &
+    [data-meridian-face]:is(
+      [data-meridian-face='state'],
+      [data-meridian-face='notes'],
+      [data-meridian-face='facts']
+    ):empty {
+    display: none;
   }
 
   & [data-meridian-part='alert'] {
@@ -214,14 +239,27 @@
     font-weight: 590;
   }
 
-  & :is([data-meridian-part='fact'], [data-meridian-part='condition']) {
+  &
+    :is(
+      [data-meridian-part='fact'],
+      [data-meridian-part='note'],
+      [data-meridian-part='condition']
+    ) {
     color: var(--m-soft);
     overflow-wrap: break-word;
   }
 
+  /* Slot and notes flow like text, but a label and its value stay together. */
+  & :is([data-meridian-part='fact'], [data-meridian-part='note']) {
+    display: inline-block;
+    margin-inline-end: 12px;
+    vertical-align: top;
+  }
+
   & [data-meridian-part='meter'] {
     position: relative;
-    flex: 0 1 118px;
+    flex: 1 1 92px;
+    max-width: 118px;
     padding-block-end: 3px;
     color: var(--m-soft);
   }
@@ -238,7 +276,7 @@
     background-image: linear-gradient(var(--m-warn) 0 0);
   }
 
-  /* A quiet mark. Its key rises when the pointer reaches it. */
+  /* A flat icon at rest and a key under the pointer. */
   & [data-meridian-item] > td:nth-child(6) > a:is(:hover, :focus-visible) {
     background: var(--m-key-lit);
     box-shadow: var(--m-key-rim-lit);
@@ -248,8 +286,8 @@
     box-shadow: var(--m-key-down);
   }
 
-  /* Fifteen bright marks would outrank the checkbox beside them. They light up when in reach.
-   * The game draws them for a dark page, so a bright theme also deepens them. */
+  /* Dimmed at rest, because one bright icon per card would outrank the checkbox. The game draws
+   * these for a dark page, so a bright theme also darkens them. */
   & [data-meridian-item] > td:nth-child(6) > a:not([data-meridian-tool]) img {
     display: block;
     opacity: 0.6;
@@ -260,7 +298,7 @@
     opacity: 1;
   }
 
-  /* 7: whatever the game offers for this item */
+  /* 7: other controls of the game for this item */
   & [data-meridian-item] > td:nth-child(7) > :is(button, a, select):not([data-meridian-tool]) {
     min-height: 24px;
     padding: 2px 7px 0;
@@ -299,7 +337,7 @@
     line-height: 0;
   }
 
-  /* The two rare tools are marks. Their names stay in the controls. */
+  /* Destination and Edit show only an icon. The words stay in the title and the label. */
   & [data-meridian-item] [data-meridian-tool] {
     position: relative;
     display: inline-grid;
@@ -326,7 +364,7 @@
   }
 
   & [data-meridian-tool='course']::before {
-    mask-image: url('../assets/course.svg?inline');
+    mask-image: var(--destination);
   }
 
   & [data-meridian-item]:is(:hover, :focus-within) [data-meridian-tool] {
@@ -349,9 +387,9 @@
     box-shadow: var(--m-key-down);
   }
 
-  /* Attention lights the compartment, then the key in it. */
+  /* A cool light, because amber behind the art means a warning. */
   & [data-meridian-item]:is(:hover, [data-meridian-sighted]) {
-    --bay: var(--m-bay-lit);
+    --bay: linear-gradient(var(--m-well-lit), var(--m-well));
   }
 
   &
@@ -372,13 +410,19 @@
     box-shadow: var(--m-key-down);
   }
 
-  /* What needs attention stands in amber light. */
-  & [data-meridian-item]:has([data-meridian-part='alert']) {
-    --bay: var(--m-bay-warn);
+  /* During a search only a match keeps its amber background. */
+  &
+    [data-meridian-item]:has([data-meridian-part='alert']):where(
+      [data-meridian-match],
+      :not([data-meridian-searching] *)
+    ) {
+    --bay: linear-gradient(
+      var(--m-warning-bg),
+      color-mix(in srgb, var(--m-warning-bg) 84%, var(--m-warn-line))
+    );
   }
 
-  /* A new check sends one band of light from its key across the plate to the object. It runs
-   * under the words, once, and only for a card that a hand has just chosen. */
+  /* One flash across a card that the player just checked. It runs below the text. */
   & [data-meridian-chosen] {
     isolation: isolate;
   }
@@ -398,9 +442,8 @@
     animation: cross-plate 340ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
   }
 
-  /* A search keeps every card in place and lets the others recede. Their words stay readable,
-   * so only art and marks fade. integration/highlight.ts marks the words that match, in a color
-   * that never means selected. */
+  /* During a search all cards keep their position, and those without a match are dimmed. Matching
+   * words are marked by integration/highlight.ts. */
   &[data-meridian-searching] [data-meridian-item]:not([data-meridian-match]) {
     & > td:nth-child(2) img {
       filter: grayscale(0.85);
@@ -425,7 +468,7 @@
     }
   }
 
-  /* What the game changed keeps a tint, and the slot a mark, until the player has looked. */
+  /* What the game changed keeps a tint and a dot until the player has seen it. */
   & [data-meridian-item] > td > [data-meridian-changed] {
     border-radius: var(--m-lens-round);
     background: color-mix(in srgb, var(--m-glow) 62%, transparent);
@@ -453,7 +496,7 @@
     box-shadow: 0 0 0 2px var(--m-plate);
   }
 
-  /* The bearing locks onto a pinned card from just outside it, so its row group carries it. */
+  /* Corner marks around the inspected card. They sit outside the card, so the tbody draws them. */
   & > tbody:has(> [data-meridian-item]) {
     position: relative;
   }
@@ -481,17 +524,17 @@
     opacity: 1;
   }
 
-  /* The two keys that a card keeps in reach while its lines are out. */
+  /* The check and the edit key stay above the open lines. */
   & [data-meridian-editing] > td:is(:nth-child(1), :nth-child(7)) {
     z-index: 4;
   }
 
-  /* The game lights its own rows. A card lights up as a whole. */
+  /* The game highlights single cells of a row. Here the whole card changes. */
   & > tbody:hover > [data-meridian-item] > td {
     background: transparent;
   }
 
-  /* The game's own lines come out over the card, each with the editor that the game gave it. */
+  /* The game's own lines, laid over the card while the player edits them. */
   &
     [data-meridian-item]:is(
       [data-meridian-editing],
@@ -545,7 +588,7 @@
       display: none;
     }
 
-    /* While a name is being changed, the game puts a field in here with a frame of its own. */
+    /* Text that opens an editor looks like a field. An open editor brings its own field. */
     & [class~='textInlineEdit']:not(:has(input, textarea, select)) {
       padding: 2px 8px;
       border-radius: var(--m-lens-round);
@@ -599,12 +642,20 @@
   }
 }
 
-/* An empty hold shows empty slots, cut like the ones an item would fill. */
+/* Free slots above the game's message for an empty list, as in EmptyView. */
+[data-meridian-items] p > svg[data-meridian-free] {
+  grid-area: 1 / 1;
+  width: 34px;
+  height: 34px;
+  opacity: 0.62;
+}
+
 [data-meridian-items] [data-meridian-item-list]:not(:has([data-meridian-item])) + p::before {
   --far: color-mix(in srgb, var(--m-plate) 45%, var(--m-ink));
   --far-edge: color-mix(in srgb, var(--m-plate-edge) 45%, var(--m-ink));
 
   content: '';
+  grid-area: 1 / 1;
   width: 64px;
   height: 64px;
   border-radius: var(--m-round-part);

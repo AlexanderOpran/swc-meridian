@@ -15,7 +15,7 @@ const order = (page: Page, name: string) =>
 const send = (page: Page, name: string) =>
   desk(page).locator('.briefing').getByRole('button', { name, exact: true })
 
-/** Every state of the original page that a press could change. */
+/** Everything on the original page that a press could change. */
 const original = (page: Page) =>
   page.evaluate(() => ({
     party: [...document.querySelectorAll('.in_my_party strong')].map((name) => name.textContent),
@@ -26,7 +26,7 @@ const original = (page: Page) =>
     answer: document.querySelector('#flashmsgArea')?.textContent?.trim(),
   }))
 
-/** Counts how often the original form is sent, because one press must stay one. */
+/** Counts how often the original form is sent. One press must send it once. */
 const countSends = (page: Page) =>
   page.evaluate(() => {
     document.addEventListener(
@@ -61,7 +61,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse'])
       await key(page, 'Kick from Party', 'Rusk Adair').click()
       await expect(near(page)).toContainText('Rusk Adair')
       expect((await original(page)).party).not.toContain('Rusk Adair')
-      // The hand goes on with whoever stands there now.
+      // The pressed key is gone, so the focus is on whoever took its place.
       await expect(key(page, 'Kick from Party', 'Nessa Brandt')).toBeFocused()
       await select(page, 'Halden Roe').click()
       if (viewport.width === compact.width)
@@ -80,7 +80,7 @@ test('an order says whom it reaches and is sent once', async ({ page }) => {
   await select(page, 'Juniper').click()
   await select(page, 'Halden Roe').click()
   expect((await original(page)).checked).toEqual(['Rusk Adair', 'Juniper', 'Halden Roe'])
-  // The page starts on “Kick from Party”. Nothing is chosen here until the player does it.
+  // The page preselects “Kick from Party”, but here nothing is chosen yet.
   await expect(send(page, 'Process')).toBeDisabled()
   await order(page, 'Pickup Only').click()
   await expect(desk(page)).toContainText('For Rusk Adair and Halden Roe')
@@ -130,7 +130,7 @@ test('a full party says how many slots are missing and leaves the refusal to the
   await page.goto(url + '&case=full')
   await expect(party(page)).toContainText(/0\s*slots free/)
   await expect(plate(page, 'Oren Pike')).toContainText('1 too many')
-  // The answer shows even while someone is checked.
+  // The answer also shows while someone is checked.
   await select(page, 'Rusk Adair').click()
   await key(page, 'Add to Party', 'Oren Pike').click()
   await expect(desk(page)).toContainText('There are not enough slots left in your party.')

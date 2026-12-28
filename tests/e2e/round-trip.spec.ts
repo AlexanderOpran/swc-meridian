@@ -30,7 +30,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse']) {
       await select(page, 'Northline 4').check()
       await select(page, 'Deepwell').check()
 
-      // Understand a warning.
+      // Read a warning.
       const beacon = button(page, 'Inspect Beacon reserve')
       await beacon.scrollIntoViewIfNeeded()
       await beacon.focus()
@@ -46,7 +46,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse']) {
       await expect(beacon).toBeFocused()
       await expect.poll(() => scroll(page)).toBe(start)
 
-      // Compare what is checked, not what was inspected.
+      // Compare the checked items, not the inspected one.
       await page.keyboard.press('Alt+c')
       const sheet = page.getByRole('dialog', { name: 'Comparing 2 items' })
       await expect(sheet.getByRole('columnheader')).toHaveText([/Northline 4/, /Deepwell/])
@@ -56,7 +56,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse']) {
       await expect(beacon).toBeFocused()
       expect(await scroll(page)).toBe(start)
 
-      // Find another location. Its heading stays lit without any motion.
+      // Go to another location. Its heading stays marked without any motion.
       await button(page, 'Jump to location, 4 locations').click()
       const index = page.getByRole('dialog', { name: 'Jump to location' })
       await expect(index.getByRole('button', { name: /^Farwater/ })).toHaveAttribute(
@@ -78,7 +78,7 @@ for (const theme of ['Nightwatch', 'Daywatch', 'Eclipse']) {
       if (theme === 'Nightwatch') await capture(page, 'return-' + viewport.width)
       if (viewport.width === compact.width) await audit(page, 'meridian-deck', 'meridian-tray')
 
-      // Return to exactly the same card, place and scroll position.
+      // Return to the same card, place and scroll position.
       await page.keyboard.press('Escape')
       await expect(beacon).toBeFocused()
       expect(await scroll(page)).toBe(start)
@@ -128,7 +128,7 @@ test('a phone sheet keeps the card it describes in the open part of the screen',
   await page.setViewportSize(compact)
   await open(page)
   const opener = button(page, 'Inspect Beacon reserve')
-  // Low in the window, where a sheet would cover it.
+  // At the bottom of the window, where a sheet would cover it.
   await card(page, 'Beacon reserve').evaluate((row) =>
     row.scrollIntoView({ block: 'end', behavior: 'instant' }),
   )
@@ -140,7 +140,7 @@ test('a phone sheet keeps the card it describes in the open part of the screen',
   const expectInTheOpen = async (name: string, whole = true) => {
     await expect(sheet.getByRole('heading')).toHaveText(name)
     const row = card(page, name)
-    // A card that is higher than the open part shows what it is, its warning and its slot.
+    // A card that is higher than the open area shows its name, its warning and its slot.
     const need = whole ? row : row.getByText('Slot Utility')
     await expect.poll(async () => (await bottom(need)) <= (await top(sheet))).toBe(true)
     expect(await top(row)).toBeGreaterThanOrEqual(await bottom(deck))
@@ -164,7 +164,7 @@ test('a comparison follows new checks and gives focus back when it has to end', 
   const compare = button(page, 'Compare 2 items')
   await compare.click()
   const sheet = page.getByRole('dialog', { name: /^Comparing/ })
-  // Both are ready, so the equal row steps back. The type and the slot tell them apart.
+  // Both are ready, so the row with equal values is marked “Same”. The type and the slot differ.
   await expect(sheet.getByRole('rowheader')).toHaveText([
     /^Type/,
     /^Status/,
@@ -174,7 +174,7 @@ test('a comparison follows new checks and gives focus back when it has to end', 
   ])
   await expect(sheet.getByRole('row', { name: /^Status/ })).toContainText('Same')
   await expect(sheet.getByRole('row', { name: /^Slot/ })).not.toContainText('Same')
-  // The list is live behind the sheet.
+  // The list still works behind the sheet.
   await select(page, 'Gannet').check()
   await expect(sheet).toHaveAccessibleName('Comparing 3 items')
   await expect(sheet.getByRole('columnheader')).toHaveText([/Northline/, /Hearthlight/, /Gannet/])
@@ -184,7 +184,7 @@ test('a comparison follows new checks and gives focus back when it has to end', 
   await select(page, 'Hearthlight').evaluate((check: HTMLInputElement) => check.click())
   await expect(sheet).toHaveCount(0)
   await expect(button(page, 'Check one more to compare')).toBeDisabled()
-  // The button that opened it is disabled now. Focus lands on gear, never on the page.
+  // The button that opened the sheet is disabled by now, so an item has to get the focus.
   await expect(
     page.getByRole('button', { name: /^Inspect / }).and(page.locator(':focus')),
   ).toHaveCount(1)
@@ -197,7 +197,7 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 760, height: 620 
     await page.setViewportSize(viewport)
     await open(page)
     const pane = page.locator('.inventory_action_pane')
-    // Take the lowest card that is completely in view and check it.
+    // Check the lowest card that is completely in view.
     const name = await page.locator('tr.inventory_entity_row').evaluateAll((rows) => {
       const visible = rows
         .filter((row) => row.getBoundingClientRect().bottom <= innerHeight - 4)
@@ -211,7 +211,7 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 760, height: 620 
     const token = page.getByRole('button', { name: 'Find ' + name })
     await expect(token).toBeInViewport({ ratio: 1 })
 
-    // At the end of the page the pane rests in the form again and covers nothing.
+    // At the end of the page the pane is back in the form and covers nothing.
     await page.evaluate(() =>
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
     )
@@ -224,7 +224,7 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 760, height: 620 
     await process.click()
     await expect(receipt(page)).toHaveText('Updated 1 selected')
     await expect(receipt(page)).toBeInViewport({ ratio: 1 })
-    // A receipt never pushes the button that asked for it.
+    // The answer doesn't move the button that was pressed.
     expect(await process.boundingBox()).toEqual(place)
     await check.uncheck()
     await expect(pane).not.toHaveAttribute('data-meridian-docked')
@@ -239,7 +239,7 @@ test('a token finds its card without changing the selection', async ({ page }) =
   await select(page, 'Coastal survey').check()
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.getByRole('button', { name: 'Find Coastal survey' }).click()
-  // The check itself has the focus, so Space clears it without another search for it.
+  // The checkbox has the focus, so Space clears it directly.
   await expect(select(page, 'Coastal survey')).toBeFocused()
   await expect(card(page, 'Coastal survey')).toBeInViewport({ ratio: 1 })
   await expect(select(page, 'Coastal survey')).toBeChecked()

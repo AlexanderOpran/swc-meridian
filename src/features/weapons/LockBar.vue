@@ -8,7 +8,7 @@ import { amount, isFriend, type Target } from './model'
 
 const props = defineProps<{
   locked: readonly Target[]
-  /** Those that the search leaves out. They are attacked all the same. */
+  /** Keys of chosen targets that the search hides. The page still attacks them. */
   away: ReadonlySet<number>
   status: string
   attack: Control | null

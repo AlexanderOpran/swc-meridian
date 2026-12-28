@@ -12,8 +12,8 @@ export function needsAttention(item: Item) {
 }
 
 /**
- * The place a player would look in first: whoever carries the item, else the craft or building it is
- * in, else the nearest world with a name.
+ * The most useful stop to group by: the carrier, else the ship or building, else the nearest named
+ * world.
  */
 export function stopOf({ location }: Pick<Item, 'location'>): Stop | undefined {
   const named = location.filter(({ name }) => name.trim())
@@ -30,7 +30,7 @@ export function placeOf(item: Pick<Item, 'location'>): string {
 
 const same = (a: Stop, b: Stop) => a.role === b.role && a.name === b.name
 
-/** Where a whole group is, beyond its own name. Its heading says so once for all of its items. */
+/** Stops that all items of a group share, without the place that names the group. */
 export function sharedStops(items: readonly Pick<Item, 'location'>[]): Stop[] {
   const [first, ...others] = items
   const own = first && stopOf(first)
@@ -42,7 +42,7 @@ export function sharedStops(items: readonly Pick<Item, 'location'>[]): Stop[] {
   )
 }
 
-/** What is left to say about one item once its heading has spoken. */
+/** The stops of an item that its heading doesn't already show. */
 export function ownStops(item: Pick<Item, 'location'>, shared: readonly Stop[]): Stop[] {
   const own = stopOf(item)
   return item.location.filter(
@@ -50,7 +50,7 @@ export function ownStops(item: Pick<Item, 'location'>, shared: readonly Stop[]):
   )
 }
 
-/** Keep the game's order both among first occurrences and inside each group. */
+/** Group items by place. Groups and items keep the game's order. */
 export function locations(items: readonly Item[]): LocationGroup[] {
   const groups = new Map<string, LocationGroup>()
   for (const item of items) {

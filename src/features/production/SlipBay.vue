@@ -4,7 +4,7 @@ import ArtCanvas from '../screens/ArtCanvas.vue'
 import type { Flow, Project } from './model'
 
 const props = defineProps<{ front: Project | null; flow: Flow }>()
-/** The gantry stands where the page says the work is. Without a figure it waits at the top. */
+/** Progress in percent. Without it the gantry is parked at the top. */
 const share = computed(() => props.front?.share ?? null)
 const lacing = Array.from(
   { length: 12 },

@@ -9,15 +9,18 @@ import { plainLink, safeDestination } from './navigation'
 import type { PageLink, PageMenu } from './page-nav'
 import { factOf, isBlank, linesOf, readMeter, readWhereabouts, type Fact } from './swc'
 
-// The game shows everything that a player owns in one form. Another kind of it, such as vehicles,
-// is one more line here, once its real page has been seen.
+// The game lists every kind of property in the same form. Add another kind, such as vehicles, once
+// its page is verified.
 const kinds: readonly { readonly title: string; readonly noun: Noun }[] = [
   { title: 'Ships', noun: { one: 'ship', many: 'ships' } },
 ]
 
 type Kind = (typeof kinds)[number]
 
-/** Only the lists of the player: “My Owned Ships”, “My Assigned Ships” and “My Piloted Ships”. */
+/**
+ * Accepts only the player's own lists: “My Owned Ships”, “My
+ * Assigned Ships” and “My Piloted Ships”.
+ */
 function kindOf(form: HTMLFormElement): Kind | null {
   const tabs = Array.from(
     form.querySelectorAll('.inventory_header > .inventory_middle > span > .active > a'),
@@ -36,7 +39,7 @@ function kindOf(form: HTMLFormElement): Kind | null {
 const editor = 'input, textarea, select, [contenteditable]'
 const amount = (text: string | null) => (text?.trim() ? Number(text.replaceAll(',', '')) : NaN)
 
-/** The bar draws itself after the page has loaded. Its frame carries the same numbers before that. */
+/** The page draws the bar after loading. Until then the element around it has the same numbers. */
 function readLoad(frame: Element): Load | null {
   const meter = readMeter(frame)
   if (meter) return { now: meter.value, max: meter.max }
@@ -63,7 +66,7 @@ function readGauges(cell: Element) {
   })
 }
 
-/** “Cal (-2, -309)” is a name and where it is. “(8, 4)” is only the latter. */
+/** Splits “Cal (-2, -309)” into a name and coordinates. “(8, 4)” has no name. */
 function spotOf({ label, value }: Fact, links: readonly HTMLAnchorElement[] = []): Spot {
   const [, name = value, at = ''] = /^(.*?)\s*\((-?\d+\s*,\s*-?\d+)\)$/u.exec(value) ?? []
   const link = name && links.find((candidate) => wordsOf(candidate) === name)
@@ -84,7 +87,7 @@ function readPlace(cell: Element) {
   const lines: Fact[] = carrier ? [{ label: 'Carried by', value: carrier }] : []
   for (const line of rest) {
     const spot = spotOf(factOf(line))
-    // A stretch that Meridian has no name for is still the nearest thing to the ship.
+    // An unknown label with coordinates is still a place, and a nearer one than those below.
     if (spot.label && spot.at) spots.push(spot)
     else lines.push(factOf(line))
   }
@@ -105,7 +108,9 @@ const pictured = (element: Element) => {
   return (icon?.title || icon?.alt || '').trim()
 }
 
-/** A link leads to its page. One that asks first or opens a window is pressed where it stands. */
+/**
+ * A plain link keeps its address. One that asks first or opens a window is pressed on the original.
+ */
 function readStep(element: HTMLElement): Step | null {
   const label = wordsOf(element) || pictured(element) || element.title.trim()
   if (!label) return null
@@ -129,7 +134,7 @@ function checkOf(element: HTMLInputElement | null): Check | null {
   }
 }
 
-/** The seven cells of a row, by what the game calls them. Any other row is new to Meridian. */
+/** The seven cells of a row by name. Null for any other layout. */
 function cellsOf(row: HTMLTableRowElement) {
   const [select, picture, details, location, status, icons, options, ...others] = row.cells
   return select &&
@@ -156,7 +161,7 @@ function readShip(
   const { picture, details, icons } = cells
   const title = details.querySelector(':scope > strong')
   const written = wordsOf(title)
-  // While the game edits a name in place, the row still says which ship it is.
+  // While a name is edited, the attribute of the row still has it.
   const name = title?.querySelector(editor) ? known.trim() : written
   if (!name) return null
 
@@ -233,7 +238,7 @@ function readShip(
   }
 }
 
-/** The rows of the list, or null when one of them is new to Meridian. */
+/** Reads all ships of the list. Null when one row has an unknown layout. */
 function readRows(table: HTMLTableElement, key: (id: string) => number) {
   const ships: Ship[] = []
   const said = { empty: '', filter: '' }
@@ -241,7 +246,7 @@ function readRows(table: HTMLTableElement, key: (id: string) => number) {
     const [row, ...added] = body.rows
     if (!row) continue
     if (row.matches('.inventory_entity_row')) {
-      // A hidden ship could be checked, and then an action would reach further than it says.
+      // A hidden ship could be checked and take part in an action unseen, so the list is refused.
       const ship = concealed(row, table) ? null : readShip(row, added, key)
       if (!ship) return null
       ships.push(ship)
@@ -314,14 +319,14 @@ function readField(control: Fillable, index: number, group: readonly HTMLInputEl
       else if (kind === 'check') {
         if (!!value !== (control instanceof HTMLInputElement && control.checked)) control.click()
       } else if (control.value !== value)
-        // The game answers typing with a list of names that opens beside its own hidden field.
+        // An `input` event would open the game's list of suggestions on the covered page.
         fill(control, value, control.matches('.ui-autocomplete-input') ? ['change'] : undefined)
     },
   }
   return field
 }
 
-/** What the open pane asks for, or null when it asks for something new. */
+/** Reads the fields of the open action. Null when it has a control that the screen can't show. */
 function readFields(pane: HTMLElement): Field[] | null {
   if (pane.querySelector('a, button, input:is([type="button"], [type="submit"], [type="file"])'))
     return null
@@ -359,7 +364,7 @@ function readAction(form: HTMLFormElement): GroupAction | null {
   const asked = !!chosen && !!root.querySelector(`#action_confirm_pane_${CSS.escape(chosen)}`)
   const closed = !!chosen && !pane && !!root.querySelector(`#action_pane_${CSS.escape(chosen)}`)
   const warning = noticeOf(pane?.querySelector('.warning'))
-  // A pane without fields is nothing but its explanation.
+  // A pane without fields contains only its explanation.
   const help = pane?.querySelector('.action_help_text') ?? (fields?.length ? null : pane)
   return {
     prompt: options.find(({ offered }) => !offered)?.label || 'Choose an action',
@@ -380,7 +385,7 @@ function readAction(form: HTMLFormElement): GroupAction | null {
   }
 }
 
-/** Only what the game shows right now. It keeps the other messages ready and hidden. */
+/** The selection message that the game shows. The page also contains the others, but hides them. */
 function readReach(form: HTMLFormElement): Reach | null {
   const notice = Array.from(
     form.querySelectorAll<HTMLElement>(
@@ -400,7 +405,7 @@ function readReach(form: HTMLFormElement): Reach | null {
   }
 }
 
-/** A refusal, a question that waits behind the screen, or the page's answer to the last action. */
+/** An error, an open question or the page's answer to the last action, in this order. */
 function readNotice(form: HTMLFormElement, flash: Element): Notice | null {
   const refusal = wordsOf(form.querySelector('#inventory_action_errors'))
   if (refusal) return { text: refusal, warning: true }
@@ -419,7 +424,7 @@ function readNotice(form: HTMLFormElement, flash: Element): Notice | null {
   }
 }
 
-/** The lists stand side by side. The other looks and the game's own tools share a key each. */
+/** Each list gets an entry of its own. The views and the tools share one entry each. */
 function menusOf(tools: InventoryTools, form: HTMLFormElement): PageMenu[] {
   const link = (label: string, href: string, current = false, note = ''): PageLink => ({
     label,
@@ -444,18 +449,22 @@ function menusOf(tools: InventoryTools, form: HTMLFormElement): PageMenu[] {
   ].filter(({ links }) => links.length)
 }
 
+/**
+ * Reads the player's own ship lists. Refuses other people's
+ * lists, an unknown row and a hidden ship.
+ */
 export function bindShips(column: HTMLElement): ScreenBinding | null {
   const forms = column.querySelectorAll<HTMLFormElement>('div.inventory > form#inventory-form')
   const form = forms[0]
   const kind = form && kindOf(form)
-  // The game's answers stand above the list. The screen starts there and repeats them.
+  // The game's answers are above the list. The screen covers both and shows the answers itself.
   const flash = column.querySelector<HTMLElement>(':scope > #flashmsgArea')
   if (!form || !kind || !flash || forms.length > 1) return null
   const key = localKeys()
 
   function watch(changed: () => void) {
-    // The game may answer a check, or a press on one of its own keys, with more checks. It changes
-    // them without telling anybody, so look again once it has.
+    // The game can answer a check or a button with more checks and fires no event for them, so read
+    // again after its own listeners.
     const listen = () => {
       changed()
       setTimeout(changed)

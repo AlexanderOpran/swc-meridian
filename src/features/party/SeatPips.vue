@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The seats someone takes, small enough for a line of text. Half a slot fills half a seat.
+// The slots someone takes, as small seats in a line of text. For half a slot only the cushion fills.
 defineProps<{ slots: number }>()
 const seat = 'M1.6 1.4h3l1.5 7.4h5.3v3.4H3.8z'
 const cushion = 'M3.1 8.8h8.3v3.4H3.8z'

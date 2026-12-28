@@ -1,6 +1,6 @@
 import type { Glyph } from '../../ui/glyph'
 
-// Each activity keeps one silhouette in every theme. Read it at 18px first, then add detail.
+// One silhouette per destination, the same in every theme. It has to be readable at 18px.
 const stations = {
   'Room Travel': {
     tone: 'teal',
@@ -146,7 +146,7 @@ const stations = {
     light: 'M1.8 4.2h6.4L11.3 6v2.2L8.2 6.6H4.2V20.2H1.8z',
     lamp: 'M15.6 2h4v9.4l-2-1.8-2 1.8z',
   },
-  // A camp fire, where everyone meets. Places already own the planets.
+  // A camp fire. Planets are reserved for the marks of places.
   Community: {
     tone: 'copper',
     base: 'M13 .8l.2 4 4.6 4.4 1.8 4-1.8 3.8-3 1.2H9.2L6 16.8l-1.8-3.8.8-4 2.6-3 1.6 2.4L10 5z M1.6 17.4L22.4 21 22 23.4 1.2 19.8z M22.4 17.4l.4 2.4-3.7.6L12 19.2z M4.9 20.4l-3.7.7.4 2.4L12 21.7z',
@@ -263,6 +263,22 @@ const stations = {
     lamp: 'M3.2 13.6l7.2 7.2-1.8 1.8-7.2-7.2z M20.8 13.6l1.8 1.8-7.2 7.2-1.8-1.8z',
     flare: true,
   },
+  'Weapons Targeting': {
+    tone: 'rose',
+    flare: true,
+    base: 'M20.4 12a8.4 8.4 0 1 1-16.8 0 8.4 8.4 0 1 1 16.8 0M17.4 12a5.4 5.4 0 1 0-10.8 0 5.4 5.4 0 1 0 10.8 0 M10.7.4h2.6v3.2h-2.6z M10.7 20.4h2.6v3.2h-2.6z M.4 10.7h3.2v2.6H.4z M20.4 10.7h3.2v2.6h-3.2z',
+    shade:
+      'M17.94 6.06A8.4 8.4 0 0 1 6.06 17.94L8.18 15.82A5.4 5.4 0 0 0 15.82 8.18z M10.7 20.4h2.6v3.2h-2.6z M20.4 10.7h3.2v2.6h-3.2z',
+    light: 'M3.6 12A8.4 8.4 0 0 1 12 3.6v3A5.4 5.4 0 0 0 6.6 12z M10.7.4H12v3.2h-1.3z',
+    lamp: 'M12 9.2l2.8 2.8-2.8 2.8L9.2 12z',
+  },
+  'Weapons Overview': {
+    tone: 'rose',
+    base: 'M18 3.8h2.4V6h2v5h-8.2l-1.4 3.4H9.8L8 21.4H2.6l2.6-9H3.4L1.6 10.6V6H18z',
+    shade: 'M6.4 8.6h16V11h-8.2l-1.4 3.4H9.8L8 21.4H5.4l3-10H5.2z',
+    light: 'M1.6 6h20.8v1.5H3.2v4.7L1.6 10.6z',
+    lamp: 'M9 8.1h6.4v1.7H9z',
+  },
   Journal: {
     tone: 'copper',
     base: 'M1.4 4.2q5.4-1.4 10.6 1.6 5.2-3 10.6-1.6v15q-5.4-1.4-10.6 1.4-5.2-2.8-10.6-1.4z',
@@ -316,7 +332,7 @@ const stations = {
     light: 'M2.6 2h11.6v1.8H2.6z',
     lamp: 'M11.6 10.4h6V7l5.4 5-5.4 5v-3.4h-6z',
   },
-  /* Any page of the game without a mark of its own. */
+  // The fallback for a page without a mark of its own.
   Page: {
     tone: 'slate',
     base: 'M4.4 1.6h10L19.6 7v15.4H4.4z',

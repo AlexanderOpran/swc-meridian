@@ -6,9 +6,8 @@ import { plainLink, safeDestination } from './navigation'
 import { readLinkRow } from './page-nav'
 import { factOf, isBlank, linesOf } from './swc'
 
-// Written against the saved pages of Items and Ships, both seen from outside a market. A list has
-// one table per type. The column beside it holds the totals, the warning and the current bids.
-// Single offers, a filled box of bids and the page inside a market have not been seen.
+// A list has one table per type, and the column beside it holds the totals, a warning and the
+// current bids. Unverified: single offers, a list with bids in it and the page inside a market.
 
 const controls = 'form, input, select, textarea, button, iframe, object'
 const matter = `a, img, table, ${controls}`
@@ -19,12 +18,12 @@ function only<T extends Element>(matches: Iterable<T>): T | null {
 }
 
 const count = (digits = '') => (digits ? Number(digits.replaceAll(',', '')) : null)
-/** The game starts its lines with a small arrow. */
+/** Drops the small arrow that the game puts in front of its lines. */
 const plain = (line: string) => line.replace(/^[^\p{L}\p{N}]+/u, '')
 const bare = (element: Element) =>
   concealed(element) || (!wordsOf(element) && !element.querySelector(matter))
 
-/** True when only layout stands around these parts. What nobody reads must not vanish unsaid. */
+/** True when only empty layout surrounds these parts, so the screen drops no content. */
 function nothingBut(root: Element, parts: readonly Element[]): boolean {
   return Array.from(root.childNodes).every((node) => {
     if (!(node instanceof Element))
@@ -36,7 +35,10 @@ function nothingBut(root: Element, parts: readonly Element[]): boolean {
 
 const parameter = (href: string, name: string) => new URL(href).searchParams.get(name)
 
-/** “/rules/?Medical_Items&ID=4”. The chapter is the game's own name for this kind of goods. */
+/**
+ * Reads a link such as “/rules/?Medical_Items&ID=4”. The chapter is the game's own name for this
+ * kind of goods.
+ */
 function readChapter(cell: Element): { kind: string; rules: string } {
   const link = Array.from(cell.querySelectorAll<HTMLAnchorElement>('a[href]')).find(
     (entry) => safeDestination(entry) && entry.pathname === '/rules/',
@@ -54,14 +56,14 @@ interface Hall {
   more: boolean
 }
 
-/** The totals, and whether bidding is possible here. */
+/** Reads the totals by kind and whether the player can bid here. */
 function readHall(block: Element, heading: Element): Hall {
   const warning = block.querySelector('.warning')
   const warned = warning && !concealed(warning) ? linesOf(warning) : []
   const anchors = Array.from(block.querySelectorAll<HTMLAnchorElement>('a'))
   const labels = new Map(anchors.map((link) => [wordsOf(link), link]))
   const categories: Hall['categories'] = []
-  // The game leaves room for a name behind its heading, such as that of the market you are in.
+  // A name can follow the heading, such as that of the market the player is in.
   const [, here = ''] = /^galactic market\P{L}*(.*)$/iu.exec(wordsOf(heading)) ?? []
   const notes = [...warned, ...(here ? [here] : [])]
   for (const line of linesOf(block).slice(linesOf(heading).length)) {
@@ -84,6 +86,10 @@ function readHall(block: Element, heading: Element): Hall {
   }
 }
 
+/**
+ * Reads the market's list of goods by type. Refuses it when an entry can't be read or when anything
+ * unknown surrounds the list.
+ */
 export function bindMarket(column: HTMLElement): ScreenBinding | null {
   const menu = only(column.querySelectorAll<HTMLElement>(':scope > .horizontal-menu'))
   const root = only(column.querySelectorAll<HTMLElement>(':scope > table'))
@@ -115,7 +121,7 @@ export function bindMarket(column: HTMLElement): ScreenBinding | null {
     }
   }
 
-  /** Null as soon as one entry can't be read. It must not go missing in silence. */
+  /** Null as soon as one entry can't be read, so none goes missing unnoticed. */
   function readList(list: Element, heading: Element) {
     const goods: Goods[] = []
     const words: string[] = []
@@ -164,7 +170,7 @@ export function bindMarket(column: HTMLElement): ScreenBinding | null {
     const current =
       categories.find(({ name }) => name === title) ??
       categories.find(({ href }) => !!entity && parameter(href, 'entity_type') === entity)
-    // An empty list is only believed when the page also counts nothing, or says so.
+    // Accept an empty list only when the page counts nothing or says so.
     if (!goods.length && current?.listed !== 0 && !words.length) return null
 
     const box = side.querySelector('#character_bids')

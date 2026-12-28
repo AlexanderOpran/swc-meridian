@@ -1,4 +1,4 @@
-/** The controls around every inventory list of the game: its tabs, views, panels, pages and selection. */
+/** Reads the controls around the game's inventory lists: tabs, views, panels, pages, selection. */
 import { fill, wordsOf } from './controls'
 import { safeDestination } from './navigation'
 
@@ -10,7 +10,7 @@ export interface ToolLink {
 
 export interface ToolPanel {
   readonly label: string
-  /** The game shows the panel on the page. The same press closes it again. */
+  /** Opens the panel on the game's page, or closes it again. */
   readonly press: () => void
 }
 
@@ -20,17 +20,17 @@ export interface Choice {
 }
 
 export interface InventoryTools {
-  /** Whose gear this is: owned, assigned to me, carried by me. */
+  /** Which gear is listed: owned by the player, assigned to them or carried by them. */
   readonly tabs: readonly ToolLink[]
   readonly panels: readonly ToolPanel[]
   readonly tags: string
   readonly views: readonly ToolLink[]
-  /** “1 – 12”, in the game's own numbers. */
+  /** The numbers of the listed rows, such as “1 – 12”. */
   readonly range: string
   readonly pages: readonly ToolLink[]
-  /** The game's own ways to check many at once. */
+  /** The game's options to check several rows at once. */
   readonly choices: readonly Choice[]
-  /** The address of exactly this view, with its order and filter. */
+  /** Link to this exact view with its order and filter. Empty when the page has none. */
   readonly bookmark: string
 }
 
@@ -47,8 +47,7 @@ function linkOf(element: HTMLAnchorElement, label: string, current: boolean): To
 }
 
 /**
- * Null when a part of the bar is new here. Then the game's own bar stays in view, because no
- * control may get lost.
+ * Null when the bar has an unknown part. The game's own bar then stays, so no control gets lost.
  */
 export function readInventoryTools(form: HTMLFormElement): InventoryTools | null {
   const head = form.querySelector(':scope > .inventory_header')

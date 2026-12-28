@@ -37,7 +37,7 @@ function open(key: string, pinned: boolean) {
   if (!anchor || (!pinned && opened.value?.pinned)) return
   cursor.value = key
   opened.value = { key, anchor, pinned }
-  // The sheet rises over the lower edge. The pressed row stays clear of it.
+  // On a phone the panel covers the lower part of the screen, so the row scrolls out from under it.
   if (pinned && opensAsSheet())
     nextTick(() => anchor.scrollIntoView({ block: 'nearest', behavior: 'instant' })).catch(
       reportError,
@@ -91,7 +91,7 @@ function walk(event: KeyboardEvent) {
         @pin="pin(`${group.name}/${skill.name}`)"
       />
     </section>
-    <!-- Right after the rows, so Tab leads from a pinned skill to its way out. -->
+    <!-- After the rows, so Tab goes from the pinned skill to its close button. -->
     <SkillReading
       v-if="opened && reading"
       :skill="reading.skill"

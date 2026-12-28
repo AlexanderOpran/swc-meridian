@@ -9,11 +9,11 @@ const kinds = {
   beacon: { type: 'Survey beacon', slot: 'Utility' },
 }
 
-/** Where the gear is, in the lines that the game writes. All of it is fictional. */
+/** Location lines as the game writes them. All names are fictional. */
 export interface Whereabouts {
-  /** A person who carries it. */
+  /** The place is a person who carries the item. */
   carrier?: true
-  /** A ship or a building that it is in. */
+  /** The ship or building around the item. */
   inside?: { words: string; type: string; id: string; name?: string }
   sector: string
   system: string
@@ -65,7 +65,7 @@ export interface Item {
   type: string
   art: string
   name: string
-  /** What the player wrote on it. The game shows “...” without one. */
+  /** Set by the player. The game shows “...” when it is empty. */
   info: string
   quartermaster: string
   location: string

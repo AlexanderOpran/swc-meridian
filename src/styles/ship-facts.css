@@ -1,5 +1,4 @@
-/* What is said about one ship: a card of its own while there are only a few, and the reading that
- * opens from a row. Both are made of the same parts, so an answer always has the same shape. */
+/* The facts about one ship. The card of a short list and the reading of a row share these parts. */
 .fact-name {
   display: flex;
   align-items: center;
@@ -23,9 +22,9 @@
   font-size: 14px;
 }
 
-/* The picture lies on its own colors, blurred. Nothing here is drawn by Meridian. */
+/* The game's picture, on a blurred copy of itself that fills the frame. */
 .figure {
-  --art: 132px;
+  --art: 116px;
 
   grid-area: figure;
   position: relative;
@@ -36,7 +35,7 @@
   overflow: hidden;
   box-sizing: border-box;
   width: 100%;
-  min-height: 148px;
+  min-height: 132px;
   padding: 8px;
   border: 0;
   border-radius: var(--m-round-part);
@@ -90,20 +89,26 @@
   opacity: 1;
 }
 
-/* How is it doing: a line for each value, with its own form between its name and its figures. */
+/* One line for each value: name, bar, figures. All lines share the columns, so the bars line up. */
 .condition {
   grid-area: condition;
   display: grid;
+  grid-template-columns: 122px minmax(48px, 1fr) minmax(92px, auto);
   align-content: start;
-  gap: 11px;
+  gap: 10px 12px;
   min-width: 0;
 }
 
 .condition > div {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template: 'name bar words' auto / 122px minmax(48px, 1fr) minmax(92px, auto);
+  grid-template-areas: 'name bar words';
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 4px 12px;
+}
+
+.condition > .unsaid {
+  grid-column: 1 / -1;
 }
 
 .condition .gauge {
@@ -122,7 +127,7 @@
   grid-area: bar;
 }
 
-/* Where is it: the place, then every stretch of the way with the coordinates of the page. */
+/* The place, then each line of the page's location block. */
 .where {
   grid-area: where;
   display: grid;
@@ -187,7 +192,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Who has it. */
 .people {
   grid-area: people;
   display: grid;
@@ -258,7 +262,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* One to three ships, each in full. */
+/* One to three ships, each as a card. */
 .cards {
   grid-area: board;
   display: grid;
@@ -322,7 +326,7 @@
   cursor: pointer;
 }
 
-/* Room for the longer of its two words, so the press moves nothing. */
+/* Fits “Selected”, so that nothing moves when it replaces “Select”. */
 .card-check > :first-child {
   min-width: 68px;
   text-align: end;
@@ -341,7 +345,7 @@
   gap: 8px;
 }
 
-/* The only ship a player has fills the harbor. */
+/* An only ship gets a large card. */
 .ledger .vessel.alone {
   grid-template:
     'figure lead check' auto
@@ -359,7 +363,7 @@
   min-height: 400px;
 }
 
-/* The thumbnail of the game is small. It may grow here, and the haze takes over from its edges. */
+/* The game's thumbnail is 100px wide, so more than twice its size would look blurred. */
 .alone .figure-art {
   width: min(60%, 210px);
   max-width: none;
@@ -381,15 +385,17 @@
   line-height: 22px;
 }
 
-/* It has the room to show them side by side. */
+/* The values stand side by side, each above its bar. */
 .alone .condition {
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 16px 28px;
 }
 
 .alone .condition > div {
+  grid-column: auto;
   grid-template: 'name words' auto 'bar bar' auto / auto minmax(0, 1fr);
   align-items: baseline;
+  gap: 4px 12px;
 }
 
 .alone .gauge-words {

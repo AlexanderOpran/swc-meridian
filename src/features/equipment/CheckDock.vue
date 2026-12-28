@@ -9,7 +9,7 @@ const props = defineProps<{
   checked: readonly Gear[]
   shown: readonly Gear[]
   action: Action | null
-  /** Shown here while the hand has no place of its own. */
+  /** The game's message. Shown here only where the tray for the hand is hidden. */
   answer: Notice | null
 }>()
 const emit = defineEmits<{ find: [gear: Gear]; drop: [gear: Gear]; run: [] }>()
@@ -17,13 +17,13 @@ const strip = useTemplateRef<HTMLElement>('strip')
 
 const visible = computed(() => new Set(props.shown.map(({ key }) => key)))
 const away = computed(() => props.checked.filter(({ key }) => !visible.value.has(key)))
-/** Those that the list doesn't show come first. They are easy to forget. */
+/** Gear that a filter hides comes first, because it is easy to forget. */
 const tokens = computed(() => [
   ...away.value,
   ...props.checked.filter(({ key }) => visible.value.has(key)),
 ])
 
-// The page keeps a choice to itself. Read it again with every answer.
+// The page's select is not reactive, so its value is read again with every new model.
 const chosen = ref('')
 watch(
   () => props.action,
@@ -31,7 +31,7 @@ watch(
   { immediate: true },
 )
 const choice = computed(() => props.action?.choices.find(({ value }) => value === chosen.value))
-/** Several cards become one, and nothing on the page takes that back. */
+/** Merging datacards can't be undone. */
 const lasting = computed(() => /\bmerge/iu.test(choice.value?.label ?? ''))
 function choose(event: Event) {
   if (!(event.target instanceof HTMLSelectElement)) return
@@ -44,7 +44,7 @@ function run() {
   emit('run')
 }
 
-// The next token takes the place of the one that left, and the keyboard follows it.
+// After a token is removed, the focus moves to the one that takes its place.
 let follow = -1
 function drop(gear: Gear, index: number) {
   follow = index
@@ -65,7 +65,7 @@ watch(
 <template>
   <section class="dock" aria-label="Selected gear">
     <div class="picked">
-      <p class="picked-count"><b>{{ checked.length }}</b> selected</p>
+      <p><b class="picked-figure">{{ checked.length }}</b> selected</p>
       <p v-if="away.length" class="warning">
         <UiIcon name="warning" :size="14" />{{ away.length }} out of view
       </p>
@@ -83,7 +83,6 @@ watch(
           <span class="token-name"><span class="spoken">Find </span>{{ gear.name }}</span>
           <span class="token-type">{{ gear.type }}</span>
         </button>
-        <!-- One press on one check, the way it came in. -->
         <button
           class="drop"
           type="button"
@@ -95,7 +94,7 @@ watch(
         </button>
       </li>
     </ul>
-    <!-- Not a form. Enter in it sends nothing. -->
+    <!-- Not a form, so Enter never sends the action. -->
     <div v-if="action" class="deed">
       <label class="deed-choice filter-field">
         <span class="spoken">Action for the selected gear</span>
@@ -106,7 +105,6 @@ watch(
         </select>
         <UiIcon name="down" :size="15" />
       </label>
-      <!-- The game's own words for what it does. -->
       <p class="deed-note">{{ choice?.note }}</p>
       <button
         class="deed-run"

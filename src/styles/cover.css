@@ -1,0 +1,46 @@
+@import url('./tokens.css');
+@import url('./page-change.css');
+
+/* The game's page is laid out and usable for its scripts, but not visible. The animation shows it
+   after three seconds even if Meridian fails. */
+html[data-meridian-cover] > body {
+  animation: meridian-uncover 1ms 3s both !important;
+}
+
+@keyframes meridian-uncover {
+  from {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* The empty frame of Meridian, in the place where the real one will be. */
+html[data-meridian-cover][data-meridian-ui] {
+  background: var(--m-hull) !important;
+}
+
+html[data-meridian-cover][data-meridian-ui]::before {
+  content: '';
+  position: fixed;
+  inset: 50px 0 0 88px;
+  border-radius: 14px 0 0;
+  background: var(--m-ink);
+  box-shadow: 0 0 0 1px var(--m-hull-line);
+}
+
+/* The picture of the bar lies over the top edge. */
+html[data-meridian-cover][data-meridian-ui]::after {
+  top: 50px;
+  left: 88px;
+}
+
+@media (width < 980px) {
+  html[data-meridian-cover][data-meridian-ui]::after {
+    left: 0;
+  }
+
+  html[data-meridian-cover][data-meridian-ui]::before {
+    left: 0;
+    border-radius: 14px 14px 0 0;
+  }
+}

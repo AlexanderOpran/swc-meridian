@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import UiIcon from '../../ui/UiIcon.vue'
+import EmptyView from '../screens/EmptyView.vue'
 import { useScreenKeys } from '../screens/keys'
-import StationMark from '../shell/StationMark.vue'
 import CategoryBar from './CategoryBar.vue'
 import GoodsCard from './GoodsCard.vue'
 import KindIndex from './KindIndex.vue'
@@ -31,7 +31,7 @@ const orders = [
 
 const categories = computed(() => arranged(props.model.categories))
 const kinds = computed(() => kindsOf(props.model.goods))
-/** The kind may be gone when the page changes. Then nothing is narrowed any more. */
+/** Empty when a change of the page has removed the chosen kind. */
 const chosen = computed(() =>
   kinds.value.some(({ name }) => name === kind.value) ? kind.value : '',
 )
@@ -46,11 +46,11 @@ const shown = computed(() =>
     order.value,
   ),
 )
-/** A handful of types needs no tools. */
+/** A short list needs no search, kinds or order. */
 const many = computed(() => props.model.goods.length > 6)
 const narrowed = computed(() => !!query.value.trim() || !!chosen.value)
 
-/** The list starts again at its top, so the first match is never above the window. */
+/** Scrolls up when the first match would be above the window. */
 function settle() {
   nextTick(() => {
     if ((board.value?.getBoundingClientRect().top ?? 0) < 0)
@@ -127,7 +127,6 @@ useScreenKeys((event) => {
           <button
             v-for="{ id, name } in orders"
             :key="id"
-            class="key"
             type="button"
             :aria-pressed="order === id"
             @click="arrange(id)"
@@ -152,14 +151,12 @@ useScreenKeys((event) => {
         <p v-else-if="model.goods.length" class="stock-none">
           Nothing {{ chosen ? 'in ' + chosen : 'here' }} matches “{{ query.trim() }}”.
         </p>
-        <div v-else class="stock-none">
-          <StationMark
-            class="stock-mark"
-            :label="markOf(model.current || model.heading)"
-            :size="64"
-          />
-          <p v-if="!model.words.length">No {{ model.heading.toLowerCase() }} are listed.</p>
-        </div>
+        <EmptyView
+          v-else
+          class="on-panel"
+          :mark="markOf(model.current || model.heading)"
+          :lines="model.words.length ? [] : [`No ${model.heading.toLowerCase()} are listed.`]"
+        />
       </div>
     </section>
   </div>

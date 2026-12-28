@@ -4,9 +4,8 @@ export const bearings = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] as c
 export type Bearing = (typeof bearings)[number]
 
 /**
- * Follow the rendered shelf, not source order. Two neighboring places can have
- * different row heights. A horizontal move picks the closest center in the
- * next overlapping column. A vertical move stays in the current slot.
+ * The next item for an arrow key, by position on screen. Left and right pick the closest center in
+ * the next column that overlaps. Up and down stay in the current column.
  */
 export function neighbor<T extends { box: Bounds }>(
   origin: T,

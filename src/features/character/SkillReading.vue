@@ -8,7 +8,7 @@ const props = defineProps<{
   skill: Skill
   group: string
   anchor: HTMLElement
-  /** Pressed, not only pointed at. It stays until it is closed. */
+  /** Opened by a press, so it stays open until it is closed. Otherwise it follows the pointer. */
   pinned: boolean
 }>()
 const emit = defineEmits<{ close: [restore: boolean] }>()
@@ -22,7 +22,7 @@ watchPostEffect((cleanup) => {
   const release = floatBeside(anchor, panel, (restore) => emit('close', restore), anchor, {
     align: 'start',
   })
-  // The same panel moves on to the next skill. When it leaves, it leaves with the element.
+  // One panel serves all skills, so it is released before it moves to the next anchor.
   cleanup(() => release(true))
 })
 </script>

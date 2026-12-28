@@ -64,7 +64,7 @@ function readShip(row: HTMLTableRowElement, columns: readonly Column[]): ShipRow
   const check = single(select.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
   const [name, model] = pair(ship)
   const [location, position] = pair(system)
-  // The key stays in memory. A checkbox value is insufficient evidence for attaching a private note.
+  // The checkbox value tells rows apart in memory. It is no proof of identity for a saved note.
   if (!check || !name || !check.hasAttribute('value') || !check.value.trim()) return null
   const art = single(ship.querySelectorAll<HTMLImageElement | HTMLCanvasElement>('img, canvas'))
   return {
@@ -88,6 +88,7 @@ function readShip(row: HTMLTableRowElement, columns: readonly Column[]): ShipRow
   }
 }
 
+/** Reads all rows and reuses cached ones. Null when a row can't be read or two share a key. */
 export function readRows(
   table: HTMLTableElement,
   columns: readonly Column[],
@@ -110,7 +111,10 @@ export function readRows(
   return rows
 }
 
-/** Strict, evidence-limited contract. A mismatch leaves the entire native form in place. */
+/**
+ * Reads the fictional page “Ship inventory”: one form with one table of six known columns. Any
+ * mismatch returns null and leaves the form as it is.
+ */
 export function detectInventory(document: Document): Inventory | null {
   const main = single(document.querySelectorAll<HTMLElement>('main'))
   if (!main) return null

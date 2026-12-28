@@ -16,8 +16,10 @@ function countText(n: number | string, unit: string) {
 
 const unit = (n: number) => (n === 1 ? ' item' : ' items')
 
-/** Reflow can move the same native editor several shelves up or down.
- * Remember whether it was in view, without following a player who scrolls away. */
+/**
+ * A new layout can move an open editor far up or down. Scroll it back into view if it was in view
+ * before, unless the player has scrolled away.
+ */
 function followEditor(table: HTMLTableElement, signal: AbortSignal) {
   if (typeof IntersectionObserver === 'undefined' || typeof ResizeObserver === 'undefined') return
   let active: { reveal: () => void; close: () => void } | undefined
@@ -44,7 +46,7 @@ function followEditor(table: HTMLTableElement, signal: AbortSignal) {
       if (box.height && (box.top < 0 || box.bottom > innerHeight))
         editor.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
     }
-    // Observe the intrinsic editor only. The table changes height as its tracks settle.
+    // Observe only the editor. The height of the table changes several times during one layout.
     const size = new ResizeObserver(reveal)
     size.observe(editor)
     visibility.observe(editor)
@@ -65,20 +67,22 @@ function followEditor(table: HTMLTableElement, signal: AbortSignal) {
   return () => active?.reveal()
 }
 
-// The row height and the narrowest card are shared with stowage.css.
+// Pixels. The grid row and the narrowest card have the same values in stowage.css and plan.css.
 const track = 4
 const narrowest = 288
 
 interface Place {
   label: string
-  /** The ground under a place. It has no height of its own. */
+  /** Background of a whole place, behind its cards. It takes no space of its own. */
   sheet: HTMLElement
   heading: HTMLElement
   bodies: HTMLTableSectionElement[]
 }
 
-/** Place each heading and body on the grid from its own measured height.
- * Cards keep their intrinsic size, so a new position never changes a measurement. */
+/**
+ * Place headings and cards on the grid by their measured height. A card's height doesn't depend on
+ * its position, so this can't loop.
+ */
 function plotStowage(table: HTMLTableElement, signal: AbortSignal) {
   const plotted = new Set<Element>()
   const heights = new WeakMap<Element, number>()
@@ -100,7 +104,7 @@ function plotStowage(table: HTMLTableElement, signal: AbortSignal) {
       element.removeAttribute('data-meridian-' + name)
   }
 
-  /** The columns that fit, and the space between two cards. */
+  /** Number of columns that fit, and the gap between two cards in pixels. */
   function measure() {
     const style = getComputedStyle(table)
     const gap = parseFloat(style.columnGap) || 0
@@ -111,10 +115,11 @@ function plotStowage(table: HTMLTableElement, signal: AbortSignal) {
   function plot() {
     if (signal.aborted || !places.length) return
     const { gap, columns } = measure()
-    // A first reading has to happen at the final card width.
+    // Set the columns first, because the height of a card depends on its width.
     put(table, { columns })
     const height = (element: HTMLElement) => heights.get(element) ?? element.offsetHeight
-    // Filters and arrivals keep the plan. Another window size or another set of places redraws it.
+    // Keep the columns of each place after a filter or an update. Assign them again only for
+    // another window width or another set of places.
     const names = JSON.stringify(places.map(({ label }) => label))
     const known = settled?.columns === columns && settled.names === names ? settled : undefined
     const plan = arrange(
@@ -141,13 +146,13 @@ function plotStowage(table: HTMLTableElement, signal: AbortSignal) {
     })
   }
 
-  // The cards are as wide as their columns, so they report a new window width as well.
+  // Cards follow the window width, so this also reports a resize.
   const observer = new ResizeObserver((entries) => {
     for (const { target, borderBoxSize } of entries) {
       const height = borderBoxSize[0]?.blockSize
       if (height) heights.set(target, height)
     }
-    // Another number of columns resizes every card again. That has to wait for the next frame.
+    // A new number of columns resizes all cards again. Wait a frame to avoid a ResizeObserver loop.
     if (settled?.columns === measure().columns) plot()
     else {
       cancelAnimationFrame(frame)
@@ -187,8 +192,10 @@ function plotStowage(table: HTMLTableElement, signal: AbortSignal) {
   return { stow: stowPlaces, columns: () => measure().columns }
 }
 
-/** One caption supplies visual headings without injecting synthetic inventory rows.
- * CSS reading order follows the shelves. Game scripts still see the original bodies. */
+/**
+ * All headings live in one caption, because the game's scripts expect only item rows in the table.
+ * CSS reading order follows the visual order.
+ */
 export function createBays(table: HTMLTableElement, changes: Changes, byPlace: boolean) {
   const supported =
     !table.caption &&
@@ -234,7 +241,7 @@ export function createBays(table: HTMLTableElement, changes: Changes, byPlace: b
     if (!byPlace) return
     const { signal } = groupMarks.abort
     groupMarks.mark(table, 'bays')
-    // The heading of the place in use stays lit, so a jump shows where it ended.
+    // Mark the heading of the place that has the focus.
     table.addEventListener(
       'focusin',
       ({ target }) => {
@@ -265,17 +272,13 @@ export function createBays(table: HTMLTableElement, changes: Changes, byPlace: b
     }
   >()
   let headingMarks = new Changes()
-  /** Every place seen since the page loaded, in the order it appeared. */
+  /** Glyph of each place, in order of first appearance. */
   const faces = new Map<string, number>()
   let found: Map<string, number> | null = null
-  /** Where all the gear of a place is, beyond the place's own name. */
+  /** Stops that all items of a place share, without the place itself. */
   const settings = new Map<string, readonly Stop[]>()
   const settingOf = (label: string) => settings.get(label) ?? []
-  const setting = (label: string) =>
-    settingOf(label)
-      .slice(0, 3)
-      .map(({ name }) => name)
-      .join(' · ')
+  const setting = (label: string) => settingOf(label).map(({ name }) => name)
   let told = ''
 
   function heading(place: LocationGroup, index: number) {
@@ -286,14 +289,21 @@ export function createBays(table: HTMLTableElement, changes: Changes, byPlace: b
     const count = document.createElement('small')
     name.append(count)
     const where = setting(place.label)
-    if (where) {
+    if (where.length) {
       const line = document.createElement('em')
-      line.textContent = where
-      line.title = where
+      line.title = where.join(' · ')
+      // One element per stop, so a narrow heading can drop whole names from the end.
+      line.append(
+        ...where.flatMap((stop, i) => {
+          const part = document.createElement('span')
+          part.textContent = i ? '· ' + stop : stop
+          return i ? [' ', part] : [part]
+        }),
+      )
       name.append(line)
     }
     const art = world(face(place.label))
-    // The rule under a heading starts in the color of its world.
+    // Sets the color of the line under the heading.
     headingMarks.mark(h, 'tone', art.tone)
     const horizon = drawGlyph(backdrop(face(place.label)), headingMarks)
     horizon.setAttribute('data-meridian-horizon', '')
@@ -308,7 +318,7 @@ export function createBays(table: HTMLTableElement, changes: Changes, byPlace: b
     return { sheet, heading: h, count, first: place.keys[0] }
   }
 
-  /** While something is picked out, each heading says how much of its gear that is. */
+  /** During a search or a place filter, headings show “2 of 5” instead of “5”. */
   function countUp() {
     for (const { label, keys } of labels) {
       const place = headings.get(label)
@@ -324,12 +334,12 @@ export function createBays(table: HTMLTableElement, changes: Changes, byPlace: b
   }
 
   /**
-   * A place keeps its berth through a sort or a filter. An empty one stays on the plan
-   * while all places share one band, where it costs no height.
+   * The places to show. Known places keep their order, and an empty one stays while all places fit
+   * in one row.
    */
   function charted(items: readonly Item[]) {
     const groups = new Map(locations(items).map((group) => [group.label, group]))
-    // Keep each place's emblem stable while players filter locations in and out.
+    // Reserve the glyphs that known places already use.
     const taken = new Set([...faces.values()].map((known) => known % worlds.length))
     for (const [label, { keys }] of groups) {
       const gear = items.filter(({ key }) => keys.includes(key))
@@ -359,7 +369,7 @@ export function createBays(table: HTMLTableElement, changes: Changes, byPlace: b
         if (body instanceof HTMLTableSectionElement) next.set(body, index)
       }
     })
-    // The game can also sort within a place, so compare the sequence and not just membership.
+    // The game can also sort within a place, so compare the order too.
     const sequence = [...next]
     const changed =
       positions.size !== next.size ||
@@ -371,7 +381,7 @@ export function createBays(table: HTMLTableElement, changes: Changes, byPlace: b
       positions = next
     }
 
-    // A rename or charge update does not change the place index or the tab sequence.
+    // Rebuild the headings only when something that they show has changed.
     const telling = JSON.stringify(groups.map(({ label }) => setting(label)))
     const relabelled =
       telling !== told ||

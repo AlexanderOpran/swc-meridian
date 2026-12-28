@@ -22,7 +22,7 @@ export function liveArgs([action, ...args]: string[]): string[] {
   if (extension !== 'chrome' && extension !== 'chromium' && extension !== 'msedge') {
     throw new Error(usage)
   }
-  // The bridge expects a directory name, never a path or a copied profile.
+  // Only a directory name is accepted, never a path.
   if (profile !== undefined && !/^[\p{L}\d][\p{L}\d ._-]{0,127}$/u.test(profile)) {
     throw new Error(usage)
   }
@@ -40,18 +40,18 @@ export function liveEnvironment(
   privateDir: string,
   chromiumPath?: string,
 ): NodeJS.ProcessEnv {
-  // Drop inherited tokens, endpoints, profile overrides, recording and debug settings.
+  // Drop inherited Playwright and debug settings, such as tokens, endpoints and recordings.
   const env = Object.fromEntries(
     Object.entries(source).filter(([key]) => !/^(?:PLAYWRIGHT_|PWTEST_|PWDEBUG|DEBUG$)/i.test(key)),
   )
   if (chromiumPath) {
-    // Open the official connection chooser in a separate, durable review profile.
+    // The review has a browser profile of its own that lasts between reviews.
     const dataDir =
       source.LOCALAPPDATA || source.XDG_DATA_HOME || join(homedir(), '.local', 'share')
     env.PLAYWRIGHT_MCP_EXECUTABLE_PATH = chromiumPath
     env.PLAYWRIGHT_MCP_USER_DATA_DIR = join(dataDir, 'Meridian', 'Chromium Review')
   }
-  // The locked CLI otherwise merges the user's global config even with --config.
+  // Without this the CLI merges the user's global config, even with `--config`.
   return { ...env, NO_UPDATE_NOTIFIER: '1', PWTEST_CLI_GLOBAL_CONFIG: privateDir }
 }
 
@@ -77,7 +77,7 @@ async function run(argv: string[]): Promise<number> {
   }
   const root = realpathSync(resolve(import.meta.dirname, '..'))
   const output = join(root, '.private', 'live', 'automatic')
-  // Playwright scopes named sessions to the nearest directory containing .playwright.
+  // Playwright ties a named session to the nearest directory that contains `.playwright`.
   mkdirSync(join(root, '.playwright'), { recursive: true })
   mkdirSync(output, { recursive: true, mode: 0o700 })
   if (realpathSync(output) !== output) throw new Error('Use a local private output directory.')
@@ -90,14 +90,14 @@ async function run(argv: string[]): Promise<number> {
       cwd: root,
       env: liveEnvironment(process.env, output, chromiumPath),
       windowsHide: true,
-      // Both page metadata and local profile details can appear in the CLI output.
+      // The CLI's output can contain page data and details of the local profile.
       stdio: 'ignore',
     }).status
   const status = invoke(args)
-  // Snapshot failure may leave the named connection open after the chooser succeeds.
+  // The connection can be open even though the snapshot failed, so close it.
   if (attach && status !== 0) invoke(liveArgs(['detach']))
 
-  // Attach always requests an accessibility snapshot. Discard it without reading it.
+  // Attaching always creates a snapshot of the page. Delete it unread.
   const generated = /^(page|console)-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.(yml|log)$/
   for (const file of readdirSync(output, { withFileTypes: true })) {
     if (!file.isFile()) continue

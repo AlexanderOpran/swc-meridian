@@ -5,7 +5,7 @@ import { same, type GroundMap, type Spot } from './model'
 
 const props = defineProps<{
   map: GroundMap
-  /** The side of a square on the screen, in pixels. */
+  /** Side of one square on the screen, in pixels. */
   unit: number
 }>()
 const canvas = ref<HTMLCanvasElement>()
@@ -38,7 +38,7 @@ function paletteOf(element: Element): Palette {
   }
 }
 
-/** Runs only while somebody can see it: not in a hidden tab, and not scrolled out of view. */
+/** The animation stops in a hidden tab and when the map is scrolled out of view. */
 watchEffect(
   (cleanup) => {
     const target = canvas.value
@@ -55,7 +55,7 @@ watchEffect(
     let last: number | null = null
     let near = true
     const paint = (time: number) => {
-      // After a pause the fight goes on where it was. A slow frame never skips ahead.
+      // The clock skips pauses and caps slow frames at 50ms, so the fight never jumps ahead.
       if (last !== null) clock += Math.min(0.05, (time - last) / 1000)
       last = time
       fight.step(clock)

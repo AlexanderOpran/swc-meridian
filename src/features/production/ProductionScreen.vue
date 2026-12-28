@@ -29,22 +29,23 @@ const stores = computed(() => shown(props.model.stores))
 const draws = computed(() =>
   drawdown(stores.value, [...line.value, props.model.add ?? { needs: [] }]),
 )
-/** Without a single need on the page, nobody can say that the materials are enough. */
+/** False when no project lists its needs, because then nothing can be said about the materials. */
 const asked = computed(() => line.value.some(({ needs }) => needs.length))
 const waiting = computed(() => draws.value.slice(1, -1))
 const reach = computed(() => covered(waiting.value))
-/** Where the line runs dry, and where the page stops saying what is held. */
+/** Index of the first project that lacks a material. */
 const stop = computed(() => waiting.value.findIndex((row) => row.some((draw) => draw.short > 0)))
+/** True when the first project that isn't covered needs a material that the page doesn't list. */
 const guess = computed(() => waiting.value[reach.value]?.some((draw) => draw.unknown) ?? false)
 const running = computed(() => props.model.flow === 'running')
-/** The first material that gives out, and the project that finds it missing. */
+/** The first material to run out and the project that lacks it. */
 const dry = computed(() => {
   const row = draws.value.slice(0, -1).findIndex((all) => all.some((draw) => draw.short > 0))
   const store = stores.value[draws.value[row]?.findIndex((draw) => draw.short > 0) ?? -1]
   const at = line.value[row]
   return store && at ? { store: store.name, project: at.name } : null
 })
-/** Nobody can say whether these are enough. */
+/** Needed materials that the page doesn't list. */
 const unlisted = computed(() =>
   listed(
     stores.value
@@ -61,7 +62,7 @@ watch(
   async ([key, index], [before]) => {
     if (key === null) return
     if (index < 0) {
-      // Deleted, or it has moved into the bay.
+      // The project was deleted or has started.
       chosen.value = null
       list.value?.focus(key, last)
       return
@@ -85,7 +86,7 @@ function close() {
 const refusal = computed(() =>
   adding.value && props.model.notice?.warning ? props.model.notice : null,
 )
-/** A form shows the answer beside its own fields. */
+/** A form shows a warning beside its own fields, so it isn't repeated here. */
 const toast = computed(() => {
   const { notice, front } = props.model
   const inside = notice?.warning && (front?.form ?? project.value?.form ?? refusal.value)

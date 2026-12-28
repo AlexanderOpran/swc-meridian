@@ -14,11 +14,11 @@ export interface Member {
 }
 
 export interface Group {
-  /** The type in front of the colon: 10 is an NPC, 11 a creature, 13 a droid. */
+  /** The number before the colon is the type: 10 for an NPC, 11 for a creature, 13 for a droid. */
   uid: string
   name: string
   owner: string
-  /** Only “Red” has been seen. The other two follow the pictures in Room Travel. */
+  /** Only “Red” is confirmed. The others follow the icons of Room Travel. */
   mark: 'Red' | 'Green' | 'Purple'
   friendly: boolean
   x: number
@@ -31,7 +31,7 @@ export interface Group {
 export interface Arm {
   type: string
   name: string
-  /** The page keeps these as markup in an attribute. */
+  /** The page stores these as HTML in an attribute. */
   stats: string
   pictures: string[]
 }
@@ -42,12 +42,12 @@ export interface Fighter {
   bars: Bar[]
   picture: string
   mounts: { label: string; arms: Arm[] }[]
-  /** The page gives a key to those whose gear can be changed from afar. */
+  /** Whether the page offers Manage NPC Items. */
   managed: boolean
 }
 
 const pictures = new Map<string, string>()
-/** Neutral marks on a dark ground. They stand in for every picture of the game. */
+/** Neutral placeholder for the game's pictures. */
 function picture(index: number, ground = '#0d1820') {
   const known = pictures.get(index + ground)
   if (known) return known

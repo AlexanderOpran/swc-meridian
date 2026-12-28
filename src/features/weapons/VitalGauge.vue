@@ -1,31 +1,25 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { toneOf } from '../location/model'
 import type { Gauge } from './model'
 
 const props = defineProps<{
   gauge: Gauge
-  /** Whose it is, for those who hear it. */
+  /** The owner's name, for the accessible name. */
   whose: string
-  /** Set where one bar stands for several, because its figures are a sum then. */
+  /** Number of members, if the bar shows their sum. */
   count?: number
 }>()
 const words = computed(
   () => props.gauge.meter.text || `${props.gauge.meter.value} / ${props.gauge.meter.max}`,
 )
-/** An empty shield is no wound. */
-const level = computed(() => {
-  const { percent } = props.gauge.meter
-  if (!/^(?:hp|hull)?$/iu.test(props.gauge.label)) return ''
-  return percent <= 25 ? 'grave' : percent <= 60 ? 'hurt' : ''
-})
+const tone = computed(() => toneOf(props.gauge.label, props.gauge.meter.percent))
 </script>
 
 <template>
-  <!-- The page fades its own bar from green to red. So does this one, in the colors of the theme.
-       What is lost is hatched, so a wound is seen before a number is read. -->
   <span
     class="gauge"
-    :class="level"
+    :class="tone"
     role="meter"
     :aria-label="[whose, gauge.label].filter(Boolean).join(', ')"
     aria-valuemin="0"

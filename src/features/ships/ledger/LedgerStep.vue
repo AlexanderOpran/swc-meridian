@@ -8,17 +8,17 @@ withDefaults(
   defineProps<{
     step: Step
     about?: string
-    /** Inside a row the arrow keys lead here, and Tab only from the current row. */
+    /** In a row, Tab reaches only the steps of the current row. The arrow keys reach all of them. */
     current?: boolean
-    /** The one main step of a reading. */
+    /** The main step of a card or a reading. */
     lead?: boolean
-    /** Only its sign, with the words in a tooltip. */
+    /** Shows only the icon. The label moves to the tooltip. */
     sign?: boolean
   }>(),
   { about: '', current: true, lead: false, sign: false },
 )
 const drawn: Readonly<Record<string, MarkName | IconName>> = {
-  course: 'compass',
+  course: 'course',
   stats: 'manifest',
   garrison: 'squad',
 }

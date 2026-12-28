@@ -7,7 +7,7 @@ export interface Bar {
 }
 
 export interface Person {
-  /** The type in front of the colon: 10 is an NPC, 11 a creature, 13 a droid. */
+  /** The number before the colon is the type: 10 is an NPC, 11 a creature, 13 a droid. */
   uid: string
   name: string
   race: string
@@ -16,12 +16,12 @@ export interface Person {
   slots: number
   owner: string
   bars: Bar[]
-  /** The tooltip of the small shirt. Empty where the page shows none. */
+  /** The tooltip of the small shirt icon. Empty if the page shows no icon. */
   gear: string
   party: boolean
-  /** Follows somebody else. */
+  /** Is in somebody else's party. */
   taken: boolean
-  /** Takes your orders, so the page gives a checkbox and keys. */
+  /** Belongs to the player, so the page shows a checkbox and buttons. */
   yours: boolean
   side: 'Friend' | 'Neutral'
   picture: string
@@ -57,7 +57,7 @@ function placeholder(index: number) {
 
 const party = true
 const partial = 'Partial Items Equipped'
-// Only the partial one has been seen. The page's words for a complete outfit are a guess.
+// Only the partial one has been seen on the real page. The text for a complete fitout is a guess.
 const complete = 'All Items Equipped'
 
 const usual: Row[] = [

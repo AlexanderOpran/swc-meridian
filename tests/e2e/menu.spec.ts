@@ -18,7 +18,7 @@ for (const theme of themes)
       const links = menu(page).locator('#inventorypersonal').getByRole('link')
       await expect(links.first()).toBeVisible()
 
-      // A list that the game folds out sideways lies under its heading here, inside the panel.
+      // The game opens this list beside its menu. Here it is below its heading, inside the panel.
       const inner = links.filter({ hasText: 'Station Permissions' })
       await expect(inner).toBeVisible()
       const [outer, nested, panel] = await Promise.all([
@@ -45,7 +45,7 @@ test('the four parts of the menu stay the game’s own switches', async ({ page 
   await other.click()
   await expect(open).toHaveCount(1)
   expect(await open.getAttribute('data-menu-target')).not.toBe(before)
-  // The switch belongs to the panel. It doesn't close the menu.
+  // The switch is part of the panel, so it doesn't close the menu.
   await expect(button(page, 'Game menu')).toHaveAttribute('aria-expanded', 'true')
 })
 
@@ -83,7 +83,7 @@ for (const theme of themes)
     await original.click()
     await expect(original).toHaveAttribute('aria-pressed', 'true')
     const column = page.locator('.swc-content-left')
-    // Players write in light colors on these pages, so the ground is dark in every theme.
+    // Players use light text colors on these pages, so the background is dark in every theme.
     const ground = await column.evaluate((node) => {
       const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
       if (!paint) throw new Error('Expected a canvas')

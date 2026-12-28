@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { surveyScreen } from '../../scripts/survey-browser'
 import { parseSurvey, runSurvey } from '../../scripts/survey'
 
-// These tests must never resolve a real CLI session or consult an installed review build.
+// Tests must never reach a real CLI session or read an installed review build.
 const cli = vi.hoisted(() =>
   vi.fn<(node: string, args: string[]) => { status: number; stdout: string }>(),
 )

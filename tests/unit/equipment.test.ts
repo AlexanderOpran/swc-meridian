@@ -5,8 +5,10 @@ import {
   bodyChange,
   excess,
   ownersOf,
+  placesFor,
   sectionsOf,
   shortlist,
+  strain,
   type EquipmentModel,
   type Gear,
 } from '../../src/features/equipment/model'
@@ -173,7 +175,7 @@ describe('equipment page', () => {
       holds: { weight: { now: 12.3, max: 20 }, volume: { now: 0.6, max: 1.2 } },
       links: [{ label: 'Contents' }],
     })
-    // Worn, but not on the body that the page shows.
+    // Worn by someone else, so it is on no place of this body.
     expect(named(model, 'Deepwell')).toMatchObject({ worn: 'Head', seat: null, holds: null })
     expect(named(model, 'Hearthlight')).toMatchObject({
       worn: '',
@@ -325,10 +327,25 @@ describe('gear on hand', () => {
     expect(bodyChange(null, null)).toEqual({ weight: 0, volume: 0 })
     expect(bodyChange(loose, null)).toEqual({ weight: 22, volume: 0.3 })
     expect(bodyChange(loose, 'floor')).toEqual({ weight: 0, volume: 0 })
-    // It already counts, so another place changes nothing.
+    // Worn gear is already counted, so moving it changes nothing.
     expect(bodyChange(worn, 'body')).toEqual({ weight: 0, volume: 0 })
     expect(bodyChange(worn, 'floor')).toEqual({ weight: -9, volume: -0.3 })
     expect(excess(model, loose)).toBe('0.6 kg over the limit')
     expect(excess(model, worn)).toBe('')
+  })
+
+  it('warns about a load near its limit and over it', () => {
+    expect(strain({ now: 35.9, max: 40 }, 'kg')).toBe('')
+    expect(strain({ now: 38.8, max: 40 }, 'kg')).toBe('1.2 kg left')
+    expect(strain({ now: 40, max: 40 }, 'kg')).toBe('0 kg left')
+    expect(strain({ now: 6.27, max: 6 }, 'm³')).toBe('0.27 m³ over the limit')
+  })
+
+  it('names the places that take a piece of gear', () => {
+    const { slots, gear } = read(page())
+    const places = (fits: readonly number[]) =>
+      gear.slice(0, 1).flatMap((first) => placesFor(slots, { ...first, fits }))
+    expect(places([2, 1])).toEqual(['Head', 'Back'])
+    expect(places([])).toEqual([])
   })
 })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Seat } from './model'
 
-/** One slot, drawn as a seat. A lamp above it stands for half of it. */
+/** One slot, drawn as a seat. Each of the two lamps above it stands for half a slot. */
 defineProps<{ seat: Seat; unknown?: boolean }>()
 </script>
 

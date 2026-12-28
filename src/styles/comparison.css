@@ -1,4 +1,4 @@
-/* A sheet on the dock. The gear above it stays in place and stays live. */
+/* A sheet above the dock. The list behind it stays usable. */
 .comparing {
   position: fixed;
   inset: auto auto calc(var(--m-dock, 0px) - 1px) calc(var(--m-left, 0px) + 14px);
@@ -74,7 +74,7 @@
   container-type: scroll-state;
 }
 
-/* Columns past the edge fade into it. */
+/* Fades the right edge while more columns follow. */
 .comparison-scroll::after {
   content: '';
   grid-area: 1 / 1;
@@ -154,7 +154,7 @@
   font-weight: 450;
 }
 
-/* What is equal steps back. What differs keeps the light. */
+/* Rows with equal values are dimmed, so the differences stand out. */
 .item-compare .same :is(th, td) {
   color: var(--m-dim);
   font-weight: 440;
@@ -195,7 +195,10 @@
 }
 
 .attention .reference-art {
-  background: var(--m-bay-warn), var(--m-well);
+  background: linear-gradient(
+    var(--m-warning-bg),
+    color-mix(in srgb, var(--m-warning-bg) 84%, var(--m-warn-line))
+  );
 }
 
 .reference-art canvas {
@@ -204,14 +207,19 @@
 }
 
 .item-compare tbody .reference-place {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--m-soft);
-  font-weight: 460;
 }
 
-.item-compare .same .reference-place {
+/* The rest of the location is quieter than the place itself. */
+.item-compare .reference-place + span {
+  color: var(--m-soft);
+  font-size: 13px;
+  font-weight: 450;
+}
+
+.item-compare .same .reference-place + span {
   color: inherit;
 }
 
@@ -226,7 +234,7 @@
     animation: raise-sheet 240ms var(--m-settle);
   }
 
-  /* Then what differs lights up once, row by row. That is the answer the player asked for. */
+  /* Rows that differ flash once when the sheet opens. */
   .item-compare tbody tr:not(.same) > * {
     animation: light-difference 520ms ease-out 170ms;
   }
@@ -246,7 +254,7 @@
   }
 }
 
-/* Uncovered from the dock upward. Its button is already where it will be pressed. */
+/* The sheet is revealed from the dock upward. Its keys don't move. */
 @keyframes raise-sheet {
   from {
     clip-path: inset(100% -40px 0);
@@ -280,7 +288,7 @@
     width: max(100%, calc(var(--m-columns, 2) * 46vw));
   }
 
-  /* Each fact names its row above the values instead of taking a third of the screen. */
+  /* On a phone each label gets its own line above the values, to save width. */
   .item-compare :is(thead, tbody) {
     display: grid;
   }
@@ -325,7 +333,7 @@
   }
 }
 
-/* A short window spends its height on the rows that differ. */
+/* A short window gets smaller rows and pictures, and the sheet may use more of its height. */
 @media (height < 560px) {
   .sheet-bar {
     min-height: 42px;

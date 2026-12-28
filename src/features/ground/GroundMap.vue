@@ -6,14 +6,14 @@ import { outline, reading, same, words, type Contact, type GroundMap, type Spot 
 
 const props = defineProps<{
   map: GroundMap
-  /** Where the page's own form leads. */
+  /** The square that the player picked, or the end of a walk. */
   goal: Spot | null
-  /** The fight as a still picture. */
+  /** Draw the fight without motion. */
   still: boolean
-  /** A press sets the goal. Without a form it leads to the row in the lists. */
+  /** Pressing a square sets the goal. Otherwise it only reads the square. */
   walks: boolean
 }>()
-/** The square under attention, here or in one of the lists. */
+/** The square under the pointer or focus, here or in a list beside the map. */
 const lit = defineModel<Spot | null>('lit', { required: true })
 const emit = defineEmits<{ press: [spot: Spot] }>()
 
@@ -41,7 +41,7 @@ const seat = ({ x, y }: Spot) => ({
   width: share(1, props.map.columns),
   height: share(1, props.map.rows),
 })
-/** Several in one square stand side by side, so nobody hides behind another. */
+/** Several contacts on one square are moved apart, so none is hidden. */
 const placed = computed(() =>
   props.map.contacts.map((contact) => {
     const crowd = props.map.contacts.filter(({ at }) => same(at, contact.at))
@@ -58,14 +58,14 @@ const placed = computed(() =>
     }
   }),
 )
-/** The squares that the game leads through, or a straight line to a goal that is only set. */
+/** The game's route during a walk, or a straight line to the goal before it. */
 const course = computed(() => {
   const { here, path } = props.map
   const stops = path.length > 1 ? path : here && props.goal ? [here, props.goal] : []
   if (same(stops[0], stops.at(-1))) return ''
   return stops.map(({ x, y }) => `${x + 0.5},${y + 0.5}`).join(' ')
 })
-/** The line of fire, for whoever looks at a still picture. */
+/** Lines of fire, shortened at both ends so they don't cover the contacts. */
 const lines = computed(() =>
   props.map.shots
     .filter(({ from, to }) => !same(from, to))
@@ -80,7 +80,7 @@ const lines = computed(() =>
       }
     }),
 )
-/** The word stands where it hides nobody: above the square, below it or at its side. */
+/** Classes that place the “You” label where no contact stands. */
 const tag = computed(() => {
   const { here, contacts, columns } = props.map
   if (!here) return []
@@ -113,10 +113,10 @@ function look(event: PointerEvent) {
   if (event.pointerType !== 'touch' && !same(spot, lit.value)) lit.value = spot
 }
 function press(event: MouseEvent) {
-  // Enter and Space have no place on the map. The arrows move the goal.
+  // Enter and Space send a click without a position, so they press the lit square.
   const spot = event.detail > 0 ? squareAt(event) : lit.value
   if (!spot) return
-  // A finger points at nothing before it presses.
+  // Touch has no hover, so the press also lights the square.
   if (!props.walks) lit.value = spot
   emit('press', spot)
 }
@@ -168,6 +168,7 @@ const name = computed(() => {
           transform: `scale(${unit / map.pitch})`,
         }"
       ></div>
+      <div class="lattice"></div>
       <svg
         class="veil"
         :viewBox="`0 0 ${map.columns} ${map.rows}`"
@@ -191,7 +192,6 @@ const name = computed(() => {
           <rect class="dusk" :width="map.columns" :height="map.rows" mask="url(#unseen)" />
         </template>
       </svg>
-      <div class="lattice"></div>
       <svg
         class="veil"
         :viewBox="`0 0 ${map.columns} ${map.rows}`"

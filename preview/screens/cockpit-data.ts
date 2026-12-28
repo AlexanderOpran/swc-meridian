@@ -51,7 +51,7 @@ export const sectors: Sector[] = [
   },
 ]
 
-/** A bar of the page: its label, what is left, what it was built with, and a unit. */
+/** A bar of the page: label, present value, maximum and unit. */
 export type Bar = [label: string, now: number, max: number, unit?: string]
 
 export interface Weapon {
@@ -135,7 +135,7 @@ const courier: Craft = {
   ],
 }
 
-/** An old hull in the yard: nobody at the controls, nothing to shoot with, a full hold. */
+/** A docked ship with a damaged hull, a full hold, no crew and no weapons. */
 const barge: Craft = {
   ...courier,
   name: 'Silver Thread',
@@ -177,9 +177,9 @@ const square = (color: string, marks: string) =>
 const strokes = (color: string, path: string) =>
   `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round"/>`
 
-/** Plain marks in place of the game's pictures. */
+/** Neutral stand-ins for the pictures of the game. */
 export const pictures = {
-  sea: square('#28506b', strokes('#32607d', 'M6 14q6-5 12 0M28 30q6-5 12 0M10 42q6-5 12 0')),
+  sea: square('#28506b', strokes('#2c5672', 'M27 32q6-5 12 0')),
   land: square('#6f8a63', strokes('#7f9b71', 'M10 14v5M32 9v5M22 30v5M40 36v5')),
   rock: square('#75767d', strokes('#8a8b93', 'M8 20l6-8 6 8M26 40l7-10 8 10')),
   town: square(
@@ -235,7 +235,7 @@ export interface Patch {
   y: number
   width: number
 }
-/** Squares of one kind in a row are one wide picture, as on the real map. */
+/** Neighbors of one kind in a row share one wide picture, as on the real map. */
 export function terrain(size: number): Patch[] {
   return rows.slice(0, size).flatMap((row, y) => {
     const patches: (Patch & { kind: string })[] = []
@@ -250,5 +250,5 @@ export function terrain(size: number): Patch[] {
 }
 export const town = { x: 4, y: 3 }
 export const here = { x: 8, y: 3 }
-/** The edge of what the sensors reach, in the page's own pixels. */
+/** The edge of the sensor range, in the pixels of the page's map. */
 export const reachEdge = 'M175 25H250M175 125H250M175 25V125'

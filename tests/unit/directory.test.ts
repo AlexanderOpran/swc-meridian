@@ -1,13 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import {
   activityName,
   directory,
   quickLinks,
   railLinks,
   sectionOf,
+  siblings,
   type Destination,
   type Group,
 } from '../../src/features/shell/directory'
+import { pageName, withNearbyPages } from '../../src/adapters/nearby-pages'
 
 function destinations(group: Group, ...labels: string[]): Destination[] {
   return labels.map((label) => ({
@@ -191,5 +193,71 @@ describe('one order of destinations', () => {
       'Party',
     ])
     expect(new Set(links.slice(0, 9).map(activityName))).toEqual(new Set(['Personal inventory']))
+  })
+})
+
+describe('where the player is', () => {
+  /** The row of menus above the travel and weapons pages, with one of them open. */
+  function onPage(path: string, ...rows: [name: string, href: string][]) {
+    const home = location.href
+    history.replaceState(null, '', path)
+    document.body.innerHTML = `<div class="cockpit_nav_bar">${rows
+      .map(([name, href]) => `<a href="${href}"><input type="button" value="${name}"></a>`)
+      .join('')}</div>`
+    onTestFinished(() => {
+      document.body.replaceChildren()
+      history.replaceState(null, '', home)
+    })
+  }
+  const targeting = '/members/position/weapons/index.php'
+  const overview = '/members/position/weapons/overview.php'
+  const repair = '/members/position/repair/index.php'
+  const main: Destination[] = links.map((link) => ({ ...link, current: false }))
+  const added = (known: Destination[]) =>
+    withNearbyPages(known, document)
+      .slice(known.length)
+      .map(({ label, current }) => [label, current])
+
+  it('knows both weapons pages, which the main menu leaves out, and which one is open', () => {
+    onPage(
+      overview,
+      ['Party', '/members/position/party/index.php'],
+      ['Weapons Targeting', targeting],
+      ['Weapons Overview', overview],
+      ['Repair', repair],
+    )
+    expect(added(main)).toEqual([
+      ['Weapons Targeting', false],
+      ['Weapons Overview', true],
+    ])
+    const all = withNearbyPages(main, document)
+    const open = all.find((link) => link.current)
+    expect(open && siblings(all, open).map(({ label }) => label)).toEqual([
+      'Weapons Targeting',
+      'Weapons Overview',
+    ])
+    expect(railLinks(all).at(-1)).toEqual([open])
+    expect(directory(all, '').map(({ group }) => group)).toContain('Combat')
+  })
+
+  it('adds any other page of that row only while the player is on it', () => {
+    onPage(repair, ['Weapons Overview', overview], ['Repair', repair])
+    expect(added(main)).toEqual([
+      ['Weapons Overview', false],
+      ['Repair', true],
+    ])
+    // The main menu already knows this page, so nothing else can be the current one.
+    expect(added(links)).toEqual([['Weapons Overview', false]])
+  })
+
+  it('leaves out a link to another site', () => {
+    onPage(overview, ['Weapons Overview', 'https://example.com/members/position/weapons/'])
+    expect(added(main)).toEqual([])
+  })
+
+  it('reads the name of a page from its title and ignores any other title', () => {
+    expect(pageName('::Weapons - Overview - Star Wars Combine::')).toBe('Weapons - Overview')
+    expect(pageName('Star Wars Combine')).toBe('')
+    expect(pageName('Fictional preview')).toBe('')
   })
 })

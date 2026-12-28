@@ -20,9 +20,7 @@ const posts = computed(
       <div v-for="{ role, mark, name } in posts" :key="role">
         <dt class="fact-name"><LedgerMark :name="mark" :size="16" />{{ role }}</dt>
         <dd :class="{ vacant: !name }">
-          <LedgerMark v-if="name === ''" name="vacant" :size="15" />{{
-            name || (name === null ? 'Not stated' : 'None')
-          }}
+          {{ name || (name === null ? 'Not stated' : 'None') }}
         </dd>
       </div>
       <div v-for="line in ship.lines" :key="line.label + line.value">

@@ -7,16 +7,16 @@ import { reading, words, type GroundMap as Ground, type Spot } from './model'
 const props = defineProps<{
   map: Ground
   goal: Spot | null
-  /** A press sets the goal. */
+  /** Pressing a square sets the goal. */
   walks: boolean
-  /** The line below speaks of the goal once the player has set one. */
+  /** Describe the goal below the map while no square is under the pointer. */
   chosen?: boolean
   hint: string
 }>()
 const lit = defineModel<Spot | null>('lit', { default: null })
 const emit = defineEmits<{ press: [spot: Spot] }>()
 
-/** The page is read again after every small change. The same ground keeps its running fight. */
+/** The page is read again after every change. An equal map keeps its object, or the fight would restart. */
 const map = computed<Ground>((old) =>
   old && JSON.stringify(old) === JSON.stringify(props.map) ? old : props.map,
 )
@@ -58,7 +58,6 @@ const looking = computed(() => {
       :walks="walks"
       @press="emit('press', $event)"
     />
-    <!-- What a square holds, always in the same line. -->
     <p class="map-foot" aria-hidden="true">
       <template v-if="looking"><b>{{ looking.at }}</b><span>{{ looking.words }}</span></template>
       <template v-else>{{ hint }}</template>

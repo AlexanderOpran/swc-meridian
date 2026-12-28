@@ -10,7 +10,7 @@ defineProps<{ model: CockpitModel }>()
 
 <template>
   <div class="cockpit">
-    <!-- The heading of the screen has already said it aloud. -->
+    <!-- Hidden from screen readers, because ScreenHost already announces the notice. -->
     <p
       v-if="model.notice"
       class="answer"

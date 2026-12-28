@@ -3,7 +3,7 @@ import { audit, compact, test } from './fixture'
 
 const url = '/native-screens.html?view=Production'
 
-/** Every state of the original page that a press could change. */
+/** Everything on the original page that a press could change. */
 const original = (page: Page) =>
   page.evaluate(() => ({
     line: document.querySelector('.prod-status')?.textContent?.trim(),
@@ -56,7 +56,7 @@ test('Production says what it is, how it stands, then who works on it', async ({
   expect(await words(waiting(page, 'Work gauntlet'))).toMatch(
     /Work gauntlet 30 units 196 kg of Ferrite missing .*12 workers, takes 1 day 1 h$/u,
   )
-  // The glasses stand in the order of the page.
+  // The glasses have the same order as the page's list.
   const listed = await page.locator('.prod-store-name').allTextContents()
   await expect(page.locator('.glass-heads p > span')).toHaveText(listed)
 })
@@ -67,7 +67,7 @@ test('Production leads with the project that stands still and the reason', async
   await expect(front).toContainText('Stopped')
   await expect(front).toContainText('needs 480 kg of Ferrite. The facility holds 350 kg.')
   await front.getByRole('button', { name: 'Resume production' }).click()
-  // The game decides. Its words stay in sight and nothing here claims otherwise.
+  // The game refuses the action, so its answer must stay visible and the state must not change.
   await expect(page.getByText("Harbor lamp can't start.").last()).toBeVisible()
   expect((await original(page)).line).toBe('Stopped')
 })
@@ -83,7 +83,7 @@ test('Production works from the keyboard and returns to where the hand was', asy
   await page.keyboard.press('Enter')
   const later = dock(page, 'Field pack').getByRole('button', { name: 'Later' })
   await expect(dock(page, 'Field pack').getByRole('button', { name: 'Earlier' })).toBeFocused()
-  // At the end of the line one button closes and the hand goes on with the other.
+  // At the end of the queue one button is disabled and the other one gets the focus.
   await later.press('Enter')
   await expect(later).toBeDisabled()
   await expect(dock(page, 'Field pack').getByRole('button', { name: 'Earlier' })).toBeFocused()
@@ -144,7 +144,7 @@ for (const viewport of [compact, { width: 900, height: 768 }, { width: 1024, hei
     await expect(answer).toBeVisible()
     const grave = await answer.boundingBox()
     if (!pressed || !grave) throw new Error('A button is not drawn.')
-    // It stands beside the key that was pressed or below it.
+    // The irreversible answer is beside or below the button that was pressed.
     expect(grave.x >= pressed.x + pressed.width || grave.y >= pressed.y + pressed.height).toBe(true)
   })
 
@@ -179,7 +179,7 @@ for (const width of [1024, 1366, 1920])
           key.bottom <= said.y ||
           key.top >= said.y + said.height,
       ).toBe(true)
-    // A material keeps its place, whatever the change did to it.
+    // Every material keeps its place after the change.
     await expect(line).toHaveText(materials)
   })
 
@@ -187,7 +187,7 @@ test('Production adds a project and shows what it would take first', async ({ pa
   await page.goto(url)
   const form = page.getByRole('form', { name: 'Add a project' })
   const save = form.getByRole('button', { name: 'Add to queue' })
-  // The key waits in its place until the fields before it hold something.
+  // The button is disabled until the fields have a value.
   await expect(save).toBeDisabled()
   await save.scrollIntoViewIfNeeded()
   const resting = await save.boundingBox()

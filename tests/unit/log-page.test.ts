@@ -29,7 +29,7 @@ function renderLog() {
   }
   const page = mount(LogPage, { props: { store, repository }, attachTo: document.body })
   const dialog = page.get('dialog').element
-  // jsdom exposes the open state but lacks the native modal methods.
+  // jsdom has the `open` state of a dialog but not its methods.
   dialog.showModal = () => {
     dialog.open = true
   }

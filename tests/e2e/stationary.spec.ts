@@ -2,12 +2,12 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { button, compact, infotext, select, tally, test } from './fixture'
 
 const themes = ['Nightwatch', 'Daywatch', 'Eclipse'] as const
-// One transition lasts 160ms. Sample a little longer than that in each state.
+// A transition lasts 160 ms, so each state is sampled a little longer.
 const settle = 190
 
 test.use({ viewport: { width: 1366, height: 900 } })
 
-/** Read a control, its label and its icon on every frame until `stop`. */
+/** Records the position of a control and everything in it on every frame until `stop`. */
 async function record(control: Locator) {
   const recording = await control.evaluateHandle((element) => {
     const parts = [element, ...element.querySelectorAll('*')]
@@ -19,7 +19,7 @@ async function record(control: Locator) {
           const { left, top, width, height } = part.getBoundingClientRect()
           return [left, top, width, height].map(round).join(' ')
         })
-        // A pseudo-element has no box to measure. It must not move by itself either.
+        // A pseudo-element can't be measured, so compare the styles that could move it.
         .concat(
           layers.map((layer) => {
             const style = getComputedStyle(element, layer)
@@ -71,13 +71,15 @@ async function record(control: Locator) {
 }
 
 interface Options {
-  /** Release on the control. Everything else slides off first, so nothing opens or submits. */
+  /**
+   * Releases on the control. Otherwise the pointer leaves it first, so nothing opens or submits.
+   */
   click?: boolean
-  /** The current page and the active layout already carry the strongest state. */
+  /** For the current page and the active layout, which don't change their look on hover. */
   settled?: boolean
 }
 
-/** Hover, press, release and keyboard focus. Only light may change. */
+/** Hover, press, release and keyboard focus can change colors, but never position or size. */
 async function expectStill(page: Page, control: Locator, { click, settled }: Options = {}) {
   await expect(control).toBeInViewport({ ratio: 1 })
   await page.mouse.move(1, 1)
@@ -91,7 +93,7 @@ async function expectStill(page: Page, control: Locator, { click, settled }: Opt
   await page.waitForTimeout(settle)
   const hovered = await recording.look()
   await page.mouse.down()
-  // Read the press at once. It must not wait for a transition.
+  // Look at once, because a press must not wait for a transition.
   const pressed = await recording.look()
   await page.waitForTimeout(settle)
   if (!click) await page.mouse.move(1, 1)
@@ -139,7 +141,7 @@ for (const theme of themes) {
         const popup = await extension.theme(theme, page)
         await popup.close()
       }
-      // Watch the real transitions. The rest of the suite runs with reduced motion.
+      // This test needs the real transitions. The others run with reduced motion.
       await page.emulateMedia({ reducedMotion: 'no-preference' })
       await page.goto('/native-items.html')
       await expect(page.locator('meridian-deck')).toHaveAttribute(
@@ -231,8 +233,8 @@ for (const theme of themes) {
       await page.evaluate(async () => {
         await document.fonts.ready
       })
-      // Every control a player could reach for next, in every surface that was there before.
-      // The dock itself arrives, so the native rows after it start lower at the end of the page.
+      // Every control that was there before the check. The dock is new, so the rows after it can
+      // start lower at the end of the page.
       const positions = () =>
         page.evaluate(async () => {
           await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))

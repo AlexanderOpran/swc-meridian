@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { button, test } from './fixture'
 
-// Use the very same unpacked build as the player. Keep all HTTP on loopback.
+// Tests the same unpacked build that players get. All requests stay on this computer.
 test.use({ productionBuild: true })
 
 test('release ignores the fixture host and keeps settings and the private Log across reloads', async ({

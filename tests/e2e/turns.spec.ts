@@ -1,8 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import { button, chooseStatus, compact, filterBy, openFilter, select, tally, test } from './fixture'
 
-// The small turns of a session: closing what is open, letting go of a check, narrowing the list
-// and going on. None of them may cost a second press or take a tool away.
+// Closing what is open, removing a check, narrowing the list and going on. None of them may need
+// a second press or hide a tool.
 
 const deck = 'meridian-deck'
 
@@ -77,12 +77,12 @@ test('a press on a key is one press on the game’s own control', async ({ page 
   const count = () => presses.evaluate((seen) => seen.count)
   const panel = await openFilter(page)
   expect(await count()).toBe(1)
-  // The list goes on working under the panel, and none of it reaches the key of the game.
+  // The list still works while the panel is open, and no press reaches the game's own button.
   await chooseStatus(panel, 'Needs attention')
   await select(page, 'Northline 4').check()
   await expect(panel).toBeVisible()
   expect(await count()).toBe(1)
-  // The same key closes the panel, with one press and not with two.
+  // The same key closes the panel with one press.
   await page.locator('meridian-tools').getByRole('button', { name: 'Filter' }).click()
   await expect(panel).toBeHidden()
   expect(await count()).toBe(2)
@@ -97,7 +97,7 @@ test('the game’s own menu checks and clears every item at once', async ({ page
   await expect(menu).toBeFocused()
   await expect(tally(page, '15 selected')).toBeVisible()
   await expect(page.locator('#listing :checked')).toHaveCount(15)
-  // The arrow keys walk through the list, and Escape puts it away.
+  // The arrow keys move through the list, and Escape closes it.
   await page.keyboard.press('ArrowDown')
   await expect(button(page, 'None')).toBeFocused()
   await page.keyboard.press('Escape')
@@ -138,7 +138,7 @@ test('the search on a phone has the row to itself while it holds words', async (
   await page.setViewportSize(compact)
   await open(page)
   const field = page.locator(deck).getByRole('searchbox', { name: 'Find an item' })
-  // The count and the way out stand in the same field.
+  // The count and the key that clears the search are in the same field.
   const row = field.locator('..')
   const rest = await row.boundingBox()
   const first = await page.locator('tr.inventory_entity_row').first().boundingBox()
@@ -178,7 +178,7 @@ test('a place that is already in view lights up when it is chosen', async ({ pag
     .click()
   const lit = page.locator('h2[data-meridian-bay]').first()
   await expect.poll(() => lit.evaluate((node) => node.getAnimations().length)).toBeGreaterThan(0)
-  // The light goes out again, and nothing keeps moving.
+  // The highlight fades, and nothing keeps moving.
   await expect
     .poll(() => lit.evaluate((node) => node.getAnimations().length), { timeout: 4000 })
     .toBe(0)

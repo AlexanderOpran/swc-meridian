@@ -7,7 +7,6 @@
   background: var(--m-ink) var(--m-scene) 50% 100% / cover no-repeat fixed;
 }
 
-/* Where the player is, then the rare tool, then the way out. */
 .journal-head {
   display: flex;
   flex-wrap: wrap;
@@ -18,6 +17,11 @@
 
 h1 {
   font-size: 26px;
+}
+
+/* The drawing leaves 4px free at its side. This puts it on the edge of the page below. */
+.journal-head .station {
+  margin-inline: -4px;
 }
 
 .privacy {
@@ -49,12 +53,42 @@ h1 {
   margin-top: 16px;
 }
 
-/* Two surfaces: the notes, and the page that is open. */
+/* Meridian's settings arrive within a few frames. The card would only flash. */
+.unavailable.waiting {
+  background: none;
+  box-shadow: none;
+}
+
+/* Words for a wait appear only when it is long enough to be noticed. */
+.late {
+  animation: appear 1ms 300ms both;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* The list on the left, the open note on the right. */
 .book {
+  /* The words of a note stay within about 80 characters a line. */
+  --margin: clamp(20px, 3.7vw, 48px);
+  --beside: max(24px, 100% - var(--margin) - 656px);
+
   display: grid;
   flex: 1 0 480px;
-  grid-template: 1fr auto / minmax(290px, 30%) minmax(0, 1fr);
+  grid-template: 1fr auto / minmax(290px, 34%) minmax(0, 1fr);
   column-gap: 14px;
+}
+
+/* Both surfaces stand while the notes are read. Only what they hold is missing. */
+.book[aria-busy='true'] :is(.index, .editor) > * {
+  visibility: hidden;
+}
+
+.book[aria-busy='true'] .editor-foot > :not([role='status']) {
+  display: none;
 }
 
 .index {
@@ -69,7 +103,7 @@ h1 {
 
 @media (width > 760px) {
   .index {
-    /* A long index scrolls independently without stretching the editor. */
+    /* A long list scrolls here instead of making the page higher. */
     contain: size;
   }
 }
@@ -94,10 +128,16 @@ h1 {
 }
 
 .no-notes {
+  display: grid;
+  gap: 10px;
   max-width: 42ch;
-  padding: 14px 18px 28px;
+  padding: 18px 20px 28px;
   color: var(--m-soft);
-  line-height: 1.65;
+  line-height: 1.6;
+}
+
+.no-notes .station {
+  margin-inline-start: -5px;
 }
 
 ul {
@@ -115,7 +155,6 @@ li:has(.note:is(:hover, [aria-current])) + li {
   border-top-color: transparent;
 }
 
-/* What it is, what it says, then what it is about and when. */
 .note {
   display: grid;
   gap: 2px;
@@ -188,25 +227,15 @@ li:has(.note:is(:hover, [aria-current])) + li {
   overflow-wrap: anywhere;
 }
 
-/* The open page. Every part of it that takes text is sunk into it. */
+/* The open note is a sheet of paper: its fields are lines on it instead of boxes. */
 .editor {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   min-width: 0;
-  padding: 14px 16px 12px;
+  padding: 14px var(--beside) 14px var(--margin);
   border-radius: var(--m-round-top);
   background: var(--m-panel);
   box-shadow: var(--m-cast);
-}
-
-.editor-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 24px;
-  color: var(--m-soft);
-  font-size: 14px;
 }
 
 .to-list,
@@ -214,66 +243,117 @@ li:has(.note:is(:hover, [aria-current])) + li {
   display: none;
 }
 
-.titles {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(170px, 34%);
-  gap: 10px;
-}
+/* The bar in the margin marks the field that is being written in. */
+.editor > .note-heading,
+.editor > .label-input,
+.editor > textarea {
+  --bar: 2px;
+  --to-text: calc(clamp(12px, 1.4vw, 18px) - var(--bar));
 
-.editor :is(.note-heading, textarea) {
-  width: 100%;
-  border: 0;
-  border-radius: var(--m-key-round);
-  background: var(--m-sunk);
-  box-shadow: var(--m-sunk-rim);
+  flex: none;
+  width: calc(100% + var(--to-text) + var(--bar));
+  margin-inline-start: calc(-1 * (var(--to-text) + var(--bar)));
+  padding: 0 0 0 var(--to-text);
+  border: solid transparent;
+  border-width: 0 0 0 var(--bar);
+  border-radius: 0;
+  outline: none;
+  background: transparent;
   color: var(--m-text);
 }
 
-.editor :is(.note-heading, textarea):focus-visible {
-  outline: none;
-  box-shadow:
-    inset 0 0 0 1px var(--m-accent),
-    0 0 0 1px var(--m-accent);
-}
-
-.editor .note-heading {
-  height: 46px;
-  padding: 0 14px;
-  font-size: 20px;
+.editor > .note-heading {
+  height: 40px;
+  font-size: 22px;
   font-weight: 580;
-  letter-spacing: -0.014em;
+  letter-spacing: -0.018em;
 }
 
-.label-input {
-  height: 46px;
+.editor > .label-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  cursor: text;
 }
 
-.editor textarea {
+.label-input svg {
+  color: var(--m-dim);
+}
+
+.label-input input {
   flex: 1;
-  min-height: 144px;
-  padding: 14px;
-  resize: none;
-  font-size: 16px;
-  line-height: 1.65;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--m-soft);
 }
 
-/* Keep it first, then hear about it. Taking it away stands last and apart. */
+/* The rules are drawn below each line of text and scroll with it. */
+.editor > textarea {
+  --line: 28px;
+
+  flex: 1;
+  min-height: calc(5 * var(--line));
+  margin-block: 12px 4px;
+  resize: none;
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--line) - 1px),
+      var(--m-rule) 0 var(--line)
+    )
+    local content-box;
+  font-size: 16px;
+  line-height: var(--line);
+}
+
+.editor .error,
+.conflict p,
+.problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.editor > .note-heading:focus,
+.editor > .label-input:focus-within,
+.editor > textarea:focus {
+  border-color: var(--m-accent);
+}
+
+.problem > svg,
+.editor :is(.error, .conflict p) svg {
+  margin-top: 2px;
+}
+
+.editor .error {
+  margin-top: 8px;
+}
+
+/* Saving comes first, then what became of it. Deleting stands apart at the other end. */
 .editor-foot {
   grid-column: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  padding: 0 16px 16px;
+  padding: 0 var(--beside) 18px var(--margin);
   border-radius: 0 0 var(--m-round) var(--m-round);
   background: var(--m-panel);
   box-shadow: var(--m-cast);
+
+  /* Keeps the shadow off the sheet that continues above. */
   clip-path: inset(0 -30px -40px);
 }
 
 .editor-foot > span {
   color: var(--m-soft);
   font-size: 14px;
+}
+
+.editor-foot > span:empty {
+  display: none;
 }
 
 .editor-foot .delete {
@@ -314,19 +394,26 @@ li:has(.note:is(:hover, [aria-current])) + li {
 }
 
 .problem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   margin-bottom: 14px;
 }
 
-.conflict p {
-  margin-bottom: 10px;
+.problem:has(button) {
+  align-items: center;
 }
 
-.conflict button {
-  margin: 4px 8px 4px 0;
+.problem button {
+  margin-inline-start: auto;
+}
+
+.conflict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+  margin-top: 8px;
+}
+
+.conflict p {
+  flex: 1 0 100%;
 }
 
 dialog {
@@ -340,7 +427,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(2 8 15 / 70%);
+  background: rgb(2 8 14 / 58%);
 }
 
 .journal dialog p {
@@ -370,7 +457,7 @@ dialog::backdrop {
     font-size: 20px;
   }
 
-  /* The way out stays in the corner. The rare tool shares the second line. */
+  /* Close stays in the corner. Export moves to the second line. */
   .journal-head .privacy {
     order: 1;
     flex: 1;
@@ -385,6 +472,8 @@ dialog::backdrop {
   }
 
   .book {
+    --beside: 18px;
+
     flex-basis: auto;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -404,23 +493,23 @@ dialog::backdrop {
   }
 
   .editor {
-    padding: 8px 12px 10px;
+    padding-top: 6px;
   }
 
-  .titles {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The state of a note has a line of its own, so no word that appears can move a key. */
+  /* The state of the note has a line of its own, so its words never move a key. */
   .editor-foot {
     display: grid;
-    grid-template: auto minmax(20px, auto) / auto 1fr;
+    grid-template: auto minmax(24px, auto) / auto 1fr;
     grid-column: 1;
-    padding: 0 12px 12px;
+    padding-bottom: 12px;
   }
 
   .editor-foot > span {
     grid-area: 2 / 1 / auto / -1;
+  }
+
+  .editor-foot .room {
+    justify-self: end;
   }
 
   .editor-foot .primary {
@@ -428,6 +517,7 @@ dialog::backdrop {
   }
 
   .editor-foot .delete {
+    grid-column: 2;
     justify-self: end;
   }
 
@@ -439,15 +529,16 @@ dialog::backdrop {
   }
 
   .log-main:not(.editing) .editor,
-  .log-main:not(.editing) .editor-foot:not(:has(.saved-state)),
-  .log-main:not(.editing) .editor-foot button,
+  .log-main:not(.editing) .editor-foot:not(:has(.saved-state, .late)),
+  .log-main:not(.editing) .editor-foot :is(button, .room),
   .editing .index {
     display: none;
   }
 
   .to-list {
     display: flex;
-    margin-inline-start: -6px;
+    align-self: flex-start;
+    margin-inline-start: -8px;
   }
 }
 

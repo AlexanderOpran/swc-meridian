@@ -5,7 +5,7 @@ import { detectFrame, readDestinations } from '../../src/adapters/game-shell'
 import SettingsPanel from '../../src/features/settings/SettingsPanel.vue'
 import { defaults, readPreferences } from '../../src/settings/model'
 
-// These tests follow fixture links. No canvas is needed for the sample images.
+// These tests only follow links, so the drawn pictures are replaced.
 vi.mock('../../preview/equipment', () => ({ illustration: () => 'sample.svg' }))
 vi.stubGlobal(
   'URL',
@@ -67,7 +67,7 @@ describe('Eclipse', () => {
     const route = equipment()
     if (!route) throw new Error('Missing Equipment link')
     expect(new URL(route.link.href).searchParams.get('theme')).toBe(theme)
-    // On the real game none of these addresses would count as a screen of the player.
+    // None of these addresses may count as a screen on the real game.
     const known = readDestinations(frame, 'verified', true).map(({ link }) => link.group)
     expect(known.filter((group) => group !== 'Community')).toEqual([])
     route.element.search = '?view=Equipment&theme=eclipse&theme=daywatch'

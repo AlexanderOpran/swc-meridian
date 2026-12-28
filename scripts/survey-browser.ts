@@ -31,8 +31,8 @@ type Screen = (typeof screens)[number]
 export type Survey = Record<(typeof flags)[number], boolean> &
   Record<(typeof regions)[number], { width: number; overflow: boolean }>
 
-// Serialized for one read-only evaluation. No external bindings, page strings or link targets
-// may cross this boundary. Only inspect the fixed structural labels needed to identify the view.
+// This function is serialized and runs once in the approved tab. It returns only sizes and yes or
+// no, never text or link targets of the page.
 export function surveyScreen(screen: Screen, revision: string): Survey | null {
   const root = document.documentElement
   if (

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Node 24 supplies real Web Locks. jsdom does not coordinate writes across editors.
+// Node has real Web Locks. jsdom doesn't coordinate writes between editors.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { exportNotes, filterNotes, limits, type Note } from '../../src/features/log/model'
@@ -38,7 +38,7 @@ describe('Captain’s Log', () => {
     const first = left.save({ ...draft, title: 'Berth 1' }, a)
     const base = { ...a }
     const stale = right.save({ ...draft, title: 'Berth 2' }, base)
-    base.revision += 1 // Changing a reactive reference cannot authorize the pending edit.
+    base.revision += 1 // A later change to this object must not authorize the pending edit.
     const [latest] = await Promise.all([
       first,
       expect(stale).rejects.toMatchObject({ code: 'conflict' }),

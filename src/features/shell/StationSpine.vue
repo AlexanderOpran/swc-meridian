@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { brand } from '../../brand'
 import CrestMark from '../../ui/CrestMark.vue'
 import { railLinks, type Destination } from './directory'
+import { quickKeys, useQuickKeys } from './quick-keys'
 import StationMark from './StationMark.vue'
+import { withNearbyPages } from '../../adapters/nearby-pages'
 
 const props = defineProps<{
   links: Destination[]
@@ -12,11 +14,20 @@ const props = defineProps<{
   opening: boolean
 }>()
 defineEmits<{ menu: []; log: [event: MouseEvent] }>()
-const sets = computed(() => railLinks(props.links))
+const pages = computed(() => withNearbyPages(props.links, document))
+const sets = computed(() => railLinks(pages.value))
+const keys = computed(() => quickKeys(pages.value))
+const spine = useTemplateRef<HTMLElement>('spine')
+const numbered = useQuickKeys((index) =>
+  // Without the rail on the screen nobody can see the numbers.
+  spine.value?.checkVisibility()
+    ? spine.value.querySelectorAll<HTMLElement>('.destinations a')[index]
+    : undefined,
+)
 </script>
 
 <template>
-  <nav class="stations hull" aria-label="Quick access">
+  <nav ref="spine" class="stations hull" :class="{ numbered }" aria-label="Quick access">
     <span class="emblem" role="img" :aria-label="brand.name"><CrestMark :size="34" /></span>
     <div class="destinations">
       <div v-for="(set, index) in sets" :key="index" class="station-set">
@@ -25,13 +36,20 @@ const sets = computed(() => railLinks(props.links))
           :key="link.label"
           :href="link.href"
           :aria-current="link.current ? 'page' : undefined"
+          :aria-keyshortcuts="
+            keys.includes(link.label) ? `Alt+${keys.indexOf(link.label) + 1}` : undefined
+          "
         >
           <StationMark :label="link.label" />
           <span>{{ link.label }}</span>
+          <kbd
+            v-if="keys.includes(link.label)"
+            aria-hidden="true"
+            :data-keys="keys.indexOf(link.label) + 1"
+          ></kbd>
         </a>
       </div>
     </div>
-    <!-- The game's whole menu comes after the short list, and Meridian's own tool after that. -->
     <button
       type="button"
       class="game-menu"

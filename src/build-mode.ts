@@ -1,4 +1,4 @@
-// These comparisons are folded by Vite. A page can never opt into a study.
+// Vite replaces these comparisons at build time, so a page can't turn on fixtures in a release.
 export const fixtureBuild =
   import.meta.env.MODE === 'fixture' || import.meta.env.MODE === 'review-fixture'
 

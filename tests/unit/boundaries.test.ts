@@ -174,7 +174,7 @@ describe('the game’s own markup around the items', () => {
     await settle()
     expect(checks().map((check) => check.checked)).toEqual([true, false, true])
     expect(heard).toHaveBeenCalledOnce()
-    // The game may lock a row. Its check stays the authority.
+    // The game can lock a row, and then its checkbox must not change.
     const [first] = checks()
     if (first) first.disabled = true
     chips()[0]?.click()
@@ -345,7 +345,7 @@ describe('links and numbers', () => {
     const page = (title: string) => `<div class="horizontal-menu"><a href="?a=1">Ships</a></div>
       <table><tbody><tr><td class="menucell"><h2>${title}</h2></td></tr></tbody></table>`
     expect(bindMarket(column(page('Events')))?.read()).toBeNull()
-    // The heading alone proves nothing. The totals beside the list do.
+    // The heading alone is no proof. The totals beside the list are missing here.
     expect(bindMarket(column(page('Ships Listed on the Market')))?.read()).toBeNull()
   })
 })

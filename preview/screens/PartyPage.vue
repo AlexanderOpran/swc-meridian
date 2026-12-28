@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The markup follows one saved page. It had one NPC in the party and nobody else around, so the
-// lists of others, their keys and the page's answers are guesses in the same pattern.
+// The markup follows one saved page, which had one NPC in the party and nobody else around. The
+// lists of others, their buttons and all messages of the page are guesses in the same pattern.
 import { computed, onMounted, ref } from 'vue'
 import { limit, orders, people, sections, type Person } from './party-data'
 
@@ -9,7 +9,7 @@ const all = ref(people(props.scenario))
 const tactic = ref<'spread' | 'focus'>('spread')
 const answer = ref({ text: '', warning: false })
 const dialog = ref('')
-/** The page loads anew after a form, so checks and the chosen order are gone. */
+/** Sending a form reloads the real page, which clears the checks and the chosen order. */
 const visit = ref(0)
 const form = ref<HTMLFormElement>()
 const page = ref<HTMLElement>()
@@ -86,7 +86,7 @@ function send() {
   visit.value++
 }
 
-// The page listens from afar, so its links and pictures carry no handlers of their own.
+// The page has one listener for all of these, so links and pictures have no handlers of their own.
 onMounted(() =>
   page.value?.addEventListener('click', ({ target }) => {
     if (!(target instanceof Element)) return

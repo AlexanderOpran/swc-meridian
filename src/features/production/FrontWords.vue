@@ -34,7 +34,8 @@ watch(
     else (change.value ?? title.value)?.focus()
   },
 )
-// The question takes the focus and gives it back. After the abort its own controls are gone.
+// The question takes the focus and returns it. After an abort its
+// button is gone, so the title gets the focus.
 watch(
   () => !!props.model.abort?.question,
   async (asking) => {

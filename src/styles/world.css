@@ -1,4 +1,4 @@
-/* The hull runs along the top and the left. Everything the game shows sits inside it. */
+/* The frame: the bar on top, the rail on the left and the page of the game inside. */
 .swc-grid.swc-content[data-meridian-shell] {
   --m-world-column: 1;
   --m-station-width: 88px;
@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 
-  /* The last row takes only what is left. A plain 1fr counts the bar twice beside the rail. */
+  /* A plain 1fr would make the page higher than the window by the height of the bar. */
   grid-template-rows: auto auto minmax(0, 1fr);
   align-content: start;
   min-height: 100dvh;
@@ -56,12 +56,12 @@
   grid-row: 2;
 }
 
-/* A recognized screen gets the viewport. Any other native page keeps its own dark ground. */
+/* A screen of Meridian fills the window. Any other native page keeps its own dark ground. */
 [data-meridian-shell] > .swc-content-left:has(> :is([data-meridian-items], meridian-screen)) {
   position: relative;
   isolation: isolate;
 
-  /* The view ends with the page. Without this it would hang over the game's footer. */
+  /* Keeps the scene from covering the game's footer. */
   overflow: clip;
   border-radius: 14px 14px 0 0;
   background: var(--m-ink);
@@ -78,8 +78,8 @@
   grid-row: 3;
 }
 
-/* The view from the deck. It stays in the window while the gear scrolls over it, and it never
- * moves by itself. Gear stands on surfaces of its own, so no text has to be read on it. */
+/* The scene stays in the window while the page scrolls over it. Text always has a surface of its
+ * own, so it is never read on the picture. */
 [data-meridian-shell]
   > .swc-content-left:has(> :is([data-meridian-items], meridian-screen))::before {
   content: '';
@@ -120,8 +120,8 @@
   justify-content: center;
 }
 
-/* Only collapse the plain navigation list, and the strip whose every part is in the bar. Live feedback and complex controls stay available.
-   In older engines leave the complete native navigation in flow. */
+/* The game's menus are hidden while closed, and so is the strip that the bar repeats in full. A
+ * menu with a form or a live message stays visible, and so do all of them without `inert`. */
 @supports (interactivity: inert) {
   [data-meridian-shell]:not([data-meridian-menu-open])
     > .swc_header:has(> [data-meridian-scenery])
@@ -144,8 +144,8 @@
   }
 }
 
-/* Open, both native menus become one panel over the page: the game's activities, then its public
-   pages. They keep their place in the document and nothing moves to make room for them. */
+/* When open, both menus of the game form one panel over the page. They keep their place in the
+ * document, so the page doesn't move. */
 [data-meridian-menu-open] {
   --m-menu-width: 252px;
   --m-menu-inset: 0 auto 0 var(--m-station-width);
@@ -192,7 +192,7 @@
   }
 }
 
-/* The second half lies on the first. Only its far side throws a shadow. */
+/* The second half of the panel. The clip keeps its shadow off the first half. */
 [data-meridian-menu-open]
   > .swc_header:has(> [data-meridian-scenery])
   > .header_topmenu:has(> ul > li > a):not(:has(:not(ul, li, a), [role='alert'], [aria-live])) {
@@ -246,14 +246,14 @@
   box-shadow: var(--m-press);
 }
 
-/* Its first line carries on from the bar beside it. */
+/* As high as the bar, so both lower edges form one line. */
 [data-meridian-menu-open] > .swc-content-rightmenu > .menuswapper {
   box-sizing: border-box;
   min-height: 51px;
   border-top: 0;
 }
 
-/* The rail stays clear of the panel's shadow. A pinned reading comes back once the menu closes. */
+/* Above the shadow of the panel. */
 [data-meridian-menu-open] > meridian-stations[data-meridian-owned] {
   z-index: 31;
 }
@@ -262,7 +262,7 @@
   visibility: hidden;
 }
 
-/* A faction pays for the banner in the masthead. It keeps a place, at the foot of the menu. */
+/* Players pay for the banner in the game's header, so it has to stay visible somewhere. */
 [data-meridian-menu-open] > .swc_header > [data-meridian-scenery='banner'] {
   position: fixed;
   z-index: 32;
@@ -306,7 +306,6 @@
   }
 }
 
-/* Uncovered from the rail outward. */
 @keyframes uncover-menu {
   from {
     clip-path: inset(0 70% 0 0);
@@ -317,7 +316,7 @@
   }
 }
 
-/* On a compact window the panel hangs from the bar that holds its button. */
+/* Without the rail the panel opens below the bar that holds its button. */
 @media (width < 980px) {
   [data-meridian-shell] > .swc_header > meridian-bridge {
     anchor-name: --meridian-bar;
@@ -334,7 +333,7 @@
   }
 }
 
-/* A phone gives it the whole window, with the short list of pages where a thumb rests. */
+/* On a phone the panel fills the window, with the short list of pages at the bottom. */
 @media (width < 600px) {
   [data-meridian-menu-open] {
     --m-menu-width: auto;
@@ -365,7 +364,7 @@
   }
 }
 
-/* Two columns of assets keep all nine in view. Each still has a finger's height. */
+/* Two columns show all nine categories at once at a height that a finger can hit. */
 @media (370px <= width < 600px) {
   [data-meridian-menu-open] > .swc-content-rightmenu #inventorypersonal {
     & :has(> .inventory-item) {
@@ -390,8 +389,8 @@
   }
 }
 
-/* The original page stays in the document, one press away, while a screen presents it. The game
- * writes a display of its own on some of these parts, so this one has to be the stronger. */
+/* The original page stays in the document behind a screen of Meridian. The game sets an inline
+ * display on some of these parts, so only !important hides them. */
 [data-meridian-ui] [data-meridian-behind] {
   display: none !important;
 }

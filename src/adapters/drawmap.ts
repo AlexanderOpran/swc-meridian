@@ -1,9 +1,12 @@
-/** Readers for the maps that the game lays out of pictures with fixed places. */
+/** Readers for the game's maps, which are pictures placed at fixed pixel positions. */
 
+/** Turns “32px” into 32. Any other unit gives NaN. */
 export const pixels = (value: string) =>
   /^-?[\d.]+px$/u.test(value) ? Number.parseFloat(value) : NaN
 
-/** Only a picture that the page itself shows, from the game or from this very site. */
+/**
+ * The picture of an element as a CSS `url()`, or an empty string. Accepts only https and this site.
+ */
 export function imageOf(element: HTMLElement): string {
   const source =
     element instanceof HTMLImageElement

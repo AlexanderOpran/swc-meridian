@@ -1,17 +1,18 @@
-/* The ground map with everybody on it: Ground Travel, the scanner, and a craft that is down there. */
+/* Ground map. Used by Ground Travel, the Scanner, the Cockpit and the Travel Planner.
+ * --tone-map and --tint-map fit the game's terrain picture to the theme. --dusk covers everything
+ * out of sensor range. */
 :is(.ground, .ground-field) {
   --good: #69c9a0;
   --iff-friend: #55cf86;
   --iff-enemy: #f0716c;
   --iff-neutral: #b594ee;
-  --tone-map: brightness(0.92) saturate(0.82) contrast(1.02);
-  --tint-map: linear-gradient(rgb(18 62 82 / 30%), rgb(8 34 52 / 36%));
-  --dusk: rgb(3 11 19 / 62%);
-  --lattice: rgb(190 226 240 / 9%);
-  --edge-line: rgb(170 236 220 / 72%);
-  --edge-under: rgb(2 12 18 / 62%);
+  --tone-map: brightness(0.86) saturate(1.1) contrast(1.1);
+  --tint-map: linear-gradient(rgb(18 78 92 / 24%), rgb(10 44 62 / 34%));
+  --dusk: rgb(8 21 32 / 76%);
+  --lattice: rgb(200 232 240 / 11%);
+  --edge-line: rgb(170 236 220 / 58%);
+  --edge-under: rgb(2 12 18 / 48%);
   --plate: #0b1b27;
-  --plate-rim: rgb(255 255 255 / 14%);
   --tag: #0b1b27;
   --tag-ink: var(--m-accent);
   --shot-own: 122 236 205;
@@ -21,7 +22,6 @@
   --shot-core: 255 252 240;
   --shot-smoke: 6 12 18;
   --shot-glow: 1;
-  --plate-round: 9px;
 }
 
 :host([data-meridian-theme='daywatch']) :is(.ground, .ground-field) {
@@ -29,14 +29,13 @@
   --iff-friend: #17894a;
   --iff-enemy: #c9302b;
   --iff-neutral: #7449c0;
-  --tone-map: brightness(1.28) saturate(0.62) contrast(0.82);
-  --tint-map: linear-gradient(rgb(236 246 242 / 44%), rgb(220 238 233 / 44%));
-  --dusk: rgb(38 66 68 / 40%);
-  --lattice: rgb(15 70 68 / 13%);
-  --edge-line: #0a6460;
+  --tone-map: brightness(1.62) saturate(1.1) contrast(0.86);
+  --tint-map: linear-gradient(rgb(232 244 228 / 26%), rgb(212 236 218 / 28%));
+  --dusk: rgb(240 245 243 / 80%);
+  --lattice: rgb(15 70 68 / 14%);
+  --edge-line: #2f7f79;
   --edge-under: rgb(255 255 255 / 82%);
   --plate: #fff;
-  --plate-rim: rgb(15 60 58 / 22%);
   --tag: #0a6460;
   --tag-ink: #fff;
   --shot-own: 0 122 114;
@@ -46,24 +45,21 @@
   --shot-core: 255 250 236;
   --shot-smoke: 58 66 66;
   --shot-glow: 0;
-  --plate-round: 3px;
 }
 
 :host([data-meridian-theme='eclipse']) :is(.ground, .ground-field) {
   --good: #8f94d8;
-  --tone-map: brightness(0.74) saturate(0.2) contrast(1.1);
-  --tint-map: linear-gradient(rgb(34 32 58 / 46%), rgb(16 16 26 / 52%));
-  --dusk: rgb(6 6 10 / 66%);
-  --lattice: rgb(210 210 250 / 9%);
-  --edge-line: rgb(186 188 255 / 78%);
+  --tone-map: brightness(0.78) saturate(0.16) contrast(1.2);
+  --tint-map: linear-gradient(rgb(70 66 128 / 34%), rgb(34 32 66 / 42%));
+  --dusk: rgb(13 13 16 / 78%);
+  --lattice: rgb(214 214 255 / 11%);
+  --edge-line: rgb(186 188 255 / 62%);
   --edge-under: rgb(4 4 10 / 62%);
   --plate: #141519;
-  --plate-rim: rgb(220 220 255 / 16%);
   --tag: #1c1d29;
   --shot-own: 168 172 255;
   --shot-foe: 255 104 104;
   --shot-smoke: 4 4 8;
-  --plate-round: 0 8px;
 }
 
 .ground-field {
@@ -255,7 +251,7 @@
   stroke-linejoin: round;
 }
 
-/* The line of fire is a trace under the running fight and the whole story in a still one. */
+/* Faint below the animation, strong when the fight is drawn without motion. */
 .fire-lines line {
   stroke: rgb(var(--shot-foe) / 34%);
   stroke-width: 1.5;
@@ -269,7 +265,7 @@
   stroke-dasharray: 9 6;
 }
 
-/* A burst at the shoulder of whoever stands there, so both stay readable. */
+/* Impact in the still picture, moved to the corner so the contact stays visible. */
 .burst {
   pointer-events: none;
 }
@@ -285,9 +281,8 @@
   stroke-width: 1;
 }
 
-/* Somebody or something. The rim has the side in color and in shape, as everywhere else. */
-
-/* The one cell keeps the size of the square, so a plate that is larger still stands in the middle. */
+/* Contacts. The rim shows the side by color and by shape.
+ * The fixed 100% cell keeps a plate centered that is larger than its square. */
 .contact {
   display: grid;
   grid-template: 100% / 100%;
@@ -310,9 +305,9 @@
 }
 
 .contact .contact-plate {
-  width: max(22px, var(--unit) * 0.94);
-  height: max(22px, var(--unit) * 0.94);
-  background-size: 62%;
+  width: max(24px, var(--unit) * 1.04);
+  height: max(24px, var(--unit) * 1.04);
+  background-size: 64%;
 }
 
 .contact.crowded .contact-plate {
@@ -341,7 +336,7 @@
   z-index: 2;
 }
 
-/* The player's own square: four corners and the word. */
+/* The player's square */
 :is(.you-here, .under-fire, .lit-here) {
   pointer-events: none;
 }
@@ -367,7 +362,7 @@
   bottom: calc(100% + var(--unit) * 0.34 + 3px);
   left: 50%;
   padding: 1px 7px 2px;
-  border-radius: 5px;
+  border-radius: var(--m-lens-round);
   background: var(--tag);
   color: var(--tag-ink);
   font-size: 12px;

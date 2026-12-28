@@ -2,7 +2,6 @@ import type {
   Act,
   Check,
   Gauge,
-  Kind,
   Mark,
   Member,
   Order,
@@ -14,26 +13,19 @@ import type {
 import { painterOf } from '../integration/paint'
 import type { ScreenBinding } from '../integration/screens'
 import { concealed, controlOf, fill, localKeys, noticeIn, wordsOf, type Control } from './controls'
+import { entityKind } from './entity-kind'
 import { plainLink } from './navigation'
 import { readPageNav } from './page-nav'
 import { factOf, linesOf, readMeter } from './swc'
 
-// Read from one saved page with one NPC in the party and nobody else around. The cards of others
-// are the same `partyable_box` without `in_my_party`.
+// Verified with one NPC in the party and nobody else around. The cards of other people have the
+// same class without `in_my_party`.
 const card = '.item_box_wrap.partyable_box'
-
-/** The numbers in front of every id, as in the addresses of the inventory menu. */
-const kinds: Readonly<Record<string, Kind>> = {
-  1: 'character',
-  10: 'npc',
-  11: 'creature',
-  13: 'droid',
-}
 
 const labelOf = (element: HTMLElement) =>
   (element instanceof HTMLInputElement ? element.value.trim() : '') || wordsOf(element)
 
-/** “My Party: 1 (11 Slot(s) Remaining)”. */
+/** Reads “My Party: 1 (11 Slot(s) Remaining)”. */
 function readTitle(words: string) {
   const [, name = '', count, free] =
     /^([^:]+):\s*([\d,]+)\s*\(\s*([\d,]*\.?\d+)\s+slot(?:s|\(s\))?\s+remaining\s*\)$/iu.exec(
@@ -60,7 +52,7 @@ function readGauges(element: Element): Gauge[] {
   })
 }
 
-/** The pictures in the corner. Their tooltips are the only words that they have. */
+/** Reads the icons in the corner of a card. Their tooltips are their only text. */
 function readMarks(corner: Element | null): Mark[] {
   return Array.from(corner?.children ?? []).flatMap((element): Mark[] => {
     if (!(element instanceof HTMLElement) || element.matches('input') || concealed(element))
@@ -79,7 +71,9 @@ function readMarks(corner: Element | null): Mark[] {
   })
 }
 
-/** The keys at the foot. The page puts a button inside a link and listens on the link. */
+/**
+ * Reads the buttons at the foot of a card. The page puts them into links and listens on the links.
+ */
 function readActs(foot: Element | null): Act[] {
   const keys = foot?.querySelectorAll<HTMLElement>(
     'a, button, input[type="button"], input[type="submit"]',
@@ -123,7 +117,7 @@ function readOrders(root: Element): Orders | null {
   const list = Array.from(field.options).flatMap((option): Order[] => {
     const words = wordsOf(option)
     if (!option.value || !words) return []
-    // “Party: Tactics - Focus Fire” belongs to the tactics.
+    // “Party: Tactics - Focus Fire” goes into the group “Tactics”.
     const { label: heading, value } = factOf(words)
     const [, group = heading, label = value] = /^(\p{L}+) - (.+)$/u.exec(value) ?? []
     return [
@@ -141,7 +135,7 @@ function readOrders(root: Element): Orders | null {
     : null
 }
 
-/** Words of the page's own filter by the value that each card carries. */
+/** Maps the value of each filter option to its title. The cards carry the same values. */
 function filterWords(root: Element, name: string): ReadonlyMap<string, string> {
   const boxes = root.querySelectorAll<HTMLInputElement>(
     `.ui-box-filter[data-filter="${name}"] label > input`,
@@ -149,7 +143,7 @@ function filterWords(root: Element, name: string): ReadonlyMap<string, string> {
   return new Map(Array.from(boxes, (box) => [box.value, box.parentElement?.title.trim() ?? '']))
 }
 
-/** Everything under a heading, up to the next one. */
+/** All elements between a heading and the next one. */
 function contentOf(heading: Element): Element[] {
   const content: Element[] = []
   for (
@@ -161,12 +155,16 @@ function contentOf(heading: Element): Element[] {
   return content
 }
 
+/**
+ * Reads the Party page: the members, the people nearby and the orders. Refuses it when the card of
+ * one person can't be read.
+ */
 export function bindParty(column: HTMLElement): ScreenBinding | null {
   const roots = column.querySelectorAll<HTMLElement>(':scope > .cockpit_layout')
   const root = roots[0]
   if (!root || roots.length > 1 || !root.querySelector('form #partybox')) return null
   const key = localKeys()
-  // The page's answer to a form. One with a control in it keeps its own place.
+  // The game's answer to the last action. It stays on the page when it contains a control.
   const flash = column.querySelector<HTMLElement>(':scope > #flashmsgArea')
   const answers = () => !flash?.querySelector('a, button, input, select, form')
   const covered = answers() ? flash : null
@@ -197,7 +195,7 @@ export function bindParty(column: HTMLElement): ScreenBinding | null {
       key: key(id),
       name,
       href: link && plainLink(link) ? link.href : '',
-      kind: kinds[id.split(':')[0] ?? ''] ?? 'unknown',
+      kind: entityKind(id),
       slots,
       job,
       race,
@@ -225,7 +223,7 @@ export function bindParty(column: HTMLElement): ScreenBinding | null {
     const people = (cards: Iterable<HTMLElement>) =>
       Array.from(cards).flatMap((element) => {
         const member = readMember(element, sides)
-        // A list with a gap would be wrong about who comes along and whom an order reaches.
+        // Refuse the page instead of leaving someone out, because an order could still reach them.
         whole &&= !!member
         return member ? [member] : []
       })
@@ -264,6 +262,7 @@ export function bindParty(column: HTMLElement): ScreenBinding | null {
       }
       if (found.length || unread || section.empty) near.push(section)
     }
+    // Cards that are under no heading.
     if (pending.size)
       near.push({ name: '', members: people(pending), empty: '', unread: false, all: null })
     if (!whole) return null

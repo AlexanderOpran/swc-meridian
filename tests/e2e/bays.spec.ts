@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { button, compact, infotext, picture, rename, row, select } from './fixture'
 
-// The local preview injects Meridian itself. Do not mount a second extension over it.
+// The preview server injects Meridian itself, so don't load the extension as well.
 test.beforeEach(({ baseURL }) => {
   if (!baseURL || new URL(baseURL).hostname !== '127.0.0.1') throw new Error('Loopback only')
 })
@@ -14,7 +14,10 @@ async function openBays(page: Page) {
   return page.locator('#listing')
 }
 
-/** A heading says its place, how much gear is there, what all of it shares, and what needs a look. */
+/**
+ * Heading of a place. Its name holds the place, the number of items, the shared location and the
+ * number of warnings.
+ */
 function bay(listing: Locator, place: string, items: number, warnings = 0) {
   const alert = warnings ? `${warnings} with warnings` : ''
   return listing.getByRole('heading', {
@@ -216,7 +219,7 @@ test('a focused draft and its selection follow the same item across shelves and 
   await expectDraftAt({ width: 1920, height: 1080 })
   await expectDraftAt({ width: 1366, height: 768 })
   await expect(hidden.locator('input')).toBeChecked()
-  // The next line of the same card is one step away.
+  // Tab moves on to the next control of the same card.
   await page.keyboard.press('Tab')
   await expect(row(page, 'Deepwell').getByRole('button', { name: 'Engineering' })).toBeFocused()
 })

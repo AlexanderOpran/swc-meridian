@@ -148,7 +148,7 @@ describe('Cockpit', () => {
       ['Atmosphere', '', '8, 3'],
     ])
     expect(model.spots[0]?.way).toMatchObject({ target: '_blank' })
-    // A link that runs a script stays words.
+    // A link that runs a script is shown as plain text.
     expect(model.spots[2]?.way).toBeNull()
   })
 
@@ -236,6 +236,44 @@ describe('Cockpit', () => {
       'aria-valuenow': '60',
       'aria-valuemax': '220',
     })
+  })
+
+  it('tells what the ship can do from the news about it', () => {
+    const view = mount(CockpitScreen, { props: { model: known(cockpit) } })
+    expect(view.findAll('.traits li').map((trait) => trait.text())).toEqual(['Landing Capacity'])
+    expect(view.get('.news').text()).toBe('No New Event')
+    expect(view.get('.news').attributes('href')).toMatch(/\/events$/)
+    expect(view.get('.news').classes()).not.toContain('fresh')
+    const lit = known(cockpit.replace('title="No New Event"', 'title="3 New Events"'))
+    expect(
+      mount(CockpitScreen, { props: { model: lit } })
+        .get('.news')
+        .classes(),
+    ).toContain('fresh')
+  })
+
+  it('lines the weapons up and says where the page states no figure', () => {
+    const twin = weapons
+      .replaceAll('Light Laser', 'Tow Beam')
+      .replace('Firepower: 8', 'Optimum Range: 1')
+    const view = mount(CockpitScreen, { props: { model: known(cockpit) } })
+    expect(view.get('.arms ul').classes()).toContain('sole')
+    const row = /<tr>.*<\/tr>/su.exec(twin)?.[0] ?? ''
+    const pair = weapons.replace('</tbody>', row + '</tbody>')
+    const both = mount(CockpitScreen, { props: { model: known(cockpit.replace(weapons, pair)) } })
+    expect(both.get('.arms ul').classes()).not.toContain('sole')
+    expect(both.findAll('.arms-heads span').map((head) => head.text())).toEqual([
+      'Firepower',
+      'Optimum range',
+    ])
+    const figures = both.findAll('.weapon').map((weapon) => ({
+      name: weapon.get('h3').text(),
+      cells: weapon.findAll('.readout dd').map((cell) => cell.text()),
+    }))
+    expect(figures).toEqual([
+      { name: 'Light Laser ×, 2', cells: ['8', '–not stated'] },
+      { name: 'Tow Beam ×, 2', cells: ['–not stated', '1'] },
+    ])
   })
 
   it('passes on what the game answers', () => {
@@ -374,7 +412,7 @@ describe('Travel Planner', () => {
     expect(draftOf(form).gaps).toEqual([])
     node<HTMLInputElement>('[name="surfX"]').value = '44'
     node<HTMLInputElement>('[name="surfY"]').value = ''
-    // A hidden field is sent all the same, so a wrong value there counts too.
+    // The form also sends its hidden field, so a wrong value there counts too.
     node<HTMLInputElement>('[name="groundX"]').value = '99'
     expect(draftOf(form).gaps.map(({ words, stops }) => [words, stops])).toEqual([
       ['Planet Surface X goes from 0 to 30.', true],

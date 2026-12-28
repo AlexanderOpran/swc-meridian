@@ -81,7 +81,7 @@ describe('owned Items adapter', () => {
         { text: 'In storage', warning: false },
       ],
     })
-    // The game starts with the sector. The page of the ship and the nearest world come first here.
+    // The game lists the sector first. The adapter returns the ship and the nearest world first.
     expect(
       display.location.map(({ role, label, name, note }) => [role, label, name, note]),
     ).toEqual([

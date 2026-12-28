@@ -1,8 +1,8 @@
-/* Daywatch: printed manifests. White sheets, fine rules, one tint per meaning. Geometry never
- * changes with the theme: a player who switches finds every item in the same spot. */
+/* Daywatch: white sheets with fine rules and one tint per meaning. A theme never changes sizes
+ * or positions, so every item stays where it is after a switch. */
 html[data-meridian-theme='daywatch'] {
-  /* A cell of the sheet, in both layouts. Neighbors share the rule between them, so an outline
-   * and a rule never lie side by side. */
+  /* A cell of the sheet, in both layouts. Neighbors share the rule between them, so no edge is
+   * drawn twice. */
   & [data-meridian-item-list] {
     --line: var(--m-plate-edge);
     --ground: transparent;
@@ -21,7 +21,7 @@ html[data-meridian-theme='daywatch'] {
       --ground: var(--m-plate-lit);
     }
 
-    /* A marker pen across the row. Teal belongs to checks, so this one is blue. */
+    /* A search match. It is blue, because teal means checked. */
     & > tbody:has(> [data-meridian-item][data-meridian-match]) {
       --line: transparent;
       --ground: color-mix(in srgb, var(--m-find) 26%, var(--m-plate));
@@ -39,7 +39,7 @@ html[data-meridian-theme='daywatch'] {
     }
   }
 
-  /* The list is a single sheet: one heavy rule under its headings and a hairline per row. */
+  /* The list is a single sheet with one strong rule below its headings. */
   & [data-meridian-item-list]:not([data-meridian-bays]) {
     --indent: 0px;
 
@@ -76,7 +76,7 @@ html[data-meridian-theme='daywatch'] {
   & [data-meridian-item-list][data-meridian-bays] {
     --indent: 12px;
 
-    /* A layer of its own holds the sheet, the cells on it and the filled cells, in that order. */
+    /* A stacking context of its own keeps sheet, cells and filled cells in that order. */
     &:has([data-meridian-item]) {
       contain: layout;
     }
@@ -99,7 +99,7 @@ html[data-meridian-theme='daywatch'] {
       box-shadow: var(--sheet);
     }
 
-    /* The head of the sheet, printed in the ink of its place. */
+    /* The heading of a sheet has the color of its place. */
     & h2[data-meridian-bay] {
       border-radius: var(--m-round-top);
       box-shadow:
@@ -118,9 +118,8 @@ html[data-meridian-theme='daywatch'] {
       background: var(--tone);
     }
 
-    /* A cell is as high as its grid lines, up to 3px more than the card. A fixed part takes its
-     * place on this grid, and not on the window, because the grid contains its layout. The rule
-     * is at the top: the heading covers the first one, and the last row has none below it. */
+    /* Fixed, but placed on the grid: the grid contains its layout, so this fills whole grid cells,
+     * which can be 3px higher than the card. The rule is at the top, so the last row has none. */
     & > tbody:has(> [data-meridian-item])::before {
       position: fixed;
       grid-area: attr(data-meridian-row type(<integer>), 1) /

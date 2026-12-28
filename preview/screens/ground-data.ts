@@ -1,4 +1,4 @@
-// Invented people, animals and craft on invented ground. The shapes follow the player's own pages.
+// Fictional people, animals and craft. The markup and its values follow saved pages.
 import { paintPlaceholder } from '../placeholder'
 
 export const pitch = 20
@@ -24,7 +24,7 @@ const shapes: Readonly<Record<string, string>> = {
     '<path d="M4 25l5-10h20l7 10v6H4z"/><circle cx="12" cy="32" r="4"/><circle cx="28" cy="32" r="4"/>',
 }
 const drawn = new Map<string, string>()
-/** The end of the address is what the game's own pictures are called. */
+/** The hash imitates the game's file name, because the adapter reads the side from it. */
 export function sign(kind: string, color: Color, many = false): string {
   const name = `${kind}/${many ? 'Multi_' : ''}${color}.svg`
   const shape = shapes[kind] ?? shapes.ship
@@ -91,7 +91,7 @@ export interface Place {
   readonly status: string
   readonly packs: readonly Pack[]
   readonly shots: readonly { readonly from: Point; readonly to: Point }[]
-  /** The squares of a walk under way. */
+  /** The route of a walk under way. */
   readonly path?: readonly Point[]
   readonly reach: number
 }
@@ -210,7 +210,7 @@ export function place(scenario: string | null): Place {
   return calm
 }
 
-/** Rows of squares around the player, as wide as the sensors see there. */
+/** The area in sensor range, as one strip for each row. */
 export function strips({ here, reach }: Place) {
   if (!reach) return []
   return Array.from({ length: side }, (_, y) => {

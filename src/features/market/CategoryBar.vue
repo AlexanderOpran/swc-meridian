@@ -6,7 +6,6 @@ defineProps<{ categories: readonly Category[]; current: string }>()
 </script>
 
 <template>
-  <!-- Every list of the market with its total. The one that is open stays pressed in. -->
   <nav class="halls" aria-label="Market lists">
     <a
       v-for="category in categories"

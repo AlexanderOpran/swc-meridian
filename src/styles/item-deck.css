@@ -31,7 +31,7 @@ kbd {
   padding: 8px clamp(12px, 1.6cqi, 28px);
 }
 
-/* The view goes on behind the deck. It gets a ground of its own when gear passes under it. */
+/* The deck gets a background only while cards scroll below it. */
 @container scroll-state(stuck: top) {
   .item-query {
     background: var(--m-deck-ground);
@@ -45,7 +45,7 @@ kbd {
   }
 }
 
-/* The viewport keeps its corners while the page scrolls below the deck. */
+/* Keeps the rounded corners of the content area while cards scroll below the deck. */
 .item-query::after {
   content: '';
   position: absolute;
@@ -98,7 +98,7 @@ kbd {
   white-space: nowrap;
 }
 
-/* The game's own filter, named beside the count it explains. It is on, so its key is down. */
+/* The game's active filter. It looks pressed because it is on. */
 .item-query .filtered {
   gap: 6px;
   max-width: 190px;
@@ -121,7 +121,7 @@ kbd {
   white-space: nowrap;
 }
 
-/* On a phone and in a short window the game's own tools wait behind this key. */
+/* Opens the game's own tools on a phone and in a short window. */
 .item-query .tools-key {
   display: none;
   flex: none;
@@ -141,7 +141,7 @@ kbd {
   }
 }
 
-/* Where the matches are, in space that is empty otherwise. It never wraps the deck. */
+/* Shows which places have matches. It uses free space and never wraps the deck. */
 .answer {
   grid-area: 1 / 2;
   justify-self: end;
@@ -168,7 +168,8 @@ kbd {
   font-weight: 570;
 }
 
-/* The way back shares this space and comes first. The field still counts the matches. */
+/* The “back” key uses the same space and has priority. The search field still shows the number of
+ * matches. */
 .item-query:has(.recall) .answer {
   --answer: none;
 
@@ -188,7 +189,7 @@ kbd {
   grid-area: 1 / 1;
 }
 
-/* The arrow to the next warning stands where the arrow of the first button was. */
+/* The Next key sits where the arrow of the warnings key was, so a second press steps on. */
 .warning-steps {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 34px;
@@ -253,7 +254,7 @@ kbd {
   padding-inline-start: 0;
 }
 
-/* A place picked out in the list takes the field, the way a query does. */
+/* The place chosen in the list shows inside the search field. */
 .item-query .spot {
   display: inline-flex;
   flex: none;
@@ -280,7 +281,7 @@ kbd {
   white-space: nowrap;
 }
 
-/* The count is also the way to the next match, for a thumb or a mouse. */
+/* The number of matches is also a button that goes to the next one. */
 .item-query .found {
   flex: none;
   gap: 2px;
@@ -336,21 +337,7 @@ kbd {
   color: inherit;
 }
 
-/* Two keys side by side. One of them is always down. */
-.shelf-switch {
-  gap: 3px;
-}
-
-.shelf-switch button {
-  gap: 7px;
-  min-height: 36px;
-  padding: 5px 12px 6px;
-  color: var(--m-soft);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-/* The way back appears in open space. No other control makes room for it. */
+/* The “back” key uses free space, so no other control moves. */
 .recall {
   grid-area: 1 / 2;
   justify-self: start;
@@ -387,6 +374,44 @@ kbd {
 
 .recall .go-back svg {
   color: var(--m-accent);
+}
+
+/* One rail with a lit part, because one of the two layouts is always on. */
+.shelf-switch {
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--m-key-round);
+  background: var(--m-sunk);
+  box-shadow: var(--m-sunk-rim);
+}
+
+.shelf-switch button {
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: inherit;
+  color: var(--m-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.shelf-switch button:is(:hover, :focus-visible) {
+  background: var(--m-key-lit);
+  color: var(--m-text);
+}
+
+.shelf-switch button[aria-pressed='true'] {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+}
+
+.shelf-switch button[aria-pressed='true']:is(:hover, :focus-visible) {
+  background: var(--m-key-on-lit);
+}
+
+.shelf-switch button:active {
+  box-shadow: var(--m-key-down);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -432,7 +457,8 @@ kbd {
   }
 }
 
-/* On a phone a floating pill would hide a control behind it. A full strip joins the dock. */
+/* On a phone a floating key would cover a control, so it becomes a full-width bar above the dock.
+ * */
 @container (width <= 600px) {
   .recall {
     inset: auto 0 var(--m-over-dock, 0);
@@ -474,7 +500,7 @@ kbd {
     width: clamp(168px, 24cqi, 240px);
   }
 
-  /* The headings below already say where the matches are. The field gets their space. */
+  /* The headings below also show the matches, so the field gets this space. */
   .item-commands {
     grid-column: 2;
   }
@@ -499,7 +525,7 @@ kbd {
   }
 }
 
-/* Two rows. The second one stays at the top of the window. */
+/* Two rows. Only the second one sticks. */
 @container (width < 890px) {
   .item-query {
     grid-template: 44px 44px / minmax(0, 1fr);
@@ -512,7 +538,7 @@ kbd {
     grid-area: 1 / 1;
   }
 
-  /* On two rows the answer takes the count's place next to the title. */
+  /* With two rows, the matches replace the count beside the title. */
   .answer {
     --answer: 100%;
 
@@ -552,15 +578,15 @@ kbd {
   }
 }
 
-/* The warnings stand at the far end here, so an answer never runs into them. */
+/* The warnings key moves to the end of the row, clear of the matches. */
 @container (560px <= width < 890px) {
   .warning-review {
     margin-inline-start: auto;
   }
 }
 
-/* On a phone the layout moves up beside the title. The row that stays holds the two ways to
- * find something, both with their names. */
+/* On a phone the layout rail moves up beside the title. The second row holds search, places and
+ * tools. */
 @container (width < 560px) {
   .item-query {
     grid-template:
@@ -596,7 +622,7 @@ kbd {
     grid-area: tools;
   }
 
-  /* What a player types has to stay readable. The field covers the places until it is empty. */
+  /* While the player searches, the field covers the places key to have room for the text. */
   .item-query.picking .text-field {
     grid-area: 2 / 1 / 3 / 4;
   }
@@ -610,7 +636,7 @@ kbd {
     place-self: center end;
   }
 
-  /* Each place has its count on the board. This row keeps to what needs attention. */
+  /* The headings show a count for each place, so this row shows only the warnings. */
   .shown,
   .answer,
   .items-summary:has(.filtered) .words,
@@ -642,15 +668,14 @@ kbd {
   }
 }
 
-/* Without gear there is nothing to look for, so the second row is not kept open. */
+/* Without items there is no search field, so drop the second row. */
 @container (width < 890px) {
   .item-query:not(:has(.item-commands)) {
     grid-template-rows: 44px;
   }
 }
 
-/* A finger gets 44px in every row of the deck, on a phone and on a wide tablet. The row is 44px
- * high itself, so the frames around a group give up their own padding. */
+/* Touch targets are 44px high. The row is 44px too, so groups lose their padding. */
 @media (pointer: coarse), (width < 560px) {
   .item-query .text-field,
   .item-query .jump-place {
@@ -658,7 +683,8 @@ kbd {
   }
 
   .shelf-switch {
-    padding-block: 0;
+    gap: 0;
+    padding: 0;
   }
 
   .shelf-switch button,
@@ -694,7 +720,7 @@ kbd {
   }
 }
 
-/* Two rows of 44px touch. The upper one keeps its full target and paints 6px less of it. */
+/* Two touch rows are stacked. The upper keys keep a 44px target, but paint only 38px of it. */
 @container (width < 890px) {
   @media (pointer: coarse), (width < 560px) {
     .item-query .review-warnings,
@@ -711,10 +737,15 @@ kbd {
     .shelf-switch button {
       margin-block: -2px -4px;
     }
+
+    /* The lit part sets its own background, which resets the clipping above. */
+    .shelf-switch button[aria-pressed]:nth-child(n) {
+      background-clip: padding-box;
+    }
   }
 }
 
-/* A short window, such as a laptop at 200% zoom, keeps all of it on one line. */
+/* A short window, such as a laptop at 200% zoom, keeps the deck on one line. */
 @media (height < 560px) {
   @container (600px <= width < 890px) {
     .item-query {

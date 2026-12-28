@@ -5,7 +5,7 @@ import type { Draft, Field, Level } from './model'
 
 const props = defineProps<{
   level: Level
-  /** What its fields hold now. */
+  /** The present values of its fields. */
   held: Draft['levels'][number]
   gaps: Draft['gaps']
 }>()

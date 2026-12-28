@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The markup follows one saved page of a small craft with two people aboard. A door that is shut,
-// a craft underway and a crowd are guesses in the same pattern.
+// The markup follows a saved page of a small craft with two people aboard. The closed door, the
+// craft under way and the crowd are guesses.
 import { computed, onMounted, ref } from 'vue'
 import { marks, picture, scene, type FictionalRoom, type Neighbor } from './location-data'
 
@@ -41,7 +41,6 @@ const spot = (one: FictionalRoom) => ({
   width: '50px',
 })
 function go(id: number) {
-  // The party walks along.
   const leader = people.value[0]
   people.value = people.value.map((one) =>
     leader && one.at === at.value && [one.name, one.owner].includes(leader.name)
@@ -94,7 +93,7 @@ function setMark(uid: string | undefined, mark: string) {
   )
 }
 
-// The game listens around its rooms, marks and lists as well.
+// Delegated listeners, as on the game's page.
 const page = ref<HTMLElement>()
 onMounted(() =>
   page.value?.addEventListener('click', ({ target }) => {

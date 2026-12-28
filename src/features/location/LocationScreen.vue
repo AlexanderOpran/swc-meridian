@@ -10,7 +10,7 @@ import SignGlyph from './SignGlyph.vue'
 import { listed } from '../screens/words'
 
 const props = defineProps<{ model: LocationModel }>()
-/** The room under attention: on the plan, at the compass or in the list of names. */
+/** The room under the pointer or focus, on the plan, the arrows or the list of names. */
 const lit = ref<number | null>(null)
 const way = computed(() =>
   lit.value === null ? [] : wayTo(props.model.passages, props.model.here.key, lit.value),
@@ -38,13 +38,13 @@ const looking = computed(() => {
   }
 })
 
-/** Who is in this room belongs to the room. Everyone else belongs to the craft around it. */
+/** The page names its lists “Visible in this room” and “Visible on this entity”. */
 const isNear = ({ title }: SightList) => /\broom\b/iu.test(title)
 const inRoom = computed(() => props.model.lists.filter(isNear))
 const beyond = computed(() => props.model.lists.filter((list) => !isNear(list)))
 
-// The next room puts new keys under the same hand. The second half of a double click belongs to
-// the room that is already behind the player.
+// After a step the same arrow leads on to the next room. Without this check the second half of a
+// double click would walk again.
 let movedAt = -Infinity
 const arrival = ref('')
 watch(
@@ -73,13 +73,16 @@ function follow(next: Way, event: MouseEvent) {
         <p v-if="model.floor">{{ model.floor }}</p>
       </header>
       <DeckPlan v-model:lit="lit" :model="model" :way="way" @walk="$event.walk()" />
-      <!-- What a room is and how far away, always in the same line. -->
-      <p class="plan-foot" aria-hidden="true">
-        <template v-if="looking"
-          ><b>{{ looking.name }}</b><span>{{ looking.words }}</span></template
-        >
-        <template v-else>Press a room to walk there.</template>
-      </p>
+      <footer class="plan-foot">
+        <!-- Screen readers get these words from the name of the focused control. -->
+        <p class="plan-line" aria-hidden="true">
+          <template v-if="looking"
+            ><b>{{ looking.name }}</b><span>{{ looking.words }}</span></template
+          >
+          <template v-else>Press a room to walk there.</template>
+        </p>
+        <CompassKeys v-if="model.ways.length" :model="model" @walk="follow" @light="lit = $event" />
+      </footer>
     </section>
 
     <section class="room" :aria-label="model.here.name">
@@ -112,31 +115,28 @@ function follow(next: Way, event: MouseEvent) {
           </button>
         </template>
       </div>
-      <div class="walk" :class="{ many: model.goals.length > 3 }">
-        <CompassKeys v-if="model.ways.length" :model="model" @walk="follow" @light="lit = $event" />
-        <div v-if="model.goals.length" class="goals" role="group" aria-label="Move to room">
-          <h3>Move to room</h3>
-          <button
-            v-for="goal in model.goals"
-            :key="goal.key"
-            class="goal key"
-            type="button"
-            :disabled="!goal.enabled"
-            @click="goal.walk()"
-            @focus="lit = goal.room"
-            @blur="lit = null"
-            @pointerenter="lit = goal.room"
-            @pointerleave="lit = null"
+      <div v-if="model.goals.length" class="goals" role="group" aria-label="Move to room">
+        <h3>Move to room</h3>
+        <button
+          v-for="goal in model.goals"
+          :key="goal.key"
+          class="goal key"
+          type="button"
+          :disabled="!goal.enabled"
+          @click="goal.walk()"
+          @focus="lit = goal.room"
+          @blur="lit = null"
+          @pointerenter="lit = goal.room"
+          @pointerleave="lit = null"
+        >
+          <SignGlyph :d="roomSign(goal.label) ?? onward" :size="20" />
+          <span class="goal-name"
+            >{{ goal.label
+            }}<small v-if="far(goal.room)"
+              ><span class="spoken">, </span>{{ far(goal.room) }}</small
+            ></span
           >
-            <SignGlyph :d="roomSign(goal.label) ?? onward" :size="20" />
-            <span class="goal-name"
-              >{{ goal.label
-              }}<small v-if="far(goal.room)"
-                ><span class="spoken">, </span>{{ far(goal.room) }}</small
-              ></span
-            >
-          </button>
-        </div>
+        </button>
       </div>
       <p v-if="model.forks.length" class="room-about">
         More than one room lies {{ listed(model.forks) }}. Press the one you want on the map.

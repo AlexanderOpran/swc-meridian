@@ -47,8 +47,8 @@ function dismiss(restore: boolean) {
   else props.controller.close(restore)
 }
 
-// Return to the item at the panel boundary. The details portal lives after
-// the game form in DOM order, so native Tab would skip to an unrelated action.
+// Tab at the edge returns to the item. The panel comes after the game's form in the DOM, so the
+// browser would move on to an unrelated control.
 function step(event: KeyboardEvent) {
   if (
     preview.value ||
@@ -70,7 +70,7 @@ function step(event: KeyboardEvent) {
     dismiss(true)
     return
   }
-  // The page behind the reading must not move while a player reads on.
+  // Scroll the facts, not the page behind them.
   const lines = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0
   if (lines && scrolls.value && !event.shiftKey) {
     event.preventDefault()
@@ -85,12 +85,10 @@ function step(event: KeyboardEvent) {
   open(sequence.value[currentIndex.value + delta])
 }
 
-// The state of the item comes right after its name. A warning is the reason to stop here,
-// and the reading that caused it belongs to the same place.
 const status = computed(() => active.value?.status ?? [])
 const parts = computed(() => readStatus({ status: status.value }))
 const home = computed(() => active.value && stopOf(active.value))
-/** A warning asks what to do next. Often something of the same type elsewhere is the answer. */
+/** Up to three items of the same type without a warning, as possible replacements. */
 const spares = computed(() => {
   const item = active.value
   if (!item || !parts.value.alerts.length) return []
@@ -105,7 +103,7 @@ const spares = computed(() => {
     }))
 })
 
-/** What an action would affect, said beside the item it might not include. */
+/** Says whether this item is part of the selection that an action would affect. */
 const scope = computed(() => {
   const total = view.value.selected.length + view.value.hiddenChecks
   if (!active.value || !total) return undefined
@@ -115,18 +113,20 @@ const scope = computed(() => {
   return ['Selected' + (others ? ' with ' + others + (others === 1 ? ' other' : ' others') : '')]
 })
 
-/** On a phone the reading is a sheet. The card it describes stays in the open part above it. */
+/**
+ * On a phone the reading is a bottom sheet. Scroll the item's card into the free space above it.
+ */
 function clearCard() {
   const reading = panel.value
   if (reading?.hasAttribute('data-sheet')) props.controller.uncover(reading.offsetHeight)
 }
 
-/** Facts that need more height than the window has can be reached from the keyboard. */
+/** The list of facts only takes the focus when it has something to scroll. */
 const sheet = useTemplateRef<HTMLElement>('facts')
 const scrolls = ref(false)
 watchPostEffect((cleanup) => {
   const list = sheet.value
-  // Another item brings other facts, and the sheet can keep its height while they change.
+  // The list can keep its height while its content changes, so observe the parts as well.
   if (!list || !active.value || typeof ResizeObserver === 'undefined') return
   const measure = () => {
     scrolls.value = !preview.value && list.scrollHeight > list.clientHeight + 1
@@ -154,7 +154,7 @@ watchPostEffect((cleanup) => {
   function leave() {
     if (preview.value && !anchor?.matches(':hover, :focus-visible')) props.controller.endPreview()
   }
-  // Another window size can take away the control in use. Keep the focus in the reading.
+  // A new window size can hide the focused control. Move the focus to the close button then.
   function resettle() {
     if (!reading?.matches(':focus-within')) return
     requestAnimationFrame(() =>
@@ -164,7 +164,7 @@ watchPostEffect((cleanup) => {
       }),
     )
   }
-  // Outside this effect. Clearing the card reads all state, and no later change may scroll again.
+  // Run outside this effect. clearCard reads reactive state and would make the effect scroll again.
   nextTick(clearCard).catch(reportError)
   window.addEventListener('resize', resettle)
   reading.addEventListener('pointerleave', leave)
@@ -179,7 +179,7 @@ watchPostEffect((cleanup) => {
 </script>
 
 <template>
-  <!-- A preview and the pinned reading are one panel. Pinning only changes its last row. -->
+  <!-- The preview and the pinned reading share this panel. Only the last row differs. -->
   <div
     v-if="active"
     ref="panel"
@@ -189,7 +189,7 @@ watchPostEffect((cleanup) => {
     :role="preview ? 'tooltip' : 'dialog'"
     :aria-label="preview ? undefined : 'Item details'"
   >
-    <!-- First in the document and last on the panel. Tab goes from here on into the facts. -->
+    <!-- First in the DOM but last on screen, so Tab moves from here into the facts. -->
     <p v-if="preview" class="reading-foot pin-cue">
       <template v-if="preview.anchor.matches(':focus-visible')">
         <span><kbd>Enter</kbd> pins</span>
@@ -261,7 +261,7 @@ watchPostEffect((cleanup) => {
       :aria-label="scrolls ? 'Facts' : undefined"
       :tabindex="scrolls ? 0 : undefined"
     >
-      <!-- The object stands in the light of its place, or in amber when it needs attention. -->
+      <!-- The background shows the place of the item, or amber when the item has a warning. -->
       <div
         class="stage"
         :class="{ alert: parts.alerts.length, bare: !active.artwork }"

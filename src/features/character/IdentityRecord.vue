@@ -9,7 +9,6 @@ const whole = (value: number) => value.toLocaleString('en-US')
 </script>
 
 <template>
-  <!-- Who they are, how far they have come, how they are, and what there is to spend. -->
   <section class="record" :class="{ spending: model.points }" aria-label="Character Sheet">
     <div class="who">
       <component

@@ -6,6 +6,7 @@ import {
   matching,
   roomTowards,
   sideOf,
+  toneOf,
   wayTo,
   type LocationModel,
   type Passage,
@@ -23,7 +24,7 @@ const tile = (id: number, column: number, row: number, content: string) =>
   `<div class="room" id="room_${id}" style="left: ${83 + column * 54}px; top: ${42 + row * 54}px;
     width: 50px; height: 50px"><img class="floorimg roomimg" alt="Room">${content}</div>`
 
-// 1 Cockpit – 2 – 3 Infantry bay, with 4 Entrance below 2 and 5 behind a shut door.
+// Rooms: 1 Cockpit – 2 – 3 Infantry Bay. 4 Entrance is below 2, and 5 is behind a closed door.
 const tiles = [
   tile(1, 0, 0, use('Cockpit') + door('east') + you),
   tile(2, 1, 0, door('west') + door('east') + door('south') + step(2, true)),
@@ -89,7 +90,7 @@ function columnOf(markup: string): HTMLElement {
   document.body.innerHTML = `<div id="column">${markup}</div>`
   const column = document.querySelector<HTMLElement>('#column')
   if (!column) throw new Error('No column')
-  // The page never leaves in a test.
+  // Keeps jsdom from navigating.
   column.addEventListener('click', (event) => event.preventDefault())
   return column
 }
@@ -140,7 +141,7 @@ describe('the page of a craft with rooms', () => {
     expect(read(page.replace('No description set.', 'Three seats and a kettle.')).here.about).toBe(
       'Three seats and a kettle.',
     )
-    // The gear belongs to another screen.
+    // The worn gear belongs to the Equipment screen.
     expect(JSON.stringify(model)).not.toContain('24 kg')
   })
 
@@ -282,6 +283,24 @@ describe('the plan', () => {
   })
 })
 
+describe('the bars', () => {
+  it('warn about lost health or hull, but not about an empty shield', () => {
+    expect([100, 61, 60, 26, 25, 0].map((percent) => toneOf('HP', percent))).toEqual([
+      '',
+      '',
+      'hurt',
+      'hurt',
+      'grave',
+      'grave',
+    ])
+    expect([toneOf('Hull', 10), toneOf('', 10), toneOf('Shield', 0)]).toEqual([
+      'grave',
+      'grave',
+      'charge',
+    ])
+  })
+})
+
 describe('the screen', () => {
   beforeEach(() => {
     vi.stubGlobal(
@@ -291,7 +310,7 @@ describe('the screen', () => {
         disconnect = () => undefined
       },
     )
-    // jsdom has no layout. A plan is drawn once it has a width.
+    // jsdom has no layout, and the plan is only drawn once it has a width.
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(760)
     vi.spyOn(window, 'matchMedia').mockReturnValue(window.matchMedia('not all'))
   })

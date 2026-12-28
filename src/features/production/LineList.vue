@@ -9,7 +9,6 @@ import WorkIcon from './WorkIcon.vue'
 const props = defineProps<{
   queue: readonly Project[]
   stores: readonly Store[]
-  /** One row per project of the queue. */
   draws: readonly (readonly Draw[])[]
   chosen: number | null
 }>()
@@ -30,7 +29,7 @@ const rows = computed(() =>
     const needs = project.needs
       .toSorted((one, other) => order(one.name) - order(other.name))
       .map((need) => `${need.name} ${amount(need.amount)}`)
-    // The time it takes stands in for an end that the page can't give yet.
+    // Without an end time from the page, show how long the project takes.
     const state = project.due ? `Done ${project.due}` : project.takes && `Takes ${project.takes}`
     const rest = [
       project.workers,
@@ -50,7 +49,7 @@ const stop = computed(() =>
   props.queue.some(({ key }) => key === cursor.value) ? cursor.value : props.queue[0]?.key,
 )
 
-/** Back to the same height in the line, even when the project itself has gone. */
+/** Focuses a project in the list. When it is gone, the one at the same position gets the focus. */
 function focus(key: number, index = 0) {
   nextTick(() => {
     const target =

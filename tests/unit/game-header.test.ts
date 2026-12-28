@@ -12,7 +12,7 @@ const equipment: Destination = {
   current: true,
 }
 
-function header(extra: { items?: Item[]; links?: Destination[]; mode?: 'compact' } = {}) {
+function header(extra: { items?: Item[]; links?: Destination[]; mode?: 'compact' | 'spine' } = {}) {
   return mount(GameHeader, {
     attachTo: document.body,
     props: { links: [equipment], opening: false, failed: false, tools: true, ...extra },
@@ -154,6 +154,23 @@ describe('game header feedback', () => {
       expect(wrapper.get('.brand').text()).toBe('Meridian')
     } finally {
       wrapper.unmount()
+    }
+  })
+
+  it('names a page that no menu leads to after its title, without a menu of its own', () => {
+    const title = document.title
+    document.title = '::Shipyard - Star Wars Combine::'
+    const wrapper = header({ links: [{ ...equipment, current: false }], mode: 'spine' })
+    try {
+      const place = wrapper.get('.activity-name')
+      expect(place.text()).toBe('Shipyard')
+      expect(place.find('svg').exists()).toBe(true)
+      expect(wrapper.find('[aria-label="Game activities"]').exists()).toBe(false)
+      // The rail beside the bar already shows the crest.
+      expect(wrapper.find('.crest').exists()).toBe(false)
+    } finally {
+      wrapper.unmount()
+      document.title = title
     }
   })
 })

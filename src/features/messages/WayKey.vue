@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { PageLink } from '../../adapters/page-nav'
 
-/** A way that the page offers: its own link, or one press on its own control. */
 defineProps<{ way: PageLink }>()
 </script>
 

@@ -3,7 +3,6 @@ withDefaults(defineProps<{ size?: number; set?: boolean }>(), { size: 22, set: f
 </script>
 
 <template>
-  <!-- One destination out of several. Open it is a sight, chosen it closes on the place. -->
   <svg
     class="pin"
     :class="{ set }"

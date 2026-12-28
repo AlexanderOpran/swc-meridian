@@ -307,7 +307,7 @@ describe('the market screen', () => {
     expect(view.get('.tally').text()).toBe('3 of 7 types')
     await view.get('input').setValue('gel')
     expect(view.get('.stock-none').text()).toBe('Nothing in Trophy matches “gel”.')
-    // The other kinds say where the word is.
+    // The index shows which kinds do have a match.
     expect(view.findAll('.kind:not(.none)').map((kind) => kind.text())).toEqual([
       'All kinds, 5,120 listed',
       'Medical Items, 5,120 listed',
@@ -336,7 +336,7 @@ describe('the market screen', () => {
     const none = mount(MarketScreen, {
       props: { model: model({ heading: 'Vehicles', current: 'Vehicles', goods: [] }) },
     })
-    expect(none.get('.stock-none').text()).toBe('No vehicles are listed.')
+    expect(none.get('.empty-view').text()).toBe('No vehicles are listed.')
     expect(none.find('.tally').exists()).toBe(false)
   })
 

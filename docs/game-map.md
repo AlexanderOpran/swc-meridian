@@ -5,7 +5,7 @@ Eleven kinds of page were read in one player-approved tab. All share the same ba
 | Observed screen              | What Meridian changes                                                | What stays on the original page                                |
 | ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
 | My Owned Items               | Places side by side, List, inspection, warning review and comparison | Nothing. The game's own table and form are dressed in place    |
-| Equipment                    | The body with fifteen places, gear in hand, load                     | Renaming, large pictures, dragging, filters                    |
+| Equipment                    | A figure that wears the gear, fifteen places, gear in hand, load     | Renaming, large pictures, dragging, filters                    |
 | Ships                        | A card for each of up to three ships, a ledger for more              | Makeover, Export IDs, Text, Tree and Summary views             |
 | Room Travel                  | Deck plan, compass, named rooms, people nearby                       | Worn gear, editing a room, fitouts                             |
 | Cockpit                      | Voyage and time, course line, condition, cargo, weapons              | Renaming, commander, pilot, descriptions                       |
@@ -14,7 +14,7 @@ Eleven kinds of page were read in one player-approved tab. All share the same ba
 | Party                        | Seats, health, missing gear, orders                                  | Filters, rule links, worn gear                                 |
 | Messages and Personal Events | List beside the letter, events by day with what is new               | Writing, sent letters, Export, decorated letters               |
 | Market, first page           | Totals by kind, one card for each type, search                       | Offers, bids, prices                                           |
-| Every other page             | The theme's colors on the game's own layout                          | Everything                                                     |
+| Every other page             | Margins, readable tables and the theme's colors                      | Everything                                                     |
 
 On a wide display every theme keeps a rail of stations: where the character is, what they own and who they are. The bar above it names the current activity and opens its related screens. Compact layouts draw from the shortcuts above. Menu opens the original game navigation.
 

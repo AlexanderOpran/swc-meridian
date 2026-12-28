@@ -5,9 +5,9 @@ import CraftMark from './CraftMark.vue'
 import WayLink from './WayLink.vue'
 import { bare, type Spot } from './model'
 
-// From the widest place to the craft, and on to where it is bound. The line shows an order, not a
-// distance.
-const props = defineProps<{ spots: readonly Spot[]; bound: string; destination: string }>()
+// Shows the order of the places, from the sector to the ship and its destination. The gaps between
+// them are no distances.
+const props = defineProps<{ spots: readonly Spot[]; destination: string }>()
 const goal = computed(() => bare(props.destination))
 </script>
 
@@ -17,7 +17,7 @@ const goal = computed(() => bare(props.destination))
       v-for="(spot, index) in spots"
       :key="spot.label"
       class="stop"
-      :class="{ craft: index === spots.length - 1, onward: index === spots.length - 1 && !!bound }"
+      :class="{ craft: index === spots.length - 1 }"
     >
       <span class="stop-mark" aria-hidden="true"
         ><CraftMark v-if="index === spots.length - 1"

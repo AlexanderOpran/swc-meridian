@@ -3,7 +3,7 @@ import UiIcon from '../../ui/UiIcon.vue'
 import ArtCanvas from '../screens/ArtCanvas.vue'
 import type { Ship } from './model'
 
-/** The game's picture. Where the game has a larger one, a press opens it the game's own way. */
+// A press opens the game's own large picture, if it has one.
 defineProps<{ ship: Ship }>()
 </script>
 

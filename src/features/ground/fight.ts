@@ -1,6 +1,6 @@
 import { same, type Shot, type Spot } from './model'
 
-/** Who fires: the player's own side, the other one, or somebody the page doesn't place. */
+/** The side of whoever fires. `other` means the page doesn't tell. */
 export type Tone = 'own' | 'foe' | 'other'
 
 type Color = readonly [number, number, number]
@@ -11,7 +11,7 @@ export interface Palette {
   readonly fire: Color
   readonly core: Color
   readonly smoke: Color
-  /** Light adds up on dark ground. On bright ground it would only wash out. */
+  /** Additive blending, for dark themes. On bright ground it would wash out to white. */
   readonly glow: boolean
 }
 
@@ -45,14 +45,14 @@ interface Gun {
   left: number
 }
 
-/** Squares in a second. Fast enough to read as fire, slow enough for the eye to follow. */
+/** Speed of a bolt, in squares per second. */
 const speed = 11
+/** Seconds between two bolts of one volley. */
 const beat = 0.105
 
 /**
- * The fight as light: volleys that cross, a flash at the muzzle, a ring and sparks where a bolt
- * ends. It only knows which squares fire at each other. No bolt stands for a hit or for damage,
- * because the page says nothing about either.
+ * Animates a fight: volleys between squares, muzzle flashes and impacts. The page only states which
+ * squares fire at each other, so the picture stands for no hits and no damage.
  */
 export class Fight {
   private readonly guns: Gun[]
@@ -67,13 +67,13 @@ export class Fight {
     toneAt: (spot: Spot) => Tone,
     private readonly random: () => number = Math.random,
   ) {
-    // Whoever fired may have walked on since. Against the player's side it was still the other one.
+    // An attacker may have left its square. Whoever fires at the player's side counts as a foe.
     const against = (spot: Spot, target: Spot): Tone => {
       const tone = toneAt(spot)
       return tone === 'other' && toneAt(target) === 'own' ? 'foe' : tone
     }
     this.guns = shots.flatMap(({ from, to }, index) => {
-      // Two sides in one square stand apart in it, or nothing would fly.
+      // Both sides can share a square. They are moved apart, or the bolts would have no length.
       const shift = same(from, to) ? 0.3 : 0
       const a = { x: from.x + 0.5 - shift, y: from.y + 0.5 + shift }
       const b = { x: to.x + 0.5 + shift, y: to.y + 0.5 - shift }
@@ -110,7 +110,7 @@ export class Fight {
       })
   }
 
-  /** Moves everything on to a moment, in seconds. */
+  /** Advances the animation to a time in seconds. */
   step(now: number): void {
     for (const gun of this.guns) {
       if (now < gun.next) continue
@@ -138,7 +138,7 @@ export class Fight {
     )
   }
 
-  /** Paints the moment. One unit is the side of a square. */
+  /** Draws the current state. `unit` is the side of a square in canvas pixels. */
   draw(context: CanvasRenderingContext2D, now: number, unit: number, palette: Palette): void {
     const paint = ([r, g, b]: Color, alpha: number) =>
       `rgb(${r} ${g} ${b} / ${Math.max(0, Math.min(1, alpha))})`
@@ -173,7 +173,7 @@ export class Fight {
     context.save()
     context.lineCap = 'round'
 
-    // Smoke darkens the ground, so it goes below the light.
+    // Smoke is drawn first with normal blending, because it darkens the ground.
     for (const { at, born, life, tone } of this.blasts) {
       const age = (now - born) / (life * 3)
       if (tone !== 'fire' || age > 1) continue

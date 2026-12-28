@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// The markup follows one saved copy of each page. It had one hostile group and a squad of two in
-// fire delay. Friendlies, a droid's bars, someone without a delay, the words of an empty list and
-// what the page says about a chosen group are guesses in the same pattern.
+// The markup follows one saved copy of each page, with one hostile group and a squad of two in fire
+// delay. Friendlies, droids, ready members, the empty list and the status text are guesses.
 import { onMounted, ref } from 'vue'
 import { fighters, own, targets, type Bar } from './weapons-data'
 
@@ -22,7 +21,7 @@ const members = [
 const words = ({ prefix, now, max }: Bar) =>
   `${prefix}: ${now.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}`
 
-/** The page's own script moves rows from table to table and never draws them again. */
+/** Like the page's script, this moves the existing rows between the two tables. */
 onMounted(() => {
   const root = page.value
   const find = <T extends HTMLElement>(selector: string) => root?.querySelector<T>(selector)

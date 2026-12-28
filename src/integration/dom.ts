@@ -2,8 +2,8 @@ import { icons, type IconName } from '../ui/icons'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 
-// cloneNode(true) carries decoration but drops listeners. Identity tells a
-// sorted/moved native row from a new copy that needs a fresh attachment.
+// The game sometimes copies its rows. A copy has our marks but none of our listeners. This set
+// tells such a copy from an original row that was only moved.
 const originals = new WeakSet<Element>()
 const annotations = ['aria-label', 'role', 'title'] as const
 const marks = new Set([
@@ -17,7 +17,7 @@ const marks = new Set([
   'searching',
   'recall',
   'held',
-  // Grid lines on the stowage plan
+  // Grid positions in the layout by location
   'column',
   'columns',
   'row',
@@ -70,7 +70,10 @@ export function symbol(name: IconName, size = 18): SVGSVGElement {
   return svg
 }
 
-/** Undo just this enhancement. Native nodes, values, attributes and handlers stay put. */
+/**
+ * Records every change to the game's page and undoes them in reverse order. An attribute that the
+ * game has changed in the meantime keeps its new value.
+ */
 export class Changes {
   private readonly rollback: (() => void)[] = []
   readonly abort = new AbortController()
@@ -137,7 +140,7 @@ export function rememberPosition(opener: HTMLElement | null): ReturnPoint {
   }
 }
 
-/** Keep the old scroll position unless the page shrank or the viewport changed. */
+/** Goes back to the old scroll position, or to the control if the layout has changed. */
 export function restorePosition(saved: ReturnPoint, target: HTMLElement | null) {
   target?.focus({ preventScroll: true })
   const page = document.scrollingElement ?? document.documentElement
@@ -157,8 +160,8 @@ export function restorePosition(saved: ReturnPoint, target: HTMLElement | null) 
 }
 
 /**
- * What the player was reading stays at the same height while Meridian mounts or leaves.
- * The browser can't anchor that itself: for a moment the page is much shorter.
+ * Keeps the row that the player is reading at the same height while Meridian mounts or leaves.
+ * The browser's own scroll anchoring fails here, because the page is very short for a moment.
  */
 export function holdView(): () => void {
   const { scrollX: left, scrollY: top } = window
@@ -182,6 +185,18 @@ export function holdView(): () => void {
   }
 }
 
+/** Longer than any animation that plays once. */
+const freshFor = 600
+
+/**
+ * A page that has just arrived is complete at once. Its parts animate only when the player does
+ * something, so every animation that would start now begins at its end.
+ */
+export function startStill(host: HTMLElement) {
+  host.setAttribute('data-meridian-fresh', '')
+  setTimeout(() => host.removeAttribute('data-meridian-fresh'), freshFor)
+}
+
 export function createSurface(tag: string, css: string): Surface {
   const host = document.createElement(tag)
   const root = host.attachShadow({ mode: 'open' })
@@ -189,5 +204,6 @@ export function createSurface(tag: string, css: string): Surface {
   const style = document.createElement('style')
   style.textContent = css
   root.append(style, container)
+  startStill(host)
   return { host, container }
 }

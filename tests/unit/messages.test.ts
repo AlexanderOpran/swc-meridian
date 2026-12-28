@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { bindMessages } from '../../src/adapters/messages'
 import { lineOf, proseOf } from '../../src/adapters/prose'
+import { signOf } from '../../src/features/messages/kinds'
 import {
   clock,
   dayName,
@@ -150,7 +151,7 @@ describe('the mailbox', () => {
     expect(first?.profile).toMatch(/\/profile\?of=Ada$/u)
     expect(first?.ways.map(({ label }) => label)).toEqual(['View History'])
     expect(second).toMatchObject({ who: 'Corvin Ashdale', decorated: true, pictures: 1, ways: [] })
-    // Nobody can answer the game itself.
+    // A character of the game can not be answered.
     expect(third).toMatchObject({ who: 'Harbormaster Lune', role: 'Quest NPC', profile: '' })
     expect(third).toMatchObject({ reply: null, remove: { label: 'Delete', enabled: true } })
   })
@@ -408,11 +409,18 @@ describe('the words and times of the game', () => {
     expect(parts.join('')).toBe(phrase)
     expect(phraseIn('No number here')).toEqual(['No number here', '', '', ''])
     expect(phraseIn('You gained 1,250 XP today').join('|')).toBe('You gained |1,250 XP| today|')
-    // A phrase with nothing behind it is all there is to read.
+    // Without a text after it, the phrase stays in the text.
     const alone = [
       { text: 'You gained 5 XP with the following message:', strong: false, link: null },
     ]
     expect(splitPhrase(alone)).toEqual({ phrase: '', words: alone })
+  })
+
+  it('has a sign for the categories of the game', () => {
+    const kinds = ['XP', 'Credit', 'NPC Transport', 'Travel', 'Combat', 'Inventory Request']
+    for (const kind of [...kinds, 'Facility Power', 'Faction Panel', 'General'])
+      expect(signOf(kind), kind).not.toBe('')
+    expect(signOf('Weather')).toBe('')
   })
 
   it('groups by day in the order of the page', () => {

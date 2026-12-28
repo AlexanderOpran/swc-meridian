@@ -1,7 +1,8 @@
 @import url('./checks.css');
+@import url('./readouts.css');
 
-/* Two pages for a fight: whom to shoot at, and what with. The theme brings the glass, its frame and
- * the tones for friend and foe. The geometry is the same in all three. */
+/* Weapons Targeting and Weapons Overview. --lost is the missing part of a health bar, --charge a
+ * shield. */
 :host {
   container-name: deck;
 
@@ -15,10 +16,9 @@
   --bay-line: inset 0 5px 12px -5px rgb(0 3 7 / 78%), inset 0 0 0 1px rgb(2 8 13 / 72%);
   --sill: #0b1d28;
   --cross: rgb(222 244 246 / 86%);
-  --lost: rgb(240 113 108 / 62%);
-  --veil: rgb(48 30 12 / 44%);
-  --veil-line: rgb(255 193 122 / 38%);
-  --unlit: var(--m-meter);
+  --cross-lit: var(--m-accent);
+  --lost: #47292f;
+  --charge: #7fa6c4;
 }
 
 :host([data-meridian-theme='daywatch']) {
@@ -30,10 +30,9 @@
   --bay-line: inset 0 0 0 1px rgb(36 88 84 / 18%);
   --sill: #f1f6f4;
   --cross: rgb(255 255 255 / 92%);
-  --lost: rgb(190 62 56 / 52%);
-  --veil: rgb(255 244 232 / 22%);
-  --veil-line: rgb(255 196 140 / 52%);
-  --unlit: #d3e0dd;
+  --cross-lit: var(--m-hull-ring);
+  --lost: #efd3cf;
+  --charge: #5b8fb4;
 }
 
 :host([data-meridian-theme='eclipse']) {
@@ -44,21 +43,19 @@
   --bay-line: inset 0 5px 12px -6px rgb(0 0 0 / 88%), inset 0 0 0 1px #24242c;
   --sill: #101014;
   --cross: rgb(226 227 255 / 88%);
-  --lost: rgb(240 113 108 / 58%);
-  --veil: rgb(40 24 16 / 44%);
+  --lost: #43272d;
+  --charge: #8d9bb0;
   --bar-round: 0;
 }
 
 .arms {
-  --bar: 4px;
-
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: calc(100dvh - 114px);
 }
 
-/* Words stand on the open view here, so the view steps back behind them. */
+/* Dims the background view, because some text has no surface of its own. */
 .arms::before {
   content: '';
   position: absolute;
@@ -106,9 +103,9 @@
   flex-direction: column;
 }
 
-/* What the page answers first: how many, how far, and who of them is chosen. */
+/* Count, tools and range line */
 .sights {
-  padding: 8px var(--pad) 12px;
+  padding: 6px var(--pad) 8px;
   background: var(--sky);
   box-shadow: inset 0 -1px 0 var(--m-edge);
 }
@@ -128,7 +125,7 @@
   letter-spacing: 0;
 }
 
-/* Room for “3 of 16”, so a search moves none of the tools beside it. */
+/* Wide enough for “3 of 16”, so a search doesn't move the tools. */
 .targeting .figure {
   min-width: 158px;
 }
@@ -169,7 +166,25 @@
   margin-inline-start: auto;
 }
 
-/* Everyone on one line that starts at the player. A mark stands where its range is. */
+/* Without search and order the range line fits beside the count. */
+@container deck (width >= 780px) {
+  .lone {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding-block: 4px 8px;
+  }
+
+  .lone .range-line {
+    flex: 1;
+  }
+
+  .targeting .lone .figure {
+    min-width: 0;
+  }
+}
+
+/* Range line. --tall is the height of its highest pile, --at a position from 0 to 1. */
 .range-line {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -187,7 +202,7 @@
 .range-scale {
   position: relative;
   display: block;
-  height: calc(var(--tall) * 22px + 28px);
+  height: calc(var(--tall) * 22px + 25px);
   margin-inline: 12px 6px;
   background: linear-gradient(
       90deg,
@@ -270,7 +285,7 @@
   overflow: visible;
 }
 
-/* The same four corners that point at a pinned item. Here they close on whoever is chosen. */
+/* Four corner brackets around a chosen target. */
 .blip.locked,
 .target::after {
   background:
@@ -296,8 +311,8 @@
   font-size: 14px;
 }
 
-/* Short rows and cards that span as many as they need, so a large squad leaves no hole beside it.
- * The order on the page, for the eye and for the Tab key is the same. */
+/* Low rows, and each card spans as many as it needs, so a large squad leaves no gap beside it.
+ * Unlike CSS columns this keeps the page's order from left to right. */
 .targets {
   flex: 1;
   display: grid;
@@ -331,13 +346,10 @@
 }
 
 .target-panel {
-  display: grid;
-  grid-template:
-    'scope name name choice' auto
-    'scope health health health' auto
-    'scope facts keys keys' minmax(34px, 1fr)
-    / 122px minmax(0, 1fr) auto 42px;
-  column-gap: 14px;
+  --glass: 122px;
+
+  display: flex;
+  flex-direction: column;
   height: 100%;
   padding: 7px 12px 10px 7px;
   border-radius: var(--m-round-part);
@@ -345,26 +357,34 @@
   box-shadow: var(--m-cast);
 }
 
-.several .target-panel {
-  grid-template-rows: auto auto minmax(34px, auto) minmax(0, 1fr);
-  grid-template-areas:
-    'scope name name choice'
-    'scope health health health'
-    'scope facts keys keys'
-    'squad squad squad squad';
+/* Separate from the squad, so bars and keys of neighboring cards align. */
+.target-top {
+  display: grid;
+  grid-template:
+    'scope name name choice' auto
+    'scope health health health' auto
+    'scope facts keys keys' minmax(34px, 1fr)
+    / var(--glass) minmax(0, 1fr) auto 42px;
+  column-gap: 14px;
+}
+
+.target-top:only-child {
+  flex: 1;
 }
 
 .locked .target-panel {
+  --notch: var(--m-plate-on);
+
   background: var(--m-plate-on);
 }
 
-/* What the player looks through. The rail below it says how far away that is. */
+/* Picture and range. In a taller card only the ground below the range grows. */
 .scope {
   --tone: var(--m-control);
 
   grid-area: scope;
   display: grid;
-  grid-template-rows: auto minmax(28px, 1fr);
+  grid-template-rows: var(--glass) minmax(31px, 1fr);
   overflow: hidden;
   border-radius: var(--m-round-part);
   background: var(--bay);
@@ -388,7 +408,6 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
 }
 
 .scope-glass .art {
@@ -396,7 +415,7 @@
   height: 100%;
 }
 
-/* Four short marks lead the eye to the middle. They light up under a hand and stay lit on a target. */
+/* Four short marks around the picture. Lit on hover and on a chosen target. */
 .reticle {
   position: absolute;
   inset: 7px;
@@ -410,22 +429,18 @@
   filter: drop-shadow(0 0 1px rgb(0 8 14 / 90%));
 }
 
-.empty .reticle {
-  color: var(--m-control);
-  filter: none;
-}
-
 :is(.scope:hover, .locked .scope) .reticle {
-  color: var(--m-accent);
+  color: var(--cross-lit);
 }
 
 .scope-rail {
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  place-content: center;
+  place-content: start center;
   align-items: baseline;
   gap: 6px;
+  padding-block-start: 3px;
   background: var(--sill);
   box-shadow: 0 -2px 0 var(--tone);
   color: var(--m-soft);
@@ -491,7 +506,7 @@
   padding-block: 7px 6px;
 }
 
-/* The figures come first and are exact. What is lost is hatched, so a wound shows at a glance. */
+/* Health and shield bars */
 .gauge {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -505,6 +520,7 @@
 }
 
 .gauge-words {
+  color: var(--figures, inherit);
   font-size: 16px;
   font-weight: 620;
   line-height: 20px;
@@ -516,27 +532,30 @@
   overflow: hidden;
   height: 9px;
   border-radius: var(--bar-round, 4px);
-  background: repeating-linear-gradient(115deg, var(--lost) 0 2px, var(--m-gauge-track) 2px 6px);
-  box-shadow: inset 0 0 0 1px var(--m-plate-edge);
+  background: var(--lost);
 }
 
 .gauge-fill {
   display: block;
   width: var(--full);
   height: 100%;
-  background: color-mix(
-    in oklab,
-    var(--m-gauge) clamp(0%, (var(--full) - 50%) * 2, 100%),
-    color-mix(in oklab, var(--m-warn) clamp(0%, var(--full) * 2, 100%), var(--m-danger))
-  );
+  background: var(--fill, var(--m-gauge));
+  box-shadow: 2px 0 0 var(--notch, var(--m-plate));
 }
 
-.hurt .gauge-words {
-  color: var(--m-warn);
+.gauge.charge {
+  --fill: var(--charge);
+  --lost: var(--unlit);
 }
 
-.grave .gauge-words {
-  color: var(--m-danger);
+.gauge.hurt {
+  --fill: var(--m-warn);
+  --figures: var(--m-warn);
+}
+
+.gauge.grave {
+  --fill: var(--m-danger);
+  --figures: var(--m-danger);
 }
 
 .target-facts {
@@ -583,8 +602,7 @@
   text-decoration: none;
 }
 
-/* Everyone in a group on a line of their own. The bars stand below each other, so the one who is
- * worst off is found without reading. */
+/* Members of a group. The columns line their bars up with the bar of the whole group. */
 .squad {
   grid-area: squad;
   display: grid;
@@ -595,9 +613,9 @@
 
 .soldier {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1.5fr);
+  grid-template-columns: 24px calc(var(--glass) - 22px) minmax(0, 1fr);
   align-items: center;
-  gap: 1px 10px;
+  gap: 1px 6px;
   min-height: 26px;
 }
 
@@ -606,8 +624,8 @@
   align-self: start;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   overflow: hidden;
   border-radius: var(--m-lens-round);
   background: var(--bay);
@@ -640,11 +658,11 @@
 }
 
 .soldier .gauge-bar {
-  grid-area: 1 / 1;
+  grid-area: 1 / var(--bar-column, 1);
   height: 7px;
 }
 
-/* A single bar explains itself. Hull and shield need their names. */
+/* Hidden for a single bar. The rule below shows it for hull and shield. */
 .soldier .gauge-name {
   position: absolute;
   overflow: hidden;
@@ -654,11 +672,9 @@
 }
 
 .soldier:has(.gauge + .gauge) .gauge {
-  grid-template-columns: 38px minmax(0, 1fr) 88px;
-}
+  --bar-column: 2;
 
-.soldier:has(.gauge + .gauge) .gauge-bar {
-  grid-column: 2;
+  grid-template-columns: 38px minmax(0, 1fr) 88px;
 }
 
 .soldier:has(.gauge + .gauge) .gauge-name {
@@ -669,26 +685,7 @@
   font-size: 12px;
 }
 
-.nobody {
-  flex: 1;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 16px;
-  padding: 32px var(--pad) 48px;
-  color: var(--m-soft);
-}
-
-.scope-glass.empty {
-  width: 132px;
-  height: 132px;
-  border-radius: var(--m-round-part);
-  background: var(--bay);
-  box-shadow: var(--bay-line);
-}
-
-/* One or two groups get the room of the whole deck. Their pictures are large, and a squad stands
- * beside its leader. */
+/* One or two targets: larger pictures, and the squad stands beside its leader. */
 .few {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
   grid-auto-rows: auto;
@@ -704,7 +701,8 @@
 
 @container target (width >= 500px) {
   .few .target-panel {
-    grid-template-columns: 176px minmax(0, 1fr) auto 42px;
+    --glass: 176px;
+
     padding: 9px 14px 12px 9px;
   }
 
@@ -730,7 +728,7 @@
   }
 
   .few .scope-rail {
-    padding-block: 2px;
+    padding-block: 4px 3px;
   }
 
   .few .face {
@@ -739,7 +737,8 @@
   }
 
   .few .soldier {
-    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-columns: 40px calc(var(--glass) - 42px) minmax(0, 1fr);
+    column-gap: 8px;
     min-height: 40px;
   }
 
@@ -753,13 +752,20 @@
 }
 
 @container target (width >= 860px) {
+  .few .several .target-top {
+    display: contents;
+  }
+
   .few .several .target-panel {
+    --glass: 208px;
+
+    display: grid;
     grid-template:
       'scope name squad choice' auto
       'scope health squad .' auto
       'scope facts squad .' auto
       'scope keys squad .' minmax(44px, 1fr)
-      / 208px minmax(240px, 1fr) minmax(0, 1.5fr) 42px;
+      / var(--glass) minmax(240px, 1fr) minmax(0, 1.5fr) 42px;
     column-gap: 20px;
   }
 
@@ -776,7 +782,7 @@
     box-shadow: -1px 0 0 var(--m-rule);
   }
 
-  /* Two of them stand below each other, so their bars can be compared. */
+  /* One column for two members, so their bars can be compared. */
   .few .several .squad:not(:has(.soldier:nth-child(3))) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -835,7 +841,7 @@
   }
 }
 
-/* The chosen ones, and the two keys of the page for all of them. */
+/* Chosen targets with Clear and Attack Selected */
 .lock-bar {
   position: sticky;
   z-index: 3;
@@ -921,7 +927,7 @@
   outline-offset: 1px;
 }
 
-/* A target all the same, but the search leaves it out. */
+/* Chosen, but hidden by the search. */
 .out .token {
   background: transparent;
   box-shadow: none;
@@ -977,7 +983,7 @@
   font-weight: 620;
 }
 
-/* What the squad fires with. Every weapon has the same instruments on the same scales. */
+/* Weapons Overview */
 .overview .sights-head {
   gap: 4px 26px;
 }
@@ -991,7 +997,7 @@
 }
 
 .arsenal {
-  --who: 272px;
+  --who: 294px;
   --art: 84px;
 
   display: grid;
@@ -999,14 +1005,18 @@
   padding: 0 var(--pad) 28px;
 }
 
+.arsenal:not(:has(.heads)) {
+  padding-block-start: 14px;
+}
+
 .heads,
 .weapon {
   display: grid;
-  grid-template-columns: var(--art) minmax(140px, 1.15fr) minmax(0, 4fr);
+  grid-template-columns: var(--art) minmax(150px, 1.2fr) minmax(0, 4fr);
   column-gap: 16px;
 }
 
-/* The names of the instruments stay in sight. They stand right above their columns. */
+/* Column heads. The padding must match the columns of .fighter and .weapon. */
 .heads {
   position: sticky;
   z-index: 2;
@@ -1017,12 +1027,6 @@
   background: var(--m-ink);
   color: var(--m-dim);
   font-size: 12px;
-}
-
-.readouts {
-  display: grid;
-  grid-template-columns: repeat(var(--instruments), minmax(0, 1fr));
-  gap: 0 20px;
 }
 
 .heads .readouts {
@@ -1061,16 +1065,15 @@
   box-shadow: var(--bay-line);
 }
 
-.fighter-face .art {
+:is(.fighter-face, .weapon-art) .art {
   width: 100%;
   height: 100%;
 }
 
-/* The page lays a red pane over whoever has to wait. Here a grille comes down. */
-.waiting .veil {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(115deg, var(--veil-line) 0 2px, var(--veil) 2px 9px);
+/* A fire delay is normal after every shot, so waiting is dimmed and ready is lit. */
+.waiting .fighter-face .art {
+  filter: grayscale(0.7);
+  opacity: 0.42;
 }
 
 .fighter h3 {
@@ -1093,8 +1096,8 @@
   color: var(--m-accent);
 }
 
-.waiting .fighter-state {
-  color: var(--m-warn);
+.down .fighter-state {
+  color: var(--m-danger);
 }
 
 .fighter-health {
@@ -1103,6 +1106,10 @@
   align-content: start;
   gap: 3px;
   padding-block-start: 5px;
+}
+
+.fighter-health .gauge-bar {
+  height: 6px;
 }
 
 .fighter-keys {
@@ -1114,7 +1121,8 @@
 }
 
 .fighter-keys :is(button, a) {
-  padding-inline: 13px;
+  padding-inline: 11px;
+  font-size: 13px;
 }
 
 .weapon {
@@ -1137,11 +1145,6 @@
   border-radius: var(--m-lens-round);
   background: var(--bay);
   box-shadow: var(--bay-line);
-}
-
-.weapon-art .art {
-  width: 100%;
-  height: 100%;
 }
 
 .weapon-art.pair {
@@ -1168,55 +1171,20 @@
   content: ', ';
 }
 
-.readout {
-  display: grid;
-  gap: 5px;
-}
-
-.readout dt {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-}
-
-.readout dd {
-  font-size: 18px;
-  font-weight: 620;
-  line-height: 22px;
-}
-
-.unread dd {
-  color: var(--m-dim);
-}
-
-.readout-bar {
-  height: 10px;
-  background: linear-gradient(
-    90deg,
-    var(--unlit) calc(var(--from) * 100%),
-    var(--m-gauge) 0 calc(var(--to) * 100%),
-    var(--unlit) 0
-  );
-}
-
-/* A short scale is cut into points, so every figure can be counted. */
-.cells .readout-bar {
-  mask: repeating-linear-gradient(
-    90deg,
-    #000 0 calc(100% / var(--max) - 2px),
-    transparent 0 calc(100% / var(--max))
-  );
-}
-
 .unarmed-words {
   align-self: center;
   padding: 18px;
   color: var(--m-dim);
 }
 
-/* Less room: the instruments move below the weapon and carry their own names. */
+@container deck (width < 1200px) {
+  .arsenal {
+    --who: 252px;
+    --art: 72px;
+  }
+}
+
+/* The figures move below the weapon and show their own labels. */
 @container deck (width < 1040px) {
   .arsenal {
     --who: 232px;
@@ -1373,7 +1341,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  /* How many, who, then the two keys within reach of a thumb. */
+  /* The two keys come last, near the thumb. */
   .lock-bar {
     display: grid;
     grid-template: 'tally tokens' auto 'brief brief' auto 'clear fire' auto / auto minmax(0, 1fr);
@@ -1413,7 +1381,7 @@
   }
 }
 
-/* A low window, or one that is zoomed in: the cards come first. */
+/* Low or zoomed-in window */
 @media (height < 480px) {
   .sights {
     padding-block: 2px 6px;
@@ -1424,7 +1392,7 @@
   }
 
   .few .target-panel {
-    grid-template-columns: 122px minmax(0, 1fr) auto 42px;
+    --glass: 122px;
   }
 
   .few .target-health {
@@ -1438,15 +1406,6 @@
 
   .fire {
     min-height: 40px;
-  }
-
-  .nobody {
-    padding-block: 14px;
-  }
-
-  .scope-glass.empty {
-    width: 84px;
-    height: 84px;
   }
 }
 
@@ -1463,7 +1422,7 @@
     transition: width 240ms var(--m-settle);
   }
 
-  /* The corners close on whoever was just chosen, and one band of light crosses the card. */
+  /* Plays once on the target that was just chosen. */
   .target.fresh::after {
     animation: lock-on 260ms var(--m-settle);
   }

@@ -4,7 +4,7 @@ import UiIcon from '../../../ui/UiIcon.vue'
 import LedgerMark from './LedgerMark.vue'
 import { count, whereabouts, type Entry, type Fact, type Noun, type View } from './model'
 
-// One order for every toolbar: how many, search, what narrows, the arrangement, then the whole set.
+// The order is the same in every toolbar: count, search, filters, grouping, columns, selection.
 const props = defineProps<{
   all: readonly T[]
   shown: readonly T[]
@@ -14,11 +14,11 @@ const props = defineProps<{
   noun: Noun
   views: readonly View<T>[]
   view: string
-  /** How many are checked, on this list or behind a filter. */
+  /** How many are checked, including those that a filter hides. */
   picked: number
-  /** The game's own ways to check many at once. */
+  /** The page's own controls that check many at once. */
   sets: readonly { readonly label: string; readonly choose: () => void }[]
-  /** The list goes on, on another page of the game. */
+  /** The game splits the list, and this page holds only a part of it. */
   partly: boolean
   grouped: boolean
 }>()
@@ -38,7 +38,7 @@ const choices = computed(() =>
   })),
 )
 const narrowed = computed(() => props.on.length > 0 || props.query.trim() !== '')
-/** The game takes every entry, also those that a filter keeps back. */
+/** The page checks every entry, including those that a filter hides here. */
 const whole = computed(() => props.shown.length === props.all.length)
 
 const late = 'Show all first. It also takes what the filter hides'
@@ -89,7 +89,7 @@ function reset() {
           v-for="fact in choices"
           :key="fact.id"
           class="fact key"
-          :class="{ alarm: fact.icon === 'warning' && fact.amount && !fact.pressed }"
+          :class="{ warns: fact.icon === 'warning' && fact.amount && !fact.pressed }"
           type="button"
           :title="'Show only what is ' + fact.phrase"
           :aria-pressed="fact.pressed"
@@ -100,13 +100,13 @@ function reset() {
         </button>
       </div>
       <button
-        class="group key"
+        class="group"
         type="button"
         title="Keep the ships at one place together. Off, they stand in the game's own order"
         :aria-pressed="grouped"
         @click="emit('group', !grouped)"
       >
-        <LedgerMark name="places" :size="16" />By place
+        By place<span class="slot" aria-hidden="true"></span>
       </button>
       <fieldset class="views">
         <legend class="spoken">Columns</legend>

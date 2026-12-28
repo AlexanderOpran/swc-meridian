@@ -1,11 +1,12 @@
 @import url('./checks.css');
 @import url('./ship-facts.css');
 
-/* A harbor board. Each place is a quay with its ships beside it. The place stands once, on the left,
- * and stays there while its ships scroll past. */
+/* A list of ships, grouped by place. The name of a place stands on the left and stays in view while
+ * its ships scroll past. */
 .ledger {
-  --quay: 176px;
-  --rope: 24px;
+  /* The column of the places and the gap to the ships, which holds the bracket. */
+  --quay: 158px;
+  --rope: 18px;
   --lead: minmax(0, 34%);
   --check: 46px;
   --figure: 44px;
@@ -13,31 +14,29 @@
   --bar: 0px;
   --heads: 34px;
 
-  /* A column gets the room of the longest thing it says. The names take what is left. */
+  /* The widths of the columns by what they hold (`Room` in ledger/model.ts). The first number fits
+   * the longest value, and the names take what is left. */
   --room-condition: minmax(152px, 1.4fr);
   --room-gauge: minmax(146px, 1.2fr);
   --room-state: minmax(112px, 1.1fr);
-  --room-spot: minmax(120px, 1.2fr);
-  --room-person: minmax(136px, 1.1fr);
+  --room-spot: minmax(116px, 1.2fr);
+  --room-person: minmax(128px, 1.1fr);
   --room-step: minmax(150px, 1.4fr);
-  --room-key: 54px;
+  --room-key: 60px;
 
-  /* Ships are surfaces: flat, one step of fill. Only keys stand up. */
+  /* A row at rest, and one that steps back while another is pinned. */
   --tile: var(--m-plate);
-  --tile-lit: var(--m-plate-lit);
   --tile-low: var(--m-plate);
   --page: var(--m-panel);
 
-  /* The sky of the page shows between the quays. The names on the rail stand on a veil. */
+  /* The view behind the deck shows between the groups. The veil keeps the place names readable. */
   --dusk: linear-gradient(transparent, transparent);
   --veil: linear-gradient(
     90deg,
     color-mix(in srgb, var(--m-ink) 84%, transparent) calc(var(--quay) + var(--pad)),
     transparent calc(var(--quay) + var(--pad) + 90px)
   );
-  --moor: var(--m-edge);
   --plates: color-mix(in oklab, var(--m-soft) 56%, var(--m-plate));
-  --field: var(--m-gauge);
   --cells: #5785bd;
 
   display: grid;
@@ -47,7 +46,7 @@
   background: var(--dusk), var(--veil);
 }
 
-/* The toolbar stands on the grid of the board: the count over the places, the rest over the ships. */
+/* Toolbar: the count stands over the places, everything else over the ships. */
 .tools {
   grid-area: tools;
   position: relative;
@@ -63,9 +62,11 @@
   padding-block-end: 8px;
 }
 
+/* “Show all” gets a place of its own, so nothing moves when a filter brings it up. */
 .count {
   flex: none;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-content: center;
   width: calc(var(--quay) + var(--rope) - 12px);
 }
@@ -74,35 +75,40 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.016em;
-  line-height: 21px;
-}
-
-/* One line for where they are, or for how many a filter leaves. */
-.count-shown {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 24px;
-  color: var(--m-dim);
-  font-size: 13px;
+  line-height: 22px;
   white-space: nowrap;
 }
 
-.count:has(.reset) .count-shown {
+.count-shown {
+  display: contents;
+}
+
+.count-shown > [role='status'] {
+  grid-area: 2 / 1 / 3 / 3;
+  color: var(--m-dim);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.count:has(.reset) [role='status'] {
   color: var(--m-text);
 }
 
 .reset {
+  grid-area: 1 / 2;
   position: relative;
   min-height: 24px;
+  margin-block: -2px 0;
   padding: 1px 9px 3px;
   font-size: 13px;
 }
 
+/* A larger target than the small key. */
 .reset::after {
   content: '';
   position: absolute;
-  inset: -4px -8px;
+  inset: -6px -8px;
 }
 
 .find {
@@ -110,40 +116,97 @@
   min-width: 150px;
 }
 
+/* A filter is a key that lights up while it narrows the list. */
 .facts {
   display: flex;
   gap: 6px;
 }
 
-/* What narrows is a switch. It has no box, because it takes nothing into a set. It stays down and
- * is lit for as long as it narrows. */
-.fact {
-  gap: 7px;
-  padding: 7px 11px 8px 10px;
+.fact,
+.group,
+.take-all,
+.picked-none {
+  flex: none;
   font-size: 14px;
   white-space: nowrap;
 }
 
+.fact {
+  gap: 7px;
+  padding: 7px 11px 8px 10px;
+}
+
 .fact b {
   min-width: 1ch;
-  font-weight: 660;
+  font-weight: 640;
 }
 
 .fact .mark {
-  opacity: 0.86;
+  color: var(--m-dim);
 }
 
-/* The choice of columns, over the columns. A line keeps it apart from what narrows. */
-.views {
-  position: relative;
-  display: flex;
-  gap: 4px;
-  margin: 0;
+.fact.warns :is(b, .mark) {
+  color: var(--m-warn);
+}
+
+.fact[aria-pressed='true'] :where(.mark) {
+  color: inherit;
+}
+
+/* Grouping is on or off, so it is a switch. */
+.group {
+  gap: 9px;
   margin-inline-start: auto;
-  padding: 0;
-  border: 0;
+  padding: 8px 6px;
+  color: var(--m-soft);
 }
 
+.group:is(:hover, :focus-visible) {
+  color: var(--m-text);
+}
+
+.group:enabled:active {
+  box-shadow: none;
+}
+
+.slot {
+  flex: none;
+  width: 32px;
+  padding: 2px;
+  border-radius: var(--m-check-round);
+  background: var(--m-sunk);
+  box-shadow: var(--m-sunk-rim);
+}
+
+.slot::after {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--m-lens-round);
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+}
+
+.group[aria-pressed='true'] .slot {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+}
+
+.group[aria-pressed='true'] .slot::after {
+  background: var(--m-prime);
+  translate: 14px;
+}
+
+.group:is(:hover, :focus-visible) .slot::after {
+  background: var(--m-soft);
+}
+
+.group[aria-pressed='true']:is(:hover, :focus-visible) .slot::after {
+  background: var(--m-prime-lit);
+}
+
+/* One of a few: the native radio lies invisible over its label. */
 .view {
   position: relative;
   display: flex;
@@ -161,29 +224,8 @@
 .view > span {
   display: grid;
   place-items: center;
-  height: 40px;
-  padding: 0 11px 1px;
-  border-radius: var(--m-key-round);
-  background: var(--m-key);
-  box-shadow: var(--m-key-rim);
   font-size: 14px;
   font-weight: 510;
-}
-
-.view:hover > span {
-  background: var(--m-key-lit);
-  box-shadow: var(--m-key-rim-lit);
-}
-
-.view:active > span {
-  box-shadow: var(--m-key-down);
-}
-
-/* The view that is open stays pressed in, and is lit. */
-.view:has(:checked) > span {
-  background: var(--m-key-on);
-  box-shadow: var(--m-key-on-rim);
-  color: var(--m-accent);
 }
 
 .view-choice:focus-visible + span {
@@ -191,27 +233,42 @@
   outline-offset: 2px;
 }
 
-.group {
-  flex: none;
-  gap: 7px;
-  margin-inline-start: auto;
-  padding: 7px 11px 8px 10px;
-  font-size: 14px;
-  white-space: nowrap;
+/* The sets of columns share one slot. The key in it marks the open one. */
+.views {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--m-key-round);
+  background: var(--m-well);
+  box-shadow: inset 0 0 0 1px var(--slot-edge, var(--m-plate-edge));
 }
 
-.group + .views {
-  margin-inline-start: 0;
+.views .view > :where(span) {
+  height: 34px;
+  padding: 0 12px 1px;
+  border-radius: var(--m-check-round);
+  color: var(--m-soft);
+}
+
+.views .view:hover > :where(span) {
+  background: var(--m-plate-lit);
+  color: var(--m-text);
+}
+
+.views .view:has(:checked) > :where(span) {
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+  color: var(--m-accent);
 }
 
 .take-all {
-  flex: none;
   padding-inline: 12px;
-  font-size: 14px;
-  white-space: nowrap;
 }
 
-/* The game's own sets, such as all of them or one tag, are too many for keys. */
+/* The page offers one set for each tag, which is too many for keys. */
 .take-set {
   position: relative;
   padding: 0;
@@ -219,6 +276,7 @@
 
 .take-set select {
   appearance: none;
+  width: 100%;
   height: 40px;
   max-width: 150px;
   padding: 0 32px 1px 12px;
@@ -241,7 +299,7 @@
   padding-block-end: 22px;
 }
 
-/* What the toolbar and the heads cover when they stand over ships needs a ground. */
+/* The toolbar and the heads are sticky. They need a background once ships pass below them. */
 .tools-row::before,
 .heads-row::before {
   content: '';
@@ -272,6 +330,7 @@
   align-items: center;
 }
 
+/* The paddings add up to those of a row inside its group, so heads and values share their edges. */
 .heads-row {
   height: var(--heads);
   margin-inline-start: calc(var(--quay) + var(--rope));
@@ -290,9 +349,10 @@
   color: var(--m-dim);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-/* A number and its head end at the end of its bar. */
+/* It ends where the bar below it ends. */
 .head.numeric {
   justify-content: flex-end;
   width: calc(100% - 22px);
@@ -311,96 +371,100 @@
 }
 
 .quay + .quay {
-  margin-block-start: 9px;
+  margin-block-start: 10px;
 }
 
-.quay-words {
-  position: sticky;
-  top: calc(var(--bar) + var(--heads) + 8px);
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 1px 9px;
-  padding-block: 9px 8px;
-  padding-inline-end: 3px;
+/* The second line of a place, a ship and a value */
+.quay-within,
+.row-kind,
+.cell-note {
+  color: var(--m-dim);
+  font-size: 13px;
+  line-height: 18px;
 }
 
-.quay-mark {
-  grid-row: 1 / span 2;
-  place-self: start center;
-  margin-block-start: 3px;
-  color: var(--m-soft);
-}
-
-.quay-name {
+/* One line, cut at its end. It is positioned, so that hidden words for screen readers are cut too. */
+.row-kind,
+.cell-text,
+.cell-note,
+.token-name {
+  position: relative;
   overflow: hidden;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 21px;
-  letter-spacing: -0.014em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* A long name takes more lines where the ships beside it leave the height. */
-.quay:has(.row + .row) .quay-name {
+/* The name and the line below it stand level with the two lines of the first ship: 3px is the
+ * padding of the group, 6px that of a row, and 38px are two lines of text. */
+.quay-words {
+  position: sticky;
+  top: calc(var(--bar) + var(--heads));
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 9px;
+  padding-block: calc(9px + (var(--figure) - 38px) / 2) 4px;
+}
+
+.quay-mark {
+  grid-row: 1 / span 2;
+  width: 26px;
+  height: 26px;
+  margin-block-start: 6px;
+  color: var(--m-soft);
+}
+
+.quay :is(.quay-name, .quay-within) {
   display: -webkit-box;
+  overflow: hidden;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.quay-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.014em;
+}
+
+/* Two ships are high enough for a third line. */
+.quay:has(.row + .row) .quay-name {
   -webkit-line-clamp: 3;
-  white-space: normal;
 }
 
 .quay-count {
   grid-area: 1 / 3;
   color: var(--m-dim);
   font-size: 13px;
+  line-height: 20px;
 }
 
 .quay-within {
   grid-column: 2 / -1;
-  overflow: hidden;
-  color: var(--m-dim);
-  font-size: 13px;
-  line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* In the game's own order there is one long quay without a name. */
-.flat {
-  & .quay {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  & .heads-row {
-    margin-inline-start: 0;
-  }
-
-  & .heads-row::before {
-    inset-inline-start: calc(-1 * var(--pad));
-  }
-}
-
-/* A sunk track holds the ships of one quay. Every ship is a plate of its own in it. */
+/* The ships of one place. A place with a long name can be taller than its only ship. */
 .berths {
   position: relative;
   display: grid;
+  align-self: start;
   gap: 3px;
   padding: 3px;
   border-radius: var(--m-round);
   background: var(--m-well);
 }
 
-/* The quay itself reaches around its ships like a clamp. */
+/* The bracket that ties the ships to their place. */
 .berths::before {
   content: '';
   position: absolute;
-  inset-block: 1px;
-  inset-inline-start: calc(-1 * var(--rope) + 4px);
-  width: 10px;
-  border: 3px solid var(--moor);
+  inset-block: 3px;
+  inset-inline-start: calc(4px - var(--rope));
+  width: 8px;
+  border: 2px solid var(--m-edge);
   border-inline-end: 0;
-  border-radius: var(--m-key-round);
+  border-radius: var(--m-lens-round);
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
@@ -418,22 +482,17 @@
     calc(var(--foot, 0px) + var(--sheet, 0px) + 12px);
 }
 
-/* A docked ship is held by a latch. The others lie off. */
+/* A docked ship is latched to the bracket. */
 .row.moored::before {
   content: '';
   position: absolute;
-  top: calc(50% - 7px);
-  inset-inline-start: calc(-1 * var(--rope) + 4px);
-  width: calc(var(--rope) + 1px);
-  height: 14px;
+  top: calc(50% - 6px);
+  inset-inline-start: calc(3px - var(--rope));
+  width: calc(var(--rope) - 2px);
+  height: 12px;
   background:
-    linear-gradient(var(--moor) 0 0) 0 50% / calc(100% - 4px) 3px no-repeat,
-    linear-gradient(var(--moor) 0 0) 100% 50% / 7px 100% no-repeat;
-}
-
-.flat .berths::before,
-.flat .row.moored::before {
-  display: none;
+    linear-gradient(var(--m-edge) 0 0) 0 50% / 100% 2px no-repeat,
+    linear-gradient(var(--m-edge) 0 0) 100% 50% / 4px 100% no-repeat;
 }
 
 .row-check {
@@ -447,10 +506,15 @@
   min-width: 0;
 }
 
+/* Name and class are one block in the middle of the picture, level with the two lines of a value. */
 .row-open {
   display: grid;
-  grid-template: 'figure name' auto 'figure kind' 18px / var(--figure) minmax(0, 1fr);
-  place-content: center stretch;
+  grid-template:
+    'figure .' 1fr
+    'figure name' auto
+    'figure kind' 18px
+    'figure .' 1fr
+    / var(--figure) minmax(0, 1fr);
   align-items: center;
   gap: 0 12px;
   width: 100%;
@@ -461,7 +525,7 @@
   text-align: start;
 }
 
-/* The whole row answers. Its states are drawn on the row, under the check and the links. */
+/* The button covers the whole row. Its states are drawn by the row, below the check and the links. */
 .row-open::after {
   content: '';
   position: absolute;
@@ -485,26 +549,25 @@
 
 .row:has(.row-open:hover),
 .row.shown {
-  --tile: var(--tile-lit);
+  --tile: var(--m-plate-lit);
 }
 
-/* It opens to the right of the hand, and turns to the reading below when it is open. */
 .row-more {
   position: absolute;
   inset: 0 12px 0 auto;
   margin-block: auto;
-  color: var(--m-dim);
+  color: var(--m-control);
 }
 
 .row:is(.shown, :hover) .row-more {
   color: var(--m-accent);
 }
 
+/* The reading opens below its row. */
 .row.pinned .row-more {
   rotate: 90deg;
 }
 
-/* The same light and outline as a checked card. */
 .row.checked {
   --tile: var(--m-plate-on);
 
@@ -513,7 +576,33 @@
     var(--m-cast);
 }
 
-/* One ship has the light. The lamps over the others go down. */
+/* “1 of 4” is too long to stand beside a name, so it takes a line of its own. */
+.quay-count.part {
+  grid-area: 3 / 2 / 4 / 4;
+  line-height: 18px;
+}
+
+/* Without groups there are no places on the left. */
+.flat {
+  & .quay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  & .heads-row {
+    margin-inline-start: 0;
+  }
+
+  & .heads-row::before {
+    inset-inline-start: calc(-1 * var(--pad));
+  }
+
+  & .berths::before,
+  & .row.moored::before {
+    display: none;
+  }
+}
+
+/* While one ship is pinned, the others step back. */
 .board:has(.pinned) .row:not(.pinned) {
   --tile: var(--tile-low);
 }
@@ -544,7 +633,7 @@
   outline-offset: 1px;
 }
 
-/* Clamps close around the picture of the ship that the reading holds. They follow its corners. */
+/* Corner marks around the picture of the ship that the reading shows. */
 .row.pinned .frame::after,
 .reading:not(.preview) .figure::after {
   --arm: linear-gradient(#000 0 0);
@@ -568,7 +657,6 @@
   grid-area: figure;
 }
 
-/* The page's own picture, whole and in its own proportions. */
 .frame {
   position: relative;
   display: grid;
@@ -593,15 +681,15 @@
   color: var(--m-warn);
 }
 
-/* Only a view that doesn't say what is wrong needs the sign on the picture. */
+/* The sign on the picture is only for views whose columns don't show the fault. */
 .row:has(.cell:not(.extra) :is(.is-alarm, .gauge.alarm)) .row-alarm {
   display: none;
 }
 
-/* A long name takes a second line before it is cut. The reading has all of it. */
 .row-name {
-  /* Hidden words must be cut off with the name. */
+  /* Keeps the hidden comma for screen readers inside the box that is cut. */
   position: relative;
+  grid-area: name;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -610,21 +698,15 @@
   font-size: 15px;
   font-weight: 590;
   letter-spacing: -0.01em;
-  line-height: 19px;
+  line-height: 20px;
   overflow-wrap: anywhere;
 }
 
 .row-kind {
-  position: relative;
-  overflow: hidden;
-  color: var(--m-dim);
-  font-size: 13px;
-  line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  grid-area: kind;
 }
 
-/* The light of a pinned row is too bright for the quiet color. */
+/* The dim color is too weak on the wash of a pinned row. */
 .row.pinned .row-kind {
   color: var(--m-soft);
 }
@@ -637,22 +719,18 @@
   font-size: 14px;
   line-height: 20px;
 
-  /* A press on a value belongs to the row. Only a step takes its own. */
+  /* A press on a value goes to the button of the row. Only a step takes its own. */
   pointer-events: none;
 }
 
-/* A bar ends well before the words of the next column. */
+/* Keeps a bar apart from the text of the next column. */
 .cell:has(> .gauge) {
   padding-inline-end: 18px;
 }
 
 .cell-text {
-  position: relative;
-  overflow: hidden;
   color: var(--m-text);
   font-weight: 480;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .cell-text .mark {
@@ -660,7 +738,7 @@
   vertical-align: -2.5px;
 }
 
-.cell-text.is-quiet {
+.cell-text:is(.is-quiet, .vacant) {
   color: var(--m-dim);
   font-weight: 440;
 }
@@ -670,24 +748,7 @@
   font-weight: 580;
 }
 
-.cell-note {
-  position: relative;
-  overflow: hidden;
-  color: var(--m-dim);
-  font-size: 13px;
-  line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.vacant {
-  color: var(--m-soft);
-}
-
-.vacant .mark {
-  color: var(--m-control);
-}
-
+/* Gauges: the figures, and below them a bar with a shape for each kind of value. */
 .gauge {
   display: grid;
   gap: 3px;
@@ -713,7 +774,7 @@
   color: var(--m-warn);
 }
 
-/* Short numbers line up with long ones. */
+/* Room for three digits, so that “of” stands in one column. */
 .gauge-max {
   min-width: 3ch;
   text-align: end;
@@ -732,16 +793,19 @@
 
 .gauge-bar {
   --lit: var(--plates);
-  --rest: color-mix(in srgb, var(--lit) 24%, var(--m-gauge-track));
+  --rest: color-mix(in srgb, var(--lit) 26%, var(--m-gauge-track));
 
   position: relative;
   display: block;
   height: 9px;
 }
 
-.gauge.alarm :where(.gauge-bar) {
-  --lit: var(--m-warn);
-  --rest: color-mix(in srgb, var(--m-warn-line) 58%, transparent);
+.gauge-bar.cells {
+  --lit: var(--cells);
+}
+
+.gauge-bar.field {
+  --lit: var(--m-gauge);
 }
 
 .gauge-bar > .gauge-fill {
@@ -750,29 +814,13 @@
   background: linear-gradient(90deg, var(--lit) var(--filled), var(--rest) var(--filled));
 }
 
-/* The hull is made of plates. Lost ones leave their outline. */
+/* Whole pixels keep the gaps sharp at a scale of 100%. */
 .plates .gauge-fill {
   mask-image: repeating-linear-gradient(112deg, #000 0 9px, transparent 9px 11px);
 }
 
-.gauge.alarm .plates :where(.gauge-fill) {
-  background:
-    linear-gradient(90deg, var(--lit) var(--filled), transparent var(--filled)),
-    repeating-linear-gradient(112deg, var(--rest) 0 1.5px, transparent 1.5px 4px);
-}
-
-/* The cells hold what a ship moves and fires with. */
-.gauge-bar.cells {
-  --lit: var(--cells);
-}
-
 .cells .gauge-fill {
   mask-image: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
-}
-
-/* The shields span the ship from end to end. */
-.gauge-bar.field {
-  --lit: var(--field);
 }
 
 .field svg {
@@ -795,10 +843,6 @@
   stroke: var(--lit);
 }
 
-.gauge.alarm :is(.field, .cells) {
-  --lit: var(--m-warn);
-}
-
 .gauge.alarm .gauge-rest {
   stroke: var(--m-warn-line);
   stroke-dasharray: 4 5;
@@ -812,7 +856,7 @@
   margin-inline-end: 5px;
 }
 
-/* A second fault lines up with the first, under the same sign. */
+/* A second fault lines up with the text of the first: 15px for its icon and 5px for the gap. */
 .fault + .fault {
   padding-inline-start: 20px;
   font-size: 13px;
@@ -827,18 +871,12 @@
   display: none;
 }
 
-/* The three forms side by side under the words. */
+/* The three bars side by side, each 36px wide: three plates, an arc and six cells. */
 .trio {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 36px);
   gap: 10px;
-  max-width: 124px;
-  margin-block-start: 3px;
-}
-
-/* All three are lost. The words have said it, and the row has no room for a fourth line. */
-.fault + .fault + .fault ~ .trio {
-  display: none;
+  margin-block-start: 4px;
 }
 
 .trio .gauge-bar {
@@ -846,17 +884,38 @@
 }
 
 .trio .plates .gauge-fill {
-  mask-image: repeating-linear-gradient(112deg, #000 0 6px, transparent 6px 7.5px);
-}
-
-.trio .cells .gauge-fill {
-  mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 4.5px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
+  transform: skewX(-22deg);
 }
 
 .trio path {
   stroke-width: 2;
 }
 
+/* It overrides the colors of all three shapes. */
+.gauge.alarm .gauge-bar {
+  --lit: var(--m-warn);
+  --rest: color-mix(in srgb, var(--m-warn-line) 58%, transparent);
+}
+
+/* In a list, a full value steps back, so that a lower one stands out. */
+.cell .gauge.full {
+  & :where(b) {
+    color: var(--m-soft);
+    font-weight: 480;
+  }
+
+  & .gauge-bar {
+    opacity: 0.6;
+  }
+}
+
+/* Three faults fill the height of the row. */
+.fault + .fault + .fault ~ .trio {
+  display: none;
+}
+
+/* Steps: links and buttons of the page. */
 .step {
   display: inline-flex;
   align-items: center;
@@ -869,21 +928,7 @@
   text-decoration: none;
 }
 
-/* A step that is a link of the page is the same key. */
-a.step.key:is(:hover, :focus-visible) {
-  background: var(--m-key-lit);
-  box-shadow: var(--m-key-rim-lit);
-}
-
-a.step.primary:is(:hover, :focus-visible) {
-  background: var(--m-prime-lit);
-}
-
-a.step:active {
-  box-shadow: var(--m-key-down);
-}
-
-/* What can't be pressed has no key. Its reason stays easy to read. */
+/* Its reason has to stay readable. */
 .step:disabled {
   color: var(--m-dim);
   opacity: 1;
@@ -894,7 +939,6 @@ a.step:active {
   text-align: start;
 }
 
-/* One key per row, all of one width, in a column of their own. */
 .cell .step {
   position: relative;
   z-index: 1;
@@ -910,17 +954,27 @@ a.step:active {
   white-space: nowrap;
 }
 
-/* Where every row offers the same way, its sign is enough. The head above says what it is. */
+/* The same icon in every row stays quiet until the pointer or the focus is on it. */
 .cell .step.sign {
   width: 40px;
   padding-inline: 0;
+
+  &:not(:hover, :focus-visible, :active) {
+    background: transparent;
+    box-shadow: none;
+    color: var(--m-dim);
+  }
+}
+
+.row:is(:hover, .shown) .step.sign:not(:hover, :focus-visible, :active) {
+  color: var(--m-text);
 }
 
 .cell:last-of-type {
   padding-inline-end: 0;
 }
 
-/* The head right above already carries the mark. */
+/* Only the narrow layout needs it, where the head stands far away. */
 .cell-role {
   display: none;
 }
@@ -931,7 +985,7 @@ a.step:active {
   gap: 16px;
   width: fit-content;
   max-width: 100%;
-  margin-block-start: 10px;
+  margin: 10px 0 0 calc(var(--quay) + var(--rope));
   padding: 22px 26px 24px;
   border-radius: var(--m-round);
   background: var(--m-plate);
@@ -941,17 +995,11 @@ a.step:active {
 
 .vacant-harbor {
   grid-area: board;
-  place-self: center;
-  justify-items: center;
-  margin: 0;
-  padding: 34px 56px 38px;
-  color: var(--m-text);
-  font-size: 18px;
-  font-weight: 580;
-  text-align: center;
+  place-self: start center;
+  margin-block-start: clamp(0px, 8dvh, 90px);
 }
 
-/* The rest of a list that the game splits up. */
+/* The links to the other pages of a long list. */
 .pages {
   grid-area: pages;
   display: flex;
@@ -977,6 +1025,7 @@ a.step:active {
   text-decoration: none;
 }
 
+/* The game's own filter, while it is on. */
 .narrowed {
   grid-area: filter;
   display: flex;
@@ -991,15 +1040,14 @@ a.step:active {
   color: var(--m-accent);
 }
 
-/* One panel for the preview and the pinned reading. It opens below its row from the first fact on,
- * so the names stay free. Only its last row differs between the two. */
+/* The preview and the pinned reading of a ship. It opens below its row, beside the names. */
 .reading {
   position: fixed;
   inset: auto;
   width: var(--reading, 560px);
   max-width: calc(100vw - 24px);
 
-  /* It scrolls before it covers the row that it describes. */
+  /* `floatBeside` measures the free space, so the panel never covers its own row. */
   max-height: min(calc(100dvh - 24px), max(130px, var(--m-reading-space, 100dvh)));
   margin: 0;
   padding: 0;
@@ -1017,7 +1065,7 @@ a.step:active {
   overflow: visible;
 }
 
-/* The pinned reading is latched to its row. */
+/* Ties the pinned reading to its row. */
 .reading:not(.preview, [data-sheet])::before {
   content: '';
   position: absolute;
@@ -1039,12 +1087,12 @@ a.step:active {
     'figure lead lead' auto
     'figure condition condition' auto
     'where where people' auto
-    / 148px minmax(0, 1fr) minmax(0, 0.9fr);
+    / 132px minmax(0, 1fr) minmax(0, 0.9fr);
   flex: 0 1 auto;
-  gap: 14px 20px;
+  gap: 12px 20px;
   overflow: auto;
   min-height: 0;
-  padding: 14px 18px 16px 14px;
+  padding: 14px 18px 14px 14px;
   scrollbar-width: thin;
 }
 
@@ -1097,7 +1145,7 @@ a.step:active {
   visibility: hidden;
 }
 
-/* The last row has one height for the cue and the steps. */
+/* The hint of the preview lies over the hidden steps, so pinning keeps the height. */
 .reading-foot {
   display: grid;
   flex: none;
@@ -1175,7 +1223,7 @@ a.step:active {
     0 0 0 1px var(--m-accent);
 }
 
-/* On a phone the reading stands on the dock. Its row moves clear of it. */
+/* On a phone the reading is a sheet that stands on the dock. */
 .reading[data-sheet] {
   inset: auto 0 var(--foot, 0);
   width: 100%;
@@ -1185,7 +1233,19 @@ a.step:active {
   box-shadow: var(--m-dock-cast);
 }
 
-@container reading (width < 600px) {
+/* ship-facts.css sets pilot and commander side by side below 640px, which needs the full width. */
+@container reading (width >= 500px) {
+  .reading .people dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container reading (width < 500px) {
+  .reading .card-tag {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
   .reading-facts {
     grid-template:
       'figure lead' auto
@@ -1201,7 +1261,7 @@ a.step:active {
   }
 }
 
-/* The game's answer and the selected ships ride on the lower edge. */
+/* The answer of the page and the dock stay at the lower edge of the window. */
 .foot {
   grid-area: foot;
   position: sticky;
@@ -1238,7 +1298,6 @@ a.step:active {
   color: var(--m-warn);
 }
 
-/* How many, which ones, and what happens to them. In one row, on one edge. */
 .dock {
   display: grid;
   grid-template:
@@ -1268,7 +1327,6 @@ a.step:active {
   font-weight: 500;
 }
 
-/* The largest figure of the dock. It is what the action affects. */
 .picked-count b {
   color: var(--m-text);
   font-size: 26px;
@@ -1295,11 +1353,9 @@ a.step:active {
 .picked-none {
   grid-area: clear;
   padding-inline: 12px;
-  font-size: 14px;
-  white-space: nowrap;
 }
 
-/* A selection can reach further than this page. That stands over everything else in the dock. */
+/* What the page says about a selection beyond this page of the list. */
 .reach {
   grid-area: reach;
   display: flex;
@@ -1334,8 +1390,8 @@ a.step:active {
   min-width: 0;
 }
 
-/* Earlier ones step back to their picture, like a hand of cards. The one under the pointer comes to
- * the front, where it already is. */
+/* Tokens without room for a name overlap like a hand of cards. LedgerDock.vue counts with a step
+ * of 34px: 46px of width, 20px of overlap and 8px of gap. */
 .tokens li.card {
   flex: none;
   width: 46px;
@@ -1353,7 +1409,6 @@ a.step:active {
   font-weight: 540;
 }
 
-/* A chosen ship is lit, here and in its row. Its key leads back to that row. */
 .token {
   display: grid;
   grid-template: 'art name' 17px 'art place' 16px / 40px minmax(0, 1fr);
@@ -1372,7 +1427,6 @@ a.step:active {
   background: var(--m-key-on-lit);
 }
 
-/* The way out of the set sits in the corner of the token, as the check does on a card. */
 .drop {
   position: absolute;
   inset: 1px 1px auto auto;
@@ -1413,7 +1467,6 @@ a.step:active {
   background: var(--m-bay-warn), var(--m-well);
 }
 
-.token-name,
 .token-place :where(span) {
   overflow: hidden;
   max-width: 100%;
@@ -1422,8 +1475,7 @@ a.step:active {
 }
 
 .token-name {
-  /* Hidden words must be cut off with the name. */
-  position: relative;
+  max-width: 100%;
   color: var(--m-text);
   font-size: 13px;
   font-weight: 550;
@@ -1446,7 +1498,7 @@ li:has(> .drop) .token-name {
   line-height: 16px;
 }
 
-/* Out of view, still part of what the action changes. */
+/* A filter hides this ship, but the action still changes it. */
 .token.away {
   border: 1px dashed var(--m-warn-line);
   background: transparent;
@@ -1511,7 +1563,7 @@ li:has(> .drop) .token-name {
   font-weight: 460;
 }
 
-/* It opens over the keys, so the select and the last key never move. */
+/* The form opens above the keys of the dock, so they never move. */
 .deed-form {
   grid-area: form;
   display: flex;
@@ -1562,7 +1614,6 @@ li:has(> .drop) .token-name {
   gap: 4px;
 }
 
-/* One of a few: keys side by side, and the chosen one stays down. */
 .deed-pick {
   display: flex;
   flex-wrap: wrap;
@@ -1572,6 +1623,29 @@ li:has(> .drop) .token-name {
   border: 0;
 }
 
+.deed-pick .view > span {
+  height: 40px;
+  padding: 0 11px 1px;
+  border-radius: var(--m-key-round);
+  background: var(--m-key);
+  box-shadow: var(--m-key-rim);
+}
+
+.deed-pick .view:hover > span {
+  background: var(--m-key-lit);
+  box-shadow: var(--m-key-rim-lit);
+}
+
+.deed-pick .view:active > span {
+  box-shadow: var(--m-key-down);
+}
+
+.deed-pick .view:has(:checked) > span {
+  background: var(--m-key-on);
+  box-shadow: var(--m-key-on-rim);
+  color: var(--m-accent);
+}
+
 .deed-pick legend {
   float: inline-start;
   padding: 9px 10px 0 0;
@@ -1579,10 +1653,10 @@ li:has(> .drop) .token-name {
   font-size: 14px;
 }
 
-/* Condition, place, people and the next step stand side by side in every view. */
+/* Room for all five columns. */
 @container (width >= 1180px) {
   .ledger {
-    --lead: minmax(0, 28.6%);
+    --lead: minmax(0, 27%);
   }
 
   .heads-row,
@@ -1595,7 +1669,7 @@ li:has(> .drop) .token-name {
   }
 }
 
-/* The whole toolbar in one line. It stays on screen, like the heads. */
+/* The toolbar fits in one line, so it can stay on the screen with the heads. */
 @container (width >= 1250px) {
   .ledger {
     --bar: 48px;
@@ -1612,28 +1686,12 @@ li:has(> .drop) .token-name {
     flex-wrap: nowrap;
     padding-block: 4px;
   }
-
-  .views::before {
-    content: '';
-    position: absolute;
-    inset: 9px auto 9px -10px;
-    width: 1px;
-    background: var(--m-edge);
-  }
-
-  .views {
-    margin-inline-start: 8px;
-  }
-
-  .take-all {
-    margin-inline-start: auto;
-  }
 }
 
 @container (width >= 1500px) {
   .ledger {
-    --quay: 220px;
-    --rope: 28px;
+    --quay: 210px;
+    --rope: 24px;
     --row: 62px;
     --figure: 54px;
   }
@@ -1646,35 +1704,24 @@ li:has(> .drop) .token-name {
   .quay-name {
     font-size: 16px;
   }
-
-  .views {
-    margin-inline-start: auto;
-  }
-
-  .take-all {
-    margin-inline-start: 0;
-  }
 }
 
-/* Two lines: what is shown, then how. */
+/* Two lines: which ships are shown, then how. The switch for the places stands over the places. */
 @container (720px <= width < 1250px) {
   .tools-row {
     display: grid;
     grid-template:
-      'count find facts facts' auto
-      'count views group all' auto
-      / auto minmax(140px, 1fr) auto auto;
+      'count find facts .' auto
+      'group views views all' auto
+      / auto minmax(140px, 320px) auto minmax(0, 1fr);
   }
 
   .count {
     grid-area: count;
-    align-self: start;
-    padding-block-start: 4px;
   }
 
   .find {
     grid-area: find;
-    max-width: 320px;
   }
 
   .facts {
@@ -1683,16 +1730,18 @@ li:has(> .drop) .token-name {
 
   .views {
     grid-area: views;
-    margin: 0;
+    justify-self: start;
   }
 
   .group {
     grid-area: group;
-    justify-self: end;
+    justify-self: start;
+    margin-inline-start: -6px;
   }
 
   .take-all {
     grid-area: all;
+    justify-self: end;
   }
 
   .deed-note {
@@ -1706,14 +1755,31 @@ li:has(> .drop) .token-name {
   }
 }
 
-/* No room for the quay on the left. It heads its ships instead. */
+/* The dock takes two lines, so that the names of the checked ships stay readable. */
+@container (720px <= width < 900px) {
+  .dock {
+    grid-template:
+      'reach reach reach' auto
+      'form form form' auto
+      'picked tokens tokens' auto
+      'clear choice run' auto
+      / auto minmax(0, 1fr) auto;
+    row-gap: 8px;
+  }
+
+  .deed-choice {
+    justify-self: end;
+  }
+}
+
+/* No room for the places on the left. Each one stands above its ships. */
 @container (width < 860px) {
   .ledger {
     --rope: 0px;
     --veil: linear-gradient(color-mix(in srgb, var(--m-ink) 80%, transparent) 0 0);
   }
 
-  .heads-row {
+  :is(.heads-row, .nothing) {
     margin-inline-start: 0;
   }
 
@@ -1728,12 +1794,6 @@ li:has(> .drop) .token-name {
     padding: 6px 4px 5px;
   }
 
-  .quay-name,
-  .quay:has(.row + .row) .quay-name {
-    display: block;
-    white-space: normal;
-  }
-
   .quay-mark {
     grid-row: 1;
     align-self: center;
@@ -1746,7 +1806,8 @@ li:has(> .drop) .token-name {
     grid-area: 1 / 3;
   }
 
-  .quay-count {
+  .quay-count,
+  .quay-count.part {
     grid-area: 1 / 4;
   }
 
@@ -1756,7 +1817,7 @@ li:has(> .drop) .token-name {
   }
 }
 
-/* Two lines per ship. The head of the board uses the same two lines, so no value needs a label. */
+/* Two lines for each ship. The heads use the same two lines, so no value needs a label. */
 @container (width < 720px) {
   .ledger {
     --two-lines: 1;
@@ -1773,12 +1834,11 @@ li:has(> .drop) .token-name {
   }
 
   .count {
-    flex: 0 0 auto;
     position: relative;
     width: 166px;
   }
 
-  /* The whole block takes the thumb that wants everything back. */
+  /* The whole block is the target. */
   .reset {
     position: static;
   }
@@ -1798,7 +1858,7 @@ li:has(> .drop) .token-name {
 
   .group {
     margin: 0;
-    padding-inline: 8px 10px;
+    padding-inline: 6px 4px;
   }
 
   .fact {
@@ -1809,8 +1869,6 @@ li:has(> .drop) .token-name {
 
   .views {
     flex: 1;
-    gap: 5px;
-    margin: 0;
   }
 
   .view {
@@ -1819,25 +1877,21 @@ li:has(> .drop) .token-name {
 
   .view > span {
     width: 100%;
-    height: 44px;
-    padding: 0 3px 1px;
-    font-size: 14px;
   }
 
-  .take-all {
+  .views .view > :where(span) {
+    height: 40px;
+    padding-inline: 3px;
+  }
+
+  .take-all:not(.take-set) {
     padding-inline: 8px;
-    font-size: 14px;
-    white-space: nowrap;
-  }
-
-  .take-set {
-    padding: 0;
   }
 
   .take-set select {
-    width: 74px;
-    height: 44px;
-    padding: 0 16px 1px 9px;
+    width: 78px;
+    height: 46px;
+    padding: 0 18px 1px 10px;
     font-size: 14px;
   }
 
@@ -1886,7 +1940,7 @@ li:has(> .drop) .token-name {
     word-break: break-all;
   }
 
-  /* The reading names the class. */
+  /* The reading shows the class. */
   .row-kind {
     position: absolute;
     width: 1px;
@@ -1910,13 +1964,13 @@ li:has(> .drop) .token-name {
     display: none;
   }
 
-  /* One line has room for the first fault and the number of the others. */
+  /* Only the first fault fits, with the number of the others. */
   .fault-more {
     display: inline;
     margin-inline-start: 6px;
   }
 
-  /* The heads are far from the lowest value here. Each name carries its role. */
+  /* The heads are far away here, so each name carries the icon of its role. */
   .cell-text .cell-role {
     display: inline;
     color: var(--m-dim);
@@ -1930,7 +1984,7 @@ li:has(> .drop) .token-name {
     right: 3px;
   }
 
-  /* The first answer stands right under the name. The next two follow beside them. */
+  /* The first value stands below the name, the other two beside it. */
   :is(.head, .cell).first {
     grid-area: first;
     padding-inline-end: 4px;
@@ -1958,7 +2012,7 @@ li:has(> .drop) .token-name {
     text-align: end;
   }
 
-  /* After the numbers, so they still line up. */
+  /* The sign stands after the numbers, so that they still line up. */
   .cell .gauge-words .mark {
     order: 1;
     margin-inline: 2px auto;
@@ -1974,7 +2028,7 @@ li:has(> .drop) .token-name {
     display: none;
   }
 
-  /* A thumb gets the lower right corner of the row. */
+  /* The target reaches to the corner of the row. */
   .cell .step::after {
     content: '';
     position: absolute;
@@ -1985,7 +2039,7 @@ li:has(> .drop) .token-name {
     min-height: 34px;
   }
 
-  /* The action opens over the keys that stay. What is chosen stays readable below them. */
+  /* The action unfolds above the keys, so they stay in place. */
   .dock {
     grid-template:
       'reach reach reach' auto
@@ -2106,7 +2160,7 @@ li:has(> .drop) .token-name {
   --dusk: linear-gradient(#141420, transparent 230px);
 }
 
-/* A thumb gets the whole end of the token. */
+/* A larger target for touch: the whole end of the token. */
 @media (pointer: coarse), (width <= 600px) {
   .drop {
     inset: 0 0 2px auto;
@@ -2152,7 +2206,7 @@ li:has(> .drop) .token-name {
     animation: reading-arrives 110ms ease-out;
   }
 
-  /* The clamps close, a light runs along the row and the values come up. Once. */
+  /* A pinned row: the corner marks close, a light crosses the row and the bars fill. */
   .row.pinned .frame::after,
   .reading:not(.preview) .figure::after {
     animation: clamps-close 240ms var(--m-settle);
@@ -2181,7 +2235,7 @@ li:has(> .drop) .token-name {
     animation: answer-arrives 160ms ease-out;
   }
 
-  /* Long enough to read. The board already shows the result. */
+  /* It leaves by itself, because the list already shows the result. */
   .answer.passing {
     animation:
       answer-arrives 160ms ease-out,

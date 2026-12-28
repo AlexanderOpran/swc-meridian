@@ -3,7 +3,7 @@ import { illustration } from '../equipment'
 type Art = Parameters<typeof illustration>[0]
 const arts: readonly Art[] = ['scanner', 'respirator', 'carryCase', 'cell', 'gauntlet', 'beacon']
 
-/** The order of the game's link row. The number is the category in its addresses. */
+/** In the order of the page. The number is the `entity_type` of its address. */
 export const categories = [
   { id: 2, name: 'Ships' },
   { id: 3, name: 'Vehicles' },
@@ -18,11 +18,11 @@ export const categories = [
 export interface Kind {
   id: number
   name: string
-  /** The chapter of the rules in the link beside the picture. */
+  /** The chapter of the rules that the page links to. */
   chapter: string
   listed: number
   art: string
-  /** The game has no large picture of everything. */
+  /** False for types without a large picture. */
   large: boolean
 }
 
@@ -85,7 +85,7 @@ const stock: Readonly<Record<number, readonly Row[]>> = {
   ],
 }
 
-/** A whole market has hundreds of types. The makers are as fictional as their goods. */
+/** Makers for the dense case, which needs hundreds of types. */
 const makers = ['Northline', 'Kestrel', 'Farwater', 'Lowland', 'Ember Quay', 'Silver Thread']
 
 export function listed(category: number, scenario: string | null): Kind[] {

@@ -1,5 +1,7 @@
-/** The game's own vocabulary. A word on a signed-in page is shown only if it stands here.
- * Names, places, messages and anything else become a placeholder before they leave the page. */
+/**
+ * Common words of the game's interface. Every other word on a signed-in page
+ * is replaced before it leaves the page.
+ */
 export const words = `
 a about above access action actions active add added after again age all allow allowed alliance
 already an and any apply are area armor armour arrive arrived arrives arrival as assign assigned at

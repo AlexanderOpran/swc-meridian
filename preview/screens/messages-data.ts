@@ -1,6 +1,6 @@
-// Everything here is invented: people, places, texts and times.
+// All people, places, texts and times are fictional.
 
-/** Year 28 Day 32, 12:46 in minutes, the same moment as the clock of the fixtures. */
+/** Year 28 Day 32, 12:46 in minutes. The clock of the fixtures shows the same time. */
 const present = ((28 * 365 + 31) * 24 + 12) * 60 + 46
 
 function partsOf(ago: number) {
@@ -13,7 +13,7 @@ function partsOf(ago: number) {
   }
 }
 
-/** The game never puts a zero in front of the hour. */
+/** Like the game, without a leading zero in the hour. */
 export function timeOf(ago: number) {
   const { year, day, time } = partsOf(ago)
   return `Year ${year} Day ${day}, ${time}`
@@ -22,17 +22,17 @@ export function shortTimeOf(ago: number) {
   const { year, day, time } = partsOf(ago)
   return `Y${year}D${day} ${time}`
 }
-/** The game counts seconds since Year 0 in its addresses. */
+/** Addresses of the game count seconds since Year 0. */
 export const secondsOf = (ago: number) => (present - Math.round(ago * 60)) * 60 + 49
 
 export interface Letter {
   id: number
-  /** Hours before the present moment of this fictional page. */
+  /** Hours before the present time of the fixture. */
   ago: number
   who: string
-  /** The page leads to the profile of a player who shows one, and to a new message otherwise. */
+  /** Without a public profile, the name opens a new message. */
   profile: boolean
-  /** A guide of the game itself. Nobody can answer it. */
+  /** A character of the game. The page has no Reply for it. */
   guide?: true
   /** One of the decorated letters in LetterBody.vue. */
   body?: 'poster' | 'banner' | 'lesson'
@@ -148,7 +148,7 @@ export const periods = [
   { id: 3, name: 'Last Month', hours: 730 },
   { id: 4, name: 'All Time', hours: Infinity },
 ]
-/** The number is the category in the page's own addresses and pictures. */
+/** The number stands for the category in addresses and picture names. */
 export const kinds = [
   { id: 6, name: 'Cockpit' },
   { id: 15, name: 'Combat' },

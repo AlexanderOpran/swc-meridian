@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The map of the ground, as Ground Travel, the scanner and a craft down there all show it.
+// The game's ground map. Ground Travel, the Scanner and craft on the ground share its markup.
 import { computed } from 'vue'
 import { halo, pitch, side, strips, terrain, type Place } from './ground-data'
 

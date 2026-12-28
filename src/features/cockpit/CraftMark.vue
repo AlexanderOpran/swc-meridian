@@ -1,5 +1,4 @@
 <template>
-  <!-- The bearing needle, laid on its course. -->
   <svg
     class="craft-mark"
     viewBox="0 0 34 20"

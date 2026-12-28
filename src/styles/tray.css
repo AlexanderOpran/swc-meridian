@@ -2,7 +2,8 @@
   display: none;
 }
 
-/* Checked gear on the rim of the dock. One row, and nothing on it moves when a check arrives. */
+/* The checked items in one row above the dock. Its columns keep their place when an item is added.
+ * */
 .tray {
   position: relative;
   display: grid;
@@ -63,7 +64,7 @@
   container-type: scroll-state;
 }
 
-/* More gear lies past a soft edge. */
+/* Fades at both ends, shown while there is more to scroll to. */
 .tokens::before,
 .tokens::after {
   content: '';
@@ -106,7 +107,7 @@
   min-width: 148px;
 }
 
-/* The way out of the selection sits in the corner of the token, as the check does on the card. */
+/* Clears the check of this item. It sits in the corner, like the checkbox on a card. */
 .drop {
   position: absolute;
   inset: 1px 1px auto auto;
@@ -131,12 +132,12 @@
   outline-offset: -2px;
 }
 
-/* A card in the hand shows its face only. It goes back through the card it stands for. */
+/* A token that shows only its picture has no room for this key. Its card can still be unchecked. */
 .slot .drop {
   display: none;
 }
 
-/* Older checks step back to their art, so all of the gear stays in view. */
+/* When names don't fit, older tokens shrink to their picture and overlap. */
 .tokens li.slot {
   flex: none;
   width: 46px;
@@ -144,7 +145,7 @@
   margin-inline-end: -23px;
 }
 
-/* A hand of cards. The one under the pointer comes to the front, where it already is. */
+/* The token under the pointer comes to the front without moving. */
 .tokens li.slot:is(:hover, :focus-within) {
   z-index: 1;
 }
@@ -170,7 +171,7 @@
   padding: 3px;
 }
 
-/* Out of view, still part of what an action changes. */
+/* An item that isn't on this page but is still part of an action. */
 .token.away {
   background: transparent;
   box-shadow: none;
@@ -203,7 +204,10 @@
 }
 
 .token.attention .token-art {
-  background: var(--m-bay-warn), var(--m-well);
+  background: linear-gradient(
+    var(--m-warning-bg),
+    color-mix(in srgb, var(--m-warning-bg) 84%, var(--m-warn-line))
+  );
 }
 
 .token-name,
@@ -263,7 +267,7 @@
   gap: 8px;
 }
 
-/* One width for every number of checks. Nothing beside it moves when one arrives. */
+/* A fixed width, so the text can change without moving the keys beside it. */
 .tray .compare {
   width: 182px;
   gap: 8px;
@@ -325,7 +329,7 @@
   text-underline-offset: 3px;
 }
 
-/* One glint crosses the rim for each new check. */
+/* A short line of light along the top edge for each new check. */
 .glint {
   position: absolute;
   top: -10px;
@@ -396,7 +400,7 @@
   }
 }
 
-/* A phone keeps the number and both actions on one line, and names the gear under them. */
+/* On a phone the count and both actions share the first line. The tokens are below. */
 @media (width < 650px) {
   .tray {
     grid-template:
@@ -439,13 +443,13 @@
     padding-top: 0;
   }
 
-  /* The name of the place needs the width of its glyph here. */
+  /* The place name needs the width of the glyph here. */
   .token-place > svg {
     display: none;
   }
 }
 
-/* The narrowest phones keep both actions on one line with the tally. */
+/* Keeps both actions on one line with the count on phones below 360px. */
 @media (width < 360px) {
   .tray {
     column-gap: 6px;

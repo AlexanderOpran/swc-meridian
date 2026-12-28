@@ -3,7 +3,7 @@ withDefaults(defineProps<{ size?: number }>(), { size: 34 })
 </script>
 
 <template>
-  <!-- The same drawing as mark.svg, colored by the current theme. -->
+  <!-- The same drawing as mark.svg, colored by the theme. -->
   <svg
     class="crest"
     :width="size"

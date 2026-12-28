@@ -1,4 +1,4 @@
-/** Where the game keeps a link. The adapter checks a link against this menu. */
+/** The game's own menu that holds a link. The adapter validates links against it. */
 export type Group = 'Control' | 'Personal inventory' | 'Manage' | 'Community'
 
 export interface Destination {
@@ -8,9 +8,8 @@ export interface Destination {
   current: boolean
 }
 
-// From near to far: who I am, what I own, where I can go, what I trade and whom I talk to. The rail,
-// the activity menu, the compact bar and Navigate all follow it, so a hand that has learned one of
-// them knows the rest. Inside a set the same rule holds: on me, with me, then further away.
+// The order of every menu in Meridian: the rail, the activity menu, the compact bar and Navigate.
+// The sections, and the pages in each of them, start with what is closest to the player.
 const plan = {
   You: ['Character', 'Equipment', 'Party', 'NPC Control', 'Journal'],
   'Personal inventory': [
@@ -27,6 +26,7 @@ const plan = {
     'Raw Materials',
   ],
   Travel: ['Room Travel', 'Ground Travel', 'Scanner', 'Cockpit', 'Travel Planner'],
+  Combat: ['Weapons Targeting', 'Weapons Overview'],
   Business: ['Credits', 'Market', 'Vendors', 'Production', 'Faction'],
   Community: [
     'Messages',
@@ -51,19 +51,19 @@ const homes = new Map<string, { section: Section; place: number }>(
     plan[section].map((label, place) => [label, { section, place }] as const),
   ),
 )
-const sets: Record<Group, Section> = {
+const fallbacks: Record<Group, Section> = {
   Control: 'Travel',
   'Personal inventory': 'Personal inventory',
   Manage: 'Business',
   Community: 'Community',
 }
 
-/** The set that a player would look in. A link that is new to Meridian stays with its own menu. */
+/** The section of a link. One that Meridian doesn't know goes by the game's own menu. */
 export function sectionOf({ group, label }: Destination): Section {
-  return homes.get(label)?.section ?? sets[group]
+  return homes.get(label)?.section ?? fallbacks[group]
 }
 
-/** The place of a link in every menu. A link that is new to Meridian comes last in its set. */
+/** The position of a link in every menu. An unknown one comes last in its section. */
 export function slot(link: Destination): number {
   return sections.indexOf(sectionOf(link)) * 100 + (homes.get(link.label)?.place ?? 99)
 }
@@ -76,16 +76,26 @@ function pick(links: readonly Destination[], names: readonly string[]) {
   return arrange(links.filter((link) => names.includes(link.label)))
 }
 
-/** What the player is doing, in the words the menus use for it. */
+/** The name of the current activity. Every category of gear counts as Personal inventory. */
 export function activityName(link: Destination): string {
   const section = sectionOf(link)
   return section === 'Personal inventory' ? section : link.label
 }
 
-/** Inside or outside. The game's menu has one of the two at a time, so they share one place. */
+/** The pages that belong with an activity, itself included even if Meridian doesn't know it. */
+export function siblings(links: readonly Destination[], activity: Destination): Destination[] {
+  const section = sectionOf(activity)
+  return arrange(
+    links.filter(
+      (link) => sectionOf(link) === section && (homes.has(link.label) || link === activity),
+    ),
+  )
+}
+
+/** The game offers one of the two at a time, so they share one position. */
 const walks = ['Room Travel', 'Ground Travel']
 
-/** Four shortcuts for the compact bar. The current activity always has a place among them. */
+/** Four shortcuts for the compact bar. The current activity is always one of them. */
 export function quickLinks(links: readonly Destination[]): Destination[] {
   const current = links.find((link) => link.current)
   const owned = current && sectionOf(current) === 'Personal inventory'
@@ -99,15 +109,15 @@ export function quickLinks(links: readonly Destination[]): Destination[] {
 const rail = [
   ['Character', 'Equipment', 'Party'],
   ['Items', 'Ships', 'Vehicles', 'Droids'],
-  // The game offers the cockpit only from inside a craft. It stands last, so nothing else moves.
+  // Only offered inside a craft. It comes last so that nothing else moves when it appears.
   [...walks, 'Cockpit'],
 ]
 
-/** The rail in its three sets. Any other current page follows them, so no station ever moves. */
+/** The groups of the rail. Any other current page comes after them, so no station moves. */
 export function railLinks(links: readonly Destination[]): Destination[][] {
   const current = links.find((link) => link.current && !rail.flat().includes(link.label))
   const sets = rail.map((names) => pick(links, names))
-  // One more way to travel belongs to the last set. Anything else starts a set of its own.
+  // Another way to travel joins the last group. Anything else gets a group of its own.
   if (current && sectionOf(current) === 'Travel') sets.at(-1)?.push(current)
   else if (current) sets.push([current])
   return sets.filter((set) => set.length)
@@ -129,9 +139,9 @@ function relevance(link: Destination, terms: string[]) {
   const words = label.split(' ')
   const initials = words.map((word) => word[0]).join('')
   const compact = words.join('')
-  // Across words, skip vowels only so "rmt" picks Room Travel over Raw Materials.
+  // Skip only vowels across words, so "rmt" finds Room Travel and not Raw Materials.
   const consonants = words.length > 1 ? compact.replace(/[aeiou]/g, '') : ''
-  // The game's own name for a menu still finds what is in it.
+  // The game's own name of a menu finds everything in it.
   const menu = link.group === 'Control' ? 'control position' : link.group.toLowerCase()
   const native = link.label === 'Cockpit' ? menu + ' ship controls' : menu
   const context = sectionOf(link).toLowerCase() + ' ' + native
@@ -147,7 +157,7 @@ function relevance(link: Destination, terms: string[]) {
   return rank
 }
 
-/** The closest destination. Two per word or less is a match at the start of a word. */
+/** The best rank for a search. Up to 2 per search word means a match at the start of a word. */
 export function best(links: readonly Destination[], query: string): number {
   const terms = query.toLowerCase().match(/\S+/g) ?? []
   return Math.min(...links.map((link) => relevance(link, terms)))
@@ -155,9 +165,9 @@ export function best(links: readonly Destination[], query: string): number {
 
 export function directory(links: readonly Destination[], query: string) {
   const terms = query.toLowerCase().match(/\S+/g) ?? []
-  // A link that Meridian has no place for waits until somebody looks for it.
+  // Unknown links would only make the full list longer. A search still finds them.
   const arranged = arrange(terms.length ? links : links.filter(({ label }) => homes.has(label)))
-  // Stable sorts keep that order for ties and empty searches.
+  // The sorts are stable, so ties and an empty search keep the shared order.
   return sections
     .flatMap((group) => {
       const ranked = arranged

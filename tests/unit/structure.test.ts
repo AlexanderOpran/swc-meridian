@@ -36,7 +36,7 @@ function one<T extends Element>(selector: string, kind: new () => T): T {
   return found
 }
 
-/** Change the page the way the game would, and ask whether that calls for a fresh start. */
+/** Changes the page as the game would and returns whether that needs a rebuild. */
 function rebuilds(change: () => void, active = true) {
   const observer = new MutationObserver(() => {})
   observer.observe(document.body, {

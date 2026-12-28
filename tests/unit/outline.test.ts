@@ -4,7 +4,7 @@ import { outlineScreen } from '../../scripts/outline-browser'
 import { words } from '../../scripts/outline-words'
 import { parseOutline } from '../../scripts/outline'
 
-// No test may reach a real CLI session.
+// Tests must never reach a real CLI session.
 vi.mock('node:child_process', () => ({ spawnSync: vi.fn<() => never>() }))
 
 const origin = 'https://www.swcombine.com'

@@ -1,5 +1,6 @@
-/* The hall from above. One slipway runs down the whole screen: the bay with the project in work,
- * then the pallets that wait on the same rails. The glasses beside it empty project by project. */
+/* A production hall from above. The left column is a slipway with the project in
+ * work and the queue on the same rails. The columns on the right show what is left
+ * of each material after each project. */
 .works {
   --slip: 264px;
   --gap: 26px;
@@ -52,7 +53,7 @@
   padding: 6px var(--pad) 0;
 }
 
-/* Nothing waits, so the line needs no head. */
+/* Without a queue there is no header row. */
 .works.bare {
   --head: 0px;
 }
@@ -101,7 +102,7 @@
   --gloss: linear-gradient(90deg, rgb(255 255 255 / 30%) 0 2px, transparent 2px);
   --part: 0;
 
-  /* The tape is torn off along its own stripes. */
+  /* Cuts the ends of the warning tape parallel to its stripes. */
   --tape-cut: polygon(4.7px 0, 100% 0, calc(100% - 4.7px) 100%, 0 100%);
   --shoe-round: 0;
   --glass-top: 0 10px 0 0;
@@ -116,7 +117,8 @@
   --tube: 26px;
 }
 
-/* The floor of the hall stands before the open view. A short line leaves more of it to see. */
+/* The floor behind everything. It ends with the content, so a
+ * short queue shows more of the scene. */
 .hall {
   grid-area: 1 / 1 / 5 / -1;
   z-index: -3;
@@ -128,7 +130,7 @@
   box-shadow: var(--m-cast), var(--m-lift);
 }
 
-/* The slipway. Its ties show between the pallets, its rails beside them. */
+/* The slipway: ties between the pallets and rails on both sides. */
 .slip {
   position: relative;
   grid-area: 1 / 1 / 5 / 2;
@@ -167,7 +169,7 @@
   inset-block: 16px;
 }
 
-/* The bay. */
+/* The bay with the project in work. */
 .bay {
   position: relative;
   isolation: isolate;
@@ -219,7 +221,7 @@
   height: var(--work);
 }
 
-/* What is still to be built is only a drawing. */
+/* The unfinished part is only a gray drawing. */
 .plan {
   opacity: 0.3;
   filter: grayscale(1);
@@ -230,7 +232,7 @@
   clip-path: inset(calc(100% * (1 - var(--share))) 0 0);
 }
 
-/* Keel blocks carry the work. */
+/* Keel blocks under the project. */
 .keel {
   position: absolute;
   inset: auto 6px 0;
@@ -251,7 +253,7 @@
   bottom: calc(100% - 48px);
 }
 
-/* The end carriages ride on the rails. */
+/* The ends of the gantry sit on the rails. */
 .gantry::before,
 .gantry::after {
   content: '';
@@ -312,7 +314,7 @@
   line-height: 1.2;
 }
 
-/* What it is, whether it moves and when it is done. */
+/* Name, state and end time of the project in work. */
 .front {
   grid-area: 1 / 2;
   align-self: start;
@@ -435,9 +437,7 @@
   row-gap: 12px;
 }
 
-/*
- * What ends the work stands apart: at the far end of the row, or on a row of its own.
- */
+/* Abort is set apart: at the far end of the row, or on a row of its own. */
 .front-moves > :nth-last-child(2) {
   margin-inline-end: auto;
 }
@@ -447,7 +447,7 @@
   gap: 8px;
 }
 
-/* The answer that can't be taken back keeps its distance from the safe one. */
+/* A wide gap keeps the irreversible answer away from the safe one. */
 .ask {
   column-gap: 28px;
 }
@@ -459,7 +459,7 @@
   font-size: 16px;
 }
 
-/* Fields are sunk. The two steps on their ends are keys. */
+/* Fields are sunk, and the step buttons at their ends are raised. */
 .fields {
   display: flex;
   flex-wrap: wrap;
@@ -535,7 +535,7 @@
   font-weight: 540;
 }
 
-/* The head of the line stays while a long line scrolls past it. */
+/* Sticky, so it stays visible above a long queue. */
 .line-head {
   position: sticky;
   z-index: 3;
@@ -595,7 +595,7 @@
   font-size: 14px;
 }
 
-/* Only a head that things scroll under needs ground of its own. */
+/* The heads need a background only while something scrolls under them. */
 .line-head,
 .glass-heads {
   container-type: scroll-state;
@@ -618,7 +618,7 @@
   }
 }
 
-/* Lit rails reach as far as the materials do. */
+/* The rails are lit as far as the materials last. */
 .rails {
   position: relative;
   grid-area: 3 / 1;
@@ -641,7 +641,7 @@
   clip-path: var(--tape-cut, none);
 }
 
-/* From here on the page doesn't say what is held. That is no shortage, so it is not a warning. */
+/* From here on a needed material isn't listed. That is no shortage, so it has no warning color. */
 .rails em {
   position: absolute;
   inset: calc(var(--row) * var(--reach) - 3px) 3px auto;
@@ -650,7 +650,7 @@
   clip-path: inset(2px 0);
 }
 
-/* Pallets. Each one is a key, so it has the light and the lip of a key. */
+/* Pallets. Each project in the queue is a button and looks like a key. */
 .queue {
   grid-area: 3 / 1 / 4 / 3;
   min-width: 0;
@@ -698,7 +698,7 @@
   box-shadow: var(--m-key-rim), var(--drop);
 }
 
-/* Shoes grip the rails on both sides. */
+/* Shoes that hold a pallet on the rails. */
 .pallet::before,
 .pallet::after {
   content: '';
@@ -829,7 +829,7 @@
   box-shadow: var(--m-key-down);
 }
 
-/* The glasses. */
+/* The materials as glasses. */
 .stores {
   grid-area: 1 / 3 / 5 / 4;
   display: grid;
@@ -978,7 +978,7 @@
   fill: color-mix(in oklab, var(--tone) var(--fill-mix), var(--m-ink));
 }
 
-/* Nobody knows how full it is, so it is only an outline. */
+/* Only an outline, because the amount in stock is unknown. */
 .glass.unlisted::before {
   border: 1.5px dashed var(--m-control);
   border-block-width: 0;
@@ -1098,7 +1098,7 @@
   display: none;
 }
 
-/* The end of the line takes the next project. Its place is only painted on the floor. */
+/* The form for a new project, at the end of the queue. Its pallet is only an outline. */
 .add {
   grid-area: 4 / 1 / 5 / 3;
   display: grid;
@@ -1172,7 +1172,7 @@
   color: var(--m-soft);
 }
 
-/* The chosen pallet hangs on the lower edge with everything that can happen to it. */
+/* The actions for the chosen project, at the bottom of the window. */
 .dock-rail {
   position: sticky;
   z-index: 5;
@@ -1299,13 +1299,13 @@
   color: var(--m-warn);
 }
 
-/* Long enough to read. The line already shows the result. */
+/* Hides a confirmation after 6 seconds, because the queue already shows the result. */
 :is(.answer, .dock-answer):not(.warning) {
   animation: answer-leaves 1ms linear 6s forwards;
 }
 
-/* What changed shows where it went: pallets glide past each other, the glasses fill or fall and
- * the lit rails reach as far as they now can. */
+/* Motion shows what changed: pallets swap places, and the
+ * glasses and lit rails change their length. */
 @media (prefers-reduced-motion: no-preference) {
   .pallet-move {
     transition: transform 240ms var(--m-settle);
@@ -1394,7 +1394,7 @@
   }
 }
 
-/* The dock has room for the answer, so it covers neither a project nor a key. */
+/* A wide dock shows the answer itself, so this one covers nothing. */
 @container (width >= 1180px) {
   .answer:has(+ .dock) {
     display: none;
@@ -1517,7 +1517,8 @@
     flex-basis: 100%;
   }
 
-  /* However the two answers wrap, the grave one stays beside or below the key just pressed. */
+  /* However the answers wrap, the irreversible one stays beside or
+   * below the button that was just pressed. */
   .ask {
     row-gap: 14px;
   }
@@ -1558,7 +1559,7 @@
     grid-template-columns: 22px minmax(0, 1fr) 22px;
   }
 
-  /* One under the other: what, its state, the rest. */
+  /* Stacked: name, state, other facts. */
   .waiting {
     grid-template-columns: var(--slip) minmax(0, 1fr);
     align-content: center;
@@ -1606,7 +1607,7 @@
     font-size: 12px;
   }
 
-  /* Five glasses and more leave room for the figures alone. */
+  /* With five or more materials there is only room for the numbers. */
   .glass-heads:has(> :nth-child(5)) small,
   .line-head .key {
     display: none;
@@ -1618,7 +1619,7 @@
   }
 }
 
-/* No room to stand the glasses beside the line. They lie below it instead. */
+/* Too narrow for the glasses beside the queue, so bars below it show the materials. */
 @container (width < 860px) {
   .works {
     grid-template-columns: var(--slip) minmax(0, 1fr);
@@ -1715,7 +1716,7 @@
     font-weight: 600;
   }
 
-  /* What the projects take, by their number in line, then what stays. */
+  /* The part of the stock that no project takes. */
   .bar i.rest {
     background: color-mix(in oklab, var(--tone) var(--fill-mix), var(--m-ink));
   }
@@ -1752,7 +1753,7 @@
     --work: 100px;
   }
 
-  /* One more line in the rows that can't be sure. */
+  /* Rows with an unlisted material have one more line. */
   .works:has(.waiting-open) {
     --row: 98px;
   }

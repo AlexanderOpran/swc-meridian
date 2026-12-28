@@ -8,7 +8,7 @@ export interface Card {
   art: Art
   /** Units that the datacard still allows. */
   left: number
-  /** Minutes per unit with twelve workers. Only this invented page needs them. */
+  /** Minutes per unit with twelve workers. */
   pace: number
   /** Kilograms per unit. */
   needs: Record<string, number>
@@ -19,8 +19,9 @@ export interface Job {
   card: Card
   quantity: number
   workers: number
-  /** Percent. A project that has begun has already taken its materials. */
+  /** Percent done. */
   share: number
+  /** A project takes its materials when it begins. */
   begun: boolean
 }
 
@@ -29,12 +30,12 @@ export type State = 'running' | 'paused' | 'halted' | 'aborting' | 'idle'
 export interface Works {
   state: State
   stock: Record<string, number>
-  /** Held, but not in the list of materials on the page. */
+  /** True for a material in stock that the page leaves out of its list. */
   hidden?: string
   jobs: Job[]
 }
 
-/** The invented page stands still at this moment: Year 28 Day 32, 12:46. */
+/** The fixed time of this page in minutes: Day 32, 12:46. */
 const clock = (32 * 24 + 12) * 60 + 46
 
 export function date(minutes: number, year = true): string {

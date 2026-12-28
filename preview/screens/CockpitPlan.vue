@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The fields are plain ones, as on the page. The scripts of the page were never seen at work: that
-// a list fills in its coordinates, and that a kind of travel hides two lines, comes from its markup.
+// The scripts of the real page were never seen at work. That a list fills in its coordinates and that
+// a kind of travel hides some lines is a guess from the markup.
 import { computed, nextTick, onMounted, ref } from 'vue'
 import {
   aster,
@@ -81,7 +81,7 @@ function show(level: string) {
       ? { title: 'Planet: ' + place.name, size: place.size }
       : { title: `${level}: ${level === 'Surface' ? place.name : reach.name}`, size: 20 }
 }
-// The words in front of the lists are no buttons. The page listens to them by script.
+// The words in front of the lists are no buttons on the real page. A script listens to them.
 onMounted(() => {
   for (const level of ['Galaxy', 'Sector', 'System', 'Planet', 'Surface'])
     form.value?.querySelector(`#${level.toLowerCase()}Refresh`)?.addEventListener('click', () => {

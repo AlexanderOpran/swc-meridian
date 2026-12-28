@@ -1,10 +1,10 @@
-/* Nightwatch: moulded lockers under a warm lamp. Geometry never changes with the
- * theme: a player who switches finds every item in the same spot. */
+/* Nightwatch: rounded tiles, lit from above in a warm tone. A theme never changes sizes or
+ * positions, so every item stays where it is after a switch. */
 html[data-meridian-ui]:not([data-meridian-theme='daywatch'], [data-meridian-theme='eclipse']) {
   --m-lamp: linear-gradient(rgb(255 210 142 / 11%), transparent 58%);
   --m-lamp-edge: inset 0 1px 0 rgb(255 226 178 / 42%), inset 0 0 0 1px #3c5768;
 
-  /* The list is one recessed track. Its rows are tiles that sit in it. */
+  /* The list is one sunk surface, and its rows are raised tiles on it. */
   & [data-meridian-item-list]:not([data-meridian-bays]) {
     &::before {
       border-radius: 0 0 22px 22px;
@@ -14,7 +14,7 @@ html[data-meridian-ui]:not([data-meridian-theme='daywatch'], [data-meridian-them
         inset 0 38px 12px -4px rgb(0 5 10 / 50%);
     }
 
-    /* The lip of the track. The rows slide under it. */
+    /* Hides the rows that scroll below the headings, up to the outer edge of their tiles. */
     & tr.header {
       border-color: var(--m-hull-line);
       box-shadow:

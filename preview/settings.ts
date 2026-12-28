@@ -4,7 +4,7 @@ import { demoSettings } from './demos'
 import { previewLink, previewTheme } from './theme'
 import '../src/styles/page.css'
 
-// The toolbar popup on a page of its own. A choice here lasts until the page reloads.
+// The toolbar popup as a page. Changes last until the page reloads.
 createApp(SettingsPanel, {
   store: demoSettings(previewTheme),
   openLog: () => {

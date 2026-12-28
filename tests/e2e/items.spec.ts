@@ -96,7 +96,7 @@ for (const viewport of viewports) {
     await expect(artwork.last()).toHaveAttribute('aria-hidden', 'true')
     await expect(sheet.getByText('Replace filter')).toBeVisible()
     await expect(sheet.getByText('Hearthlight')).toHaveCount(0)
-    // The sheet stands on the dock. No row moved to make room for it.
+    // The sheet covers the list and moves no row.
     expect(await position()).toEqual(before)
     const bottom = await sheet.evaluate((node) => node.getBoundingClientRect().bottom)
     const dock = await page
@@ -178,7 +178,7 @@ test('item search highlights without narrowing native actions, including at 200%
   await expect(detail.getByRole('heading', { name: 'Deepwell' })).toBeVisible()
   await expect(detail.getByText('Replace filter')).toBeVisible()
   await expect(detail.getByText('Dock 3')).toBeVisible()
-  // Enter walks on from the field. The words that led here are never lost.
+  // Enter steps through the matches and leaves the focus in the field.
   await expect(search).toBeFocused()
   await search.press('Enter')
   await expect(detail.getByRole('heading', { name: 'Gannet' })).toBeVisible()
@@ -273,7 +273,7 @@ test('an open editor, unsent words and original checkboxes survive switching Mer
   ).toHaveCount(0)
   await expect(name).toHaveValue('Deepwell II')
   await expect(note).toHaveValue('Survey reserve')
-  // A native checkbox without a name should gain one only while enhanced.
+  // A checkbox without a name gets one only while Meridian is on.
   const native = page.locator('input.id-selector').first()
   await native.evaluate((input) => {
     input.removeAttribute('aria-label')
@@ -304,7 +304,7 @@ test('native updates and filters refresh item details without duplicating contro
   await button(page, 'Inspect Northline 4').click()
   await expect(detail.getByRole('heading', { name: 'Northline 4' })).toBeVisible()
   await expect(detail.getByText('Low charge')).toHaveCount(0)
-  // Model an arriving native update without a pointer press outside the popup.
+  // `dispatchEvent` simulates an update from the game. A real click would close the reading.
   await button(page, 'Simulate update').dispatchEvent('click')
   await expect(detail.getByText('Low charge')).toBeVisible()
   await expect(button(page, 'Back to items')).toBeFocused()
@@ -322,7 +322,7 @@ test('empty and malformed item inventories keep native content and the shell usa
 }) => {
   await page.goto(`${path}?case=empty`)
   await expect(page.getByText('No items to display.')).toBeVisible()
-  // Meridian says why, and puts away the tools that would choose from nothing.
+  // Meridian adds a reason and hides the tools that need items.
   await expect(page.getByText(/^Gear that you own/)).toBeVisible()
   await expect(page.locator('meridian-tools').getByRole('link', { name: 'Assigned' })).toBeVisible()
   await expect(button(page, 'Select')).toHaveCount(0)
@@ -332,7 +332,7 @@ test('empty and malformed item inventories keep native content and the shell usa
   await capture(page, 'items-empty')
   await page.goto(`${path}?entityType=Items&case=missing`)
   await expect(page.locator('input.id-selector')).toHaveCount(15)
-  // The game's own bar and its editors are back, because Meridian doesn't know this list.
+  // Meridian doesn't know this list, so the game's own controls and editors stay.
   await expect(page.locator('.inventory_options').first()).toBeVisible()
   const words = row(page, 'Northline 4').getByText('Northline 4', { exact: true })
   await words.click()

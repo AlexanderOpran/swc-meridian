@@ -60,7 +60,7 @@ test('native notices synchronize silent bulk checkbox updates in both directions
   }
   await setAll(true)
   await expect(summary).toContainText('All items selected')
-  // The game may count more than this page shows. The tray speaks for its own rows only.
+  // The game's notice may count items on other pages. The tray counts only the rows on this one.
   await expect(summary.getByText('15 selected in view', { exact: true })).toBeVisible()
   await expect(button(page, 'Compare 15 items')).toBeVisible()
   await setAll(false)

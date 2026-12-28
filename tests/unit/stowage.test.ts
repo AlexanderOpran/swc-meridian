@@ -23,21 +23,21 @@ describe('stowage plan', () => {
   })
 
   it('shares a band when that saves height and never opens a column nobody can use', () => {
-    // Four similar places stand side by side.
+    // Four places of similar size share one row.
     expect(columnsOf([5, 4, 3, 3], 4)).toEqual([
       [0, 1, 1],
       [0, 2, 1],
       [0, 3, 1],
       [0, 4, 1],
     ])
-    // One crowded place takes a full band. The spare column below goes to a deeper stack.
+    // The largest place gets a full row. The spare column below goes to a taller place.
     expect(columnsOf([8, 2, 3, 3], 4)).toEqual([
       [0, 1, 4],
       [1, 1, 1],
       [1, 2, 2],
       [1, 4, 1],
     ])
-    // Two single items never spread over six columns.
+    // Places with one item don't spread over six columns.
     expect(columnsOf([1, 1], 6)).toEqual([
       [0, 1, 1],
       [0, 2, 1],
@@ -51,13 +51,13 @@ describe('stowage plan', () => {
 
   it('keeps the plan when one item comes or goes and redraws it for a real saving', () => {
     const before = stow([5, 4, 3, 3], 4)
-    // Planned from nothing, one item fewer would fold the first place and move all the others.
+    // Without the previous layout, one item fewer would give other columns.
     expect(stow([5, 3, 3, 3], 4)).not.toEqual(before)
     expect(stow([5, 3, 3, 3], 4, before)).toEqual(before)
     expect(stow([6, 4, 3, 3], 4, before)).toEqual(before)
-    // A delivery of eleven items is worth a new plan.
+    // Eleven more items justify a new layout.
     expect(stow([16, 4, 3, 3], 4, before)).toEqual(stow([16, 4, 3, 3], 4))
-    // Another set of places cannot use the old berths.
+    // A layout for another set of places can't be reused.
     expect(stow([5, 4, 3], 4, before)).toEqual(stow([5, 4, 3], 4))
   })
 
@@ -68,7 +68,7 @@ describe('stowage plan', () => {
     expect(tall).toEqual({ column: 2, row: 11, span: 45 })
     expect(underShort).toEqual({ column: 1, row: 39, span: 25 })
     expect(underTall).toEqual({ column: 2, row: 59, span: 25 })
-    // The heading covers its bay, including the last card.
+    // The heading spans the whole place, including its last card.
     expect(plan.headings).toEqual([{ column: 1, row: 1, span: 86, width: 2 }])
   })
 
@@ -85,7 +85,7 @@ describe('stowage plan', () => {
     )
     const [first, second, third] = plan.headings
     expect(first?.row).toBe(second?.row)
-    // A wrapped heading keeps the first cards of the whole band level.
+    // The first cards of a row stay level when one heading wraps.
     expect(plan.items[0]?.[0]?.row).toBe(17)
     expect(plan.items[1]?.[0]?.row).toBe(17)
     expect(third?.row).toBeGreaterThanOrEqual((first?.row ?? 0) + (first?.span ?? 0))

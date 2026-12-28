@@ -10,9 +10,9 @@ export interface Thing {
   kg: number
   m3: number
   owner: string
-  /** The number of its place on a body. Zero while nobody wears it. */
+  /** The code of its place on a body. Zero while nobody wears it. */
   at: number
-  /** Whose body. */
+  /** Who wears it. */
   wearer: string
   holds?: { kg: number; m3: number; maxKg: number; maxM3: number }
   flavor: string
@@ -35,7 +35,7 @@ export const ids: Readonly<Record<string, string>> = {
   'Kestrel Yard Works': '20:77',
 }
 
-/** The game's own numbers, names and corners. */
+/** The game's codes and names for the places, with their positions on the page. */
 export const places = [
   { code: 64, name: 'Cloak', left: 5, top: 20 },
   { code: 8, name: 'Secondary', left: 5, top: 95 },
@@ -171,6 +171,12 @@ const usual: Row[] = [
 
 const scenarios: Readonly<Record<string, Row[]>> = {
   empty: [],
+  // Weight just under its limit, volume over it.
+  laden: [
+    ...usual,
+    ['cell', 'Ballast', 19, 0.4, { at: 16384 }],
+    ['fieldCase', 'Chart chest', 1.2, 4.3, { at: 256, stowed: 0, maxKg: 25, maxM3: 4 }],
+  ],
   dense: [
     ...usual,
     ...Array.from({ length: 40 }, (_, index): Row => {

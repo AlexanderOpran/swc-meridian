@@ -1,20 +1,20 @@
 import { safeDestination } from './navigation'
 import { wordsOf } from './controls'
 
-/** One of the small lamps in the game's top strip: messages, events and news. */
+/** One icon of the game's top strip: messages, events or news. */
 export interface Signal {
   readonly label: string
   readonly href: string
-  /** The game says that something new waits there. */
+  /** True when the game reports something new. */
   readonly lit: boolean
-  /** The game's own words for it, such as “No New Messages”. */
+  /** The tooltip of the icon, such as “No New Messages”. */
   readonly note: string
 }
 
 export interface Clock {
   readonly year: string
   readonly day: string
-  /** Hours and minutes. Seconds would only flicker. */
+  /** Hours and minutes, without the seconds. */
   readonly time: string
 }
 
@@ -31,7 +31,7 @@ export interface GameStrip {
   readonly logout: string
 }
 
-/** By the words of the game's own icons, without the “No New” in front. */
+/** Labels by the tooltip of an icon, without its leading “No New”. */
 const names: Readonly<Record<string, string>> = {
   messages: 'Messages',
   'general events': 'Events',
@@ -41,7 +41,7 @@ const names: Readonly<Record<string, string>> = {
   'sim news': 'Sim News',
   'gns posts': 'GNS',
 }
-// What concerns the player comes first, then what happens around them.
+// The player's own messages and events come first, then the news.
 const order = Object.values(names)
 
 const nothing = /^no\s+(?:new|unread)\s+/iu
@@ -56,7 +56,7 @@ function readSignal(cell: Element): Signal | null {
     .replace(nothing, '')
     .replace(/^\d[\d,]*\s+/u, '')
     .replace(/^(?:new|unread)\s+/iu, '')
-  // One message is “1 New Message”. The name of the lamp stays the same.
+  // The game writes “1 New Message” in the singular, and the label stays the same.
   const known = Object.keys(names).find((name) =>
     [name, name.replace(/s$/u, '')].includes(subject.toLowerCase()),
   )
@@ -76,8 +76,8 @@ function readClock(root: Element): Clock | null {
 }
 
 /**
- * The strip with the clock, the lamps and the player's name. Meridian shows all of it in one bar.
- * Anything in it that is new here keeps the original strip on the page.
+ * Reads the strip with the clock, the icons and the player's name. Null when it has an unknown
+ * part, and then the original strip stays on the page.
  */
 export function readStrip(strip: Element): GameStrip | null {
   const known =
@@ -101,10 +101,13 @@ export function readStrip(strip: Element): GameStrip | null {
   }
 }
 
-/** A masthead with one of these can be pressed or announces something. */
+/** Attributes that make the masthead interactive. With one of them it stays as it is. */
 export const mastheadControls = ['tabindex', 'onclick', 'contenteditable', 'role'] as const
 
-/** The masthead is a picture and, on some pages, one banner. Anything else in it stays in view. */
+/**
+ * Reads the picture at the top of the page and the banner that some pages have in it. Null when it
+ * holds anything else, and then it stays in view.
+ */
 export function readMasthead(scenery: Element): { banner: HTMLElement | null } | null {
   if (mastheadControls.some((name) => scenery.hasAttribute(name))) return null
   const banners = scenery.querySelectorAll<HTMLElement>(':scope > #swcads')

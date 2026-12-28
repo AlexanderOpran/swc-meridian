@@ -5,7 +5,7 @@ import type { MarkChoice, Sight } from './model'
 
 const props = defineProps<{ sight: Sight }>()
 const id = computed(() => 'mark-' + props.sight.key)
-/** One line per stance, in the order of the page. */
+/** The choices grouped by stance, in the page's order. */
 const rows = computed(() => {
   const found = new Map<string, MarkChoice[]>()
   for (const choice of props.sight.marks)

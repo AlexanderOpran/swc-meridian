@@ -419,6 +419,13 @@ describe('reading Weapons Overview', () => {
     expect(run).not.toHaveBeenCalled()
   })
 
+  it('gives a damage type of “None” its label, because it says nothing alone', () => {
+    const typed = (value: string) => damageOf({ facts: [{ label: 'Damage Type', value }] })
+    expect(typed('Energy (Light)')).toBe('Energy (Light)')
+    expect(typed('None')).toBe('Damage Type: None')
+    expect(damageOf({ facts: [] })).toBe('')
+  })
+
   it('puts every weapon on the same scales and invents no figure', () => {
     const all = arms().fighters.flatMap(weaponsOf)
     const measure = readouts(all)

@@ -37,8 +37,8 @@ export function usePreferences(store: PreferencesStore) {
     try {
       unsubscribe ??= store.watch(() => {
         if (stopped) return
-        // Chromium may deliver our own storage event before set() resolves.
-        // Keep the chosen radio checked until the authoritative refresh lands.
+        // Chromium can report our own change before `set()` resolves. Wait, so
+        // the chosen option doesn't jump back.
         if (writing) {
           refreshAfterWrite = true
           return
@@ -80,7 +80,7 @@ export function usePreferences(store: PreferencesStore) {
     }
   }
 
-  function toggle(key: Exclude<Preference, 'theme'>) {
+  function toggle(key: Exclude<Preference, 'theme' | 'layout' | 'figure'>) {
     return save(key, !view.value[key])
   }
 

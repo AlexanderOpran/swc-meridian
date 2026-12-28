@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Invented markup for documented rules: up to 20 projects, one after the other. Only a paused or
-// waiting project can move, change or go. Materials leave the facility when a project begins.
+// Fictional markup that follows the public rules. Only a paused or waiting project can be moved,
+// changed or removed, and materials are taken when a project begins.
 import { computed, reactive, ref } from 'vue'
 import { illustration } from '../equipment'
 import { previewLink } from '../theme'
@@ -51,7 +51,10 @@ const reason = computed(() => {
   return ''
 })
 
-/** Expected moments follow the line until a project can't begin. */
+/**
+ * Minutes until each project ends. NaN while nothing runs and
+ * from the first project that can't begin.
+ */
 const due = computed(() => {
   const { state, jobs, stock } = works.value
   const left = { ...stock }

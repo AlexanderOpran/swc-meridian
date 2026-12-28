@@ -52,7 +52,7 @@ function decorate(record: ShipRow): Decoration {
   const button = document.createElement('button')
   button.type = 'button'
   button.setAttribute('aria-label', `Inspect ${ship.name}`)
-  // The tooltip is in a separate shadow tree, so an ID reference cannot describe this control.
+  // The tooltip is in another shadow tree, so an id can't reference it.
   button.setAttribute(
     'aria-description',
     [
@@ -156,8 +156,8 @@ export function enhanceInventory(
     const view = snapshot()
     filter = view.filters
     const visible = new Set(view.visible.map((ship) => ship.key))
-    // Keep the steps in one place, even when the inspected vessel changes.
-    // A native re-render can replace the opener while preserving its identity.
+    // The panel stays at the row that opened it while the player steps to other ships. The page can
+    // replace that row, so it is looked up by its key.
     let anchor: HTMLElement | null = null
     let preview: Ship | null = null
     if (origin && view.active && visible.has(origin.key)) {
@@ -185,7 +185,7 @@ export function enhanceInventory(
       if (current) button.setAttribute('aria-current', 'true')
       else button.removeAttribute('aria-current')
     }
-    // Filtering changes presentation only. The original form still owns both operations.
+    // Filtering only hides rows here. The game's form still acts on the hidden ones.
     selectionScope.show(
       all && hidden
         ? `${all.checked ? 'Clear all' : 'Select all'} affects ${selectable} ${selectable === 1 ? 'ship' : 'ships'}, including ${hidden} hidden.`
@@ -305,8 +305,8 @@ export function enhanceInventory(
 
   const observer = new MutationObserver((records) => {
     discardCopies(records)
-    // Frameworks can write the same checkbox value on every render. Replacing its row
-    // decoration would discard focus even though its display model has not changed.
+    // Frameworks can write the same value on every render. Decorating the row
+    // again would lose the focus for nothing.
     const changed = records.filter(
       ({ target, attributeName, oldValue }) =>
         !attributeName ||
@@ -328,7 +328,7 @@ export function enhanceInventory(
     for (const change of changed) {
       const target = change.target instanceof Element ? change.target : change.target.parentElement
       const row = target?.closest('tr')
-      // Only a newly inserted subtree can introduce a nested table or a sign-in form.
+      // Only added nodes can bring in a nested table or a sign-in form.
       const unsafe = 'table, input[type="password"]'
       if (
         row === header ||
